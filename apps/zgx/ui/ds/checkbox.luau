@@ -45,7 +45,7 @@ local function box(on: () -> boolean, mixed: () -> boolean, hovered: () -> boole
 			h = BOX - 2,
 			items = "center",
 			justify = "center",
-			opacity = ui.tween(ui.computed(function(): number
+			opacity = motion.tween(ui.computed(function(): number
 				return if on() and not mixed() then 1 else 0
 			end), motion.hover()),
 			scale = motion.spring(ui.computed(function(): number
@@ -66,7 +66,7 @@ local function box(on: () -> boolean, mixed: () -> boolean, hovered: () -> boole
 			h = 2,
 			rounded = "$radius.full",
 			bg = "$zeron.check.mark",
-			opacity = ui.tween(ui.computed(function(): number
+			opacity = motion.tween(ui.computed(function(): number
 				return if mixed() then 1 else 0
 			end), motion.hover()),
 			scale = motion.spring(ui.computed(function(): number

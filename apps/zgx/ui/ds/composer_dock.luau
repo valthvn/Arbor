@@ -163,7 +163,7 @@ local function folding(open: () -> boolean, cap: number, body: Node, key: string
 		h = ui.tween(ui.computed(function(): number
 			return if open() then want() else 1
 		end), FOLD),
-		opacity = ui.tween(ui.computed(function(): number
+		opacity = motion.tween(ui.computed(function(): number
 			return if open() then 1 else 0
 		end), motion.hover()),
 		ui.scroll {
@@ -377,7 +377,7 @@ local function deck(tabs: { Tab }, open: State<Tray?>, geometry: { [string]: num
 		rounded = ui.raw(tab_h / 2, "the tab's capsule"),
 		bg = "$zeron.composer.deck.thumb",
 		pointer_events = "none",
-		opacity = ui.tween(ui.computed(function(): number
+		opacity = motion.tween(ui.computed(function(): number
 			return if is_open() and many() then 1 else 0
 		end), motion.hover()),
 		x = motion.spring(ui.computed(function(): number
@@ -481,7 +481,7 @@ local function deck(tabs: { Tab }, open: State<Tray?>, geometry: { [string]: num
 			h = ui.tween(ui.computed(function(): number
 				return if is_open() then tab_h + inset * 2 else 0
 			end), FOLD),
-			opacity = ui.tween(ui.computed(function(): number
+			opacity = motion.tween(ui.computed(function(): number
 				return if is_open() then 1 else 0
 			end), motion.hover()),
 			ui.column {
@@ -492,7 +492,7 @@ local function deck(tabs: { Tab }, open: State<Tray?>, geometry: { [string]: num
 		},
 		body,
 		dots.Rule {
-			opacity = ui.tween(ui.computed(function(): number
+			opacity = motion.tween(ui.computed(function(): number
 				return if is_open() then 1 else 0
 			end), motion.hover()),
 		},
@@ -806,7 +806,7 @@ local function queue_row(q: Queued, i: () -> number, last: () -> boolean, row: S
 			ui.row {
 				gap = "$zeron.space.hair",
 				items = "center",
-				opacity = ui.tween(ui.computed(quiet_when), motion.hover()),
+				opacity = motion.tween(ui.computed(quiet_when), motion.hover()),
 				IconButton {
 					icon = "pen",
 					label = locale.t("ds.composer_dock.edit"),

@@ -130,7 +130,7 @@ M.CommentCard = ui.component(function(props: Comment & { on_edit: (() -> ())?, o
 				absolute = true,
 				top = 0,
 				right = 0,
-				opacity = ui.tween(ui.computed(function(): number
+				opacity = motion.tween(ui.computed(function(): number
 					return if shown() then 1 else 0
 				end), motion.hover()),
 			})

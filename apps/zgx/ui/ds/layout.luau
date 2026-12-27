@@ -132,7 +132,7 @@ local Pair = ui.component(function(props: { pair: Pair, key_width: number, dense
 		if pair.copy and type(pair.value) == "string"
 			then ui.div {
 				shrink = 0,
-				opacity = ui.tween(over, motion.hover()),
+				opacity = motion.tween(over, motion.hover()),
 				ui.button {
 					label = locale.t("common.copy"),
 					w = 22,

@@ -80,7 +80,7 @@ local function check(on: () -> boolean): Node
 	return ui.div {
 		shrink = 0,
 		color = "$accent",
-		opacity = ui.tween(ui.computed(function(): number
+		opacity = motion.tween(ui.computed(function(): number
 			return if on() then 1 else 0
 		end), motion.hover()),
 		Icon { name = "check", size = 16 },

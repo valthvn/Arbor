@@ -149,7 +149,7 @@ local Card = ui.component(function(props: { option: Option, on: () -> boolean, r
 				end), { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 			}
 			else ui.div {
-				opacity = ui.tween(ui.computed(function(): number
+				opacity = motion.tween(ui.computed(function(): number
 					return if on() then 1 else 0
 				end), motion.hover()),
 				ui.svg { src = "assets/icons/ui/check.svg", w = 12, h = 12, tint = "currentColor" },
@@ -211,7 +211,7 @@ local Card = ui.component(function(props: { option: Option, on: () -> boolean, r
 			border = 2,
 			border_color = "$zeron.option.ring",
 			pointer_events = "none",
-			opacity = ui.tween(ui.computed(function(): number
+			opacity = motion.tween(ui.computed(function(): number
 				return if on() then 1 else 0
 			end), motion.hover()),
 		},

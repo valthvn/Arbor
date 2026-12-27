@@ -165,7 +165,7 @@ end)
 local function layout_of(app: any): string
 	local out: { string } = {}
 	local skip_deeper: number? = nil
-	local parts: { string } = { app:tree("#panel-places"), app:tree("#panel-strip", { all = true }), app:tree("role:tree") }
+	local parts: { string } = { app:tree("#panel-places"), app:tree("role:tree") }
 	if app:has("#file-viewer") then
 		local header = {}
 		for line in app:tree("#file-viewer"):gmatch("[^\n]+") do
@@ -916,11 +916,11 @@ test("one tab of each kind is its place's own, closed and carried there; a secon
 	open_files(app)
 	pick(app, "long.txt")
 	app:frames(10)
-	expect(app:tree("#panel")).never.to_contain("#panel-strip")
+	expect((app:tree("#panel-strip"):match("[^\n]*") or ""):find(" hidden", 1, true) ~= nil).to_be(true)
 	app:click('role:button "New Tab"')
 	open_files(app)
 	app:frames(10)
-	expect(app:tree("#panel")).to_contain("#panel-strip")
+	expect((app:tree("#panel-strip"):match("[^\n]*") or ""):find(" hidden", 1, true)).to_be_nil()
 	app:key("cmd+w")
 	app:frames(10)
 	app:right_click('#panel-places >> role:tab "Files"')

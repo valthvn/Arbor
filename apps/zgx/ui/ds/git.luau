@@ -173,6 +173,7 @@ function M.card(head: Node?, rows: { Node }, faded: ((i: number) -> boolean)?): 
 	end
 	return ui.column {
 		w_full = true,
+		px = ui.raw(M.EDGE, "as far in as a card with its edge: words stand on words"),
 		overflow = "hidden",
 		table.unpack(items),
 	}

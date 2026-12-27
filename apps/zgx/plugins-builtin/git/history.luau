@@ -276,7 +276,7 @@ return function(zeron: any, Repo: any, words: any)
 			ui.canvas {
 				w = w,
 				h = ROW,
-				opacity = ui.tween(ui.computed(function(): number
+				opacity = motion.tween(ui.computed(function(): number
 					return if focus.active:get() then DIM else 1
 				end), motion.hover()),
 				draw = function(c, _w, h)
@@ -290,7 +290,7 @@ return function(zeron: any, Repo: any, words: any)
 				top = 0,
 				w = w,
 				h = ROW,
-				opacity = ui.tween(ui.computed(function(): number
+				opacity = motion.tween(ui.computed(function(): number
 					return if focus.active:get() then 1 else 0
 				end), motion.hover()),
 				draw = function(c, _w, h)
@@ -453,7 +453,7 @@ return function(zeron: any, Repo: any, words: any)
 				bg = "$hover",
 				pointer_events = false,
 				aria_hidden = true,
-				opacity = ui.tween(ui.computed(function(): number
+				opacity = motion.tween(ui.computed(function(): number
 					return if on_path() and focus.active:get() then 0.7 else 0
 				end), motion.hover()),
 			},
@@ -465,7 +465,7 @@ return function(zeron: any, Repo: any, words: any)
 				h = ROW,
 				gap = "$space.2",
 				items = "center",
-				opacity = ui.tween(ui.computed(function(): number
+				opacity = motion.tween(ui.computed(function(): number
 					if not focus.active:get() or props.row == nil or on_path() then
 						return 1
 					end
@@ -1131,6 +1131,7 @@ return function(zeron: any, Repo: any, words: any)
 				w_full = true,
 				grow = 1,
 				min_h = 0,
+				px = ui.raw(git.EDGE, "as far in as a card with its edge: words stand on words"),
 				overflow = "hidden",
 				ui.row {
 					id = "git-history-head",

@@ -423,7 +423,7 @@ return function(props: Props): Node
 			cursor = function(): string
 				return if held:get() then "grabbing" else "grab"
 			end,
-			opacity = ui.tween(ui.computed(function(): number
+			opacity = motion.tween(ui.computed(function(): number
 				return if show() then 1 else 0
 			end), motion.hover()),
 			on_drag = function(): any

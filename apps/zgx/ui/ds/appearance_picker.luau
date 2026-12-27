@@ -153,7 +153,7 @@ local function scheme_card(scheme: State<string>, value: string, label: string |
 			border = 2,
 			border_color = "$accent",
 			pointer_events = "none",
-			opacity = ui.tween(ui.computed(function(): number
+			opacity = motion.tween(ui.computed(function(): number
 				return if on() then 1 else 0
 			end), motion.hover()),
 		},

@@ -154,7 +154,7 @@ return ui.component(function(props: Props): Node
 		return hover:get() >= 0 or pressed:get()
 	end
 	local function grow(a: number, b: number): any
-		return ui.tween(ui.computed(function(): number
+		return motion.tween(ui.computed(function(): number
 			return if grown() then b else a
 		end), motion.hover())
 	end
@@ -349,10 +349,10 @@ return ui.component(function(props: Props): Node
 				top = 2,
 				bottom = 2,
 				pointer_events = "none",
-				w = ui.tween(ui.computed(function(): number
+				w = motion.tween(ui.computed(function(): number
 					return edge(math.max(hover:get(), 0))
 				end), motion.hover()),
-				opacity = ui.tween(ui.computed(function(): number
+				opacity = motion.tween(ui.computed(function(): number
 					return if hover:get() >= 0 then 1 else 0
 				end), motion.hover()),
 				ui.div {

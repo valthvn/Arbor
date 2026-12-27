@@ -34,10 +34,12 @@ local function opened(app: any)
 	settle(app)
 end
 
-test("the panel opens whole and solid, and Escape closes it", function()
+test("the panel opens whole, ends solid, and Escape closes it", function()
 	local app = mount("picker_fixture.luau")
 	opened(app)
 	local h = height(app)
+	watch(app)
+	settle(app)
 	expect(alpha(app).panel).to_be(1)
 	expect(app:has('role:option ~"Sonnet"')).to_be(true)
 	expect(app:has('role:option ~"Opus"')).to_be(true)

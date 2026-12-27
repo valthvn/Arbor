@@ -1691,7 +1691,7 @@
     },
     "providers": {
       "title": "Abonnements",
-      "terms": "agents installer activer comptes connexion harnesses agents cli claude code codex cursor devin grok hermes pi opencode antigravity muse omp oh my pi install enable disable accounts sign in login",
+      "terms": "fournisseurs providers agents installer activer comptes connexion harnesses agents cli claude code codex cursor devin grok hermes pi opencode antigravity muse omp oh my pi install enable disable accounts sign in login",
       "agent_settings": "Réglages des agents",
       "agents": {
         "label": "Tes agents",

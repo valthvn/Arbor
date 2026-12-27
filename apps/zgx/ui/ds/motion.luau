@@ -184,71 +184,55 @@ function M.Veil(): Node
 	}
 end
 
--- What floats (a menu, a list, a card opened on a press) comes in a step from its anchor. What holds to an anchor goes
--- at once: the toolkit closes it itself on a press elsewhere, and stalls the window for one that stays up after that.
--- What stands over the window, the palette, fades out as a dialog does.
+-- What floats (a menu, a list, the palette) comes in a step from its anchor, and goes at once: the toolkit closes it
+-- itself on a press elsewhere, stalls the window for one that stays up after that, and gives the keyboard back only
+-- when it is gone. The dark behind the palette fades after it.
 M.STEP = 4
+-- Not quite clear as it starts, so that it takes a press from its first frame.
+M.FAINT = 0.05
 function M.floating(props: { [any]: any }): { [any]: any }
 	local open = props.open
 	if open == nil or type(open) == "function" then
 		return props
 	end
-	local held = props.anchor ~= nil or props.trigger ~= nil
-	local phase = ui.use_state(if open:peek() then 1 else 0)
-	local shown = ui.use_state(open:peek() == true)
+	local over = props.build ~= nil and props.anchor == nil and props.trigger == nil
+	local phase = ui.use_state(if open:peek() then 1 else M.FAINT)
 	local moving: any = nil
-	local function to(value: number, ms: number, done: (() -> ())?)
-		if M.reduced_now() then
-			phase:set(value)
-			if done then
-				done()
-			end
-		else
-			moving = anime.animate(phase, { value = value, duration = ms, ease = M.PANEL_EASE, onComplete = done })
-		end
-	end
 	ui.effect(function()
 		local want = open:get() == true
 		if moving then
 			moving:cancel()
 			moving = nil
 		end
-		if want then
-			shown:set(true)
-			to(1, M.BASE)
-		elseif held then
-			phase:set(0)
-		elseif shown:peek() then
-			to(0, M.OUT, function()
-				shown:set(false)
-			end)
+		if M.reduced_now() then
+			phase:set(1)
+			if over then
+				M.veiled(phase, want)
+			end
+		elseif want then
+			if over then
+				M.veiled(phase, true)
+			end
+			moving = anime.animate(phase, { value = 1, duration = M.BASE, ease = M.PANEL_EASE })
+		elseif over then
+			moving = anime.animate(phase, {
+				value = M.FAINT,
+				duration = M.OUT,
+				ease = M.PANEL_EASE,
+				onComplete = function()
+					M.veiled(phase, false)
+				end,
+			})
+		else
+			phase:set(M.FAINT)
 		end
 	end)
 	ui.on_cleanup(function()
 		if moving then
 			moving:cancel()
 		end
+		M.veiled(phase, false)
 	end)
-	if not held then
-		if props.build then
-			ui.effect(function()
-				M.veiled(phase, shown:get())
-			end)
-			ui.on_cleanup(function()
-				M.veiled(phase, false)
-			end)
-		end
-		local closed = props.on_close
-		props.open = function(): boolean
-			return shown:get()
-		end
-		props.on_close = function()
-			open:set(false)
-			if closed then
-				closed()
-			end
-		end
-	end
 	local side = if type(props.placement) == "table" then props.placement.side else "bottom"
 	local from = if side == "top" then M.STEP elseif side == "bottom" or side == nil then -M.STEP else 0
 	props.opacity = function(): number
@@ -256,7 +240,7 @@ function M.floating(props: { [any]: any }): { [any]: any }
 	end
 	if from ~= 0 then
 		props.y = function(): number
-			return if open:get() then (1 - phase:get()) * from else 0
+			return (1 - phase:get()) * from
 		end
 	end
 	return props

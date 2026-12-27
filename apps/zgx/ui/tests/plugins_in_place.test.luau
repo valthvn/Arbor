@@ -193,7 +193,7 @@ test("Helm's own says so, shows what it can do, and can be turned off, not remov
 	app:frames(20)
 	local tree = app:tree()
 	expect(tree).to_contain("by Helm")
-	expect(tree).to_contain("Your sessions' pull requests.")
+	expect(tree).to_contain("Your tasks' pull requests")
 	expect(tree).to_contain('"by Helm"')
 	expect(tree).to_contain('text "It can see your pull')
 	expect(app:has('role:switch "GitHub"')).to_be(true)

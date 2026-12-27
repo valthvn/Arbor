@@ -260,7 +260,7 @@ fn x_of(app: &mut TestApp, selector: &str) -> Option<(f32, f32)> {
     Some((b.x, b.width))
 }
 
-const EASE_STEP: f32 = 57.0;
+const EASE_STEP: f32 = 66.0;
 
 fn content_split(available: f32) -> f32 {
     (available / 2.).max(RIGHT_PANE_MIN).min((available - CHAT_PANEL_MIN).max(RIGHT_PANE_MIN))
@@ -286,7 +286,7 @@ fn a_window_resize_keeps_the_chat_and_the_panel_at_half_each() {
     app.frames(60);
     let parts = [
         "#shell-files",
-        "#panel-places >> role:tab",
+        "#panel-places >> role:tab \"Files\"",
         "#shell-files >> role:button \"More\"",
         "#file-viewer-head",
         "#shell-files >> role:textbox \"README.md\"",

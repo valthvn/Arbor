@@ -226,7 +226,7 @@ local Card = ui.component(function(props: { toast: any }): Node
 			shrink = 0,
 			opacity = if t.duration == 0
 				then 1
-				else ui.tween(over, motion.hover()),
+				else motion.tween(over, motion.hover()),
 			IconButton {
 				icon = "close",
 				label = locale.t("common.dismiss"),
