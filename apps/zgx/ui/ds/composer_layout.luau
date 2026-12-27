@@ -1,6 +1,7 @@
 local M = {}
 
-local LINE, ONE_LINE = 22, 47
+-- One line's box is as tall as its round buttons need to keep the same corner once it grows.
+local LINE, ONE_LINE = 22, 50
 local TEXT_TOP, TEXT_BOTTOM, TEXT_MIN, TEXT_MAX = 16, 4, 76, 260
 local CONTROL, TEXT_SIDE, TEXT_OPEN_SIDE = 28, 8, 16
 local INSET_LINE = (ONE_LINE - CONTROL) / 2

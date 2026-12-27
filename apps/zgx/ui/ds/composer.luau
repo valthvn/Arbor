@@ -1155,9 +1155,13 @@ return ui.component(function(props: Props): Node
 		local w = pill_w:get()
 		return if w > 0 then w else 1000
 	end
-	local function bare(): boolean
+	-- Kept, so that a box being resized redraws its line only as it crosses a width that matters.
+	local bare = ui.computed(function(): boolean
 		return box_w() < BARE
-	end
+	end)
+	local name_most = ui.computed(function(): number
+		return if box_w() < SHORT then NAME_SHORT else NAME_MOST
+	end)
 	local function where_min(): number
 		if not place_known:get() then
 			return BRANCH_FLOOR
@@ -1196,10 +1200,10 @@ return ui.component(function(props: Props): Node
 			open_with = props.open_model,
 			showing = props.model_open,
 			fold = function(): number
-				return if bare() then 2 else 0
+				return if bare:get() then 2 else 0
 			end,
 			name_w = function(): number
-				return if box_w() < SHORT then NAME_SHORT else NAME_MOST
+				return name_most:get()
 			end,
 		}
 	end)

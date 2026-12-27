@@ -785,10 +785,10 @@ fn a_reply_coming_back_at_another_height_moves_the_view_by_the_wheel_alone() {
     paced_frames(&mut app, 30);
     let needle = "\"Reply 30, paragraph 10:";
     let (before, _) = place_of(&mut app, needle).expect("the end shows");
-    app.scroll("#transcript", -1300.);
+    app.scroll("#transcript", -1200.);
     paced_frames(&mut app, 10);
     let after = place_of(&mut app, needle).map_or(i32::MAX, |p| p.0);
-    assert_eq!(after, before + 1300, "the wheel moved it by other than the wheel");
+    assert_eq!(after, before + 1200, "the wheel moved it by other than the wheel");
 }
 
 #[test]

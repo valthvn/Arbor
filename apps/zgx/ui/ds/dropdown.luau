@@ -714,7 +714,13 @@ return ui.component(function(props: Props): Node
 		local fold = props.fold
 		detail = if props.gauge then ui.show(function()
 			return said() ~= ""
-		end, ui.div { shrink = 0, role = "img", label = said, tooltip = Tooltip { said }, props.gauge }) else ui.show(function()
+		end, ui.div {
+			shrink = 0,
+			role = "img",
+			label = said,
+			tooltip = Tooltip { said },
+			props.gauge,
+		}) else ui.show(function()
 			return said() ~= "" and (fold == nil or fold() < 1)
 		end, FadeText {
 			said,

@@ -376,9 +376,9 @@ test("a model's name rolls into place: the chip eases once, and nothing moves as
 		table.insert(widths, w or 0)
 		if texts["O"] then
 			last_rolling = texts
-		elseif texts["Opus,"] and last_rolling and not settled_at then
+		elseif texts["Opus"] and last_rolling and not settled_at then
 			settled_at = f
-			expect(texts["Opus,"]).to_be(last_rolling["O"])
+			expect(texts["Opus"]).to_be(last_rolling["O"])
 		end
 	end
 	expect(settled_at ~= nil).to_be(true)

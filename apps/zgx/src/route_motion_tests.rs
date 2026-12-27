@@ -402,7 +402,7 @@ fn composer_click_and_focus_preserve_geometry_and_the_selected_draft() {
 }
 
 #[test]
-fn composer_character_typing_grows_the_box_and_never_rewraps() {
+fn composer_character_typing_crosses_the_wrap_boundary_and_folds_back() {
     let mut c = Composer::new(true);
     c.act(|app| app.click(FIELD));
     c.watch(1);
@@ -433,7 +433,7 @@ fn composer_character_typing_grows_the_box_and_never_rewraps() {
         }
         width = next;
     }
-    assert_eq!(changes, 0, "growing taller leaves the editor's width alone");
+    assert_eq!(changes, 1, "the editor changes width once, as the box opens");
     assert!(c.last().presented.composer.height > compact + 1.);
     while !text.is_empty() {
         c.act(|app| app.key(Key::Backspace));
@@ -1255,7 +1255,7 @@ fn composer_writing_new_lines_never_clips_caret_at_bottom_or_text_at_top() {
 
         for line in 2..=13 {
             type_at_caret(&mut shell.app, "\n");
-            let from_compact = session && line == 2;
+            let from_compact = line == 2;
             for step in 0..=25 {
                 if step > 0 {
                     shell.frames(1);
@@ -1293,7 +1293,7 @@ fn composer_writing_new_lines_never_clips_caret_at_bottom_or_text_at_top() {
 }
 
 #[test]
-fn composer_one_line_to_several_keeps_its_text_where_it_starts() {
+fn composer_one_line_to_several_glides_its_text_to_the_edge() {
     let mut shell = Shell::new(false);
     shell.app.click(BUILD);
     shell.frames(60);
@@ -1337,8 +1337,8 @@ fn composer_one_line_to_several_keeps_its_text_where_it_starts() {
         prev = f;
     }
     assert!(
-        (compact.line_left_full - prev.line_left_full).abs() <= 0.5,
-        "a second line moved the first sideways: {} -> {}",
+        compact.line_left_full - prev.line_left_full > 25.0,
+        "a second line opens the box to its whole width: {} -> {}",
         compact.line_left_full,
         prev.line_left_full
     );

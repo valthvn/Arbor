@@ -945,7 +945,6 @@ local function Composer(): Node
 			value = shared.text,
 			atoms = shared.atoms,
 			placeholder = ui.t("chat.composer.placeholder"),
-			expanded = shown_new,
 			snap = snap,
 			menus_below = shown_new,
 			running = running,

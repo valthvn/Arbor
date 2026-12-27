@@ -338,8 +338,8 @@ fn removing_the_last_attachment_avoids_transcript_repaint_storm() {
 
         let settled_h = app.bounds("#chat-composer").height;
         assert!(
-            (settled_h - 120.0).abs() < 2.0,
-            "{label}: composer should settle to its height at rest (~120), got {settled_h:.2}"
+            (settled_h - 84.0).abs() < 2.0,
+            "{label}: composer should settle to its height at rest (~84), got {settled_h:.2}"
         );
         assert!(
             max_anim_frame_damage < 250_000.0,

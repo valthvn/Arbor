@@ -23,13 +23,13 @@ end
 test("composer geometry: compact destination and measured controls", function()
 	local g = Layout.calculate(input(), false)
 	expect(g.mode).to_be("compact")
-	expect(g.height).to_be(49)
-	expect(g.natural_height).to_be(49)
-	expect(g.text).to_equal({ left = 45.5, right = 81.5, top = 12.5, width = 531, height = 22 })
-	expect(g.controls.leading).to_equal({ left = 9.5, bottom = 9.5, height = 28 })
-	expect(g.controls.trailing).to_equal({ right = 9.5, bottom = 7.5, height = 32 })
+	expect(g.height).to_be(52)
+	expect(g.natural_height).to_be(52)
+	expect(g.text).to_equal({ left = 47, right = 83, top = 14, width = 528, height = 22 })
+	expect(g.controls.leading).to_equal({ left = 11, bottom = 11, height = 28 })
+	expect(g.controls.trailing).to_equal({ right = 11, bottom = 9, height = 32 })
 	local more_controls = Layout.calculate(input({ trailing_width = 100 }), false)
-	expect(more_controls.text.width).to_be(495)
+	expect(more_controls.text.width).to_be(492)
 	expect(more_controls.text.left).to_be(g.text.left)
 	local unknown_controls = Layout.calculate(input({ trailing_width = 0 }), false)
 	expect(unknown_controls).to_equal(g)
@@ -37,16 +37,16 @@ end)
 
 test("composer geometry: expansion and contraction have distinct exact boundaries", function()
 	local p = input()
-	p.sample = { unwrapped_width = 531, wrapped_height = 22, line_height = 22 }
+	p.sample = { unwrapped_width = 528, wrapped_height = 22, line_height = 22 }
 	expect(Layout.calculate(p, false).expanded).to_be(false)
-	p.sample.unwrapped_width = 531.01
+	p.sample.unwrapped_width = 528.01
 	local opened = Layout.calculate(p, false)
 	expect(opened.expanded).to_be(true)
 	expect(opened.next_text_expanded).to_be(true)
-	p.sample.unwrapped_width = 500
+	p.sample.unwrapped_width = 497
 	expect(Layout.calculate(p, opened.next_text_expanded).expanded).to_be(true)
 	expect(Layout.calculate(p, false).expanded).to_be(false)
-	p.sample.unwrapped_width = 499
+	p.sample.unwrapped_width = 496
 	local closed = Layout.calculate(p, true)
 	expect(closed.expanded).to_be(false)
 	expect(closed.next_text_expanded).to_be(false)
@@ -178,11 +178,11 @@ test("composer geometry: compact text box fits taller line heights without clipp
 	}), false)
 	expect(tall.mode).to_be("compact")
 	expect(tall.text.height).to_be(28)
-	expect(tall.text.top).to_be(9.5)
+	expect(tall.text.top).to_be(11)
 	expect(tall.text.top + tall.text.height <= tall.height - Layout.BORDER * 2).to_be(true)
 	local huge = Layout.calculate(input({
 		sample = { unwrapped_width = 80, wrapped_height = 60, line_height = 60 },
 	}), false)
-	expect(huge.text.height).to_be(47)
+	expect(huge.text.height).to_be(50)
 	expect(huge.text.top).to_be(0)
 end)

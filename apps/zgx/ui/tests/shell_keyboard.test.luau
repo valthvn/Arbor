@@ -6,7 +6,9 @@ local function open(): any
 end
 
 local function focused(app: any): string
-	for _, dump in { app:tree(), app:tree("#titlebar") } do
+	-- The whole tree is cut short past 200 lines, and the panel's edge comes last.
+	local edge = 'role:slider "Resize files"'
+	for _, dump in { app:tree(), app:tree("#titlebar"), if app:has(edge) then app:tree(edge) else "" } do
 		for line in dump:gmatch("[^\n]+") do
 			if line:find(" focused", 1, true) then
 				return line
