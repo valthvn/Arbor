@@ -220,7 +220,7 @@ function M.Bar(shown: () -> boolean): Node
 			name_w = function(): number
 				return 140
 			end,
-			placement = { side = "top", align = "end", offset = 10 },
+			placement = { side = "top", align = "end", offset = 18 },
 		},
 		Memory.Dialog(),
 	}

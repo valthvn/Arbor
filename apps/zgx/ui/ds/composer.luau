@@ -196,6 +196,8 @@ local CHIP_H, CHIP_RADIUS = 24, "$radius.lg"
 local CORNER = 25
 -- Under this width the model says its effort alone; under the wider one its name is cut short.
 local BARE, SHORT = 380, 520
+-- From a button in the box to its menu, which stands clear of the box's edge.
+local MENU_GAP = 18
 local NAME_SHORT, NAME_MOST = 96, 160
 local LIFT = "$zeron.space.hair"
 local FOOTER_SIDES, FOOTER_GAP = 20, 4
@@ -1194,7 +1196,7 @@ return ui.component(function(props: Props): Node
 			on_more = if props.agents then props.agents.on_more else nil,
 			seek = props.model_seek,
 			tone = "ghost",
-			placement = { side = at, align = "end", offset = 10 },
+			placement = { side = at, align = "end", offset = MENU_GAP },
 			open_with = props.open_model,
 			showing = props.model_open,
 			fold = function(): number
@@ -1250,7 +1252,7 @@ return ui.component(function(props: Props): Node
 					else function(): boolean
 						return #allowed:get() > 0
 					end,
-				placement = { side = at, align = "end", offset = 10 },
+				placement = { side = at, align = "end", offset = MENU_GAP },
 			}
 		end)
 	end

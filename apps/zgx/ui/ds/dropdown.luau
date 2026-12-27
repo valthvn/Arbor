@@ -752,6 +752,15 @@ return ui.component(function(props: Props): Node
 	if props.loading then
 		label_node = ui.show(props.loading, Skeleton.Bar { w = ui.raw(64, "about a model's name"), h = 10 }, label_node)
 	end
+	-- What a sign alone stands for, out of the way of its own open menu.
+	local words = if props.terse
+		then ui.div {
+			opacity = function(): number
+				return if open:get() then 0 else 1
+			end,
+			Tooltip { chosen },
+		}
+		else nil
 	local corridor = props.corridor
 	local corridor_item: Menu.CorridorItem? = nil
 
@@ -931,7 +940,7 @@ return ui.component(function(props: Props): Node
 		active = trigger_props.active,
 		on_click = toggle,
 		-- On the icon rather than the button: with both a tooltip and a menu, the button loses the keyboard as its menu closes.
-		if props.terse then ui.row { shrink = 0, h_full = true, items = "center", tooltip = Tooltip { chosen }, leading } else leading,
+		if props.terse then ui.row { shrink = 0, h_full = true, items = "center", tooltip = words, leading } else leading,
 		if props.terse
 			then ui.show(function(): boolean
 				return not (props.terse :: () -> boolean)() and (props.fold == nil or props.fold() < 2)

@@ -93,6 +93,8 @@ local CHOICES_W = 232
 local PANEL_W, LIST_H = 300, 180
 -- A tab's box, and how little is left of a plan before it warns.
 local TAB_H, TAB_MIN, LOW = 40, 48, 0.2
+-- The room the agents' tabs share, beside the favourites' and the "+"; past a line's worth they wrap.
+local TABS_W, TAB_GAP, TABS_LINE = 214, 4, 4
 
 local function ordered(m: Model): { Option }
 	local out: { Option } = {}
@@ -429,10 +431,13 @@ return ui.component(function(props: Props): Node
 			label = label,
 			role = "tab",
 			selected = shown,
-			grow = if narrow then 0 else 1,
 			shrink = 0,
-			basis = if narrow then nil else 0,
-			w = if narrow then ui.raw(32, "a tab with no agent, as wide as its star") else nil,
+			w = if narrow
+				then ui.raw(32, "a tab with no agent, as wide as its star")
+				else function(): number
+					local n = math.clamp(#listed(), 1, TABS_LINE)
+					return math.floor((TABS_W - TAB_GAP * (n - 1)) / n)
+				end,
 			min_w = if narrow then nil else TAB_MIN,
 			h = TAB_H,
 			p = 0,
