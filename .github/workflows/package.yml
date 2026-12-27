@@ -2,7 +2,16 @@ name: Packages
 
 on:
   workflow_call:
+    inputs:
+      windows:
+        type: boolean
+        default: true
   workflow_dispatch:
+    inputs:
+      windows:
+        description: Build for Windows too
+        type: boolean
+        default: false
   pull_request:
     paths:
       - .github/workflows/package.yml
@@ -122,8 +131,10 @@ jobs:
           name: picture-linux
           path: linux.png
 
+  # A release builds for Windows; a pull request, or a run by hand, only when asked.
   windows:
     name: Build for Windows
+    if: ${{ inputs.windows }}
     runs-on: windows-2022
     timeout-minutes: 180
     defaults:

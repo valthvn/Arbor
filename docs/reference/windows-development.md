@@ -101,6 +101,8 @@ setting skips transitions and softens activity indicators.
 runs the updater's and notifications' tests, then on a fresh machine installs,
 uninstalls and reinstalls Helm and has the fake agent finish a task, without a window
 and with the app open. The engine and harness tests don't run on Windows in CI.
+Only a release does this by itself: a pull request builds for Linux alone. To check
+Windows before a release, run `gh workflow run package.yml --ref <branch> -f windows=true`.
 
 To run the engine and harness checks locally:
 
