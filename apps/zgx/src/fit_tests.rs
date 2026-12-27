@@ -200,6 +200,11 @@ fn the_panels_strip_settles_where_a_fresh_one_stands() {
     assert!(app.host.run_command("shell.toggle_files"));
     app.settle();
     app.frames(40);
+    // Two of a kind: one alone is its place's own tab, with no row under it.
+    app.click("#panel-open-files");
+    app.frames(40);
+    app.click("#panel-places >> role:button \"New Tab\"");
+    assert!(app.wait_until(|app| app.find("#panel-open-files").is_some()));
     app.click("#panel-open-files");
     app.frames(60);
     let fresh = strip_rest(&mut app);
@@ -281,7 +286,7 @@ fn a_window_resize_keeps_the_chat_and_the_panel_at_half_each() {
     app.frames(60);
     let parts = [
         "#shell-files",
-        "#panel-strip >> role:tab",
+        "#panel-places >> role:tab",
         "#shell-files >> role:button \"More\"",
         "#file-viewer-head",
         "#shell-files >> role:textbox \"README.md\"",

@@ -79,7 +79,7 @@ test("the search finds a page and a setting, and opens the setting's page at it"
 	expect(app:state("settings_search_lit")).to_be("sound_done")
 	app:fill(`{NAV} >> "Search settings"`, "providers")
 	app:frames(10)
-	expect(app:has(`#settings-search-results >> "Providers"`)).to_be(true)
+	expect(app:has(`#settings-search-results >> "Subscriptions"`)).to_be(true)
 	app:fill(`{NAV} >> "Search settings"`, "zzzz")
 	app:frames(10)
 	expect(app:has(`#settings-search-results >> "No settings match."`)).to_be(true)
@@ -338,7 +338,7 @@ test("updating the engine says so, then that it runs the new version; the app's 
 end)
 
 test("an agent's settings dialog leaves as it was: its rows still its agent's while it fades", function()
-	local app = open("Providers")
+	local app = open("Subscriptions")
 	app:click(`{PAGE} >> role:button "Claude Code settings"`)
 	app:frames(30)
 	local dialog = 'role:dialog "Agent settings"'
@@ -354,7 +354,7 @@ test("an agent's settings dialog leaves as it was: its rows still its agent's wh
 end)
 
 test("an agent's settings turn its $ skills and / commands on and off, kept for the composer by agent", function()
-	local app = open("Providers")
+	local app = open("Subscriptions")
 	app:click(`{PAGE} >> role:button "Claude Code settings"`)
 	app:frames(10)
 	expect(app:has('role:switch "Use $ for skills"')).to_be(true)
@@ -374,7 +374,7 @@ test("an agent's settings turn its $ skills and / commands on and off, kept for 
 end)
 
 test("a sign-in that asks for a code takes it pasted back, and the account arrives; Cancel gives it up", function()
-	local app = open("Providers")
+	local app = open("Subscriptions")
 	app:click(`{PAGE} >> role:button "Connect a Claude Code account"`)
 	app:frames(10)
 	expect(shows(app, PAGE, "Paste the authorization code")).to_be(true)
@@ -395,7 +395,7 @@ test("a sign-in that asks for a code takes it pasted back, and the account arriv
 end)
 
 test("an account whose window is used up says when it starts over, in this computer's time", function()
-	local app = open("Providers")
+	local app = open("Subscriptions")
 	local now = os.time()
 	local at = now + 2 * 3600
 	local t = os.date("*t", at) :: any
@@ -455,7 +455,7 @@ local function count(app: any, scope: string, text: string): number
 end
 
 test("the pages are one tab list: the open one selected, the arrows between them; the search's hint reads as one", function()
-	local app = open("Providers")
+	local app = open("Subscriptions")
 	expect(app:has(`{NAV} >> role:tablist "Settings pages"`)).to_be(true)
 	expect(app:has(`{NAV} >> role:button "Back to tasks"`)).to_be(true)
 	app:click(`{NAV} >> role:textbox "Search settings"`)

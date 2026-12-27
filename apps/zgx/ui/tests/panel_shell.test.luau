@@ -63,7 +63,7 @@ test("Find from the chat opens chat Find when a hidden browser has Find open", f
 	app:command("shell.toggle_files")
 	app:frames(60)
 	app:click("#panel-open-browser")
-	app:click("#panel-strip >> role:tab")
+	app:click('#panel-places >> role:tab "Preview"')
 	app:command("shell.find")
 	expect(app:wait('role:textbox "Find in page"')).to_be(true)
 	app:command("shell.toggle_files")
@@ -88,7 +88,7 @@ test("closing a chat's last tab closes its panel, easing shut; other chats keep 
 	expect(panel_open(app, "a2")).to_be(true)
 	local open_w = panel_width(app)
 	expect(open_w > 300).to_be(true)
-	app:click("#panel-strip >> role:tab")
+	app:click('#panel-places >> role:tab "Files"')
 	app:key("cmd+w")
 	expect(eventually(app, function(): boolean
 		return not panel_open(app, "a1")
@@ -207,7 +207,7 @@ test("closing a chat's last tab, the panel shuts on what it showed: no frame of 
 	show_chat(app, "Fix the build")
 	open_files_tab(app)
 	expect(app:has("#files-pane")).to_be(true)
-	app:click("#panel-strip >> role:tab")
+	app:click('#panel-places >> role:tab "Files"')
 	app:key("cmd+w")
 	local seen = 0
 	for _ = 1, 120 do
@@ -241,7 +241,7 @@ test("the last terminal keeps its state while the panel eases shut", function()
 	app:frames(30)
 	local open_w = panel_width(app)
 	local terminal = app:state("panel_sessions")["chat:a1"].tabs[1].terminal
-	app:click("#panel-strip >> role:tab")
+	app:click('#panel-places >> role:tab "Terminal"')
 	app:key("cmd+w")
 	local mid = open_w
 	for _ = 1, 120 do
@@ -339,12 +339,12 @@ test("switching the panel's tabs, Files or not, and its tree in or out, never mo
 			end
 		end
 		held("a Browser tab", function()
-			app:click('#panel-strip >> role:button "New Tab"')
+			app:click('#panel-places >> role:button "New Tab"')
 			app:frames(2)
 			app:click("#panel-open-browser")
 		end)
 		held("back to Files", function()
-			app:click('#panel-strip >> role:tab "Files"')
+			app:click('#panel-places >> role:tab "Files"')
 		end)
 		held("its tree toggled", function()
 			app:click('#files-pane >> role:button "Toggle File Tree"')

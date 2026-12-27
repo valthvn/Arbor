@@ -113,9 +113,9 @@ local OPTICAL = -0.5
 local FLY_ROW = WIDE - PAD * 2
 local UNKNOWN = "Unknown device"
 local FLY_ROOM = 400
-local SLIDE = { duration = 260, ease = "out(3)" }
-local FADE = { duration = 160 }
-local DRAG_SLIDE = { duration = 150, ease = "out(3)" }
+local SLIDE = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }
+local FADE = { duration = motion.HOVER_MS }
+local DRAG_SLIDE = { duration = motion.HOVER_MS, ease = motion.PANEL_EASE }
 local GROUP_FIRST = 5
 
 local URGENCY: { [string]: number } = {
@@ -155,11 +155,11 @@ end
 
 local corner = SessionRow.corner_button
 
-local GO = 90
-local COME, COME_AFTER = 180, 140
-local CLOSE, CLOSE_AFTER = 240, GO
-local OPEN = 260
-local FLY = 200
+local GO = motion.OUT
+local COME, COME_AFTER = motion.BASE, motion.OUT
+local CLOSE, CLOSE_AFTER = motion.PANEL_MS, 60
+local OPEN = motion.PANEL_MS
+local FLY = motion.PANEL_MS
 local DWELL, WARM = 550, 400
 local QUIET = { bg = "$zeron.secondary.bg", ink = "$text.secondary" }
 local UNIT: { [string]: number } = { m = 60, h = 3600, d = 86400, w = 604800 }
@@ -3791,7 +3791,7 @@ fn layer(input:LayerInput)->vec4<f32> {
 				local was = before[key]
 				if was and math.abs(was - y) > 0.5 then
 					local a: Anim
-					a = fold.anim(still(was - y), 0, motion.duration(was - y), 0, function()
+					a = fold.anim(still(was - y), 0, motion.PANEL_MS, 0, function()
 						if dnd.slides[key] == a then
 							dnd.slides[key] = nil
 						end
@@ -4076,7 +4076,7 @@ fn layer(input:LayerInput)->vec4<f32> {
 						key = function(key: string): string
 							return key
 						end,
-						animate = motion.layout({ duration = motion.BASE, ease = motion.EASE }),
+						animate = motion.layout({ duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
 						w_full = true,
 						gap = "$zeron.island.gap",
 						items = "center",
@@ -4091,10 +4091,7 @@ fn layer(input:LayerInput)->vec4<f32> {
 			items = "center",
 			opacity = ui.tween(ui.computed(function(): number
 				return if collapsed:get() then 1 else 0
-			end), { duration = 220, ease = "out(3)" }),
-			scale = motion.tween(ui.computed(function(): number
-				return if collapsed:get() then 1 else 0.96
-			end), { duration = 260, ease = "out(3)" }),
+			end), { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
 			pointer_events = function()
 				return if collapsed:get() then "auto" else "none"
 			end,
@@ -4325,7 +4322,7 @@ fn layer(input:LayerInput)->vec4<f32> {
 							end,
 							w_full = true,
 							gap = "$zeron.list.gap",
-							animate = motion.layout({ duration = motion.BASE, ease = motion.EASE }),
+							animate = motion.layout({ duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
 						}
 					)
 				) end

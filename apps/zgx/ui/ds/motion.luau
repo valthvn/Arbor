@@ -184,38 +184,44 @@ function M.Veil(): Node
 	}
 end
 
--- What floats (a menu, a list, a card opened on a press) comes in a step from its anchor and fades out in place.
--- It holds on screen until it has faded: `open` says at once what the person did.
+-- What floats (a menu, a list, a card opened on a press) comes in a step from its anchor. What holds to an anchor goes
+-- at once: the toolkit closes it itself on a press elsewhere, and stalls the window for one that stays up after that.
+-- What stands over the window, the palette, fades out as a dialog does.
 M.STEP = 4
 function M.floating(props: { [any]: any }): { [any]: any }
 	local open = props.open
 	if open == nil or type(open) == "function" then
 		return props
 	end
+	local held = props.anchor ~= nil or props.trigger ~= nil
 	local phase = ui.use_state(if open:peek() then 1 else 0)
 	local shown = ui.use_state(open:peek() == true)
 	local moving: any = nil
+	local function to(value: number, ms: number, done: (() -> ())?)
+		if M.reduced_now() then
+			phase:set(value)
+			if done then
+				done()
+			end
+		else
+			moving = anime.animate(phase, { value = value, duration = ms, ease = M.PANEL_EASE, onComplete = done })
+		end
+	end
 	ui.effect(function()
 		local want = open:get() == true
 		if moving then
 			moving:cancel()
 			moving = nil
 		end
-		if M.reduced_now() then
-			phase:set(if want then 1 else 0)
-			shown:set(want)
-		elseif want then
+		if want then
 			shown:set(true)
-			moving = anime.animate(phase, { value = 1, duration = M.BASE, ease = M.PANEL_EASE })
+			to(1, M.BASE)
+		elseif held then
+			phase:set(0)
 		elseif shown:peek() then
-			moving = anime.animate(phase, {
-				value = 0,
-				duration = M.OUT,
-				ease = M.PANEL_EASE,
-				onComplete = function()
-					shown:set(false)
-				end,
-			})
+			to(0, M.OUT, function()
+				shown:set(false)
+			end)
 		end
 	end)
 	ui.on_cleanup(function()
@@ -223,33 +229,15 @@ function M.floating(props: { [any]: any }): { [any]: any }
 			moving:cancel()
 		end
 	end)
-	-- What it holds is made again each time it opens, and kept as it closes. The app's own `build` does as much only
-	-- for a dialog, or when `open` is a state.
-	local build = props.build
-	if build and not props.trigger and props.anchor then
-		props.build = nil
-		local opened, was = 0, false
-		table.insert(props, ui.presence(function(): number
-			local now = shown:get()
-			if now and not was then
-				opened += 1
-			end
-			was = now
-			return opened
-		end, function(n: number): Node
-			return if n == 0 then ui.div {} else build()
-		end, { w_full = true }))
-	end
-	if build and not props.anchor and not props.trigger then
-		ui.effect(function()
-			M.veiled(phase, shown:get())
-		end)
-		ui.on_cleanup(function()
-			M.veiled(phase, false)
-		end)
-	end
-	-- A submenu follows the pointer from row to row: it leaves at once, for the next to take its place.
-	if not props.trigger then
+	if not held then
+		if props.build then
+			ui.effect(function()
+				M.veiled(phase, shown:get())
+			end)
+			ui.on_cleanup(function()
+				M.veiled(phase, false)
+			end)
+		end
 		local closed = props.on_close
 		props.open = function(): boolean
 			return shown:get()

@@ -73,7 +73,7 @@ fn every_resize_edge_shows_its_cursor_alone_and_in_a_split() {
     check(&mut app, "in a split");
     app.click("#panel-open-files");
     app.frames(40);
-    let tab = app.target("#panel-strip >> role:tab").expect("a panel tab");
+    let tab = app.target("#panel-places >> role:tab").expect("a panel tab");
     let scene = app.ui.scene.borrow();
     let r = scene.visible_bounds(tab).expect("the tab shows");
     assert_eq!(app.ui.input.cursor_at(&scene, r.x + r.width / 2., r.y + r.height / 2.), Some(Cursor::Pointer), "a panel tab under the title bar's band");

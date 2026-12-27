@@ -811,6 +811,22 @@ M.Panel = ui.component(function(props: Props): Node
 		state.close(k, id)
 		let_go(k, tab)
 	end
+	-- What a tab carries as it is dragged out: into the composer, it is attached.
+	local function carried(tab: Tab): any
+		local payload: any = { panel_tab = tab.id }
+		if tab.kind == "files" then
+			local path = Files.tab_file(tab.id) or tab.path
+			if path then
+				local target = FilePaths.target_of(project, session)
+				payload.paths = { path }
+				payload.root = if target then target.root else nil
+			end
+		elseif tab.kind == "side_chat" and tab.chat and lanes_card
+			and lanes_card.unsent:peek()[tab.chat] == nil and lanes_card.forks:peek()[tab.chat] == nil then
+			payload.session = tab.chat
+		end
+		return payload
+	end
 	local function close(id: string)
 		local k = key:peek()
 		if not k then
@@ -1041,19 +1057,7 @@ M.Panel = ui.component(function(props: Props): Node
 				end,
 				on_drag = function(): any
 					strip.begin(id)
-					local payload: any = { panel_tab = id }
-					if tab.kind == "files" then
-						local path = Files.tab_file(id) or tab.path
-						if path then
-							local target = FilePaths.target_of(project, session)
-							payload.paths = { path }
-							payload.root = if target then target.root else nil
-						end
-					elseif tab.kind == "side_chat" and tab.chat and lanes_card
-						and lanes_card.unsent:peek()[tab.chat] == nil and lanes_card.forks:peek()[tab.chat] == nil then
-						payload.session = tab.chat
-					end
-					return payload
+					return carried(tab)
 				end,
 				drag_preview = function(): Node
 					return strip.preview(id)
@@ -1252,25 +1256,6 @@ M.Panel = ui.component(function(props: Props): Node
 			Icon { name = "plus", size = 14 },
 		}
 	end
-	local pinned_now = false
-	local new_pinned = ui.computed(function(): boolean
-		if #tabs() == 0 then
-			pinned_now = false
-			return false
-		end
-		local view = strip_ref.width or 0
-		if view <= 0 then
-			return pinned_now
-		end
-		local content = strip_content.width or 0
-		local hair = (ui.theme.get("zeron.space.hair") :: number?) or 2
-		local one = (ui.theme.get("space.1") :: number?) or 4
-		local needs = content + (if pinned_now then CHIP_H + hair else 0)
-		local room = view + (if pinned_now then CHIP_H + one else 0)
-		local threshold = if pinned_now then -2 else 0.5
-		pinned_now = needs > room + threshold
-		return pinned_now
-	end)
 	local function chat_id(k: string?): string?
 		return if k then string.match(k, "^chat:(.+)$") else nil
 	end
@@ -1312,8 +1297,40 @@ M.Panel = ui.component(function(props: Props): Node
 		local w = places_view.width or 0
 		return w <= 0 or w >= PLACES_ROOMY
 	end
+	-- The open tabs are the places themselves, one each: their own row would only say it again. It shows for a second
+	-- of a kind, for what has no place, for a terminal with a name, and while a file waits to be saved.
+	local function plain(): boolean
+		local seen: { [string]: boolean } = {}
+		for _, t in tabs() do
+			local p = place_of(t)
+			if not p or seen[p] or (p == "terminal" and t.title ~= nil and t.title ~= "") then
+				return false
+			end
+			if p == "files" and select(2, title_of(t)) then
+				return false
+			end
+			seen[p] = true
+		end
+		return true
+	end
+	local place_refs: { [string]: any } = {}
+	-- What stands for a tab on screen: its own chip or, with no row of tabs, its place's button.
+	local function handle_of(id: string): any
+		local p = if plain() then place_of(state.find(key:peek() :: any, id)) else nil
+		return if p then place_refs[p] else chip_refs[id]
+	end
 	local function place_button(place: typeof(PLACES[1])): Node
+		-- The place's one tab, which its button closes and carries when that tab has no row of its own.
+		local function sole(): Tab?
+			for _, t in tab_list:peek() do
+				if place_of(t) == place.id then
+					return t
+				end
+			end
+			return nil
+		end
 		local ref = ui.ref()
+		place_refs[place.id] = ref
 		local label = ui.t(`panel.places.{place.id}`)
 		local function on(): boolean
 			local k = key:get()
@@ -1322,41 +1339,86 @@ M.Panel = ui.component(function(props: Props): Node
 		end
 		return ui.show(function(): boolean
 			return has_place(place.id)
-		end, ui.row {
-			id = `panel-place-{place.id}`,
-			ref = ref,
-			role = "tab",
-			label = label,
-			selected = on,
-			focusable = true,
-			focus = control.ring,
-			h = CHIP_H,
+		end, ContextMenu {
+			label = ui.t("panel.tab.actions"),
+			ring = "$radius.lg",
 			min_w = 0,
-			px = "$space.2",
-			gap = "$zeron.space.tight",
-			items = "center",
-			rounded = "$radius.lg",
-			cursor = "pointer",
-			bg = function(): string
-				return if on() then "$zeron.selected.flat.bg" else "transparent"
-			end,
-			color = function(): string
-				return if on() then "$text.primary" else "$text.secondary"
-			end,
-			hover = { bg = "$hover", color = "$text.primary" },
-			active = { bg = "$pressed" },
-			on_click = function()
-				go_to(place)
-			end,
-			on_key = function(e: any): boolean?
-				if (e.key == "Enter" or e.key == " ") and not (e.cmd or e.ctrl or e.alt) then
-					go_to(place)
-					return true
+			items = function(): { any }
+				local t = sole()
+				if not t then
+					return { { label = label:get(), icon = place.icon, on_select = function()
+						go_to(place)
+					end } }
 				end
-				return nil
+				local entries: { any } = { { label = ui.t("panel.tab.close"):get(), icon = "close-thin", shortcut = "cmd+w", on_select = function()
+					close(t.id)
+				end } }
+				local more = M.tab_menu(t)
+				if #more > 0 then
+					table.insert(entries, { separator = true })
+					for _, e in more do
+						table.insert(entries, e)
+					end
+				end
+				return entries
 			end,
-			ui.show(roomy, Icon { name = place.icon, size = 14 }),
-			ui.text { label, min_w = 0, truncate = true, text_size = "$font.size.sm", weight = "$font.weight.medium" },
+			ui.row {
+				id = `panel-place-{place.id}`,
+				on_aux_click = function(e: any)
+					local t = sole()
+					if e.button == "middle" and t then
+						close(t.id)
+					end
+				end,
+				on_drag = function(): any
+					local t = sole()
+					return if t then carried(t) else nil
+				end,
+				ref = ref,
+				role = "tab",
+				label = label,
+				selected = on,
+				focusable = true,
+				focus = control.ring,
+				h = CHIP_H,
+				min_w = 0,
+				px = "$space.2",
+				gap = "$zeron.space.tight",
+				items = "center",
+				rounded = "$radius.lg",
+				cursor = "pointer",
+				bg = function(): string
+					return if on() then "$zeron.selected.flat.bg" else "transparent"
+				end,
+				color = function(): string
+					return if on() then "$text.primary" else "$text.secondary"
+				end,
+				hover = { bg = "$hover", color = "$text.primary" },
+				active = { bg = "$pressed" },
+				on_click = function()
+					go_to(place)
+				end,
+				on_key = function(e: any): boolean?
+					if (e.key == "Enter" or e.key == " ") and not (e.cmd or e.ctrl or e.alt) then
+						go_to(place)
+						return true
+					end
+					local t = sole()
+					if t and plain() then
+						return TabStrip.keys(t.id, function(): { string }
+							return strip.order:peek()
+						end, function(other: string)
+							local k = key:peek()
+							if k and not held(k) and state.find(k, other) then
+								state.activate(k, other, false)
+							end
+						end, handle_of)(e)
+					end
+					return nil
+				end,
+				ui.show(roomy, Icon { name = place.icon, size = 14 }),
+				ui.text { label, min_w = 0, truncate = true, text_size = "$font.size.sm", weight = "$font.weight.medium" },
+			},
 		})
 	end
 	local places: { [any]: any } = {
@@ -1376,19 +1438,10 @@ M.Panel = ui.component(function(props: Props): Node
 	for _, place in PLACES do
 		table.insert(places, place_button(place))
 	end
-	local function plain(): boolean
-		local seen = {}
-		for _, t in tabs() do
-			local p = place_of(state.find(key:get() :: any, t.id))
-			if not p or seen[p] then
-				return false
-			end
-			seen[p] = true
-		end
-		return true
-	end
 	table.insert(places, ui.div { grow = 1 })
-	table.insert(places, ui.show(plain, ui.div { new_tab_button() }))
+	table.insert(places, ui.show(function(): boolean
+		return #tabs() > 0
+	end, ui.div { new_tab_button() }))
 	local places_row = ui.row(places)
 
 	-- A task's panel first shown is on Preview. Once anything was opened or closed there, it is left as it was.
@@ -1440,13 +1493,9 @@ M.Panel = ui.component(function(props: Props): Node
 					gap = "$zeron.space.hair",
 					animate = motion.tab_slide(),
 				}),
-				ui.show(function(): boolean
-					return #tabs() > 0 and not new_pinned:get()
-				end, new_tab_button()),
 				ui.row { hook = "panel.strip", items = "center", gap = "$space.1" },
 			},
 		}),
-		ui.show(new_pinned, ui.div { shrink = 0, ml = "$space.1", new_tab_button() }),
 	})
 
 	local function open_kind(kind: state.Kind)
@@ -1760,7 +1809,7 @@ M.Panel = ui.component(function(props: Props): Node
 		end
 		local s = state.of(k)
 		if e.key == "Escape" and not (e.cmd or e.ctrl or e.alt or e.shift) and s.active then
-			local r = chip_refs[s.active]
+			local r = handle_of(s.active)
 			local el = if r then r:peek() else nil
 			if el and el:focus() then
 				return true

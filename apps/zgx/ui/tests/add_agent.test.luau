@@ -50,7 +50,7 @@ test("Add an agent: a row on Providers, the registry listed, the built-in ones s
 	expect(shows(app, "Built in")).to_be(true)
 	open(app, "Claude Agent")
 	expect(shows(app, "Every agent that speaks")).to_be(true)
-	app:click(`{PAGE} >> "Providers"`)
+	app:click(`{PAGE} >> "Subscriptions"`)
 	app:frames(40)
 	expect(shows(app, "Your agents") or shows(app, "More agents")).to_be(true)
 	expect(shows(app, "Every agent that speaks")).to_be(false)

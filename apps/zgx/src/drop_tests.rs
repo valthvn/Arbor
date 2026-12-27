@@ -248,19 +248,6 @@ fn the_sidebars_headers_keep_their_height_through_a_toggle() {
     assert!(faults.is_empty(), "{}", faults.join("\n"));
 }
 
-fn zerons(from: f32, to: f32, ms: f32) -> f32 {
-    let duration = 180. * ((to - from).abs() / 256.).sqrt().clamp(1., 240. / 180.);
-    let t = (ms / duration).clamp(0., 1.);
-    let (x1, y1, x2, y2) = (0.25_f32, 0.1_f32, 0.25_f32, 1.0_f32);
-    let at = |a: f32, b: f32, s: f32| 3. * (1. - s) * (1. - s) * s * a + 3. * (1. - s) * s * s * b + s * s * s;
-    let (mut lo, mut hi) = (0_f32, 1_f32);
-    for _ in 0..40 {
-        let mid = (lo + hi) / 2.;
-        if at(x1, x2, mid) < t { lo = mid } else { hi = mid }
-    }
-    from + (to - from) * at(y1, y2, (lo + hi) / 2.)
-}
-
 fn panels(from: f32, to: f32, ms: f32) -> f32 {
     let t = (ms / 280.).clamp(0., 1.);
     let (x1, y1, x2, y2) = (0.22_f32, 1.0_f32, 0.36_f32, 1.0_f32);
@@ -303,8 +290,8 @@ fn the_columns_move_as_zerons_do() {
         }
         app.frames(30);
     };
-    check(&mut app, "the sidebar folding", "shell.toggle_sidebar", "#shell-sidebar", zerons);
-    check(&mut app, "the sidebar coming back", "shell.toggle_sidebar", "#shell-sidebar", zerons);
+    check(&mut app, "the sidebar folding", "shell.toggle_sidebar", "#shell-sidebar", panels);
+    check(&mut app, "the sidebar coming back", "shell.toggle_sidebar", "#shell-sidebar", panels);
     check(&mut app, "the panel opening", "shell.toggle_files", "#shell-files", panels);
     check(&mut app, "the panel closing", "shell.toggle_files", "#shell-files", panels);
     assert!(faults.is_empty(), "{}", faults.join("\n"));
@@ -323,7 +310,7 @@ fn the_panels_strip_never_passes_under_the_title_bars_toggle() {
     let bar = app.bounds("#titlebar >> role:button \"Panel\"");
     let (toggle, foot) = (bar.x, bar.y + bar.height);
     let beside = ["#session-tabs >> role:tab", "#panel-expand"];
-    let under = ["#panel-strip >> role:tab", "#panel-strip >> role:button \"New Tab\""];
+    let under = ["#panel-places >> role:tab", "#panel-places >> role:button \"New Tab\""];
     let mut faults = Vec::new();
     let mut watch = |app: &mut TestApp, what: &str| {
         for f in 1..=20 {

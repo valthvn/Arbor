@@ -23,7 +23,7 @@ local function tab_titles(app: any): string
 		return ""
 	end
 	local out: { string } = {}
-	for name in app:tree("#panel-strip"):gmatch('tab "([^"]+)"') do
+	for name in app:tree("#panel-strip", { all = true }):gmatch('tab "([^"]+)"') do
 		table.insert(out, name)
 	end
 	return table.concat(out, ",")
@@ -131,7 +131,7 @@ test("a terminal tab survives a switch to another tab and back", function()
 	end)).to_be(true)
 	app:click('role:button "New Tab"')
 	open_files(app)
-	app:click('#panel-strip >> role:tab "Terminal 1"')
+	app:click('#panel-places >> role:tab "Terminal"')
 	expect(eventually(app, function(): boolean
 		return tab_titles(app) == "Terminal 1,Files" and not app:has("#panel-empty")
 	end)).to_be(true)
@@ -154,7 +154,7 @@ test("closing a tab with unsaved changes asks first; ⌘W closes the active one"
 	app:wait('"Close this tab?"', { gone = true, timeout_ms = 15000 })
 	app:wait('"never shown, only waited past"', { timeout_ms = 300 })
 	open_files(app)
-	app:click("#panel-strip >> role:tab")
+	app:click('#panel-places >> role:tab "Files"')
 	app:key("cmd+w")
 	expect(eventually(app, function(): boolean
 		return app:has("#panel-empty")
@@ -165,7 +165,7 @@ end)
 local function layout_of(app: any): string
 	local out: { string } = {}
 	local skip_deeper: number? = nil
-	local parts: { string } = { app:tree("#panel-strip"), app:tree("role:tree") }
+	local parts: { string } = { app:tree("#panel-places"), app:tree("#panel-strip", { all = true }), app:tree("role:tree") }
 	if app:has("#file-viewer") then
 		local header = {}
 		for line in app:tree("#file-viewer"):gmatch("[^\n]+") do
@@ -228,7 +228,7 @@ test("a reload keeps the panel exactly as it was: its tabs, the one showing, sti
 	pick(app, "long.txt")
 	app:click('role:button "New Tab"')
 	app:click("#panel-open-terminal")
-	app:click('#panel-strip >> role:tab "long.txt"')
+	app:click('#panel-places >> role:tab "Files"')
 	expect(app:wait('role:textbox "long.txt"', { timeout_ms = 15000 })).to_be(true)
 	app:wait('"never shown, only waited past"', { timeout_ms = 700 })
 	local before = layout_of(app)
@@ -251,7 +251,7 @@ test("a terminal tab opens one engine terminal and keeps it across switches and 
 	expect(term_calls(app)).to_be("open:term-1,start:tab1:bridge term-1")
 	app:click('role:button "New Tab"')
 	open_files(app)
-	app:click('#panel-strip >> role:tab "Terminal 1"')
+	app:click('#panel-places >> role:tab "Terminal"')
 	expect(app:wait("#stub-terminal", { timeout_ms = 15000 })).to_be(true)
 	app:set_state("test_panel_generation", 2)
 	expect(app:wait("#stub-terminal", { timeout_ms = 15000 })).to_be(true)
@@ -386,7 +386,7 @@ end)
 
 test("⌃Tab falls through while the panel holds its only tab", function()
 	local app = last_terminal()
-	app:click('#panel-strip >> role:tab "Terminal 1"')
+	app:click('#panel-places >> role:tab "Terminal"')
 	app:command("test.close_active_tab")
 	expect(eventually(app, function(): boolean
 		return app:state("test_panel_closed") == 1
@@ -440,7 +440,7 @@ test("closing a terminal with a program running asks first; an idle one closes a
 	app:click("#panel-open-terminal")
 	expect(app:wait("#stub-terminal", { timeout_ms = 15000 })).to_be(true)
 	app:set_state("test_term_busy", true)
-	app:click('#panel-strip >> role:tab "Terminal 1"')
+	app:click('#panel-places >> role:tab "Terminal"')
 	expect(eventually(app, function(): boolean
 		local s = app:state("panel_sessions")["chat:chat-1"]
 		return s ~= nil and s.tabs[1] ~= nil and s.tabs[1].terminal ~= nil
@@ -459,7 +459,7 @@ test("closing a terminal with a program running asks first; an idle one closes a
 	app:set_state("test_term_busy", false)
 	app:click("#panel-open-terminal")
 	expect(app:wait("#stub-terminal", { timeout_ms = 15000 })).to_be(true)
-	app:click('#panel-strip >> role:tab "Terminal 1"')
+	app:click('#panel-places >> role:tab "Terminal"')
 	app:key("cmd+w")
 	expect(eventually(app, function(): boolean
 		return string.find(term_calls(app), "close:term-2", 1, true) ~= nil
@@ -547,7 +547,7 @@ test("closing the last tab closes the panel; one of two doesn't; a busy terminal
 	local app = open_panel()
 	app:set_state("settings_close_panel_with_last_tab", true)
 	open_files(app)
-	app:click('#panel-strip >> role:button "New Tab"')
+	app:click('#panel-places >> role:button "New Tab"')
 	expect(app:wait("#panel-open-terminal", { timeout_ms = 15000 })).to_be(true)
 	app:click("#panel-open-terminal")
 	expect(app:wait("#stub-terminal", { timeout_ms = 15000 })).to_be(true)
@@ -555,14 +555,14 @@ test("closing the last tab closes the panel; one of two doesn't; a busy terminal
 		local s = app:state("panel_sessions")["chat:chat-1"]
 		return s ~= nil and s.tabs[2] ~= nil and s.tabs[2].terminal ~= nil
 	end)).to_be(true)
-	app:click('#panel-strip >> role:tab "Files"')
+	app:click('#panel-places >> role:tab "Files"')
 	app:key("cmd+w")
 	expect(eventually(app, function(): boolean
 		return tab_titles(app) == "Terminal 1"
 	end)).to_be(true)
 	expect(app:state("test_panel_closed")).to_be(0)
 	app:set_state("test_term_busy", true)
-	app:click('#panel-strip >> role:tab "Terminal 1"')
+	app:click('#panel-places >> role:tab "Terminal"')
 	app:key("cmd+w")
 	expect(app:wait('"Close this tab?"', { timeout_ms = 15000 })).to_be(true)
 	expect(app:state("test_panel_closed")).to_be(0)
@@ -709,7 +709,7 @@ test("⌃Tab from the shell steps the panel's tabs only while the panel has the 
 	expect(eventually(app, function(): boolean
 		return tab_titles(app) == "Files,Terminal 1"
 	end)).to_be(true)
-	app:click('#panel-strip >> role:tab "Files"')
+	app:click('#panel-places >> role:tab "Files"')
 	expect(app:wait('role:treeitem "long.txt"', { timeout_ms = 15000 })).to_be(true)
 	app:click('role:treeitem "long.txt"')
 	app:frames(4)
@@ -730,10 +730,10 @@ end)
 test("arrowing to a terminal keeps focus on its tab until clicked", function()
 	local app = open_panel()
 	open_files(app)
-	local terminal = '#panel-strip >> role:tab "Terminal 1"'
+	local terminal = '#panel-places >> role:tab "Terminal"'
 	app:set_state("test_hold_stub_replies", true)
 	app:command("test.show_terminal")
-	app:click('#panel-strip >> role:tab "Files"')
+	app:click('#panel-places >> role:tab "Files"')
 	app:key("ArrowRight")
 	expect(app:has("#stub-terminal")).to_be(false)
 	app:set_state("test_hold_stub_replies", false)
@@ -769,15 +769,15 @@ test("a terminal opened or turned to takes the keyboard: typing reaches its shel
 	open_files(app)
 	expect(app:wait('role:treeitem "long.txt"', { timeout_ms = 15000 })).to_be(true)
 	app:click('role:treeitem "long.txt"')
-	app:click('#panel-strip >> role:tab "Terminal 1"')
+	app:click('#panel-places >> role:tab "Terminal"')
 	expect(typed("b")).to_be(true)
-	app:click('#panel-strip >> role:tab "long.txt"')
+	app:click('#panel-places >> role:tab "Files"')
 	expect(app:wait('role:treeitem "long.txt"', { timeout_ms = 15000 })).to_be(true)
 	app:click('role:treeitem "long.txt"')
 	app:frames(4)
 	app:command("test.step_tab")
 	expect(typed("c")).to_be(true)
-	app:click('#panel-strip >> role:tab "long.txt"')
+	app:click('#panel-places >> role:tab "Files"')
 	app:click("#outside")
 	app:command("test.toggle_terminal")
 	expect(typed("d")).to_be(true)
@@ -854,7 +854,7 @@ test("Escape in a file's editor takes the keyboard to the file's tab (Tab indent
 	expect(app:tree(editor)).to_contain("focused")
 	app:key("Escape")
 	expect(eventually(app, function(): boolean
-		return string.find(app:tree('#panel-strip >> role:tab "long.txt"'), "focused", 1, true) ~= nil
+		return string.find(app:tree('#panel-places >> role:tab "Files"'), "focused", 1, true) ~= nil
 	end)).to_be(true)
 end)
 
@@ -877,7 +877,7 @@ test("with its setting off, the panel stays open on its home when its last tab c
 	app:set_state("settings_close_panel_with_last_tab", false)
 	open_files(app)
 	expect(tab_titles(app)).to_be("Files")
-	app:click('#panel-strip >> role:tab "Files"')
+	app:click('#panel-places >> role:tab "Files"')
 	app:key("cmd+w")
 	expect(eventually(app, function(): boolean
 		return app:has("#panel-empty")
@@ -892,25 +892,43 @@ local function bounds(app: any, target: string): (number, number, number, number
 	return tonumber(x) or 0, tonumber(y) or 0, tonumber(w) or 0, tonumber(h) or 0
 end
 
-test("with more tabs than fit, + stays in view at the strip's end; with few, it follows the last tab", function()
+test("+ stands at the end of the panel's first row, and stays there however many tabs are open", function()
 	local app = open_panel()
 	open_files(app)
 	app:frames(20)
-	local tx, _, tw = bounds(app, '#panel-strip >> role:tab "Files"')
-	local nx = bounds(app, 'role:button "New Tab"')
-	expect(nx >= tx + tw and nx < tx + tw + 24).to_be(true)
+	local px, py = bounds(app, 'role:button "New Tab"')
+	local rx, _, rw = bounds(app, "#panel-places")
+	expect(px > rx + rw - 60 and px < rx + rw).to_be(true)
 	for _ = 1, 8 do
 		app:click('role:button "New Tab"')
 		expect(app:wait("#panel-open-terminal", { timeout_ms = 15000 })).to_be(true)
 		app:click("#panel-open-terminal")
 		app:frames(10)
 	end
-	app:set_state("panel_strip_offset", 0)
 	app:frames(30)
-	local sx, _, sw = bounds(app, "#panel-strip")
-	local px, _, pw = bounds(app, 'role:button "New Tab"')
-	expect(px > 0 and px + pw <= sx + sw).to_be(true)
-	expect(px + pw > sx + sw - 120).to_be(true)
+	local nx, ny = bounds(app, 'role:button "New Tab"')
+	expect(nx).to_be(px)
+	expect(ny).to_be(py)
+end)
+
+test("one tab of each kind is its place's own, closed and carried there; a second of a kind brings their row", function()
+	local app = open_panel()
+	open_files(app)
+	pick(app, "long.txt")
+	app:frames(10)
+	expect(app:tree("#panel")).never.to_contain("#panel-strip")
+	app:click('role:button "New Tab"')
+	open_files(app)
+	app:frames(10)
+	expect(app:tree("#panel")).to_contain("#panel-strip")
+	app:key("cmd+w")
+	app:frames(10)
+	app:right_click('#panel-places >> role:tab "Files"')
+	app:frames(20)
+	app:click('role:menuitem "Close Tab"')
+	expect(eventually(app, function(): boolean
+		return app:has("#panel-empty")
+	end)).to_be(true)
 end)
 
 test("a plugin's tab asked for again is brought forward, not made twice; another kind is its own tab", function()

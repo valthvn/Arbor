@@ -23,7 +23,7 @@ local function tab_titles(app: any): string
 		return ""
 	end
 	local out: { string } = {}
-	for name in app:tree("#panel-strip"):gmatch('tab "([^"]+)"') do
+	for name in app:tree("#panel-strip", { all = true }):gmatch('tab "([^"]+)"') do
 		table.insert(out, name)
 	end
 	return table.concat(out, ",")
