@@ -25,7 +25,7 @@ ui.effect(function()
 	menu_tokens:set {
 		menu_bg = tostring(ui.theme.get("menu.bg")),
 		menu_hover = tostring(ui.theme.get("menu.hover")),
-		tint = tostring(ui.theme.get("zeron.menu.tint")),
+		solid = tostring(ui.theme.get("zeron.menu.solid")),
 		hover = tostring(ui.theme.get("hover")),
 	}
 end)
@@ -121,7 +121,6 @@ return ui.column {
 		}),
 		ds.Composer {
 			value = ui.state("test_place_draft", ""),
-			expanded = true,
 			menus_below = true,
 			access = ui.state("test_place_access", "full" :: string?),
 			plan = ui.state("test_place_plan", false),

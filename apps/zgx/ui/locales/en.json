@@ -712,8 +712,7 @@
       },
       "plan": {
         "mode": "Plan mode",
-        "hint": "Explore and propose a plan before changing anything.",
-        "short": "Plan"
+        "hint": "Explore and propose a plan before changing anything."
       },
       "checkout": {
         "label": "Checkout",
@@ -1034,8 +1033,6 @@
       "account_of": "{name} account",
       "no_account": "None",
       "model": "Model",
-      "search_starred": "Search starred models…",
-      "search_agent": "Search {agent} models…",
       "search_all": "Search models…",
       "no_starred": "No starred models",
       "no_starred_hint": "Star a model to keep it here",
@@ -2243,6 +2240,7 @@
       "description_away": "Speak into the composer. {name} listens, on its own computers: what you say leaves this one.",
       "services": {
         "title": "Voice services",
+        "yours": "Your keys",
         "description": "Listen or speak through another company, with your own key. It costs money on your account there, and what is said leaves this computer. Without one, everything stays here.",
         "here": "This computer",
         "usual": "Usual voice",
@@ -3157,7 +3155,7 @@
     "nemo": {
       "brain": "Nemo's brain",
       "brain_on": "Brain: {model}",
-      "brain_hint": "What Nemo thinks with. A change applies to the next conversation; your tasks keep their own agents.",
+      "brain_hint": "For the next conversation. Your tasks keep their own model.",
       "auto": "Chosen by Helm",
       "auto_hint": "A fast model, on the subscription with the most left",
       "brain_next": "Nemo's next conversation will use it",

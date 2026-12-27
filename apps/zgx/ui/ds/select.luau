@@ -24,9 +24,7 @@ export type Props = {
 	w_full: boolean?,
 }
 
-local OVER_MOST = 8
 local VIEW = 312
-local OVERHANG = 5
 local GAP = 2
 
 return ui.component(function(props: Props): Node
@@ -50,15 +48,14 @@ return ui.component(function(props: Props): Node
 		end
 		return nil
 	end
-	local shape = ui.computed(function(): { icons: boolean, tall: boolean, over: boolean }
+	local shape = ui.computed(function(): { icons: boolean, tall: boolean }
 		local list = options()
-		local icons, tall, grouped = false, false, false
+		local icons, tall = false, false
 		for _, o in list do
 			icons = icons or o.icon ~= nil or o.mark ~= nil
 			tall = tall or o.description ~= nil
-			grouped = grouped or o.group ~= nil
 		end
-		return { icons = icons, tall = tall, over = not tall and not grouped and #list <= OVER_MOST }
+		return { icons = icons, tall = tall }
 	end)
 	local function invalid(): boolean
 		local e = control.read(props.error)
@@ -192,6 +189,7 @@ return ui.component(function(props: Props): Node
 					props.on_change(o.value)
 				end
 			end,
+			Menu.radio(on),
 			if has_icons then glyph(o.icon, if enabled then nil else "$text.disabled", o.mark) else nil,
 			if o.description
 				then ui.column {
@@ -202,7 +200,6 @@ return ui.component(function(props: Props): Node
 					ui.text { o.description, literal = true, text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.tertiary", wrap = true },
 				}
 				else name,
-			ui.row { h = "$font.line.md", shrink = 0, items = "center", Menu.check(on) },
 		}, tall), i, lit, rows)
 		if not tall then
 			p.h = control.H[size] - 4
@@ -213,41 +210,21 @@ return ui.component(function(props: Props): Node
 		return ui.menu_item(p)
 	end
 
-	local function over_id(): string?
-		if not shape:get().over then
-			return nil
-		end
-		local v = value:peek()
-		local first: number? = nil
-		for i, o in options() do
-			if o.value == v then
-				return `select-option-{i}`
-			end
-			first = first or (if o.disabled then nil else i)
-		end
-		return if first then `select-option-{first}` else nil
-	end
-
 	local menu = ui.menu(Menu.panel {
 		open = open,
 		anchor = trigger,
 		label = props.label or props.name,
 		w = function(): number
 			local wide = box.width or 0
-			local now = shape:get()
-			if now.over then
-				return wide + OVERHANG * 2
-			end
-			return math.max(wide, if now.tall then ui.theme.get("zeron.menu.width") :: number else 0)
+			return math.max(wide, if shape:get().tall then ui.theme.get("zeron.menu.width") :: number else 0)
 		end,
 		placement = { side = "bottom", align = "start", offset = 4 },
-		open_over = over_id,
 		on_mount = function(el: Element)
 			anime.animate(el, { opacity = { 0, 1 }, duration = 120, ease = "out(3)" })
 		end,
 		build = function()
 			local now = shape:peek()
-			local over, tall = now.over, now.tall
+			local tall = now.tall
 			local list_now = options()
 			local rows: { any } = {}
 			local items: { Node } = {}
@@ -265,9 +242,6 @@ return ui.component(function(props: Props): Node
 				p = "$space.1",
 				gap = "$zeron.list.gap",
 				on_mount = function()
-					if over then
-						return
-					end
 					ui.after(0, function()
 						for i, o in list_now do
 							if rows[i] and (o.value == value:peek() or (value:peek() == nil and not o.disabled)) then
@@ -281,7 +255,7 @@ return ui.component(function(props: Props): Node
 				end,
 				table.unpack(items),
 			}
-			if over or tall then
+			if tall then
 				return list
 			end
 			return ui.scroll { w_full = true, max_h = VIEW, offset = offset, fade = { 12, 12 }, fade_overflow = true, list }

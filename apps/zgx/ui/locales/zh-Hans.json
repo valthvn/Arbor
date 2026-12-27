@@ -712,8 +712,7 @@
       },
       "plan": {
         "mode": "计划模式",
-        "hint": "更改前先探索并提出计划。",
-        "short": "计划"
+        "hint": "更改前先探索并提出计划。"
       },
       "checkout": {
         "label": "检出",
@@ -1034,8 +1033,6 @@
       "account_of": "{name} 账户",
       "no_account": "无",
       "model": "模型",
-      "search_starred": "搜索已加星标的模型…",
-      "search_agent": "搜索 {agent} 模型…",
       "search_all": "搜索模型…",
       "no_starred": "没有已加星标的模型",
       "no_starred_hint": "为模型加星标以将其保留在此处",
@@ -2243,6 +2240,7 @@
       "description_away": "在输入框中说话。由 {name} 在其服务器上识别：你说的话会离开这台电脑。",
       "services": {
         "title": "语音服务",
+        "yours": "你的密钥",
         "description": "使用你自己的密钥，通过其他公司来听或说。费用计入你在该公司的账户，所说内容会离开这台电脑。不使用服务时，一切都留在本机。",
         "here": "这台电脑",
         "usual": "默认声音",
@@ -3157,7 +3155,7 @@
     "nemo": {
       "brain": "Nemo 的大脑",
       "brain_on": "大脑：{model}",
-      "brain_hint": "Nemo 思考所用的模型。更改从下一次对话开始生效；你的任务仍使用各自的智能体。",
+      "brain_hint": "从下一次对话开始生效；你的任务保留各自的模型。",
       "auto": "由 Helm 选择",
       "auto_hint": "剩余额度最多的订阅上的快速模型",
       "brain_next": "Nemo 的下一次对话将使用它",

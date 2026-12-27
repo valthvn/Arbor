@@ -712,8 +712,7 @@
       },
       "plan": {
         "mode": "Mode plan",
-        "hint": "Explore et propose un plan avant de changer quoi que ce soit.",
-        "short": "Plan"
+        "hint": "Explore et propose un plan avant de changer quoi que ce soit."
       },
       "checkout": {
         "label": "Dossier de travail",
@@ -1034,8 +1033,6 @@
       "account_of": "Compte {name}",
       "no_account": "Aucun",
       "model": "Modèle",
-      "search_starred": "Rechercher dans les favoris…",
-      "search_agent": "Rechercher un modèle {agent}…",
       "search_all": "Rechercher un modèle…",
       "no_starred": "Aucun modèle favori",
       "no_starred_hint": "Ajoute un modèle aux favoris pour le garder ici",
@@ -1047,7 +1044,7 @@
       "where_models": "les modèles",
       "add_key": "Ajouter une clé API {name}",
       "agents": "Agents",
-      "left": "{percent} % restants",
+      "left": "reste {percent} %",
       "trial": "à l’essai",
       "more": "Autres agents…"
     },
@@ -2243,6 +2240,7 @@
       "description_away": "Parle dans la zone de saisie. {name} écoute, sur ses propres ordinateurs : ce que tu dis quitte le tien.",
       "services": {
         "title": "Services de voix",
+        "yours": "Tes clés",
         "description": "Écouter ou parler en passant par une autre entreprise, avec ta propre clé. C’est payé sur ton compte chez elle, et ce qui est dit quitte ton ordinateur. Sans service, tout reste ici.",
         "here": "Cet ordinateur",
         "usual": "Voix habituelle",
@@ -3157,7 +3155,7 @@
     "nemo": {
       "brain": "Cerveau de Nemo",
       "brain_on": "Cerveau : {model}",
-      "brain_hint": "Ce avec quoi Nemo réfléchit. Un changement s’applique à la prochaine conversation ; tes tâches gardent leurs propres agents.",
+      "brain_hint": "Pour la prochaine conversation. Tes tâches gardent leur modèle.",
       "auto": "Choisi par Helm",
       "auto_hint": "Un modèle rapide, sur l’abonnement où il reste le plus",
       "brain_next": "La prochaine conversation de Nemo l’utilisera",

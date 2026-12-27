@@ -87,6 +87,13 @@ return function(props: Props): Node
 		id = "titlebar-actions",
 		items = "center",
 		gap = "$zeron.island.gap",
+		ui.show(function(): boolean
+			local now = route.current:get()
+			return now.name == "session" and route.is_nemo(now.session)
+		end, function(): Node
+			local nemo: any = boundary.load("@app/screens/chat/nemo")
+			return if nemo then nemo.Actions(size) else ui.div {}
+		end),
 		ui.show(
 			function(): boolean
 				local l = lanes()

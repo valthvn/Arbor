@@ -165,7 +165,7 @@ fn host(
         .app_id(crate::APP_ID)
         .large_heap_goal(150)
         .limits(crate::script_limits());
-    host.window_chrome(cx.window_info.titlebar_area.clone(), cx.window_info.controls.clone());
+    crate::window_buttons::tell(cx, &host);
     host.window_zoom(&cx.ui);
     crate::transparency::install(cx, &host);
     let shared = host.shared("template_consent", record(None, true, None));

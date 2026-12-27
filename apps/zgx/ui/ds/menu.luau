@@ -2,6 +2,7 @@ local Icon = require("@self/icon")
 local FadeText = require("@self/fade_text")
 local Kbd = require("@self/kbd")
 local glass = require("@self/glass")
+local dots = require("@self/dots")
 
 local M = {}
 
@@ -61,6 +62,34 @@ function M.check(on: State<boolean> | () -> boolean): Node
 		items = "center",
 		color = "$text.secondary",
 		ui.show(on, Icon { name = "check", size = 14 }),
+	}
+end
+
+-- The dot before each choice of a list, full on the one that stands. As wide as a glyph, so that words line up.
+function M.radio(on: State<boolean> | () -> boolean): Node
+	local function full(): boolean
+		return if type(on) == "function" then on() else (on :: State<boolean>):get()
+	end
+	return ui.div {
+		class = "menu-radio",
+		w = "$zeron.menu.glyph.box",
+		h = "$zeron.menu.glyph.box",
+		shrink = 0,
+		items = "center",
+		justify = "center",
+		aria_hidden = true,
+		ui.div {
+			w = 10,
+			h = 10,
+			rounded = "$radius.full",
+			border = 1,
+			border_color = function(): string
+				return if full() then "$text.primary" else "$text.tertiary"
+			end,
+			bg = function(): string
+				return if full() then "$text.primary" else "#00000000"
+			end,
+		},
 	}
 end
 
@@ -241,7 +270,7 @@ function M.Heading(props: { [any]: any }): Node
 end
 
 function M.Rule(_props: { [any]: any }?): Node
-	return ui.div { h = 1, w_full = true, shrink = 0, bg = "$border.subtle", aria_hidden = true }
+	return dots.Rule()
 end
 
 function M.Group(props: { heading: (string | Message)?, [any]: any }): Node

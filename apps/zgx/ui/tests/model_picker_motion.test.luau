@@ -77,7 +77,7 @@ test("the agents are stepped through from the keyboard, and Escape closes the pa
 	app:key("ArrowLeft")
 	settle(app)
 	expect(app:has('role:option ~"Sonnet"')).to_be(true)
-	for _, target in { 'role:radio "High"', 'role:tab "Codex"' } do
+	for _, target in { 'role:tab "Codex"', 'role:radio "High"' } do
 		app:click(target)
 		settle(app)
 		app:key("Escape")

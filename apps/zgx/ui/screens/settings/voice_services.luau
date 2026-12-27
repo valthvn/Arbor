@@ -257,6 +257,7 @@ function M.view(): Node
 	end
 	return ui.column {
 		w_full = true,
+		gap = "$space.6",
 		ds.Settings.Section {
 			title = ui.t("settings.voice.services.title"),
 			description = ui.t("settings.voice.services.description"),
@@ -290,6 +291,9 @@ function M.view(): Node
 					return if s and s.key then s.id else "none"
 				end, setting_voices),
 			},
+		},
+		ds.Settings.Section {
+			title = ui.t("settings.voice.services.yours"),
 			ds.Settings.Each(setup.services :: any, function(_, _, now: any): Node
 				return service_row(now)
 			end, { key = function(s: any): string return s.id end }),

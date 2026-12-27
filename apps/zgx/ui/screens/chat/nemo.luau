@@ -15,7 +15,6 @@ local M = {}
 -- The agents that can be Nemo's brain, as in the engine (zeron_proto::nemo::can_be_brain).
 local BRAINS = { ["claude-code"] = true, codex = true }
 local NAMES = { ["claude-code"] = "Claude Code", codex = "Codex" }
-local AUTO = "auto"
 
 M.brains = ui.state("nemo_brains", {} :: api.Brains)
 local current = ui.state("nemo_chat", nil :: string?)
@@ -83,13 +82,14 @@ function M.start_over()
 	opened(true)
 end
 
-local function started(): boolean
+function M.started(): boolean
 	return store.messages:len() > 0
 end
 
-function M.choose(value: string)
+-- `value` nil leaves it to Helm. Nemo thinks fast unless told how hard: `effort`.
+function M.choose(value: string?, effort: string?)
 	local brain: api.Brain? = nil
-	if value ~= AUTO then
+	if value then
 		local harness, model = string.match(value, "^([^/]+)/(.*)$")
 		if not harness then
 			return
@@ -102,11 +102,11 @@ function M.choose(value: string)
 				end
 			end
 		end
-		brain = { harness = harness, model = model, reasoning = if low then "low" else nil }
+		brain = { harness = harness, model = model, reasoning = effort or (if low then "low" else nil) }
 	end
 	api.set_brain(brain):after(function(brains: api.Brains?)
 		M.brains:set(brains or {})
-		if started() then
+		if M.started() then
 			ds.toast.show {
 				key = "nemo",
 				title = locale.s("chat.nemo.brain_next"),
@@ -136,107 +136,115 @@ local function name_of(brain: api.Brain?): string
 	return brain.model or NAMES[brain.harness] or brain.harness
 end
 
-local function items(): { any }
-	local next = M.brains:get().next
-	local out: { any } = {
-		{
-			value = AUTO,
-			label = locale.s("chat.nemo.auto"),
-			icon = "magic-stick",
-			description = locale.s("chat.nemo.auto_hint"),
-		},
-	}
-	local marks: { [string]: any } = {}
-	for _, h in store.catalog:get().harnesses :: { any } do
-		marks[h.id] = h.mark
-	end
-	for _, m in store.catalog:get().models :: { any } do
-		if BRAINS[m.harness] then
-			table.insert(out, { value = m.value, label = m.label, mark = marks[m.harness], hint = NAMES[m.harness] })
-		end
-	end
-	local chosen = value_of(M.brains:get().chosen)
-	if chosen and next then
-		local listed = false
-		for _, item in out do
-			listed = listed or item.value == chosen
-		end
-		if not listed then
-			table.insert(out, { value = chosen, label = name_of(next) })
-		end
-	end
-	return out
-end
-
 -- What this conversation runs on, not what the next one will.
 local function running_on(): string
 	local s = store.session:get()
-	if started() and s and route.is_nemo(s.id) then
+	if M.started() and s and route.is_nemo(s.id) then
 		return s.model_label or NAMES[s.harness or ""] or ""
 	end
 	return name_of(M.brains:get().next)
 end
 
+-- Nemo's brain, in place of a task's model and access.
 function M.Bar(shown: () -> boolean): Node
-	local value = ui.state("nemo_brain_value", AUTO :: string?)
+	local value = ui.state("nemo_brain_value", nil :: string?)
+	local effort = ui.state("nemo_brain_effort", nil :: string?)
 	ui.effect(function()
-		value:set(value_of(M.brains:get().chosen) or AUTO)
+		local chosen = M.brains:get().chosen
+		value:set(value_of(chosen))
+		effort:set(if chosen then chosen.reasoning else nil)
 	end)
 	ui.effect(function()
 		if shown() then
 			M.refresh()
 		end
 	end)
+	local function brains_of(list: { any }, of: (any) -> string): { any }
+		local out: { any } = {}
+		for _, it in list do
+			if BRAINS[of(it)] then
+				table.insert(out, it)
+			end
+		end
+		return out
+	end
+	local agents = require("@app/screens/chat/shared").model_accounts().agents
 	return ui.row {
 		id = "nemo-bar",
-		w_full = true,
+		shrink = 0,
 		items = "center",
-		justify = "between",
-		gap = "$space.2",
-		ds.Dropdown {
-			value = value,
-			items = items,
-			label = ui.t("chat.nemo.brain") :: any,
-			width = 280,
-			on_open = M.refresh,
-			on_choose = M.choose,
-			head = ui.div {
-				px = "$space.3",
-				py = "$space.2",
-				ui.text { ui.t("chat.nemo.brain_hint"), text_size = "$font.size.xs", color = "$text.tertiary" },
-			},
-			trigger = function(menu: any): Node
-				return ds.Button {
-					function(): string
-						local name = running_on()
-						return if name == "" then locale.s("chat.nemo.brain") else locale.s("chat.nemo.brain_on", { model = name })
-					end,
-					id = "nemo-brain",
-					tone = "ghost",
-					size = "sm",
-					on_click = menu.toggle,
-				}
+		ds.ModelPicker {
+			id = "nemo-brain",
+			model = value,
+			effort = effort,
+			tone = "ghost",
+			label = function(): string
+				local name = running_on()
+				return if name == "" then locale.s("chat.nemo.brain") else locale.s("chat.nemo.brain_on", { model = name })
+			end :: any,
+			say = function(): string
+				local name = running_on()
+				return if name == "" then locale.s("chat.nemo.brain") else name
 			end,
-		},
-		ui.row {
-			shrink = 0,
-			gap = "$space.1",
-			ds.Button {
-				ui.t("chat.nemo.memory.button"),
-				id = "nemo-memory-open",
-				tone = "ghost",
-				size = "sm",
-				on_click = Memory.show,
+			harnesses = function(): { ds.Harness }
+				return brains_of(store.catalog:get().harnesses, function(h: any): string
+					return h.id
+				end)
+			end,
+			models = function(): { ds.Model }
+				return brains_of(store.catalog:get().models, function(m: any): string
+					return m.harness
+				end)
+			end,
+			standing = agents.standing,
+			about = agents.about,
+			on_accounts_open = M.refresh,
+			auto = {
+				label = ui.t("chat.nemo.auto") :: any,
+				hint = ui.t("chat.nemo.auto_hint") :: any,
+				on = function(): boolean
+					return value:get() == nil
+				end,
+				choose = function()
+					M.choose(nil)
+				end,
 			},
-			ui.show(started, ds.Button {
-				ui.t("chat.nemo.fresh"),
-				id = "nemo-fresh",
-				tone = "ghost",
-				size = "sm",
-				on_click = M.start_over,
-			}),
+			note = ui.t("chat.nemo.brain_hint") :: any,
+			on_model = M.choose,
+			on_effort = function(level: string)
+				local v = value:peek()
+				if v then
+					M.choose(v, level)
+				end
+			end,
+			name_w = function(): number
+				return 140
+			end,
+			placement = { side = "top", align = "end", offset = 10 },
 		},
 		Memory.Dialog(),
+	}
+end
+
+-- What concerns the whole conversation, in the title bar.
+function M.Actions(size: number): Node
+	local function act(id: string, icon: any, label: any, run: () -> ()): Node
+		return ds.IconButton {
+			id = id,
+			icon = icon,
+			label = label,
+			tooltip_side = "bottom",
+			w = size,
+			h = size,
+			tone = "bar",
+			on_click = run,
+		}
+	end
+	return ui.row {
+		items = "center",
+		gap = "$zeron.island.gap",
+		act("nemo-memory-open", "document", ui.t("chat.nemo.memory.button"), Memory.show),
+		ui.show(M.started, act("nemo-fresh", "pen-new-square", ui.t("chat.nemo.fresh"), M.start_over)),
 	}
 end
 
@@ -428,7 +436,7 @@ function M.Welcome(): Node
 end
 
 function M.empty(id: string?): boolean
-	return id ~= nil and route.is_nemo(id) and not started() and store.draft:get().text == ""
+	return id ~= nil and route.is_nemo(id) and not M.started() and store.draft:get().text == ""
 end
 
 return M

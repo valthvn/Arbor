@@ -111,42 +111,28 @@ fn file_tree_survives_deleted_and_detached_nodes() {
 fn composer_transcript_and_markdown_do_not_oscillate_across_resizes() {
     let mut app = mount_fixture();
 
-    // Verify Composer starts unfolded with room for every chip
+    // The model names itself while there is room; access is its sign at every width.
     app.host.set_state("v0327_composer_w", Value::Num(760.)).unwrap();
     app.frames(12);
-    let wide_access_w = app.bounds(r#"#sec-composer >> role:button "Access""#).width;
-    assert!(
-        wide_access_w > 60.0,
-        "Composer Access chip should start unfolded at 760px (got {wide_access_w})"
-    );
+    let access_w = app.bounds(r#"#sec-composer >> role:button "Access""#).width;
+    let wide_model_w = app.bounds(r#"#sec-composer >> role:button "Model""#).width;
+    assert!(access_w <= 36.0, "Composer Access should be its sign alone (got {access_w})");
+    assert!(wide_model_w > 60.0, "Composer Model should start named at 760px (got {wide_model_w})");
 
-    // Sweep Composer width across all fold/unfold boundaries (level 0 -> 5 -> 0)
+    // Sweep Composer width across the fold boundary and back
     let widths = [640., 480., 420., 380., 350., 330., 310., 280., 240., 180., 240., 320., 360., 410., 500., 640., 760.];
-    let mut saw_access_folded = false;
     let mut saw_model_folded = false;
     for w in widths {
         app.host.set_state("v0327_composer_w", Value::Num(w)).unwrap();
         app.frames(12);
         assert_eq!(app.error(), None, "Composer layout oscillated at width {w}");
-        if w <= 260. {
-            if app.bounds(r#"#sec-composer >> role:button "Access""#).width <= 36.0 {
-                saw_access_folded = true;
-            }
-        }
-        if w <= 190. {
-            if app.bounds(r#"#sec-composer >> role:button "Model""#).width <= 36.0 {
-                saw_model_folded = true;
-            }
+        if w < 380. && app.bounds(r#"#sec-composer >> role:button "Model""#).width < wide_model_w - 20.0 {
+            saw_model_folded = true;
         }
     }
-    assert!(saw_access_folded, "Composer sweep never crossed the Access chip fold boundary");
-    assert!(saw_model_folded, "Composer sweep never crossed the Model chip fold boundary");
-    let restored_access_w = app.bounds(r#"#sec-composer >> role:button "Access""#).width;
-    let restored_model_w = app.bounds(r#"#sec-composer >> role:button "Model""#).width;
-    assert!(
-        restored_access_w > 60.0 && restored_model_w > 60.0,
-        "Composer chips did not unfold back at 760px (access={restored_access_w}, model={restored_model_w})"
-    );
+    assert!(saw_model_folded, "Composer sweep never crossed the Model fold boundary");
+    let restored = app.bounds(r#"#sec-composer >> role:button "Model""#).width;
+    assert!((restored - wide_model_w).abs() < 1.0, "Composer Model did not unfold back at 760px ({restored} vs {wide_model_w})");
 
     // Fine-grained sweep across the exact fold thresholds (180..440)
     for w in (180..=440).step_by(4) {

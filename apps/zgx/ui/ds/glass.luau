@@ -23,12 +23,8 @@ function M.style(props: { [any]: any }, kind: Kind?): { [any]: any }
 		return props
 	end
 	props.rounded = props.rounded or "$radius.lg"
-	props.bg = function()
-		return if material.menus_see_through() then "$zeron.menu.tint" else "$zeron.menu.solid"
-	end
-	props.backdrop_blur = function()
-		return if material.menus_see_through() then "$zeron.menu.blur" else 0
-	end
+	-- A menu is never see-through: the words behind it would mix with its own.
+	props.bg = "$zeron.menu.solid"
 	props.border = 1
 	props.border_color = "$border"
 	props.shadow = "$zeron.menu.shadow"

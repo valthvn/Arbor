@@ -82,6 +82,47 @@ function M.Wave(props: { [string]: any }): Node
 	return ui.div(box)
 end
 
+-- How much of something there is, on a line of dots: `value` (0 to 1) of them full, the others faint.
+function M.Gauge(props: { value: () -> number, ink: string | () -> string, w: number, label: any }): Node
+	local n = math.floor(props.w / 6)
+	local function line(ink: string): Node
+		return ui.div {
+			absolute = true,
+			left = 0,
+			top = 0,
+			w = n * 6,
+			h = 4,
+			bg_shader = LINE,
+			shader_params = { ink, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+		}
+	end
+	return ui.div {
+		role = "status",
+		label = props.label,
+		relative = true,
+		shrink = 0,
+		w = n * 6,
+		h = 4,
+		ui.div { absolute = true, left = 0, top = 0, opacity = 0.25, w = n * 6, h = 4, line("$text.primary") },
+		ui.div {
+			absolute = true,
+			left = 0,
+			top = 0,
+			h = 4,
+			overflow = "hidden",
+			-- A little of something is still a dot.
+			w = function(): number
+				local v = math.clamp(props.value(), 0, 1)
+				return if v <= 0 then 0 else math.max(1, math.floor(v * n + 0.5)) * 6
+			end,
+			ui.presence(function(): string
+				local ink = props.ink
+				return if type(ink) == "function" then ink() else ink :: string
+			end, line, { w = n * 6, h = 4 }),
+		},
+	}
+end
+
 -- A line of dots, where one thing ends and the next begins. `standing`: from top to bottom.
 function M.Rule(props: { [string]: any }?): Node
 	local standing = props ~= nil and props.standing == true

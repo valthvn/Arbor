@@ -20,10 +20,12 @@ test("read only comes first, and a press takes it where the agent has it", funct
 	local app = mount("auto_access_fixture.luau")
 	app:set_state("test_composer_access", "full")
 	app:set_state("test_composer_offered", { full = true, read_only = true })
-	expect(menu(app)).to_contain("Read and search the project")
+	expect(menu(app)).never.to_contain("Read and search the project")
 	app:click('role:option ~"Read only"')
 	app:frames(20)
 	expect(app:state("test_composer_access")).to_be("read_only")
+	-- Only the one that stands says what it is.
+	expect(menu(app)).to_contain("Read and search the project")
 end)
 
 test("Auto stays listed with the reason where the agent has none", function()

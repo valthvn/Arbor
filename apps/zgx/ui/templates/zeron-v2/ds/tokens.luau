@@ -3,15 +3,7 @@ local M = {}
 function M.setup()
 	ui.theme.tokens { palette = require("@self/palette") }
 	local material = require("@self/material")
-	ui.effect(function()
-		local through = material.menus_see_through()
-		ui.theme.tokens {
-			menu = {
-				bg = if through then "{zeron.menu.tint}" else "{zeron.menu.solid}",
-				hover = "{hover}",
-			},
-		}
-	end)
+	ui.theme.tokens { menu = { bg = "{zeron.menu.solid}", hover = "{hover}" } }
 	ui.theme.tokens {
 		zeron = {
 			space = { hair = 2, tight = 6, snug = 10 },

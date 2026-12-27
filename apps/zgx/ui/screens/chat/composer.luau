@@ -980,7 +980,6 @@ local function Composer(props: Props?): Node
 				return locale.s("chat.composer.placeholder")
 			end) :: any,
 			own_bar = { shown = with_nemo, node = Nemo.Bar(with_nemo) },
-			expanded = true,
 			snap = snap,
 			menus_below = shown_new,
 			running = running,

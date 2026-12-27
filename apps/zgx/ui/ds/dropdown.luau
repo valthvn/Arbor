@@ -73,8 +73,10 @@ export type Props = {
 	keep_open: boolean?,
 	on_choose: ((value: string) -> ())?,
 	head: Node?,
-	-- A column of its own at the panel's left; Left and Right step through it while nothing is searched for.
-	side: Node?,
+	-- What stands over the search, across the panel; Left and Right step through it while nothing is searched for.
+	top: Node?,
+	-- What stands at the end of the search's line. The line then reads as the list's heading: no line under it, its glass last.
+	search_trail: Node?,
 	marked: (() -> boolean)?,
 	on_side: ((by: number) -> ())?,
 	-- The list's height, whatever it holds.
@@ -90,9 +92,12 @@ export type Props = {
 	accent: (() -> boolean)?,
 	-- Only the icon shows, and its words on hover.
 	terse: (() -> boolean)?,
-	-- The detail follows the label after a comma.
-	joined: boolean?,
+	-- Drawn in place of the detail's words, which it then only says aloud.
+	gauge: Node?,
+	-- How wide the label may be.
+	label_w: (number | () -> number)?,
 	label: Label?,
+	id: string?,
 	w_full: boolean?,
 	placement: { side: string?, align: string?, offset: number? }?,
 }
@@ -178,6 +183,11 @@ local function tile(item: Item): Node
 			color = "$accent",
 		},
 	}
+end
+
+-- Nothing to draw before its words but their own first letter.
+local function plain(item: Item): boolean
+	return not (item.private or item.hue or item.src or item.emoji or item.icon or item.svg or item.mark)
 end
 
 local TRIGGER = {
@@ -644,6 +654,13 @@ return ui.component(function(props: Props): Node
 				return AgentMark { label = seed :: string, seed = seed, icon = code, size = glyph, bare = true }
 			end),
 		}
+		-- Beside its gauge a mark stands only for the name it takes the place of.
+		if props.gauge then
+			local whole = leading :: Node
+			leading = ui.show(function(): boolean
+				return props.fold ~= nil and props.fold() >= 2
+			end, whole)
+		end
 	elseif props.icon then
 		leading = Icon { name = props.icon, size = TRIGGER[tone].glyph }
 	else
@@ -695,20 +712,17 @@ return ui.component(function(props: Props): Node
 			return control.text(d) or ""
 		end
 		local fold = props.fold
-		detail = ui.show(function()
+		detail = if props.gauge then ui.show(function()
+			return said() ~= ""
+		end, ui.div { shrink = 0, role = "img", label = said, tooltip = Tooltip { said }, props.gauge }) else ui.show(function()
 			return said() ~= "" and (fold == nil or fold() < 1)
 		end, FadeText {
 			said,
 			mb = TRIGGER[tone].lift,
 			roll = true,
 			rolls = rolls,
-			ml = if props.joined then ui.raw(-2, "a word's space after the comma") else nil,
 			color = TRIGGER[tone].detail,
 		})
-	end
-	local function comma(): string
-		local more = if props.detail then control.text(props.detail) or "" else ""
-		return if more ~= "" and (props.fold == nil or props.fold() < 1) then `{chosen()},` else chosen()
 	end
 	local label_node: Node
 	if tone == "chip" or tone == "outlined" then
@@ -718,16 +732,16 @@ return ui.component(function(props: Props): Node
 			mb = TRIGGER[tone].lift,
 			min_w = 0,
 			items = "center",
-			max_w = if tone == "outlined" and not props.joined then ui.raw(220, "a font's whole name") else CHIP_LABEL,
+			max_w = if tone == "outlined" then ui.raw(220, "a font's whole name") else CHIP_LABEL,
 			overflow = "hidden",
 			fade_x = function()
 				local over = (text.width or 0) > (clip.width or 0) + 0.5
 				return { 0, if over then CHIP_FADE else 0 }
 			end,
-			RollText { if props.joined then comma else chosen, rolls = rolls, ref = text, shrink = 0, color = TRIGGER[tone].label },
+			RollText { chosen, rolls = rolls, ref = text, shrink = 0, color = TRIGGER[tone].label },
 		}
 	else
-		label_node = FadeText { chosen, roll = true, rolls = rolls, color = TRIGGER[tone].label }
+		label_node = FadeText { chosen, roll = true, rolls = rolls, color = TRIGGER[tone].label, max_w = props.label_w :: any }
 	end
 	if props.loading then
 		label_node = ui.show(props.loading, Skeleton.Bar { w = ui.raw(64, "about a model's name"), h = 10 }, label_node)
@@ -892,6 +906,7 @@ return ui.component(function(props: Props): Node
 			else nil,
 	}) else ui.button {
 		ref = trigger_ref,
+		id = props.id,
 		label = props.label,
 		w_full = props.w_full,
 		h = trigger_props.h,
@@ -955,7 +970,7 @@ return ui.component(function(props: Props): Node
 				elseif (e.key == "ArrowLeft" or e.key == "ArrowRight") and props.on_side and query:peek() == "" then
 					props.on_side(if e.key == "ArrowLeft" then -1 else 1)
 					return true
-				elseif e.key == "Tab" and not props.side then
+				elseif e.key == "Tab" and not props.top then
 					open:set(false)
 					local el = trigger_ref:peek()
 					if el then
@@ -991,7 +1006,7 @@ return ui.component(function(props: Props): Node
 						gap = "$space.2",
 						items = "center",
 						color = "$text.tertiary",
-						Icon { name = "search", size = 14 },
+						if props.search_trail then nil else Icon { name = "search", size = 14 },
 						ui.input(EditorMenu.on({
 							value = query,
 							label = if named or type(given) ~= "function" then search else locale.t("common.search"),
@@ -1011,8 +1026,14 @@ return ui.component(function(props: Props): Node
 								end)
 							end,
 						})),
+						props.search_trail,
+						if props.search_trail then Icon { name = "search", size = 14 } else nil,
 					}
-					section(field)
+					if props.search_trail then
+						table.insert(rows, gated(field))
+					else
+						section(field)
+					end
 				end
 				local function trailing(item: Item): Node?
 					return if props.trailing_item
@@ -1062,7 +1083,10 @@ return ui.component(function(props: Props): Node
 							else nil,
 						opacity = if item.disabled then ui.raw(0.45, "a choice out of reach, dimmed") else nil,
 						cursor = if item.disabled then "default" else nil,
-						if props.marked then ui.show(props.marked, tile(item)) else tile(item),
+						Menu.radio(function(): boolean
+							return value:get() == item.value
+						end),
+						if props.marked then ui.show(props.marked, tile(item)) elseif plain(item) then nil else tile(item),
 						if item.description
 							then ui.column {
 								grow = 1,
@@ -1373,18 +1397,8 @@ return ui.component(function(props: Props): Node
 					table.unpack(rows),
 				}
 			end
-			if props.side then
-				return finish {
-					w_full = true,
-					gap = 0,
-					ui.row {
-						w_full = true,
-						items = "stretch",
-						props.side,
-						ui.div { w = 1, shrink = 0, bg = "$border.subtle", aria_hidden = true },
-						ui.column { grow = 1, min_w = 0, gap = 0, table.unpack(rows) },
-					},
-				}
+			if props.top then
+				table.insert(rows, 1, props.top)
 			end
 			return finish { w_full = true, gap = 0, table.unpack(rows) }
 		end,

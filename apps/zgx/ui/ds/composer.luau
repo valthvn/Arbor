@@ -69,7 +69,6 @@ export type Props = {
 	placeholder: (string | Message)?,
 	send_with: (() -> string)?,
 	keep: string?,
-	expanded: (boolean | () -> boolean)?,
 	snap: State<number>?,
 	running: State<boolean>?,
 	access: State<string?>?,
@@ -188,19 +187,17 @@ export type Props = {
 	mention_sections: { [string]: { { id: string, label: any } } }?,
 }
 
-local BRANCH_MIN = 156
-local BRANCH_KEEP, PLACE_CHROME = 72, 50
+local PLACE_CHROME = 50
 local PROJECT_MIN, PROJECT_MAX, BRANCH_MAX, BRANCH_FLOOR = 44, 140, 180, 36
-local DEVICE_MAX, DEVICE_KEEP, DEVICE_MIN = 120, 72, 36
+local DEVICE_MAX, DEVICE_MIN = 120, 36
 local PLACE_CHEVRON = 14
 local CHIP_H, CHIP_RADIUS = 24, "$radius.lg"
-local ATTACH_W = 28 + 6
 -- From the box's corner to the middle of the round buttons in it.
 local CORNER = 25
--- The bar of choices in the box.
-local BAR = 32
+-- Under this width the model says its effort alone; under the wider one its name is cut short.
+local BARE, SHORT = 380, 520
+local NAME_SHORT, NAME_MOST = 96, 160
 local LIFT = "$zeron.space.hair"
-type Folded = { level: number, access_at: { [string]: number }, where_icon: number?, model_at: { [string]: number }? }
 local FOOTER_SIDES, FOOTER_GAP = 20, 4
 local function head_gap(): number
 	local v = ui.theme.get("zeron.composer.chip.below")
@@ -221,6 +218,7 @@ local function worded(t: { [string]: any }, words: { [string]: string }): any
 	return out
 end
 
+local ACCESS_W = 300
 local ACCESS_MODES = {
 	{ value = "read_only", icon = "eye" },
 	{ value = "supervised", icon = "access-supervised" },
@@ -229,7 +227,21 @@ local ACCESS_MODES = {
 	{ value = "full", icon = "access-full" },
 }
 
--- A mode the agent can't run in stays listed, disabled with the reason.
+local function freedom(mode: string): Node
+	local at = 0
+	for i, m in ACCESS_MODES do
+		if m.value == mode then
+			at = i
+		end
+	end
+	local steps: { Node } = {}
+	for i = 1, #ACCESS_MODES do
+		table.insert(steps, ui.div { w = 5, h = 5, shrink = 0, rounded = "$radius.full", bg = "$text.primary", opacity = if i <= at then 1 else 0.25 })
+	end
+	return ui.row { class = "access-freedom", self = "center", shrink = 0, gap = "$space.1", items = "center", aria_hidden = true, table.unpack(steps) }
+end
+
+-- A mode the agent can't run in stays listed, disabled with the reason. Only the one that stands says what it is.
 local function ACCESS(refused: (string) -> string?, chosen: string?): { Dropdown.Item }
 	local items = {}
 	for _, mode in ACCESS_MODES do
@@ -239,7 +251,7 @@ local function ACCESS(refused: (string) -> string?, chosen: string?): { Dropdown
 			items,
 			worded({ value = mode.value, icon = mode.icon, disabled = why ~= nil }, {
 				label = if why and mode.value == "auto" and chosen == "auto" then "ds.composer.access.auto_unavailable" else key,
-				description = why or `{key}_hint`,
+				description = why or (if mode.value == chosen then `{key}_hint` else nil) :: any,
 			})
 		)
 	end
@@ -316,7 +328,7 @@ local function plan_row(plan: State<boolean>): Node
 		on_click = function()
 			plan:toggle()
 		end,
-		Menu.glyph("map-arrow-right"),
+		tooltip = Tooltip { locale.t("ds.composer.plan.hint") },
 		ui.column {
 			grow = 1,
 			min_w = 0,
@@ -327,13 +339,6 @@ local function plan_row(plan: State<boolean>): Node
 				line_height = "$font.line.md",
 				weight = "$font.weight.medium",
 				color = "$text.primary",
-			},
-			ui.text {
-				locale.t("ds.composer.plan.hint"),
-				text_size = "$font.size.sm",
-				line_height = "$font.line.sm",
-				color = "$text.tertiary",
-				wrap = true,
 			},
 		},
 		ui.div { self = "center", Switch { value = plan, label = locale.t("ds.composer.plan.mode") :: any } },
@@ -882,14 +887,10 @@ return ui.component(function(props: Props): Node
 	local trailing_seen = kept("trailing_w", 0)
 	local footer_w = kept("footer_w", 0)
 	local right_w = kept("right_w", 0)
-	local model_w = kept("model_w", 0)
-	local access_w = kept("access_w", 0)
-	local where_w = kept("where_w", 0)
 	local name_w = kept("name_w", 0)
 	local branch_w = kept("branch_w", 0)
 	local device_w = kept("device_w", 0)
 	local place_known = kept("place_known", false)
-	local folded = kept("fold", { level = 0, access_at = {} } :: Folded)
 	local function measure(into: State<number>, axis: "w" | "h"): (size: Size, _el: Element) -> ()
 		return function(size: Size, _el: Element)
 			local v = if axis == "w" then size.w else size.h
@@ -1054,7 +1055,7 @@ return ui.component(function(props: Props): Node
 		return (if w > 0 then w else 1000) < NARROW
 	end
 
-	local previous_text_expanded = ui.use_state(read(props.expanded) == true)
+	local previous_text_expanded = ui.use_state(false)
 	local function layout_input(): Layout.Input
 		local _ = ui.theme.current:get()
 		return {
@@ -1064,7 +1065,7 @@ return ui.component(function(props: Props): Node
 			control_corner = CORNER,
 			header_height = head_h_seen:get(),
 			header_gap = head_gap(),
-			expanded = read(props.expanded) == true,
+			expanded = false,
 			cargo = has_cargo(),
 			asking = asking(),
 			approval = approval() ~= nil,
@@ -1150,163 +1151,24 @@ return ui.component(function(props: Props): Node
 		local on = if type(below) == "function" then below() else below == true
 		return if on then "bottom" else "top"
 	end
-	local function left_fold(lv: number): number
-		return math.clamp(lv - 1, 0, 3)
+	local function box_w(): number
+		local w = pill_w:get()
+		return if w > 0 then w else 1000
 	end
-	local function model_fold(lv: number): number
-		return if lv == 0 then 0 elseif lv >= 5 then 2 else 1
+	local function bare(): boolean
+		return box_w() < BARE
 	end
-	local function where_min(lv: number): number
+	local function where_min(): number
 		if not place_known:get() then
-			return BRANCH_MIN
+			return BRANCH_FLOOR
 		end
 		local n, b, d = name_w:get(), branch_w:get(), device_w:get()
-		if lv >= 2 then
-			return PLACE_CHROME + math.min(n, PROJECT_MIN) + math.min(b, BRANCH_FLOOR) + math.min(d, DEVICE_MIN + PLACE_CHEVRON)
-		end
-		return PLACE_CHROME + math.min(n, PROJECT_MAX) + math.min(b, BRANCH_KEEP) + math.min(d, DEVICE_KEEP + PLACE_CHEVRON)
+		return PLACE_CHROME + math.min(n, PROJECT_MIN) + math.min(b, BRANCH_FLOOR) + math.min(d, DEVICE_MIN + PLACE_CHEVRON)
 	end
-	local was = folded:peek()
-	local access_at: { [number]: number } = {}
-	for k, v in was.access_at do
-		access_at[tonumber(k) :: number] = v
-	end
-	local where_icon: number? = was.where_icon
-	local model_at: { [number]: number } = {}
-	for k, v in was.model_at or {} do
-		model_at[tonumber(k) :: number] = v
-	end
-	local model_says: string? = nil
-	local level = was.level
-	local tried = ui.use_state(0)
-	local retry = false
-	local burst_steps = 0
-	local burst_f = 0
-	local reset_pending = false
-	-- Squeezed out altogether it measures nothing, which is no reason to wait for it.
-	local where_seen = false
-	local fold = ui.computed(function(): number
-		tried:get()
-		local f, r, m = footer_w:get(), right_w:get(), model_w:get()
-		if f <= 0 or m <= 0 then
-			return level
-		end
-		local a = if props.access then access_w:get() else 0
-		local w = if props.branch then where_w:get() else 0
-		if (props.access and a <= 0) or (props.branch and w <= 0 and not where_seen) then
-			return level
-		end
-		where_seen = true
-		local says = `{props.model:get()}/{props.effort:get()}`
-		if says ~= model_says then
-			if model_says ~= nil then
-				table.clear(model_at)
-			end
-			model_says = says
-		end
-		access_at[math.min(left_fold(level), 2)] = a
-		if left_fold(level) >= 3 then
-			where_icon = if w > 0 then w else where_icon or CHIP_H
-		end
-		model_at[model_fold(level)] = m
-		local chips = (if props.branch then 1 else 0) + (if props.access then 1 else 0)
-		local room = f - FOOTER_SIDES - FOOTER_GAP * (chips + 1) - r
-		local function needs(lv: number): number?
-			local left = left_fold(lv)
-			local access_w = access_at[math.min(left, 2)]
-			local where_w = if not props.branch then 0 elseif left >= 3 then where_icon else where_min(left)
-			local chip_w = model_at[model_fold(lv)]
-			if access_w == nil or where_w == nil or chip_w == nil then
-				return nil
-			end
-			return access_w + where_w + chip_w
-		end
-		local next = 5
-		for lv = 0, 4 do
-			local need = needs(lv)
-			if need == nil or need + (if lv < level then 8 else 0) <= room then
-				next = lv
-				break
-			end
-		end
-		if math.abs(f - burst_f) > 1 then
-			burst_steps = 0
-			burst_f = f
-		end
-		if next ~= level then
-			burst_steps += 1
-			if burst_steps >= 4 and next < level then
-				next = level
-			end
-		end
-		if next ~= level and needs(next) == nil then
-			retry = true
-		end
-		level = next
-		return level
-	end)
-	ui.effect(function()
-		local now = fold:get()
-		if burst_steps > 0 and not reset_pending then
-			reset_pending = true
-			ui.after(0, function()
-				burst_steps = 0
-				reset_pending = false
-			end)
-		end
-		if retry then
-			retry = false
-			ui.after(16, function()
-				tried:set(tried:peek() + 1)
-			end)
-		end
-		local prev = folded:peek()
-		local same = prev.level == now and prev.where_icon == where_icon
-		if same then
-			for k, v in access_at do
-				if prev.access_at[tostring(k)] ~= v then
-					same = false
-					break
-				end
-			end
-		end
-		if same then
-			for k in prev.access_at do
-				if access_at[tonumber(k) :: number] == nil then
-					same = false
-					break
-				end
-			end
-		end
-		if same then
-			local pm = prev.model_at or {}
-			for k, v in model_at do
-				if pm[tostring(k)] ~= v then
-					same = false
-					break
-				end
-			end
-			if same then
-				for k in pm do
-					if model_at[tonumber(k) :: number] == nil then
-						same = false
-						break
-					end
-				end
-			end
-		end
-		if same then
-			return
-		end
-		local at: { [string]: number } = {}
-		for k, v in access_at do
-			at[tostring(k)] = v
-		end
-		local chip_at: { [string]: number } = {}
-		for k, v in model_at do
-			chip_at[tostring(k)] = v
-		end
-		folded:set { level = now, access_at = at, where_icon = where_icon, model_at = chip_at }
+	-- Short of room, where the task works is its sign alone.
+	local place_folded = ui.computed(function(): boolean
+		local f = footer_w:get()
+		return f > 0 and where_min() > f - FOOTER_SIDES - FOOTER_GAP - right_w:get()
 	end)
 
 	local model = ui.presence(side, function(at: string): Node
@@ -1329,12 +1191,15 @@ return ui.component(function(props: Props): Node
 			about = if props.agents then props.agents.about else nil,
 			on_more = if props.agents then props.agents.on_more else nil,
 			seek = props.model_seek,
-			tone = "outlined",
-			placement = { side = at, align = "start", offset = 6 },
+			tone = "ghost",
+			placement = { side = at, align = "end", offset = 10 },
 			open_with = props.open_model,
 			showing = props.model_open,
 			fold = function(): number
-				return model_fold(fold:get())
+				return if bare() then 2 else 0
+			end,
+			name_w = function(): number
+				return if box_w() < SHORT then NAME_SHORT else NAME_MOST
 			end,
 		}
 	end)
@@ -1343,49 +1208,72 @@ return ui.component(function(props: Props): Node
 	if props.access then
 		local plan = props.plan
 		local allowed = props.allowed
-		access = Dropdown {
-			fold = function()
-				return math.min(left_fold(fold:get()), 2)
-			end,
-			accent = if plan
-				then function()
-					return plan:get()
-				end
-				else nil,
-			value = props.access,
-			items = function(): { Dropdown.Item }
-				local chosen = props.access and props.access:get()
-				return ACCESS(access_refused, chosen)
-			end,
-			tone = "chip",
-			-- What limits the agent is said in words; full access is the way it is.
-			terse = function(): boolean
-				return (props.access :: State<string>):get() == "full"
-			end,
-			label = locale.t("ds.composer.access.label") :: any,
-			search = false,
-			width = 300,
-			detail = if plan
-				then function()
-					return if plan:get() then locale.s("ds.composer.plan.short") else ""
-				end
-				else nil,
-			extra = if plan or allowed
-				then ui.column {
-					w_full = true,
-					gap = "$zeron.list.gap",
-					if plan then plan_row(plan) else nil,
-					if allowed then allowed_rows(allowed, props.on_withdraw, plan ~= nil) else nil,
-				}
-				else nil,
-			extra_when = if plan or not allowed
-				then nil
-				else function(): boolean
-					return #allowed:get() > 0
+		access = ui.presence(side, function(at: string): Node
+			return Dropdown {
+				accent = if plan
+					then function()
+						return plan:get()
+					end
+					else nil,
+				value = props.access,
+				items = function(): { Dropdown.Item }
+					local chosen = props.access and props.access:get()
+					return ACCESS(access_refused, chosen)
 				end,
-			placement = { side = "bottom", align = "start", offset = 6 },
-		}
+				tone = "ghost",
+				-- Its sign alone, the words on hover.
+				terse = function(): boolean
+					return true
+				end,
+				-- Each says how free the agent is, one dot a step.
+				marked = function(): boolean
+					return false
+				end,
+				trailing_item = function(item: Dropdown.Item): Node
+					return freedom(item.value)
+				end,
+				label = locale.t("ds.composer.access.label") :: any,
+				search = false,
+				width = ACCESS_W,
+				extra = if plan or allowed
+					then ui.column {
+						w_full = true,
+						gap = "$zeron.list.gap",
+						if plan then plan_row(plan) else nil,
+						if allowed then allowed_rows(allowed, props.on_withdraw, plan ~= nil) else nil,
+					}
+					else nil,
+				extra_when = if plan or not allowed
+					then nil
+					else function(): boolean
+						return #allowed:get() > 0
+					end,
+				placement = { side = at, align = "end", offset = 10 },
+			}
+		end)
 	end
+	local own_bar = props.own_bar
+	local function own_shown(): boolean
+		return own_bar ~= nil and own_bar.shown()
+	end
+	-- On the box's own line, between the words and the microphone, whether that line is alone or the last.
+	local tools = ui.show(function(): boolean
+		return not dictating()
+	end, ui.row {
+		id = props.toolbar_id,
+		shrink = 0,
+		items = "center",
+		ui.row {
+			hook = "chat.composer.toolbar.start",
+			hidden = own_shown,
+			items = "center",
+			shrink = 0,
+			gap = "$zeron.space.hair",
+			access,
+			model,
+		},
+		if own_bar then ui.show(own_shown, own_bar.node) else nil,
+	})
 	local mic = ui.show(dictating, Button {
 		tone = "accent",
 		shape = "pill",
@@ -2027,6 +1915,7 @@ return ui.component(function(props: Props): Node
 			end, ui.row {
 				items = "center",
 				gap = "$space.2",
+				tools,
 				if spoken then spoken.mic() else mic,
 				ui.show(stopping, stop_button),
 				ui.show(function()
@@ -2043,17 +1932,10 @@ return ui.component(function(props: Props): Node
 			else nil,
 	}
 
-	-- With room for two lines the choices stand in the box itself, between its attach button and its microphone.
-	local function inside(): boolean
-		return read(props.expanded) == true
-	end
+	-- Where the task works and how full its context is, on a small line under the box.
 	local footer: Node? = nil
 	do
 		local left: { Child } = {}
-		table.insert(left, ui.row { on_resize = measure(model_w, "w"), items = "center", shrink = 0, model })
-		if access then
-			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, access })
-		end
 		if props.branch then
 			local checkout = props.checkout
 			local picker_corridor = if checkout or props.device or props.project then Menu.corridor() else nil
@@ -2110,7 +1992,7 @@ return ui.component(function(props: Props): Node
 				return if checkout and checkout:get() == "local" then nil else "worktree"
 			end
 			local function folded(): boolean
-				return left_fold(fold:get()) >= 3
+				return place_folded:get()
 			end
 			local chosen_device_state = ui.computed(function(): string?
 				if not props.device or not props.devices then
@@ -2222,7 +2104,6 @@ return ui.component(function(props: Props): Node
 			table.insert(
 				left,
 				ui.row {
-					on_resize = measure(where_w, "w"),
 					min_w = 0,
 					if static
 						then ui.show(function(): boolean
@@ -2232,36 +2113,14 @@ return ui.component(function(props: Props): Node
 				}
 			)
 		end
-		local own_bar = props.own_bar
-		local function own_shown(): boolean
-			return own_bar ~= nil and own_bar.shown()
-		end
 		footer = ui.row {
-			id = props.toolbar_id,
 			on_resize = measure(footer_w, "w"),
 			relative = true,
-			h = function(): number
-				return if inside() then BAR else 24
-			end,
+			h = CHIP_H,
 			shrink = 0,
-			hidden = function(): boolean
-				return inside() and (dictating() or asking())
-			end,
-			ml = function(): any
-				return if inside() then ui.raw(view_geometry:get().tray_inset + ATTACH_W, "clear of the attach button") else 0
-			end :: any,
-			mr = function(): any
-				return if inside() then ui.raw(view_geometry:get().tray_inset + trailing_seen:get() + 8, "clear of the send button") else 0
-			end :: any,
-			mt = function(): any
-				if inside() then
-					return ui.raw(-(view_geometry:get().tray_inset + 14 + BAR / 2), "on the box's last line")
-				end
-				return "$space.2"
-			end :: any,
-			px = function(): any
-				return if inside() then 0 else "$zeron.space.snug"
-			end :: any,
+			hidden = own_shown,
+			mt = "$space.2",
+			px = "$zeron.space.snug",
 			items = "center",
 			gap = "$space.1",
 			ui.div {
@@ -2274,8 +2133,6 @@ return ui.component(function(props: Props): Node
 				on_press = to_draft,
 			},
 			ui.row {
-				hook = "chat.composer.toolbar.start",
-				hidden = own_shown,
 				pointer_events = "none",
 				gap = "$space.1",
 				items = "center",
@@ -2286,7 +2143,6 @@ return ui.component(function(props: Props): Node
 			},
 			ui.row {
 				hook = "chat.composer.toolbar.end",
-				hidden = own_shown,
 				pointer_events = "none",
 				on_resize = measure(right_w, "w"),
 				items = "center",
@@ -2299,7 +2155,6 @@ return ui.component(function(props: Props): Node
 					elseif props.context then ring(props.context, nil, side)
 					else nil,
 			},
-			if own_bar then ui.show(own_shown, own_bar.node) else nil,
 		}
 	end
 
@@ -2418,9 +2273,6 @@ return ui.component(function(props: Props): Node
 			ref = footer_size,
 			w_full = true,
 			shrink = 0,
-			h = function(): any
-				return if inside() then 0 else nil
-			end :: any,
 			footer,
 		},
 		if tray_pill
@@ -2444,7 +2296,7 @@ return ui.component(function(props: Props): Node
 			return Layout.calculate({
 				width = pill_w:peek(), sample = nil, trailing_width = trailing_seen:get(),
 				control_corner = CORNER,
-				header_height = 0, header_gap = 0, expanded = read(props.expanded) == true,
+				header_height = 0, header_gap = 0, expanded = false,
 				cargo = false, asking = false, dictating = false, multiline = false,
 			}, false).height
 		end)

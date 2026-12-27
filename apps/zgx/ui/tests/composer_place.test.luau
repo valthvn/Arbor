@@ -107,7 +107,7 @@ test("composer place: the context ring shows only once a window is reported", fu
 	expect(app:error()).to_be(nil)
 end)
 
-test("composer place: the footer's chips are one height, the ring one of them, the model's box taller", function()
+test("composer place: the footer's chips are one height, the ring one of them, the choices in the box taller", function()
 	local app = mounted()
 	rested(app)
 	local function box(sel: string): (number, number)
@@ -119,7 +119,7 @@ test("composer place: the footer's chips are one height, the ring one of them, t
 	local _, place = box('role:button "Branch"')
 	local _, model = box('role:button "Model"')
 	local _, ring = box("#composer-context")
-	expect(access).to_be(24)
+	expect(access).to_be(32)
 	expect(place).to_be(24)
 	expect(model).to_be(32)
 	expect(ring).to_be(24)
@@ -145,13 +145,13 @@ test("composer place: the context card is framed once, its layer hugging it", fu
 	expect(app:error()).to_be(nil)
 end)
 
-test("composer place: zgx's built-in menus take our menu tint and row wash", function()
+test("composer place: zgx's built-in menus are as solid as ours, with our row wash", function()
 	local app = mounted()
 	for _, dark in { true, false } do
 		app:set_state("test_place_dark", dark)
 		app:frames(5)
 		local t = app:state("test_place_menu_tokens") :: any
-		expect(t.menu_bg).to_be(t.tint)
+		expect(t.menu_bg).to_be(t.solid)
 		expect(t.menu_hover).to_be(t.hover)
 	end
 	expect(app:error()).to_be(nil)
@@ -170,48 +170,37 @@ local function chip_text(app: any, name: string): string
 	return table.concat(out, " ")
 end
 
-test("composer footer: short of room the effort goes first, the model's name last", function()
-	local app = mount("chat_fixture.luau")
-	app:resize(800, 500)
-	app:set_state("chat_access", "edits")
-	app:frames(60)
-	expect(chip_text(app, "Model")).to_contain("high")
-	local effort_gone, access_folded = nil :: number?, nil :: number?
-	for w = 600, 360, -4 do
-		app:resize(w, 500)
-		app:frames(10)
-		if not effort_gone and not chip_text(app, "Model"):find("high", 1, true) then
-			effort_gone = w
-		end
-		if not access_folded and chip_text(app, "Access") == "" then
-			access_folded = w
-		end
+test("composer line: the choices stand beside the words, and stay there as the box grows", function()
+	local app = mounted()
+	rested(app)
+	local function at(sel: string): (number, number, number)
+		local first = string.match(app:tree(sel), "[^\n]+") or ""
+		local x, y, _, h = string.match(first, " (%-?%d+),(%-?%d+) (%d+)x(%d+)")
+		return tonumber(x) or -1, tonumber(y) or -1, tonumber(h) or -1
 	end
-	expect(effort_gone ~= nil and access_folded ~= nil).to_be(true)
-	expect((effort_gone :: number) > (access_folded :: number)).to_be(true)
-	expect(chip_text(app, "Model")).to_contain("Opus")
-	app:resize(800, 500)
-	app:frames(60)
-	expect(chip_text(app, "Model")).to_contain("high")
-	expect(chip_text(app, "Access")).never.to_be("")
+	local text_x, text_y, text_h = at('role:textbox "Message"')
+	local access_x, access_y, access_h = at('role:button "Access"')
+	local model_x = at('role:button "Model"')
+	expect(text_x < access_x and access_x < model_x).to_be(true)
+	expect(math.abs((text_y + text_h / 2) - (access_y + access_h / 2)) <= 2).to_be(true)
+	app:set_state("test_place_draft", "one\ntwo\nthree")
+	rested(app)
+	expect((at('role:button "Model"'))).to_be(model_x)
+	expect((at('role:button "Access"'))).to_be(access_x)
 	expect(app:error()).to_be_nil()
 end)
 
-test("composer footer: the model's name goes only after everything else has folded", function()
+test("composer line: access is its sign alone, and a narrow box says the model by its bars", function()
 	local app = mounted()
-	app:set_state("test_place_w", 800)
-	rested(app)
-	expect(chip_text(app, "Model")).to_contain("Opus")
-	app:set_state("test_place_w", 360)
+	app:set_state("test_place_w", 640)
 	rested(app)
 	expect(chip_text(app, "Access")).to_be("")
-	expect(chip_text(app, "Branch")).to_be("")
 	expect(chip_text(app, "Model")).to_contain("Opus")
-	app:set_state("test_place_w", 200)
+	app:set_state("test_place_w", 340)
 	rested(app)
-	expect(chip_text(app, "Model")).to_be("")
-	expect(width(app, 'role:button "Model"')).to_be(34)
-	app:set_state("test_place_w", 800)
+	expect(chip_text(app, "Model"):find("Opus", 1, true)).to_be(nil)
+	expect(width(app, 'role:button "Model"') > 20).to_be(true)
+	app:set_state("test_place_w", 640)
 	rested(app)
 	expect(chip_text(app, "Model")).to_contain("Opus")
 	expect(app:error()).to_be_nil()

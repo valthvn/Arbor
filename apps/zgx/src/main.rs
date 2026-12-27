@@ -121,6 +121,7 @@ mod editor_scroll_tests;
 #[cfg(test)]
 mod i18n_tests;
 mod updates;
+mod window_buttons;
 #[cfg(test)]
 mod visuals_tests;
 
@@ -128,7 +129,7 @@ use std::{cell::RefCell, path::PathBuf, rc::Rc, sync::Arc, time::Duration};
 
 use zgx::{compose::component, platform::PlatformService, reactive::Signal, scene::Rect, widgets::Ui};
 use zgx_desktop::{
-    Application, FontData, Glass, GlassMaterial, Titlebar, WindowBounds, WindowContext,
+    Application, FontData, Glass, GlassMaterial, WindowBounds, WindowContext,
     WindowHandle, WindowOptions,
 };
 use zgx_script::{ScriptHost, Shared, Value};
@@ -422,10 +423,7 @@ fn script_host_at(cx: &mut WindowContext, path: PathBuf, entry: &str) -> ScriptH
         &lent,
     );
     zgx_run::install_fetcher(&host);
-    host.window_chrome(
-        cx.window_info.titlebar_area.clone(),
-        cx.window_info.controls.clone(),
-    );
+    window_buttons::tell(cx, &host);
     host.window_zoom(&cx.ui);
     host.window_size(cx.viewport.clone());
     {
@@ -688,6 +686,7 @@ fn serve_with(
             None => view,
         }
     }));
+    window_buttons::draw(cx);
     let devtools = if inspect {
         let session = zgx_script::inspect::Session::new(
             &cx.ui,
@@ -863,7 +862,7 @@ fn zeron_window(width: f64, height: f64) -> WindowOptions {
         width,
         height,
         decorations: cfg!(target_os = "macos"),
-        titlebar: Titlebar::Inset,
+        titlebar: window_buttons::titlebar(),
         glass: Some(zeron_glass()),
         caption_height: Some(38.),
         ..Default::default()
