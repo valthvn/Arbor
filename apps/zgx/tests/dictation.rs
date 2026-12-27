@@ -233,7 +233,8 @@ fn dictation_lands_at_the_caret_moved_meanwhile_and_leaving_the_editor_drops_it(
     command(&mut a, "final");
     assert_eq!(state(&a, "dictation_draft"), "draf你好 🌎t");
     command(&mut a, "begin");
-    a.click("role:button \"Model\"");
+    // The pickers give their place to the voice while it listens: the keyboard leaves.
+    a.keys("Tab");
     a.frames(3);
     command(&mut a, "final");
     assert_eq!(state(&a, "dictation_draft"), "draf你好 🌎t");

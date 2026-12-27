@@ -1156,11 +1156,9 @@ return ui.component(function(props: Props): Node
 		return if w > 0 then w else 1000
 	end
 	-- Kept, so that a box being resized redraws its line only as it crosses a width that matters.
-	local bare = ui.computed(function(): boolean
-		return box_w() < BARE
-	end)
 	local name_most = ui.computed(function(): number
-		return if box_w() < SHORT then NAME_SHORT else NAME_MOST
+		local w = box_w()
+		return if w < BARE then 0 elseif w < SHORT then NAME_SHORT else NAME_MOST
 	end)
 	local function where_min(): number
 		if not place_known:get() then
@@ -1200,7 +1198,7 @@ return ui.component(function(props: Props): Node
 			open_with = props.open_model,
 			showing = props.model_open,
 			fold = function(): number
-				return if bare:get() then 2 else 0
+				return if name_most:get() == 0 then 2 else 0
 			end,
 			name_w = function(): number
 				return name_most:get()

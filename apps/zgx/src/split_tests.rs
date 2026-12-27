@@ -1449,7 +1449,8 @@ fn drag_script_of(fixture: &Path, panes_n: usize) -> u64 {
 fn a_dragged_sidebar_edge_builds_no_list() {
     let (one, four) = (drag_script(1), drag_script(4));
     assert!(one <= 170, "{one} script calls a frame with one chat");
-    assert!(four - one <= 3 * 45, "{one} script calls a frame with one chat, {four} with four");
+    // Each box keeps its pickers on its own line, which follows its width.
+    assert!(four - one <= 3 * 60, "{one} script calls a frame with one chat, {four} with four");
 }
 
 #[test]

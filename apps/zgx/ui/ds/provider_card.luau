@@ -480,6 +480,15 @@ local function rule(): Node
 	return Settings.Rule()
 end
 
+-- Between accounts only: the first stands right under the agent's own card.
+local function rule_after(first: () -> Account?, a: Account): Node
+	local own = key(a)
+	return ui.show(function(): boolean
+		local f = first()
+		return f ~= nil and key(f) ~= own
+	end, rule())
+end
+
 local function key_row(provider: Provider, method: LoginMethod, c: CardProps): Node
 	return ui.component(function(): Node
 		local open = ui.use_state(false)
@@ -1233,7 +1242,9 @@ local function grouped(c: CardProps, kind: () -> string): Node
 				return ui.column {
 					w_full = true,
 					id = `account-row-{a.id or key(a)}`,
-					rule(),
+					rule_after(function(): Account?
+						return placed:get()[1]
+					end, a),
 					account(c, row, { read_only = (a :: any).read_only == true, rename = if c.on_rename then rename else nil }),
 				}
 			end, { key = key }),
@@ -1381,10 +1392,12 @@ function M.Card(c: CardProps): Node
 		},
 	}
 	head = ui.column { w_full = true, rounded = "$radius.lg", bg = "$zeron.secondary.bg", head }
-	local list = ui.each(ui.computed(accounts), function(_a: Account, _i: number, row: State<Account>): Node
+	local list = ui.each(ui.computed(accounts), function(a: Account, _i: number, row: State<Account>): Node
 		return ui.column {
 			w_full = true,
-			rule(),
+			rule_after(function(): Account?
+				return accounts()[1]
+			end, a),
 			account(c, row),
 			ui.show(function()
 				local a = row:get()
@@ -1416,8 +1429,15 @@ function M.Card(c: CardProps): Node
 		}
 	end
 	return Settings.Group {
-		ui.column { w_full = true, head, list },
-		ui.presence(kind, foot, { w_full = true }),
+		ui.column {
+			w_full = true,
+			head,
+			list,
+			ui.show(function(): boolean
+				return #accounts() > 0
+			end, rule()),
+			ui.presence(kind, foot, { w_full = true }),
+		},
 	}
 end
 
