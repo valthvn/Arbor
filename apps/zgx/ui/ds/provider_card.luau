@@ -626,7 +626,7 @@ local function add_button(label: Label | () -> string, on_click: () -> ()): Node
 	return ui.row {
 		pl = Settings.inset(),
 		py = "$space.2",
-		Button { Icon { name = "plus", size = 14 }, label :: any, label = label :: any, tone = "secondary", size = "sm", on_click = on_click },
+		Button { Icon { name = "plus", size = 14 }, ui.text { label :: any, min_w = 0, truncate = true }, min_w = 0, label = label :: any, tone = "secondary", size = "sm", on_click = on_click },
 	}
 end
 

@@ -921,6 +921,7 @@ test("one tab of each kind is its place's own, closed and carried there; a secon
 	open_files(app)
 	app:frames(10)
 	expect((app:tree("#panel-strip"):match("[^\n]*") or ""):find(" hidden", 1, true)).to_be_nil()
+	app:click('#panel-strip >> role:tab "Files"')
 	app:key("cmd+w")
 	app:frames(10)
 	app:right_click('#panel-places >> role:tab "Files"')

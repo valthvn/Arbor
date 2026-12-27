@@ -863,6 +863,7 @@ function M.panel(props: Panel): Node
 		w_full = true,
 		grow = 1,
 		min_h = 0,
+		px = ui.raw(git.EDGE, "as far in as a card with its edge: words stand on words"),
 		overflow = "hidden",
 		head,
 		rule(),
