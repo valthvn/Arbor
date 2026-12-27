@@ -125,3 +125,22 @@ test("a new chat's composer holds still under its open model picker", function()
 	app:set_state("chat.composer.text", "")
 	settle(app)
 end)
+
+test("a level just chosen springs, and its dot comes back to its size", function()
+	local app = mount("picker_fixture.luau")
+	opened(app)
+	local function dot(): number
+		local widest = 0
+		for w in app:tree('role:radio "High"'):gmatch(" %-?[%d%.]+,%-?[%d%.]+ ([%d%.]+)x[%d%.]+") do
+			widest = math.max(widest, tonumber(w) or 0)
+		end
+		return widest
+	end
+	local before = dot()
+	app:click('role:radio "High"')
+	settle(app)
+	settle(app)
+	expect(app:state("test_picker_effort")).to_be("high")
+	expect(dot()).to_be(before)
+	expect(app:error()).to_be_nil()
+end)

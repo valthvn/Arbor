@@ -1,6 +1,7 @@
 local CardSeed = require("@self/card_seed")
 local FadeText = require("@self/fade_text")
 local locale = require("@self/locale")
+local motion = require("@self/motion")
 
 local M = {}
 
@@ -29,7 +30,7 @@ function M.stand_in(value: string): string
 	return table.concat(out)
 end
 
-local BLUR = 3
+local BLUR, CLEAR_MS = 3, 150
 
 local TEXT = { text_size = true, line_height = true, weight = true, color = true, font = true, align = true }
 
@@ -74,6 +75,20 @@ local function box_of(props: Props): { [any]: any }
 	return p
 end
 
+-- The address coming out of its blur.
+local Clearing = ui.component(function(p: { child: Node }): Node
+	local clear = ui.use_state(false)
+	local stop = ui.after(0, function()
+		clear:set(true)
+	end)
+	ui.on_cleanup(stop)
+	return ui.div {
+		min_w = 0,
+		blur = motion.tween(clear, { from = BLUR, to = 0, duration = CLEAR_MS, ease = "out(3)" } :: any),
+		p.child,
+	}
+end)
+
 local Hidden = ui.component(function(p: { props: Props, value: () -> string }): Node
 	local props, value = p.props, p.value
 	local shown = ui.use_state(false)
@@ -106,7 +121,7 @@ local Hidden = ui.component(function(p: { props: Props, value: () -> string }): 
 			return shown:get()
 		end, function(is_shown: boolean): Node
 			if is_shown then
-				return text_of(props, value)
+				return Clearing { child = text_of(props, value) }
 			end
 			return ui.div {
 				blur = BLUR,

@@ -3,6 +3,7 @@
 local control = require("@self/control")
 local locale = require("@self/locale")
 local Tooltip = require("@self/tooltip")
+local motion = require("@self/motion")
 
 export type Level = { value: string, label: string }
 export type Props = {
@@ -23,6 +24,17 @@ end
 
 local BARS = { 6, 10, 14 }
 
+-- A dot grows under the pointer, and springs for a moment as it is chosen.
+local UNDER, CHOSEN, CHOSEN_MS = 1.4, 1.9, 110
+local SPRING = { stiffness = 520, damping = 18 }
+
+-- Lit one after the other: each takes a little longer than the one before it.
+local function light(i: number, on: () -> boolean): any
+	return motion.tween(ui.computed(function(): number
+		return if on() then 1 else 0.28
+	end), { duration = 90 + 70 * i, ease = "out(3)" })
+end
+
 local M = {}
 
 -- The same in three bars, for the button the row opens from.
@@ -41,9 +53,9 @@ function M.Bars(props: { value: () -> string?, levels: () -> { Level } }): Node
 				shrink = 0,
 				rounded = "$radius.full",
 				bg = "$text.primary",
-				opacity = function(): number
-					return if lit:get() >= i then 1 else 0.28
-				end,
+				opacity = light(i, function(): boolean
+					return lit:get() >= i
+				end),
 			}
 		)
 	end
@@ -61,6 +73,30 @@ M.Row = ui.component(function(props: Props): Node
 	end)
 	local at = ui.computed(function(): number
 		return place(levels:get(), props.value:get())
+	end)
+	local over = ui.use_state(0)
+	local sprung = ui.use_state(0)
+	local was = at:peek()
+	local rest: (() -> ())? = nil
+	ui.effect(function()
+		local now = at:get()
+		if now == was then
+			return
+		end
+		was = now
+		if rest then
+			rest()
+		end
+		sprung:set(now)
+		rest = ui.after(CHOSEN_MS, function()
+			rest = nil
+			sprung:set(0)
+		end)
+	end)
+	ui.on_cleanup(function()
+		if rest then
+			rest()
+		end
 	end)
 	local function step(to: (at: number, n: number) -> number)
 		local list = levels:peek()
@@ -117,6 +153,13 @@ M.Row = ui.component(function(props: Props): Node
 				hover = {},
 				active = {},
 				tooltip = Tooltip { l.label },
+				on_hover = function(inside: boolean)
+					if inside then
+						over:set(i)
+					elseif over:peek() == i then
+						over:set(0)
+					end
+				end,
 				on_click = function()
 					props.on_change(l.value)
 				end,
@@ -125,9 +168,12 @@ M.Row = ui.component(function(props: Props): Node
 					h = 8,
 					rounded = "$radius.full",
 					bg = "$text.primary",
-					opacity = function(): number
-						return if at:get() >= i then 1 else 0.28
-					end,
+					opacity = light(i, function(): boolean
+						return at:get() >= i
+					end),
+					scale = motion.spring(ui.computed(function(): number
+						return if sprung:get() == i then CHOSEN elseif over:get() == i then UNDER else 1
+					end), SPRING),
 				},
 			}
 		end, {
