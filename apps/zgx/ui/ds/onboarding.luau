@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Icon = require("@self/icon")
 local Mark = require("@self/mark")
 local Steps = require("@self/steps")
@@ -145,12 +146,12 @@ local Card = ui.component(function(props: { option: Option, on: () -> boolean, r
 				bg = "$zeron.check.mark",
 				scale = ui.spring(ui.computed(function(): number
 					return if on() then 1 else 0
-				end), { stiffness = 520, damping = 26 }),
+				end), { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 			}
 			else ui.div {
 				opacity = ui.tween(ui.computed(function(): number
 					return if on() then 1 else 0
-				end), { duration = 120 }),
+				end), motion.hover()),
 				ui.svg { src = "assets/icons/ui/check.svg", w = 12, h = 12, tint = "currentColor" },
 			},
 	}
@@ -212,7 +213,7 @@ local Card = ui.component(function(props: { option: Option, on: () -> boolean, r
 			pointer_events = "none",
 			opacity = ui.tween(ui.computed(function(): number
 				return if on() then 1 else 0
-			end), { duration = 140 }),
+			end), motion.hover()),
 		},
 		if wide then glyph else ui.row { w_full = true, items = "start", justify = "between", glyph or ui.div {}, mark },
 		text,

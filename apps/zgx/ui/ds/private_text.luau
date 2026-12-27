@@ -132,7 +132,7 @@ local Hidden = ui.component(function(p: { props: Props, value: () -> string }): 
 					return M.stand_in(value())
 				end),
 			}
-		end, { min_w = 0, enter = { opacity = { 0, 1 }, duration = 120 } })
+		end, { min_w = 0, enter = { opacity = { 0, 1 }, duration = motion.BASE } })
 	)
 	return ui.row(box)
 end)

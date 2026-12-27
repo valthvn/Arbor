@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local Icon = require("@self/icon")
 local IconButton = require("@self/icon_button").IconButton
 local glass = require("@self/glass")
@@ -720,7 +721,7 @@ local StageView = ui.component(function(st: Stage): Node
 		label = locale.t("ds.lightbox.image"),
 		opacity = Motion.tween(ui.computed(function(): number
 			return if awake:get() or held:get() then 1 else 0
-		end), { duration = 180 }),
+		end), Motion.hover()),
 		on_hover = function(on: boolean)
 			held:set(on)
 			if not on then
@@ -730,7 +731,7 @@ local StageView = ui.component(function(st: Stage): Node
 	}
 	glass.style(island_props, "island")
 	local function divider(): Node
-		return ui.div { w = 1, h = 14, mx = "$zeron.space.hair", bg = "$border.subtle", shrink = 0 }
+		return dots.Rule { standing = true, h_full = false, h = 14, mx = "$zeron.space.hair" }
 	end
 	local function button(icon: Icon.Name, key: string, keys: string?, on_click: () -> (), disabled: (() -> boolean)?): Node
 		local label = locale.s(key)

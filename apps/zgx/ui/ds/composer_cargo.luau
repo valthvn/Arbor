@@ -1,3 +1,5 @@
+local dots = require("@self/dots")
+local motion = require("@self/motion")
 local Icon = require("@self/icon")
 local HoverCard = require("@self/hover_card")
 local Mark = require("@self/mark")
@@ -43,7 +45,7 @@ local FOLD_PAST, FOLD_TO = 8, 6
 local SLOT, RING = 18, 18
 local APPSHOT_W, APPSHOT_H = 36, 26
 local CROSS, CROSS_OUT = 18, 5
-local SWAP: TweenOptions = { duration = 140 }
+local SWAP: TweenOptions = { duration = motion.HOVER_MS }
 
 M.hovered = ui.state("composer_cargo_hovered", nil :: string?)
 
@@ -306,8 +308,8 @@ local function pick_card(a: any): Node?
 				w_full = true,
 				px = "$space.3",
 				py = "$space.2",
-				border_sides = { 1, 0, 0, 0 },
-				border_color = "$border.subtle",
+				relative = true,
+				dots.Edge("top"),
 				table.unpack(code),
 			}
 			else nil,
@@ -344,8 +346,8 @@ local function comment_card(c: any): Node?
 				w_full = true,
 				px = "$space.3",
 				py = "$space.2",
-				border_sides = { 1, 0, 0, 0 },
-				border_color = "$border.subtle",
+				relative = true,
+				dots.Edge("top"),
 				table.unpack(code),
 			}
 			else nil,
@@ -684,9 +686,9 @@ M.Strip = ui.component(function(props: Props): Node
 			flex_wrap = true,
 			items = "center",
 			gap = "$zeron.composer.chip.gap",
-			animate = { duration = 220, ease = "outCubic" },
-			enter = { opacity = { 0, 1 }, scale = { 0.9, 1 }, duration = 220, ease = "outCubic" },
-			exit = { opacity = 0, duration = 120, ease = "outCubic" },
+			animate = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE },
+			enter = { opacity = { 0, 1 }, scale = { 0.9, 1 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+			exit = { opacity = 0, duration = motion.OUT, ease = motion.PANEL_EASE },
 		}),
 	}
 end)

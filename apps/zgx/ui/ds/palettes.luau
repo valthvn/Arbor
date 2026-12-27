@@ -254,7 +254,6 @@ function M.tokens(p: Palette): ({ [string]: any }?, { Fix })
 		["zeron.selected.bg"] = pick(a(text, 0.11), a(card, 0.92)),
 		["zeron.selected.ring"] = a(text, pick(0.08, 0.2)),
 		["zeron.selected.flat.bg"] = a(text, pick(0.14, 0.07)),
-		["zeron.segmented.thumb"] = pick(a(text, 0.14), a(card, 0.55)),
 		["zeron.menu.tint"] = a(shell, pick(0.65, 0.45)),
 		["zeron.menu.solid"] = menu,
 		["zeron.menu.selected"] = a(text, pick(0.09, 0.06)),

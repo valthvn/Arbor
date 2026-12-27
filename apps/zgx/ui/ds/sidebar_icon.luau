@@ -1,3 +1,5 @@
+local motion = require("@self/motion")
+
 export type Props = { open: State<boolean>, size: number?, side: ("left" | "right")?, ink: string? }
 
 return function(props: Props): Node
@@ -13,6 +15,7 @@ return function(props: Props): Node
 		w = size,
 		h = size,
 		shrink = 0,
+		relative = true,
 		ui.div {
 			absolute = true,
 			left = (3 - stroke / 2) * s,
@@ -32,7 +35,7 @@ return function(props: Props): Node
 			rounded = raw(0.875 * s),
 			bg = ink,
 			ui.div { w = "$zeron.glyph.stroke", shrink = 0 },
-			ui.div { w = ui.tween(props.open, { from = 0, to = (5.5 - 1.75) * s, duration = 200 }), shrink = 0 },
+			ui.div { w = ui.tween(props.open, { from = 0, to = (5.5 - 1.75) * s, duration = motion.PANEL_MS, ease = motion.PANEL_EASE }), shrink = 0 },
 		},
 	}
 end

@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local dots = require("@self/dots")
 local locale = require("@self/locale")
 local Links = require("@ds/links")
@@ -564,7 +565,7 @@ function M.Nav(props: NavProps): Node
 				px = "$space.2",
 				pt = "$space.2",
 				items = "center",
-				ui.text { item.heading, literal = true, text_size = "$font.size.xs", weight = "$font.weight.medium", color = "$text.tertiary" },
+				ui.text { item.heading, literal = true, font = "$font.mono", text_size = "$font.size.xs", weight = "$font.weight.medium", color = "$text.tertiary" },
 			}
 		else
 			local function on(): boolean
@@ -881,7 +882,7 @@ function M.Catalog(props: CatalogProps): Node
 					return "loading"
 				end
 				return if query:get() ~= "" then `list:{tab:get()}:nomatch` else `list:{tab:get()}:none`
-			end, inside, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
+			end, inside, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 		}
 	end
 	local function body(key: string): Node
@@ -901,8 +902,7 @@ function M.Catalog(props: CatalogProps): Node
 			Tabs {
 				value = tab,
 				label = props.tabs.label,
-				rule = true,
-				inset = M.inset(ui.theme.get("space.1") :: number?),
+				inset = M.inset(ui.theme.get("space.3") :: number?),
 				options = props.tabs.options,
 				trail = trail(props),
 			},
@@ -914,7 +914,7 @@ function M.Catalog(props: CatalogProps): Node
 		ui.presence(function(): string
 			local s = props.status()
 			return if props.states and props.states[s] then s else "card"
-		end, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
+		end, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 	}
 	if props.hint then
 		table.insert(column, ui.text {

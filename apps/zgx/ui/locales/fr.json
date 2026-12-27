@@ -292,6 +292,8 @@
     },
     "kbd": {
       "space": "Espace",
+      "shift": "Maj",
+      "esc": "Échap",
       "spoken": {
         "command": "Commande",
         "shift": "Maj",
@@ -1396,7 +1398,7 @@
       "backdrop": {
         "label": "Fond",
         "terms": "arrière-plan points coins ombre vague comparer background",
-        "description": "À comparer : des points dans les coins, ou une vague derrière la zone où tu écris.",
+        "description": "Des points dans les coins, ou une vague derrière la zone où tu écris.",
         "corners": "Coins",
         "wave": "Vague"
       },
@@ -1688,7 +1690,7 @@
       }
     },
     "providers": {
-      "title": "Fournisseurs",
+      "title": "Abonnements",
       "terms": "agents installer activer comptes connexion harnesses agents cli claude code codex cursor devin grok hermes pi opencode antigravity muse omp oh my pi install enable disable accounts sign in login",
       "agent_settings": "Réglages des agents",
       "agents": {
@@ -2126,7 +2128,7 @@
       }
     },
     "voice": {
-      "title": "Voix",
+      "title": "Nemo et sa voix",
       "terms": "voix parole dictée microphone modèle hésitations speech dictation microphone model parakeet cohere hesitations fillers nemo piper speak aloud gemini xai grok openai elevenlabs api",
       "description": "Parle dans la zone de saisie. La transcription se fait sur cet appareil ; le son n’est ni gardé ni envoyé.",
       "couldnt": "La voix n’a pas pu faire ça",
@@ -3686,7 +3688,10 @@
         "tampered": "Modifié depuis ton accord.",
         "asks_more": "Demande plus que ce que tu as autorisé.",
         "waiting": "Attend ton accord.",
-        "no_description": "Aucune description."
+        "no_description": "Aucune description.",
+        "git": "Les changements et l’historique d’une tâche : préparer, abandonner, faire un commit, pousser et changer de branche.",
+        "github": "Les pull requests de tes tâches : leur état dans la barre latérale, et chacune dans le panneau d’une tâche.",
+        "parallax_scenes": "Des décors derrière une nouvelle tâche, dont chaque plan suit le pointeur."
       },
       "grants": "Il peut {list}.",
       "update": {

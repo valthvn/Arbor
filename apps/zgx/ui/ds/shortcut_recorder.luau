@@ -1,5 +1,6 @@
 --!strict
 
+local Kbd = require("@self/kbd")
 local Button = require("@self/button")
 local control = require("@self/control")
 local locale = require("@self/locale")
@@ -123,11 +124,16 @@ M.Recorder = ui.component(function(props: Props): Node
 					props.on_listening(true)
 				end
 			end,
-			ui.text {
-				function(): string
-					return if listening:get() then locale.s("ds.shortcut_recorder.press_waiting") else M.shown(props.value())
-				end,
-			},
+			ui.presence(function(): string
+				return if listening:get() then "?" else props.value()
+			end, function(combo: string): Node
+				if combo == "?" then
+					return ui.text { locale.t("ds.shortcut_recorder.press_waiting") }
+				elseif combo == "" then
+					return ui.text { locale.t("ds.shortcut_recorder.none") }
+				end
+				return Kbd { keys = combo }
+			end),
 		},
 		ui.show(listening, ui.div {
 			capture_keys = true,

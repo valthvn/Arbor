@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local control = require("@self/control")
 local locale = require("@self/locale")
 
@@ -202,7 +203,7 @@ return ui.component(function(props: Props): Node
 		x = knob_x,
 		scale = ui.spring(ui.computed(function(): number
 			return if held:get() then 1.15 elseif hovered:get() then 1.08 else 1
-		end), { stiffness = 500, damping = 30 }),
+		end), { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 	}
 
 	local labels: Node? = nil

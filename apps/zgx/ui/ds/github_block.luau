@@ -1,3 +1,5 @@
+local dots = require("@self/dots")
+local motion = require("@self/motion")
 local Settings = require("@self/settings")
 local Button = require("@self/button")
 local Icon = require("@self/icon")
@@ -230,10 +232,10 @@ local function second(p: Props): Node
 		end
 		return ui.column {
 			w_full = true,
-			ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true },
+			dots.Rule {},
 			row,
 		}
-	end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 140 }, exit = { opacity = 0, duration = 80 }, mode = "wait" })
+	end, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" })
 end
 
 return function(p: Props): Node

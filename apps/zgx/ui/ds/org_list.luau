@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Settings = require("@self/settings")
 local Icon = require("@self/icon")
 local FadeText = require("@self/fade_text")
@@ -81,7 +82,7 @@ local function check(on: () -> boolean): Node
 		color = "$accent",
 		opacity = ui.tween(ui.computed(function(): number
 			return if on() then 1 else 0
-		end), { duration = 140 }),
+		end), motion.hover()),
 		Icon { name = "check", size = 16 },
 	}
 end

@@ -226,7 +226,7 @@ local Card = ui.component(function(props: { toast: any }): Node
 			shrink = 0,
 			opacity = if t.duration == 0
 				then 1
-				else ui.tween(over, { duration = 120 }),
+				else ui.tween(over, motion.hover()),
 			IconButton {
 				icon = "close",
 				label = locale.t("common.dismiss"),
@@ -270,9 +270,9 @@ local function Stack(up: () -> boolean): Node
 		key = function(t: any)
 			return t.id
 		end,
-		animate = motion.layout({ duration = 260, ease = "out(3)" }),
-		enter = motion.transition({ opacity = { 0, 1 }, y = { 16, 0 }, duration = 260, ease = "out(3)" }),
-		exit = motion.transition({ opacity = { 1, 0 }, scale = { 1, 0.96 }, duration = 160, ease = "in(2)" }),
+		animate = motion.layout({ duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
+		enter = motion.transition({ opacity = { 0, 1 }, y = { 16, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE }),
+		exit = motion.transition({ opacity = { 1, 0 }, scale = { 1, 0.96 }, duration = motion.OUT, ease = motion.PANEL_EASE }),
 		absolute = true,
 		right = 16,
 		bottom = foot,

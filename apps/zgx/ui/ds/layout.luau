@@ -1,3 +1,5 @@
+local dots = require("@self/dots")
+local motion = require("@self/motion")
 local Icon = require("@self/icon")
 local FadeText = require("@self/fade_text")
 local control = require("@self/control")
@@ -11,21 +13,20 @@ export type DividerProps = { vertical: boolean?, label: (string | Message)?, str
 
 function M.Divider(props: DividerProps?): Node
 	local p: DividerProps = props or {}
-	local ink = if p.strong then "$border" else "$border.subtle"
 	if p.vertical then
-		return ui.div { w = 1, h = 16, shrink = 0, self = "center", bg = ink, aria_hidden = true }
+		return dots.Rule { standing = true, h_full = false, h = 16, self = "center" }
 	end
 	if p.label then
 		return ui.row {
 			w_full = true,
 			gap = "$space.3",
 			items = "center",
-			ui.div { h = 1, grow = 1, bg = ink },
+			dots.Rule { w_full = false, grow = 1 },
 			ui.text { p.label, literal = true, shrink = 0, text_size = "$font.size.xs", weight = "$font.weight.medium", color = "$text.tertiary" },
-			ui.div { h = 1, grow = 1, bg = ink },
+			dots.Rule { w_full = false, grow = 1 },
 		}
 	end
-	return ui.div { h = 1, w_full = true, shrink = 0, bg = ink, aria_hidden = true }
+	return dots.Rule {}
 end
 
 export type LinkProps = {
@@ -131,7 +132,7 @@ local Pair = ui.component(function(props: { pair: Pair, key_width: number, dense
 		if pair.copy and type(pair.value) == "string"
 			then ui.div {
 				shrink = 0,
-				opacity = ui.tween(over, { duration = 120 }),
+				opacity = ui.tween(over, motion.hover()),
 				ui.button {
 					label = locale.t("common.copy"),
 					w = 22,

@@ -33,8 +33,8 @@ local T = tree_line.TREE
 local ROW, HEADER, GLYPH = T.row, T.header, T.glyph
 local PRESS = T.tip
 local FOLDED = ui.state("delegation_folded", {} :: { [string]: boolean })
-local FOLD = 200
-local ENTER: any = { opacity = { 0, 1 }, y = { -6, 0 }, duration = 360, ease = "outExpo" }
+local FOLD = motion.PANEL_MS
+local ENTER: any = { opacity = { 0, 1 }, y = { -6, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE }
 
 local WORDS: { [string]: { key: string, ink: string } } = {
 	approval = { key = "ds.transcript.delegated.needs_approval", ink = "$zeron.status.approval" },
@@ -78,8 +78,8 @@ local function mark(now: () -> Row): Node
 			end
 			return ui.div { absolute = true, left = 0, top = 0, w = GLYPH, h = GLYPH, items = "center", justify = "center", inside }
 		end, {
-			enter = motion.transition { opacity = { 0, 1 }, scale = { 0.7, 1 }, duration = motion.BASE, ease = "outCubic" },
-			exit = motion.transition { opacity = 0, scale = 0.7, duration = motion.FADE, ease = "outCubic" },
+			enter = motion.transition { opacity = { 0, 1 }, scale = { 0.7, 1 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+			exit = motion.transition { opacity = 0, scale = 0.7, duration = motion.FADE, ease = motion.PANEL_EASE },
 		}),
 	}
 end
@@ -246,7 +246,7 @@ M.Delegation = ui.component(function(props: Props): Node
 			layout = "height",
 			layout_clip = true,
 			layout_duration = FOLD,
-			layout_ease = "outQuart",
+			layout_ease = motion.PANEL_EASE,
 			max_h = function(): number
 				return if open:get() then 1e6 else 0
 			end,

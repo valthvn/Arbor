@@ -21,7 +21,7 @@ local PAD = "$space.2"
 local PAD_PT = 8
 M.LANE_H = SessionRow.SLOT + 2
 M.LANE_FIRST = 5
-local SLIDE = { duration = 260, ease = "out(3)" }
+local SLIDE = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }
 
 function M.inner(inset: number, outer: any?): any
 	return ui.raw(control.nest(outer or M.ROW_RADIUS, inset), "nested in the panel home's row")
@@ -122,7 +122,7 @@ function M.Heading(props: { label: string | Message | () -> string, trail: Node?
 		px = PAD,
 		items = "center",
 		gap = "$space.2",
-		ui.text { props.label, literal = true, grow = 1, min_w = 0, truncate = true, text_size = "$font.size.xs", weight = "$font.weight.medium", color = "$text.tertiary" },
+		ui.text { props.label, literal = true, grow = 1, min_w = 0, truncate = true, font = "$font.mono", text_size = "$font.size.xs", weight = "$font.weight.medium", color = "$text.secondary" },
 		props.trail,
 	}
 end

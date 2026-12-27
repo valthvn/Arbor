@@ -381,7 +381,7 @@ local function strip(m: Message, row: State<Message>, hovered: () -> boolean): N
 				),
 				ui.row { hook = "chat.message.actions", gap = "$space.2", items = "center" },
 			}
-		end, { enter = { opacity = { 0, 1 }, duration = 150 } }),
+		end, { enter = { opacity = { 0, 1 }, duration = motion.BASE } }),
 	}
 end
 
@@ -649,7 +649,7 @@ local function waiting_line(row: State<Message>, on_retry: ((id: string) -> ())?
 				seed = seed_of(row:peek().id),
 			},
 		}
-	end, { w_full = true, exit = { opacity = 0, duration = 120 } })
+	end, { w_full = true, exit = { opacity = 0, duration = motion.OUT } })
 end
 
 local BLOCKS: { [string]: { [Ref]: boolean } } = {}
@@ -1314,7 +1314,7 @@ local function reply(
 						seed = seed_of(m.id),
 					},
 				}
-			end, { exit = { opacity = 0, duration = 160 } }),
+			end, { exit = { opacity = 0, duration = motion.OUT } }),
 			strip(m, row, hovered),
 		},
 	}
@@ -2613,8 +2613,8 @@ local function Transcript(props: Props): Node
 			top = 0,
 			bottom = 0,
 			pointer_events = "none",
-			enter = { opacity = { 0, 1 }, y = { 4, 0 }, duration = 140, ease = "outQuad" },
-			exit = { opacity = 0, duration = 90 },
+			enter = { opacity = { 0, 1 }, y = { 4, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+			exit = { opacity = 0, duration = motion.OUT },
 		}),
 		ui.row {
 			absolute = true,
@@ -2634,7 +2634,7 @@ local function Transcript(props: Props): Node
 			x = motion.spring(ui.computed(function(): number
 				local other = if props.beside then props.beside() else nil
 				return if other and other > 0 then -(other + 8) / 2 else 0
-			end), { stiffness = 380, damping = 30 }),
+			end), { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 			ui.presence(function()
 				return if away:get() then "away" else nil
 			end, function()
@@ -2678,8 +2678,8 @@ local function Transcript(props: Props): Node
 				pill[3] = Icon { name = "arrow-down", size = 14 }
 				return ui.button(pill)
 			end, {
-				enter = { opacity = { 0, 1 }, y = { 8, 0 }, duration = 180, ease = "outQuad" },
-				exit = { opacity = 0, y = 8, duration = 120 },
+				enter = { opacity = { 0, 1 }, y = { 8, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+				exit = { opacity = 0, y = 8, duration = motion.OUT },
 			}),
 		},
 	}

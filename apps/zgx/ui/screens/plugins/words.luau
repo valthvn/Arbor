@@ -440,6 +440,11 @@ function M.from(source: any): string?
 	return nil
 end
 
+local OURS: { [string]: string } = {
+	git = "plugins.words.about.git",
+	github = "plugins.words.about.github",
+	["parallax-scenes"] = "plugins.words.about.parallax_scenes",
+}
 function M.about(item: any): string
 	if item.failed then
 		return s("plugins.words.about.failed", { reason = item.failed })
@@ -452,6 +457,10 @@ function M.about(item: any): string
 			return s("plugins.words.about.asks_more")
 		end
 		return s("plugins.words.about.waiting")
+	end
+	-- Helm's own plugins are described in the interface's language.
+	if OURS[item.id] and item.builtin then
+		return s(OURS[item.id])
 	end
 	return if item.description and item.description ~= "" then item.description else s("plugins.words.about.no_description")
 end

@@ -289,7 +289,7 @@ return ui.component(function(props: Props): Node
 		focused = focused,
 		hovered = hovered,
 		error = props.error,
-		h = ui.tween(height, { duration = 160, ease = "out(3)" }),
+		h = ui.tween(height, { duration = motion.HOVER_MS, ease = motion.PANEL_EASE }),
 		py = "$zeron.space.tight",
 		items = "stretch",
 		relative = true,

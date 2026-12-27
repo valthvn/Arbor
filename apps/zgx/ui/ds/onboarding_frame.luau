@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Button = require("@self/button")
 local control = require("@self/control")
 local Icon = require("@self/icon")
@@ -31,7 +32,7 @@ local function frame_steps(s: FrameSteps): Node
 		items = "center",
 		justify = "center",
 		pointer_events = "none",
-		opacity = ui.tween(shown, { from = 0, to = 1, duration = 200 }),
+		opacity = ui.tween(shown, { from = 0, to = 1, duration = motion.HOVER_MS }),
 		Steps {
 			count = s.count,
 			current = function()
@@ -65,6 +66,7 @@ function M.Frame(props: FrameProps): Node
 			window_drag = true,
 		},
 		if props.steps then frame_steps(props.steps) else nil,
+		motion.Veil(),
 	}
 end
 
@@ -466,7 +468,6 @@ function M.Forward(props: Forward): Node
 				return control.text(choices()[choice()]) or ""
 			end,
 			tone = "secondary",
-			shape = "pill",
 			px = "$space.4",
 			max_w = props.max_w,
 			disabled = props.disabled,
@@ -478,7 +479,6 @@ function M.Forward(props: Forward): Node
 	return Button {
 		props.label,
 		tone = "secondary",
-		shape = "pill",
 		px = "$space.4",
 		disabled = props.disabled,
 		on_click = props.on_click,
@@ -496,7 +496,6 @@ function M.Quiet(props: Quiet): Node
 	return Button {
 		props.label,
 		tone = "ghost",
-		shape = "pill",
 		px = "$space.4",
 		disabled = props.disabled,
 		on_click = props.on_click,
@@ -508,7 +507,6 @@ function M.Back(props: { on_click: (() -> ())? }): Node
 		Icon { name = "arrow-left", size = 16 },
 		locale.t("common.back"),
 		tone = "ghost",
-		shape = "pill",
 		px = "$space.4",
 		on_click = props.on_click,
 	}

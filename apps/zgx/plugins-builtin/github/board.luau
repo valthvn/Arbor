@@ -1,5 +1,6 @@
 --!strict
 
+local motion = require("@ds/motion")
 local git = require("@ds/git")
 local Badge = require("@ds/badge")
 local ListRow = require("@ds/list_row").ListRow
@@ -322,23 +323,6 @@ return function(zeron: any, pulls: any, _Viewer: any): (props: { page: any, pane
 			gap = "$space.2",
 			ui.row {
 				w_full = true,
-				gap = "$space.3",
-				items = "center",
-				Text { zeron.t("board.title"), style = "title", heading = 1, grow = 1, min_w = 0 },
-				IconButton {
-					icon = "refresh",
-					label = zeron.s("board.refresh"),
-					tone = "quiet",
-					disabled = function(): boolean
-						return repo:get() == nil
-					end,
-					on_click = function()
-						load({ refresh = true, quiet = state:peek() == "ready" })
-					end,
-				},
-			},
-			ui.row {
-				w_full = true,
 				gap = "$space.2",
 				items = "center",
 				Dropdown {
@@ -362,6 +346,17 @@ return function(zeron: any, pulls: any, _Viewer: any): (props: { page: any, pane
 					truncate = true,
 					grow = 1,
 					min_w = 0,
+				},
+				IconButton {
+					icon = "refresh",
+					label = zeron.s("board.refresh"),
+					tone = "quiet",
+					disabled = function(): boolean
+						return repo:get() == nil
+					end,
+					on_click = function()
+						load({ refresh = true, quiet = state:peek() == "ready" })
+					end,
 				},
 			},
 		}
@@ -521,7 +516,7 @@ return function(zeron: any, pulls: any, _Viewer: any): (props: { page: any, pane
 						),
 					},
 				}
-			end, { w_full = true, grow = 1, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" })
+			end, { w_full = true, grow = 1, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" })
 		end
 
 		local function gutter(): string

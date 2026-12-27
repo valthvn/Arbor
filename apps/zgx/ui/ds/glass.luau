@@ -1,4 +1,5 @@
 local material = require("@self/material")
+local motion = require("@self/motion")
 
 export type Kind = "menu" | "island"
 
@@ -28,7 +29,7 @@ function M.style(props: { [any]: any }, kind: Kind?): { [any]: any }
 	props.border = 1
 	props.border_color = "$border"
 	props.shadow = "$zeron.menu.shadow"
-	return props
+	return motion.floating(props)
 end
 
 export type Props = Merge<ContainerProps, { kind: Kind?, [number]: Child }>

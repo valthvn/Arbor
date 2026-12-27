@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local Button = require("@self/button")
 local IconButton = require("@self/icon_button").IconButton
 local Markdown = require("@self/markdown")
@@ -70,8 +71,9 @@ function M.InlineBlock(props: Props): Node
 	local reveal = props.reveal
 	return ui.column {
 		w_full = true,
-		border_sides = { if props.joined then 0 else 1, 0, 1, 0 },
-		border_color = "$border.subtle",
+		relative = true,
+		if props.joined then nil else dots.Edge("top"),
+		dots.Edge("bottom"),
 		on_resize = if reveal
 			then function(_size, el)
 				for _, wait in { 120, 360 } do

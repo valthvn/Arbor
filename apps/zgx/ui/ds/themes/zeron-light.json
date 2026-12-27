@@ -74,7 +74,7 @@
 		"caption.close.text.pressed": "#ffffffcc",
 		// What dims the window under a dialog: light (a dark dim turns a
 		// pale window muddy).
-		"backdrop": "#0000002e",
+		"backdrop": "#00000000",
 		"focus.ring": "alpha({accent}, 0.6)",
 		"shadow": {
 			"sm": "0 1 2 0 #0000000f",
@@ -142,7 +142,7 @@
 			// A switch, flat and glassy: a translucent track, a white knob.
 			"switch": {
 				"track": "#00000017",
-				"on": "alpha({accent}, 0.82)",
+				"on": "{accent}",
 				"knob_lift": "0 1 2 0 #00000024"
 			},
 			"selected": {
@@ -154,7 +154,6 @@
 				// wash a step above hover (4%), reading on glass and opaque alike.
 				"flat": { "bg": "#00000012" }
 			},
-			"segmented": { "thumb": "#ffffff8c" },
 			// Near-black, lifting a shade under the pointer, deepest pressed.
 			"primary": { "bg": "#1b1b1d", "hover": "#2d2d31", "active": "#000000", "text": "#ffffff" },
 			// Beside it: a fill of black, firmer as it is touched.
@@ -248,7 +247,8 @@
 			"diff": { "added": "{palette.emerald.700}", "removed": "{palette.red.700}" },
 			// A dialog: the menu's frost over a light dim (a dark one turns a
 			// pale window muddy).
-			"dialog": { "tint": "{zeron.menu.tint}", "shadow": "0 24 64 0 #00000029" }
+			// `dark`: the dark behind a dialog. The dialog draws it, to fade with it: the app's own `backdrop` drops at once.
+			"dialog": { "tint": "{zeron.menu.tint}", "dark": "#0000002e", "shadow": "0 24 64 0 #00000029" }
 		}
 	}
 }

@@ -1,3 +1,5 @@
+local dots = require("@self/dots")
+local motion = require("@self/motion")
 local Badge = require("@self/badge")
 local material = require("@self/material")
 local Icon = require("@self/icon")
@@ -159,12 +161,7 @@ function M.card(head: Node?, rows: { Node }, faded: ((i: number) -> boolean)?): 
 	end
 	for i, r in rows do
 		if i > 1 or head then
-			table.insert(items, ui.div {
-				h = 1,
-				w_full = true,
-				shrink = 0,
-				bg = "$zeron.settings.rule",
-				aria_hidden = true,
+			table.insert(items, dots.Rule {
 				opacity = if faded
 					then function(): number
 						return if faded(i) then 0 else 1
@@ -176,17 +173,13 @@ function M.card(head: Node?, rows: { Node }, faded: ((i: number) -> boolean)?): 
 	end
 	return ui.column {
 		w_full = true,
-		rounded = M.RADIUS,
-		bg = material.pick("$zeron.settings.tint", "$zeron.settings.card"),
-		border = M.EDGE,
-		border_color = "$zeron.settings.edge",
 		overflow = "hidden",
 		table.unpack(items),
 	}
 end
 
 function M.rule(): Node
-	return ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true }
+	return dots.Rule {}
 end
 
 export type FrameProps = { id: string?, fill: boolean?, padded: boolean?, [number]: Child }
@@ -225,7 +218,7 @@ function M.chevron(angle: () -> number, size: number?, duration: number?): Node
 			return
 		end
 		last = now
-		anime.animate(box, { rotate = { if now then 90 else -90, 0 }, duration = duration or 160, ease = "outQuart" })
+		anime.animate(box, { rotate = { if now then 90 else -90, 0 }, duration = duration or motion.PANEL_MS, ease = motion.PANEL_EASE })
 	end)
 	return ui.div {
 		ref = box,
@@ -864,11 +857,11 @@ function M.checks_block(o: ChecksBlock): Node
 	end
 	local rows: { Node } = {}
 	for _, c in o.list do
-		table.insert(rows, ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true })
+		table.insert(rows, dots.Rule {})
 		table.insert(rows, check_row(c))
 	end
 	if #o.list == 0 and o.empty then
-		table.insert(rows, ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true })
+		table.insert(rows, dots.Rule {})
 		table.insert(rows, ui.div { w_full = true, px = "$space.4", py = "$space.3", ui.text { o.empty, wrap = true, text_size = "$font.size.sm", color = "$text.secondary" } })
 	end
 	if o.log then
@@ -919,8 +912,8 @@ function M.checks_block(o: ChecksBlock): Node
 		overflow = "hidden",
 		layout = "height",
 		layout_clip = true,
-		layout_duration = 200,
-		layout_ease = "outQuart",
+		layout_duration = motion.PANEL_MS,
+		layout_ease = motion.PANEL_EASE,
 		ui.show(open, ui.column { w_full = true, table.unpack(rows) }),
 	}
 	return ui.column {

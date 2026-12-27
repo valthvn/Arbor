@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local Icon = require("@self/icon")
 local IconButtonModule = require("@self/icon_button")
 local IconButton = IconButtonModule.IconButton
@@ -97,8 +98,8 @@ local function n(token: string, fallback: number): number
 	return if type(v) == "number" then v else fallback
 end
 
-local FOLD_MS = 240
-local FOLD: TweenOptions = { duration = FOLD_MS, ease = "out(3)" }
+local FOLD_MS = motion.PANEL_MS
+local FOLD: TweenOptions = { duration = FOLD_MS, ease = motion.PANEL_EASE }
 local PLAN_FOLD_PAST, PLAN_FOLD_TO = 6, 3
 
 local function step_ring(size: number, doing: boolean): Node
@@ -164,7 +165,7 @@ local function folding(open: () -> boolean, cap: number, body: Node, key: string
 		end), FOLD),
 		opacity = ui.tween(ui.computed(function(): number
 			return if open() then 1 else 0
-		end), { duration = 180 }),
+		end), motion.hover()),
 		ui.scroll {
 			w_full = true,
 			grow = 1,
@@ -216,7 +217,7 @@ local tab_ink = ui.variants {
 	},
 	defaults = { look = "quiet" },
 }
-local THUMB_SPRING: SpringOptions = { stiffness = 380, damping = 30 }
+local THUMB_SPRING: SpringOptions = { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }
 local PILL_H, PILL_PAD = 30, 3
 local PILL_PAIR_GAP = 8
 M.PILL_PAIR_GAP = PILL_PAIR_GAP
@@ -378,7 +379,7 @@ local function deck(tabs: { Tab }, open: State<Tray?>, geometry: { [string]: num
 		pointer_events = "none",
 		opacity = ui.tween(ui.computed(function(): number
 			return if is_open() and many() then 1 else 0
-		end), { duration = 160 }),
+		end), motion.hover()),
 		x = motion.spring(ui.computed(function(): number
 			local x = thumb_box()
 			return x
@@ -482,7 +483,7 @@ local function deck(tabs: { Tab }, open: State<Tray?>, geometry: { [string]: num
 			end), FOLD),
 			opacity = ui.tween(ui.computed(function(): number
 				return if is_open() then 1 else 0
-			end), { duration = 180 }),
+			end), motion.hover()),
 			ui.column {
 				w_full = true,
 				p = ui.raw(inset, "the header's inset: its capsules concentric with the frame"),
@@ -490,15 +491,10 @@ local function deck(tabs: { Tab }, open: State<Tray?>, geometry: { [string]: num
 			},
 		},
 		body,
-		ui.div {
-			h = 1,
-			w_full = true,
-			shrink = 0,
-			bg = "$border.subtle",
-			aria_hidden = true,
+		dots.Rule {
 			opacity = ui.tween(ui.computed(function(): number
 				return if is_open() then 1 else 0
-			end), { duration = 180 }),
+			end), motion.hover()),
 		},
 	}
 
@@ -622,8 +618,8 @@ local function deck(tabs: { Tab }, open: State<Tray?>, geometry: { [string]: num
 		ui.presence(function(): string?
 			return if any() and not is_open() then "pill" else nil
 		end, pill, {
-			enter = { opacity = { 0, 1 }, y = { 8, 0 }, duration = 180, ease = "outQuad" },
-			exit = { opacity = 0, y = 8, duration = 120 },
+			enter = { opacity = { 0, 1 }, y = { 8, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+			exit = { opacity = 0, y = 8, duration = motion.OUT },
 		}),
 	}
 	if on_pill_width then
@@ -810,7 +806,7 @@ local function queue_row(q: Queued, i: () -> number, last: () -> boolean, row: S
 			ui.row {
 				gap = "$zeron.space.hair",
 				items = "center",
-				opacity = ui.tween(ui.computed(quiet_when), { duration = 120 }),
+				opacity = ui.tween(ui.computed(quiet_when), motion.hover()),
 				IconButton {
 					icon = "pen",
 					label = locale.t("ds.composer_dock.edit"),
@@ -1241,7 +1237,7 @@ local function task_row(t: Task, row: State<Task>, now: State<number>, props: Pr
 			return ask_card(t, asked, props)
 		end, {
 			w_full = true,
-			enter = motion.transition { opacity = { 0, 1 }, y = { -4, 0 }, duration = 200, ease = "outCubic" },
+			enter = motion.transition { opacity = { 0, 1 }, y = { -4, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
 		}),
 	}
 end
@@ -1570,9 +1566,9 @@ local function build(props: Props): ({ Tab }, State<Tray?>, { [string]: number }
 				key = function(x: Alert): string
 					return x.id
 				end,
-				animate = { duration = 220, ease = "outCubic" },
-				enter = { opacity = { 0, 1 }, y = { -4, 0 }, duration = 200, ease = "outCubic" },
-				exit = { opacity = 0, duration = 120 },
+				animate = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE },
+				enter = { opacity = { 0, 1 }, y = { -4, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+				exit = { opacity = 0, duration = motion.OUT },
 			}),
 		}
 		table.insert(tabs, {
@@ -1708,9 +1704,9 @@ local function build(props: Props): ({ Tab }, State<Tray?>, { [string]: number }
 				key = function(s: Shown): string
 					return if s.kind == "fold" then (if s.later then "\0later" else "\0earlier") else s.todo.id
 				end,
-				animate = { duration = 220, ease = "outCubic" },
-				enter = { opacity = { 0, 1 }, y = { -4, 0 }, duration = 200, ease = "outCubic" },
-				exit = { opacity = 0, duration = 120 },
+				animate = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE },
+				enter = { opacity = { 0, 1 }, y = { -4, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+				exit = { opacity = 0, duration = motion.OUT },
 			}),
 		}
 		table.insert(tabs, {
@@ -1876,9 +1872,9 @@ local function build(props: Props): ({ Tab }, State<Tray?>, { [string]: number }
 					key = function(item: Listed): string
 						return if item.kind == "finished" then "\0finished" else item.task.id
 					end,
-					animate = { duration = 220, ease = "outCubic" },
-					enter = { opacity = { 0, 1 }, y = { -4, 0 }, duration = 200, ease = "outCubic" },
-					exit = { opacity = 0, duration = 120 },
+					animate = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE },
+					enter = { opacity = { 0, 1 }, y = { -4, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+					exit = { opacity = 0, duration = motion.OUT },
 				}),
 			}
 			local glyph_name: Icon.Name = if agents then "side-chat" else "terminal"
@@ -1961,9 +1957,9 @@ local function build(props: Props): ({ Tab }, State<Tray?>, { [string]: number }
 					return q.id
 				end,
 				gap = "$zeron.space.hair",
-				animate = { duration = 220, ease = "outCubic" },
-				enter = { opacity = { 0, 1 }, y = { 6, 0 }, duration = 220, ease = "outCubic" },
-				exit = { opacity = 0, duration = 140 },
+				animate = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE },
+				enter = { opacity = { 0, 1 }, y = { 6, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+				exit = { opacity = 0, duration = motion.OUT },
 				reorder = props.on_queue_reorder,
 				item_label = function(q: Queued): string
 					return q.text

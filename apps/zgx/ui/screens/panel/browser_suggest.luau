@@ -1,5 +1,6 @@
 -- The address bar's suggestions: as an address or words are typed, a list under the field of where Enter could go, and the field finishing the likeliest site as y
 
+local dots = require("@ds/dots")
 local ds = require("@ds")
 local Icon = require("@ds/icon")
 local Tile = require("@ds/tile")
@@ -671,7 +672,7 @@ function M.use(opts: Options): { [string]: any }
 				left = left,
 				top = top,
 				w = wide,
-				h = motion.tween(target, { duration = 160, ease = "outCubic" }),
+				h = motion.tween(target, { duration = motion.HOVER_MS, ease = motion.PANEL_EASE }),
 				overflow = "hidden",
 				bg = "$zeron.menu.solid",
 				border = 1,
@@ -684,7 +685,7 @@ function M.use(opts: Options): { [string]: any }
 				shadow = "$zeron.menu.shadow",
 				role = "listbox",
 				label = ui.t("panel.browser.suggest.label"),
-				ui.div { h = 1, shrink = 0, mx = PAD + 8, bg = "$border.subtle", aria_hidden = true },
+				dots.Rule { w_full = false, mx = PAD + 8 },
 				ui.column {
 					w_full = true,
 					shrink = 0,

@@ -955,14 +955,7 @@ function M.Dialog(): Node
 						w_full = true,
 						items = "center",
 						gap = "$space.2",
-						ui.text {
-							locale.t("bots.form.routines"),
-							literal = true,
-							grow = 1,
-							text_size = "$font.size.lg",
-							weight = "$font.weight.semibold",
-							color = "$text.primary",
-						},
+						ds.SectionTitle { locale.t("bots.form.routines"), grow = 1 },
 						ds.Button {
 							locale.t("bots.form.add_routine"),
 							id = "bot-form-add-routine",

@@ -102,7 +102,7 @@ M.ProgressBar = ui.component(function(props: BarProps): Node
 				else ink(props.tone),
 			w = motion.tween(ui.computed(function(): number
 				return math.clamp(get() or 0, 0, 1) * (track.width or 0)
-			end), { duration = 300, ease = "out(3)" }),
+			end), { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
 		}
 	end
 	return ui.div {
@@ -171,7 +171,7 @@ M.ProgressRing = ui.component(function(props: RingProps): Node
 			local v = get() or 0
 			local el = ring:get()
 			if el then
-				anime.animate(el, { shaderParam4 = v, duration = 300, ease = "out(3)" })
+				anime.animate(el, { shaderParam4 = v, duration = motion.PANEL_MS, ease = motion.PANEL_EASE })
 			end
 		end)
 	end

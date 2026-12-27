@@ -144,6 +144,8 @@ return {
 	["ds.badge.file.conflict"] = "Conflict",
 	["ds.badge.diff"] = "{added} added, {removed} removed",
 	["ds.kbd.space"] = "Space",
+	["ds.kbd.shift"] = "Shift",
+	["ds.kbd.esc"] = "Esc",
 	["ds.kbd.spoken.command"] = "Command",
 	["ds.kbd.spoken.shift"] = "Shift",
 	["ds.kbd.spoken.option"] = "Option",

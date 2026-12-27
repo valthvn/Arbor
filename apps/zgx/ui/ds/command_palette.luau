@@ -9,7 +9,6 @@ local Switch = require("@self/switch")
 local Kbd = require("@self/kbd")
 local Menu = require("@self/menu")
 local status = require("@self/status")
-local ascii = require("@self/ascii")
 local material = require("@self/material")
 local locale = require("@self/locale")
 local EditorMenu = require("@self/editor_menu")
@@ -95,9 +94,8 @@ local function view_max(): number
 	return math.max(VIEW_MIN, math.min(VIEW_MAX, room))
 end
 local ALL_SESSIONS, RECENT = 6, 5
-local OPEN = { duration = 180, ease = "out(4)" }
-local GROW: TweenOptions = { duration = 140, ease = "out(3)" }
-local SLIDE_MS, SLIDE_EASE = 140, "outQuint"
+local GROW: TweenOptions = { duration = motion.HOVER_MS, ease = motion.PANEL_EASE }
+local SLIDE_MS, SLIDE_EASE = motion.HOVER_MS, motion.PANEL_EASE
 
 local function gap(): number
 	return (ui.theme.get("zeron.list.gap") :: number?) or 2
@@ -1494,7 +1492,8 @@ local Body = ui.component(function(props: Props & { recent_state: State<{ string
 						return title_text(r.title or "")
 					end,
 					style = "label",
-					tone = "tertiary",
+					tone = "secondary",
+					font = "$font.mono",
 					grow = 1,
 				},
 				if r.count and r.count > 9
@@ -1736,26 +1735,15 @@ local Body = ui.component(function(props: Props & { recent_state: State<{ string
 		gap = "$space.2",
 		items = "center",
 		justify = "center",
-		ui.div {
-			absolute = true,
-			left = 0,
-			right = 0,
-			top = 0,
-			bottom = 0,
-			pointer_events = "none",
-			bg_shader = ascii.QUIET,
-			shader_params = ascii.quiet("$text.tertiary", 0.12, { 220, 40 }),
-			on_mount = ascii.drift,
-		},
 		ui.text {
 			function(): string
-				return string.upper(control.text(note().title) or "")
+				return control.text(note().title) or ""
 			end,
 			literal = true,
-			font = "$font.mono",
-			text_size = "$font.size.xs",
-			letter_spacing = 1,
-			color = "$text.secondary",
+			text_size = "$font.size.md",
+			line_height = "$font.line.md",
+			weight = "$font.weight.medium",
+			color = "$text.primary",
 		},
 		ui.show(function(): boolean
 			return note().hint ~= nil
@@ -1831,7 +1819,7 @@ local Body = ui.component(function(props: Props & { recent_state: State<{ string
 		end, legend(ui.row { gap = "$zeron.space.hair", Kbd { keys = "up" }, Kbd { keys = "down" } }, function(): string
 			return locale.s("ds.command_palette.navigate")
 		end)),
-		legend(Kbd { text = "esc" }, way_out),
+		legend(Kbd { keys = "escape" }, way_out),
 	}
 
 	return ui.column {
@@ -1840,20 +1828,11 @@ local Body = ui.component(function(props: Props & { recent_state: State<{ string
 		gap = 0,
 		rounded = "$radius.xl",
 		overflow = "hidden",
-		bg = function()
-			return if material.see_through() then "$zeron.palette.tint" else "$zeron.palette.solid"
-		end,
-		backdrop_blur = function()
-			return if material.see_through() then "$zeron.menu.blur" else 0
-		end,
+		bg = "$zeron.palette.solid",
 		border = 1,
 		border_color = "$border",
 		inset_shadow = "$zeron.highlight",
 		shadow = "$zeron.menu.shadow",
-		on_mount = function(el)
-			local opening: ElementParams = { opacity = { 0, 1 }, scale = { 0.97, 1 }, duration = OPEN.duration, ease = OPEN.ease }
-			anime.animate(el, motion.params(opening))
-		end,
 		search,
 		rule(),
 		scope_row,
@@ -1869,7 +1848,7 @@ typing_paths = {}
 
 local Palette = ui.component(function(props: Props): Node
 	local recent = props.recent or ui.use_state({} :: { string })
-	return ui.modal {
+	return ui.modal(motion.floating {
 		open = props.open,
 		label = locale.t("ds.command_palette.label"),
 		placement = { x = "center", y = "start", inset = { TOP, 0, 0, 0 } },
@@ -1881,7 +1860,7 @@ local Palette = ui.component(function(props: Props): Node
 		build = function()
 			return Body { open = props.open, root = props.root, recent_state = recent }
 		end,
-	}
+	} :: any)
 end)
 
 local function type_path(): boolean

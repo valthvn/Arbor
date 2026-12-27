@@ -20,7 +20,7 @@ local MIDDLE = (H + TOP_PAD) / 2
 local LIGHT, LIGHT_FIRST, LIGHT_PITCH = 14, 21, 23
 local TOGGLE_IN, ROW_PAD = 88, 10
 local LIGHTS_GAP, FULL_SCREEN_IN = 16, 12
-local FULL_SCREEN_SLIDE = { duration = 200, ease = "cubicBezier(0, 0, 0.58, 1)" }
+local FULL_SCREEN_SLIDE = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }
 
 local function window_state(name: string): State<any>?
 	local window = (ui :: any).window
@@ -250,7 +250,7 @@ local TitleBar = ui.component(function(props: Props): Node
 			return middle() - (if shown() then ISLAND_TO else ISLAND_FROM) / 2
 		end), motion.sidebar),
 		h = island_h,
-		opacity = ui.tween(here, { duration = 220, ease = "out(3)" }),
+		opacity = ui.tween(here, { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
 	}
 	island.glass(left_island)
 	table.insert(bar, ui.div(left_island))
@@ -343,15 +343,15 @@ local TitleBar = ui.component(function(props: Props): Node
 					return buttons.y
 				end
 				return middle() - (if on_art:get() == 1 then ISLAND_TO else ISLAND_FROM) / 2
-			end), { duration = 260, ease = "out(3)" }),
+			end), { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
 			h = motion.tween(ui.computed(function(): number
 				local buttons = caption()
 				if buttons then
 					return buttons.height
 				end
 				return if on_art:get() == 1 then ISLAND_TO else ISLAND_FROM
-			end), { duration = 260, ease = "out(3)" }),
-			opacity = ui.tween(on_art, { duration = 220, ease = "out(3)" }),
+			end), { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
+			opacity = ui.tween(on_art, { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }),
 		}
 		island.glass(actions_island)
 		actions_island.rounded_tl = hung

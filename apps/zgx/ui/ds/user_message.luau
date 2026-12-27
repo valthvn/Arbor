@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Icon = require("@self/icon")
 local Mark = require("@self/mark")
 local Lightbox = require("@self/lightbox")
@@ -282,8 +283,8 @@ return ui.component(function(props: Props): Node
 				end,
 				layout = "height",
 				layout_clip = true,
-				layout_duration = 260,
-				layout_ease = "outQuart",
+				layout_duration = motion.PANEL_MS,
+				layout_ease = motion.PANEL_EASE,
 				fade = function()
 					return { 0, if folded() and long:get() then line * FADE_LINES else 0 }
 				end,

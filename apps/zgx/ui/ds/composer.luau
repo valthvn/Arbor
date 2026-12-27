@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Button = require("@self/button")
 local Icon = require("@self/icon")
 local control = require("@self/control")
@@ -1448,8 +1449,8 @@ return ui.component(function(props: Props): Node
 					},
 				}
 			end, {
-				enter = { opacity = { 0, 1 }, x = { 40, 0 }, duration = 320, ease = "out(3)" },
-				exit = { opacity = 0, x = 40, duration = 200, ease = "out(3)" },
+				enter = { opacity = { 0, 1 }, x = { 40, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+				exit = { opacity = 0, x = 40, duration = motion.OUT, ease = motion.PANEL_EASE },
 			}),
 		}
 	end
@@ -1559,8 +1560,8 @@ return ui.component(function(props: Props): Node
 			}
 		end, {
 			w_full = true,
-			enter = { opacity = { 0, 1 }, duration = 200, ease = "outCubic" },
-			exit = { opacity = 0, duration = 120 },
+			enter = { opacity = { 0, 1 }, duration = motion.BASE, ease = motion.PANEL_EASE },
+			exit = { opacity = 0, duration = motion.OUT },
 		}),
 		cargo_strip,
 	}

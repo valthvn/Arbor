@@ -6,6 +6,7 @@ local control = require("@self/control")
 local ContextMenu = require("@self/context_menu")
 local ToggleButton = require("@self/toggle_button")
 local git = require("@self/git")
+local dots = require("@self/dots")
 local locale = require("@self/locale")
 local look = require("@self/look")
 local material = require("@self/material")
@@ -849,7 +850,7 @@ function M.panel(props: Panel): Node
 		},
 	}
 	local function rule(): Node
-		return ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true }
+		return dots.Rule {}
 	end
 	local filter = ui.div {
 		w_full = true,
@@ -862,10 +863,6 @@ function M.panel(props: Panel): Node
 		w_full = true,
 		grow = 1,
 		min_h = 0,
-		rounded = git.RADIUS,
-		bg = "$zeron.settings.card",
-		border = git.EDGE,
-		border_color = "$zeron.settings.edge",
 		overflow = "hidden",
 		head,
 		rule(),

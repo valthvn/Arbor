@@ -449,7 +449,7 @@ function M.second_line(
 	else
 		props.opacity = motion.tween(ui.computed(function(): number
 			return if shown() then 1 else 0
-		end), { duration = 160 })
+		end), motion.hover())
 	end
 	return ui.row(props)
 end
@@ -626,7 +626,7 @@ function M.Frame(r: FrameProps): Node
 	end
 	local content: { any } = {
 		ui.div {
-			w = if leads then motion.tween(ui.computed(slot_w), { duration = 260, ease = "out(3)" }) else M.SLOT,
+			w = if leads then motion.tween(ui.computed(slot_w), { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }) else M.SLOT,
 			h = M.SLOT,
 			shrink = 0,
 			items = "center",
@@ -672,7 +672,7 @@ function M.Frame(r: FrameProps): Node
 		label = r.name,
 		w_full = true,
 		h = if type(r.h) == "function"
-			then motion.tween(ui.computed(r.h :: () -> number), { duration = 260, ease = "out(3)" })
+			then motion.tween(ui.computed(r.h :: () -> number), { duration = motion.PANEL_MS, ease = motion.PANEL_EASE })
 			else (r.h :: number?) or M.SLOT,
 		shrink = 0,
 		border = 0,
@@ -883,7 +883,7 @@ function M.Pager(props: PagerProps): Node
 	return body
 end
 
-M.FOLD = { open = 260, close = 240, ease = motion.EASE }
+M.FOLD = { open = motion.PANEL_MS, close = motion.PANEL_MS, ease = motion.PANEL_EASE }
 
 export type FoldProps = {
 	open: () -> boolean,

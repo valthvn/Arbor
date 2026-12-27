@@ -425,7 +425,7 @@ return function(props: Props): Node
 			end,
 			opacity = ui.tween(ui.computed(function(): number
 				return if show() then 1 else 0
-			end), { duration = 160 }),
+			end), motion.hover()),
 			on_drag = function(): any
 				local id = chat()
 				if not id then

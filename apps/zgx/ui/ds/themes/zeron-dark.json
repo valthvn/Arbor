@@ -75,7 +75,7 @@
 		"caption.close.text.pressed": "#ffffffcc",
 		// What dims the window under a dialog: deep, so the dialog is all
 		// there is.
-		"backdrop": "#00000059",
+		"backdrop": "#00000000",
 		"focus.ring": "alpha({accent}, 0.6)",
 		"shadow": {
 			"sm": "0 1 2 0 #00000059",
@@ -111,7 +111,7 @@
 			// A wall of printed cards in a dark room: the window's colour over
 			// each, so their paper reads as lit from the words' side, not
 			// brighter than the way on.
-			"wall": { "scrim": "alpha({zeron.window}, 0.22)", "veil": "alpha({zeron.window}, 0.66)", "shadow": "0 0 0 0 #00000000" },
+			"wall": { "scrim": "alpha({zeron.window}, 0.22)", "shadow": "0 0 0 0 #00000000" },
 			// A card's sky behind it, in the dark: a glow, not a wallpaper.
 			"card": { "glow": 0.38 },
 			// Code: pale palette steps (300), one perceived lightness, so no
@@ -165,7 +165,7 @@
 			// A switch, flat and glassy: a translucent track, a white knob.
 			"switch": {
 				"track": "#ffffff24",
-				"on": "alpha({accent}, 0.78)",
+				"on": "{accent}",
 				"knob_lift": "0 1 2 0 #00000059"
 			},
 			// Selected: lighter, a firmer edge.
@@ -215,7 +215,8 @@
 			"checks": { "passing": "{palette.emerald.400}", "failing": "{palette.red.400}", "running": "{palette.amber.400}" },
 			"diff": { "added": "{palette.emerald.400}", "removed": "{palette.red.400}" },
 			// A dialog: the menu's glass, over a deep dim.
-			"dialog": { "tint": "{zeron.menu.tint}", "shadow": "0 24 64 0 #00000080" },
+			// `dark`: the dark behind a dialog. The dialog draws it, to fade with it: the app's own `backdrop` drops at once.
+			"dialog": { "tint": "{zeron.menu.tint}", "dark": "#00000059", "shadow": "0 24 64 0 #00000080" },
 			// The composer: a darker wash than the window under it (the pill
 			// sits into the glass, as Helm's does), a faint cool hairline;
 			// opaque, a lifted charcoal.

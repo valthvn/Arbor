@@ -91,7 +91,7 @@ return function(zeron: any, Repo: any)
 				font = "$font.mono",
 				tabular = true,
 				text_size = "$font.size.xs",
-				color = "$zeron.diff.added",
+				color = "$text.primary",
 			},
 			ui.text {
 				function(): string
@@ -102,7 +102,7 @@ return function(zeron: any, Repo: any)
 				font = "$font.mono",
 				tabular = true,
 				text_size = "$font.size.xs",
-				color = "$zeron.diff.removed",
+				color = "$text.tertiary",
 			},
 		})
 	end

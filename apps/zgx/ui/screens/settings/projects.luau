@@ -1,5 +1,6 @@
 -- Settings → Projects: the folders your sessions work in, under the device each is on (this one first, then your other computers), each with its til
 
+local motion = require("@ds/motion")
 local ds = require("@ds")
 local Menu = require("@ds/menu")
 local locale = require("@ds/locale")
@@ -609,8 +610,8 @@ function M.view(): Node
 				"projects",
 				ui.presence(list_kind, list_body, {
 					w_full = true,
-					enter = { opacity = { 0, 1 }, duration = 120 },
-					exit = { opacity = 0, duration = 60 },
+					enter = { opacity = { 0, 1 }, duration = motion.BASE },
+					exit = { opacity = 0, duration = motion.OUT },
 					mode = "wait",
 				})
 			),

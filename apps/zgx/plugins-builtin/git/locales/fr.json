@@ -1,0 +1,312 @@
+{
+  "loading": "Chargement",
+  "try_again": "Réessayer",
+  "device": {
+    "unknown": "l’appareil de cette tâche"
+  },
+  "tab": {
+    "changes": "Changements",
+    "history": "Historique",
+    "asking": "Git est interrogé…",
+    "no_session_title": "Aucune tâche ici",
+    "no_session_body": "Git montre le dossier de travail d’une tâche. Ouvre-le depuis le panneau d’une tâche."
+  },
+  "empty_page": {
+    "changes": "Changements",
+    "history": "Historique"
+  },
+  "scope": {
+    "label": "Ce qui a changé",
+    "working": "Travail en cours",
+    "working_about": "Depuis le dernier commit, préparé ou non",
+    "branch": "Branche",
+    "branch_about": "Tout depuis que cette branche a quitté sa base",
+    "turn": "Dernier tour",
+    "turn_about": "Ce que le dernier tour de cette tâche a changé",
+    "against": "par rapport à",
+    "base_label": "Comparer avec",
+    "base_choose": "Choisis une branche"
+  },
+  "head": {
+    "ahead_of": "{n, plural, one {# commit} other {# commits}} d’avance sur {base}"
+  },
+  "state": {
+    "merge": "Fusion en cours",
+    "rebase": "Rebase en cours",
+    "cherry_pick": "Cherry-pick en cours",
+    "revert": "Annulation en cours",
+    "commit_to_finish": "Fais un commit pour terminer, une fois chaque fichier comme il faut."
+  },
+  "conflicts": {
+    "title": "{n, plural, one {# fichier en conflit} other {# fichiers en conflit}}",
+    "body": "Règle chacun dans ton éditeur, prépare-le, puis fais un commit."
+  },
+  "stage_all": "Tout préparer",
+  "file": {
+    "stage": "Préparer",
+    "unstage": "Ne plus préparer",
+    "discard": "Abandonner les changements"
+  },
+  "diff": {
+    "loading": "Chargement des différences…",
+    "binary": "Un fichier binaire : aucune ligne à montrer.",
+    "cut": "Ces différences sont longues : la suite n’est pas montrée.",
+    "pick_title": "Aucun fichier choisi",
+    "pick_body": "Choisis un fichier pour voir ce qui y a changé."
+  },
+  "empty": {
+    "working_title": "Rien à mettre dans un commit",
+    "working_body": "Tout ce qui est sur {branch} est dans un commit.",
+    "working_ahead": "Tout ce qui est sur {branch} est dans un commit. {n, plural, one {# commit n’a pas été poussé} other {# commits n’ont pas été poussés}}.",
+    "branch_title": "Aucun changement sur cette branche",
+    "branch_body": "Elle n’a rien que {base} n’ait déjà.",
+    "turn_title": "Rien n’a changé pendant ce tour",
+    "turn_body": "Le dernier tour de la tâche a laissé chaque fichier tel quel."
+  },
+  "pull": {
+    "button": "Tirer {n}"
+  },
+  "push": {
+    "button": "Pousser {n}",
+    "publish": "Publier la branche",
+    "pushing_label": "Envoi en cours",
+    "pushing": "Envoi de {n, plural, one {# commit} other {# commits}} vers {where}",
+    "pull_then_push": "Tirer, puis pousser"
+  },
+  "more": {
+    "label": "Plus",
+    "fetch": "Récupérer",
+    "pull": "Tirer",
+    "discard_all": "Tout abandonner"
+  },
+  "commit": {
+    "button": "Commit",
+    "files": "Commit de {n, plural, one {# fichier} other {# fichiers}}",
+    "and_push": "Commit et pousser",
+    "amend": "Corriger le dernier commit",
+    "you": "Toi",
+    "placeholder": "Ce qui a changé, et pourquoi",
+    "message": "Message du commit"
+  },
+  "discard": {
+    "title_one": "Abandonner les changements de {name} ?",
+    "title_many": "Abandonner les changements de {n, plural, one {# fichier} other {# fichiers}} ?",
+    "body": "Ils reviennent au dernier commit, et un nouveau fichier est supprimé. C’est définitif.",
+    "confirm": "Abandonner"
+  },
+  "branches": {
+    "label": "Branche",
+    "none": "Aucune branche",
+    "search": "Chercher une branche…",
+    "new": "Nouvelle branche",
+    "new_title": "Nouvelle branche",
+    "new_body": "Depuis {from}, en emportant tes changements.",
+    "create": "Créer et y aller",
+    "name": "Nom de la branche",
+    "name_placeholder": "fonction/nom",
+    "on_remote": "Sur {remote}, pas encore ici",
+    "ahead_behind": "{ahead} d’avance, {behind} de retard",
+    "no_match": "Aucune branche ne correspond à « {query} »",
+    "current": "actuelle"
+  },
+  "history": {
+    "head": "{n, plural, one {# commit} other {# commits}} sur {branch}",
+    "head_more": "Les {n} derniers commits sur {branch}",
+    "older": "Voir les commits plus anciens",
+    "fetch": "Récupérer",
+    "back": "Retour à l’historique",
+    "empty_title": "Aucun commit",
+    "empty_body": "Le premier commit de cette branche s’affichera ici.",
+    "pick_title": "Aucun commit choisi",
+    "pick_body": "Choisis un commit pour voir ce qu’il a changé.",
+    "no_files_title": "Aucun fichier changé",
+    "no_files_body": "Ce commit ne change rien à ce qu’avait son parent.",
+    "ref_head": "{name} : la branche où tu es",
+    "ref_branch": "Branche {name}",
+    "ref_remote": "{name}, sur le dépôt distant",
+    "ref_tag": "Étiquette {name}",
+    "no_subject": "(sans titre)",
+    "copy_sha": "Copier l’identifiant du commit",
+    "copied": "Copié",
+    "open_parent": "Ouvrir le parent {sha}",
+    "body_more": "Voir tout le message",
+    "body_less": "Voir moins",
+    "committed_by": "commit fait par {name}",
+    "parents": "{n, plural, one {Parent} other {Parents}}",
+    "files": "{n, plural, one {# fichier} other {# fichiers}}",
+    "menu": {
+      "copy_sha": "Copier l’identifiant du commit",
+      "copy_subject": "Copier le titre",
+      "branch_here": "Nouvelle branche à partir d’ici"
+    },
+    "found": "{n, plural, one {# commit trouvé} other {# commits trouvés}}",
+    "head_all": "{n, plural, one {# commit} other {# commits}} sur toutes les branches",
+    "head_all_more": "Les {n} derniers commits sur toutes les branches",
+    "base_tip": "{ahead} d’avance sur {base}, {behind} de retard",
+    "all_branches": "Toutes les branches",
+    "fetching": "Récupération",
+    "search": "Rechercher des commits",
+    "fetch_failed": "Récupération impossible",
+    "none_found_title": "Aucun commit trouvé",
+    "none_found_body": "Aucun message de commit ne contient « {query} ».",
+    "branch_from": "Depuis le commit {sha}. Helm y passe, et tes changements suivent.",
+    "parents_n": "{n, plural, one {# parent} other {# parents}}",
+    "ref_line": {
+      "branch": "Branche : {name}",
+      "remote": "Branche distante : {name}",
+      "tag": "Étiquette : {name}"
+    },
+    "ref_more": "{n, plural, one {# référence de plus} other {# références de plus}}"
+  },
+  "reason": {
+    "offline": {
+      "title": "{device} ne répond pas",
+      "body": "L’appareil est hors ligne ou en veille. Ses changements s’afficheront à son retour."
+    },
+    "timeout": {
+      "title": "Aucune réponse de {device}",
+      "body": "C’était trop long. L’appareil est peut-être occupé, ou sa connexion lente."
+    },
+    "not_installed": {
+      "title": "Git n’est pas sur {device}",
+      "body": "Mets Helm à jour là-bas : Git est fourni avec."
+    },
+    "off": {
+      "title": "Git est désactivé sur {device}",
+      "body": "Active-le là-bas, dans Réglages → Plugins."
+    },
+    "not_approved": {
+      "title": "Git n’est pas encore autorisé sur {device}",
+      "body": "Autorise-le là-bas, dans Réglages → Plugins."
+    },
+    "version_mismatch": {
+      "title": "Une autre version de Git est sur {device}",
+      "body": "Mets Helm à jour sur les deux appareils pour qu’elles correspondent."
+    },
+    "other_author": {
+      "title": "Un autre plugin Git est sur {device}",
+      "body": "Le plugin d’une autre personne y porte le même nom. Retire-le là-bas pour utiliser celui de Helm."
+    },
+    "no_service": {
+      "title": "Git ne peut pas tourner sur {device}",
+      "body": "Sa version n’a pas de service. Mets Helm à jour là-bas."
+    },
+    "not_loaded": {
+      "title": "Git n’a pas démarré sur {device}",
+      "body": "Son service n’a pas pu se charger. Réglages → Plugins, là-bas, dit pourquoi."
+    },
+    "old_engine": {
+      "title": "Il faut un Helm plus récent sur {device}",
+      "body": "Mets Helm à jour là-bas pour utiliser Git avec cette tâche."
+    },
+    "interrupted": {
+      "title": "Git s’est arrêté sur {device}",
+      "body": "Il s’est arrêté en cours de route. Réessaie."
+    },
+    "other": {
+      "title": "Une erreur est survenue"
+    }
+  },
+  "code": {
+    "not_a_repo": {
+      "title": "Ce n’est pas un dépôt git",
+      "body": "Le dossier de cette tâche n’est pas dans un dépôt git : il n’y a rien à comparer."
+    },
+    "no_checkout": {
+      "title": "Aucun dossier",
+      "body": "Cette tâche ne travaille pas dans un dossier."
+    },
+    "rejected": {
+      "title": "La branche a avancé sur {remote}",
+      "body": "Elle a des commits que tu n’as pas. Tire-les d’abord, puis pousse."
+    },
+    "auth": {
+      "title": "{remote} a refusé",
+      "body": "git n’a pas pu s’y connecter depuis {device}. Vérifie ses identifiants là-bas."
+    },
+    "network": {
+      "title": "{remote} est injoignable",
+      "body": "{device} n’a pas pu s’y connecter. Vérifie son réseau."
+    },
+    "nothing_staged": {
+      "title": "Rien n’est préparé",
+      "body": "Coche d’abord les fichiers à mettre dans le commit."
+    },
+    "no_identity": {
+      "title": "git ne sait pas qui tu es",
+      "body": "Indique ton nom et ton e-mail à git sur {device} (git config user.name, user.email)."
+    },
+    "dirty": {
+      "title": "Tes changements gênent",
+      "body": "Changer de branche les écraserait. Fais d’abord un commit, ou abandonne-les."
+    },
+    "pull_conflicts": {
+      "title": "Tirer créerait un conflit",
+      "body": "Tes commits et les leurs changent les mêmes lignes. Rien n’a été modifié : fusionne-les dans ton éditeur ou un terminal."
+    },
+    "no_base": {
+      "title": "Aucune branche de base",
+      "body": "Il n’y a ni main ni master à comparer avec cette branche."
+    },
+    "no_turn": {
+      "title": "Aucun tour pour l’instant",
+      "body": "Les changements d’un tour s’affichent dès que cette tâche commence le suivant."
+    },
+    "detached": {
+      "title": "Aucune branche à pousser",
+      "body": "Le dossier est sur un commit, pas sur une branche. Crée d’abord une branche."
+    },
+    "no_remote": {
+      "title": "Nulle part où pousser",
+      "body": "Ce dépôt n’a pas de dépôt distant."
+    },
+    "no_upstream": {
+      "title": "Pas encore sur le dépôt distant",
+      "body": "Pousse d’abord la branche."
+    },
+    "bad_name": {
+      "title": "Ce n’est pas un nom de branche",
+      "body": "Un nom de branche ne peut contenir ni espace ni « .. », ni finir par « / » ou « .lock »."
+    },
+    "exists": {
+      "title": "Cette branche existe",
+      "body": "Une branche porte déjà ce nom : va plutôt sur celle-là."
+    },
+    "timeout": {
+      "title": "git a mis trop de temps",
+      "body": "Il travaille peut-être encore sur {device}. Réessaie dans un instant."
+    },
+    "no_message": {
+      "title": "Aucun message",
+      "body": "Dis ce qui a changé, et pourquoi."
+    },
+    "git": {
+      "title": "git n’a pas pu le faire",
+      "body": "Git s’est arrêté dans le dossier de cette tâche sur {device}. Réessaie ; si cela continue, lance la même chose là-bas dans un terminal pour tout voir."
+    },
+    "no_ref": {
+      "title": "Aucune branche {words} ici",
+      "body": "Choisis une autre branche à comparer, ou récupère-la depuis {remote}."
+    },
+    "unsafe_dir": {
+      "title": "Git refuse de travailler dans ce dossier",
+      "body": "Git ne fait pas confiance à un dossier qui appartient à un autre compte. Sur {device}, ajoute-le avec git config --global --add safe.directory, puis réessaie."
+    },
+    "locked": {
+      "title": "Une autre commande git est en cours ici",
+      "body": "Attends qu’elle finisse, puis réessaie. Si rien ne tourne, supprime .git/index.lock sur {device}."
+    }
+  },
+  "home": {
+    "diff_label": "{adds} lignes ajoutées, {dels} retirées : ouvrir les changements de la branche",
+    "branch_changes": "Changements de la branche"
+  },
+  "changes": {
+    "partial": "{n} sur {total} affichés"
+  },
+  "comment": {
+    "placeholder": "Dis ce qu’il faut changer ici…",
+    "add": "Ajouter à la tâche",
+    "where_old": "{where} (avant)"
+  }
+}

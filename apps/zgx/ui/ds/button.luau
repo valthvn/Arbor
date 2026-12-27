@@ -44,10 +44,10 @@ local recipe = ui.variants {
 			},
 		},
 		size = {
-			xs = { h = 24, px = "$zeron.space.tight", rounded = "$radius.lg", text_size = "$font.size.sm" },
+			xs = { h = 24, px = "$zeron.space.tight", rounded = "$radius.md", text_size = "$font.size.sm" },
 			sm = { h = 28, px = "$zeron.space.snug", rounded = "$radius.md", text_size = "$font.size.sm" },
-			md = { h = "$control.height", px = "$space.3", rounded = "$radius.md", text_size = "$font.size.md" },
-			lg = { h = 40, px = "$space.5", rounded = "$radius.md", text_size = "$font.size.lg" },
+			md = { h = "$control.height", px = "$space.3", rounded = "$radius.lg", text_size = "$font.size.md" },
+			lg = { h = 40, px = "$space.5", rounded = "$radius.lg", text_size = "$font.size.lg" },
 		},
 		shape = { rounded = {}, pill = {} },
 		icon = { [true] = {}, [false] = {} },

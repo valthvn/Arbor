@@ -5,7 +5,6 @@ local IconButton = require("@self/icon_button").IconButton
 local Icon = require("@self/icon")
 local TextField = require("@self/text_field")
 local glass = require("@self/glass")
-local material = require("@self/material")
 
 local M = {}
 
@@ -27,7 +26,7 @@ export type DialogProps = {
 	[number]: Child,
 }
 
-local IN = { duration = 200, ease = "out(3)" }
+local IN = { duration = motion.BASE, ease = motion.PANEL_EASE }
 local RING = 3
 local MARGIN, MIN_ROOM = 24, 96
 
@@ -39,7 +38,7 @@ local function window_height(): number
 	end)
 	return if ok and type(v) == "table" and type(v.height) == "number" and v.height > 0 then v.height else 10000
 end
-local OUT = { duration = 130, ease = "in(2)" }
+local OUT = { duration = motion.OUT, ease = motion.PANEL_EASE }
 
 local function stage(props: { open: State<boolean>, label: Label, dismissable: boolean, hold: (() -> boolean)?, w: any, h: any, placement: any, ref: any?, panel: (phase: State<number>) -> Node }): Node
 	local open = props.open
@@ -67,6 +66,12 @@ local function stage(props: { open: State<boolean>, label: Label, dismissable: b
 			}
 			moving = anime.animate(phase, motion.params(closing))
 		end
+	end)
+	ui.effect(function()
+		motion.veiled(phase, shown:get())
+	end)
+	ui.on_cleanup(function()
+		motion.veiled(phase, false)
 	end)
 	return ui.modal {
 		open = function()
@@ -102,9 +107,7 @@ end
 
 local function panel(props: ContainerProps): ContainerProps
 	glass.style(props, "menu")
-	props.bg = function()
-		return if material.menus_see_through() then "$zeron.dialog.tint" else "$zeron.dialog.solid"
-	end
+	props.bg = "$zeron.dialog.solid"
 	props.rounded = "$zeron.dialog.radius"
 	props.shadow = "$zeron.dialog.shadow"
 	return props
@@ -429,8 +432,6 @@ M.Sheet = ui.component(function(props: SheetProps): Node
 						gap = "$space.2",
 						justify = "end",
 						items = "center",
-						border_sides = { 1, 0, 0, 0 },
-						border_color = "$border.subtle",
 						props.foot,
 					}
 					else nil,

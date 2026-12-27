@@ -1,5 +1,7 @@
 --!strict
 
+local dots = require("@self/dots")
+local motion = require("@self/motion")
 local Icon = require("@self/icon")
 local material = require("@self/material")
 local IconButton = require("@self/icon_button").IconButton
@@ -125,7 +127,7 @@ local function heading(words: Message, trail: Node?): Node
 		h = 28,
 		px = "$space.2",
 		items = "center",
-		ui.text { words, grow = 1, text_size = "$font.size.xs", weight = "$font.weight.medium", color = "$text.tertiary" },
+		ui.text { words, grow = 1, font = "$font.mono", text_size = "$font.size.xs", weight = "$font.weight.medium", color = "$text.secondary" },
 		trail,
 	}
 end
@@ -297,7 +299,7 @@ return ui.component(function(props: Props): Node
 		end, ui.column {
 			w_full = true,
 			gap = "$zeron.list.gap",
-			ui.div { w_full = true, h = 1, my = "$space.1", bg = "$zeron.settings.rule" },
+			dots.Rule { my = "$space.1" },
 			heading(locale.t("ds.session_lanes.subagents")),
 			ui.column { w_full = true, gap = "$zeron.list.gap", ui.each(active, sub_row, { key = by_ref, w_full = true }) },
 			show_more(subs_shown, function(): number
@@ -326,7 +328,7 @@ return ui.component(function(props: Props): Node
 				end,
 				ui.div {
 					color = "$text.tertiary",
-					rotate = ui.spring(finished_open, { from = 0, to = 90, stiffness = 380, damping = 30 }),
+					rotate = ui.spring(finished_open, { from = 0, to = 90, stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 					Icon { name = "alt-arrow-right", size = 14 },
 				},
 				ui.text {

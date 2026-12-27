@@ -138,4 +138,9 @@ function M.Rule(props: { [string]: any }?): Node
 	return ui.div(box)
 end
 
+-- The same line along an edge of what holds it, which must be `relative`: it takes no room there.
+function M.Edge(side: "top" | "bottom"): Node
+	return M.Rule { absolute = true, left = 0, right = 0, [side] = 0 }
+end
+
 return M

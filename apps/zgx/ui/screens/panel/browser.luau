@@ -1,5 +1,6 @@
 -- A browser tab: a web page beside the chat, as Zeron's right panel has it (crates/ui/src/browser: the address bar, back and forward, reload, open in the default
 
+local dots = require("@ds/dots")
 local ds = require("@ds")
 local Icon = require("@ds/icon")
 local IconButton = require("@ds/icon_button").IconButton
@@ -785,7 +786,6 @@ Page = ui.component(function(props: Props): Node
 			size = "sm",
 			icon = "global",
 			placeholder = ui.t("panel.browser.address_placeholder") :: any,
-			rounded = "$radius.full",
 			inputmode = "url",
 			select_on_focus = true,
 			autofocus = not (t0 and t0.url) and not focused_once:peek()[id],
@@ -807,7 +807,7 @@ Page = ui.component(function(props: Props): Node
 					tooltip = ui.t("panel.browser.zoom.reset"):get(),
 					h = 20,
 					px = "$space.2",
-					rounded = "$radius.full",
+					rounded = "$radius.sm",
 					bg = "$zeron.secondary.bg",
 					hover = { bg = "$zeron.secondary.hover" },
 					active = { bg = "$zeron.secondary.active" },
@@ -1232,8 +1232,8 @@ Page = ui.component(function(props: Props): Node
 		shrink = 0,
 		px = "$space.2",
 		py = "$space.1",
-		border_sides = { 0, 0, 1, 0 },
-		border_color = "$border.subtle",
+		relative = true,
+		dots.Edge("bottom"),
 		download_rows,
 	})
 
@@ -1246,8 +1246,8 @@ Page = ui.component(function(props: Props): Node
 		p = "$space.1",
 		gap = "$space.1",
 		items = "center",
-		border_sides = { 0, 0, 1, 0 },
-		border_color = "$border.subtle",
+		relative = true,
+		dots.Edge("bottom"),
 		ui.div { w = "$zeron.icon_button.sm", shrink = 0, items = "center", justify = "center", color = "$text.tertiary", Icon { name = "search", size = 14 } },
 		ds.TextField {
 			input_ref = find_input,

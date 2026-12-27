@@ -156,7 +156,7 @@ return ui.component(function(props: Props): Node
 	local function grow(a: number, b: number): any
 		return ui.tween(ui.computed(function(): number
 			return if grown() then b else a
-		end), { duration = 160 })
+		end), motion.hover())
 	end
 
 	local pos = ui.use_state(0)
@@ -170,7 +170,7 @@ return ui.component(function(props: Props): Node
 			pos:set(x)
 			return
 		end
-		settling = anime.animate(pos, { value = x, duration = 140, ease = "out(3)" })
+		settling = anime.animate(pos, { value = x, duration = motion.HOVER_MS, ease = motion.PANEL_EASE })
 	end
 	local placed = false
 	ui.effect(function()
@@ -247,8 +247,8 @@ return ui.component(function(props: Props): Node
 		top = 0,
 		w = inner,
 		h = H - 4,
-		enter = { opacity = { 0, 1 }, duration = 220 },
-		exit = { opacity = 0, duration = 220 },
+		enter = { opacity = { 0, 1 }, duration = motion.BASE },
+		exit = { opacity = 0, duration = motion.OUT },
 	})
 
 	local notches = ui.each(
@@ -351,10 +351,10 @@ return ui.component(function(props: Props): Node
 				pointer_events = "none",
 				w = ui.tween(ui.computed(function(): number
 					return edge(math.max(hover:get(), 0))
-				end), { duration = 140 }),
+				end), motion.hover()),
 				opacity = ui.tween(ui.computed(function(): number
 					return if hover:get() >= 0 then 1 else 0
-				end), { duration = 120 }),
+				end), motion.hover()),
 				ui.div {
 					w_full = true,
 					h_full = true,

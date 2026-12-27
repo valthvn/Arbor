@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Button = require("@self/button")
 local material = require("@self/material")
 local IconButton = require("@self/icon_button").IconButton
@@ -131,7 +132,7 @@ M.CommentCard = ui.component(function(props: Comment & { on_edit: (() -> ())?, o
 				right = 0,
 				opacity = ui.tween(ui.computed(function(): number
 					return if shown() then 1 else 0
-				end), { duration = 120 }),
+				end), motion.hover()),
 			})
 			else nil,
 	}

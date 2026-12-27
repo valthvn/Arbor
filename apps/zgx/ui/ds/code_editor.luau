@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local Icon = require("@self/icon")
 local Kbd = require("@self/kbd")
 local FadeText = require("@self/fade_text")
@@ -2808,8 +2809,8 @@ return ui.component(function(props: Props): Node
 		shrink = 0,
 		p = "$space.1",
 		gap = "$space.1",
-		border_sides = { 0, 0, 1, 0 },
-		border_color = "$border.subtle",
+		relative = true,
+		dots.Edge("bottom"),
 		ui.row(bar_row {
 			ui.show(
 				function(): boolean
@@ -2911,8 +2912,8 @@ return ui.component(function(props: Props): Node
 	local goto_bar = ui.row(bar_row {
 		shrink = 0,
 		p = "$space.1",
-		border_sides = { 0, 0, 1, 0 },
-		border_color = "$border.subtle",
+		relative = true,
+		dots.Edge("bottom"),
 		ui.text { locale.t("ds.code_editor.go_to_line_label"), ml = "$space.1", text_size = "$font.size.sm", color = "$text.secondary", shrink = 0, px = "$space.1" },
 		TextField {
 			input_ref = goto_input,
@@ -2963,8 +2964,8 @@ return ui.component(function(props: Props): Node
 		px = "$space.2",
 		gap = "$zeron.space.hair",
 		items = "center",
-		border_sides = { 1, 0, 0, 0 },
-		border_color = "$border.subtle",
+		relative = true,
+		dots.Edge("top"),
 		status_item(function()
 			local c = caret:get()
 			local n = math.abs(c.focus - c.anchor)

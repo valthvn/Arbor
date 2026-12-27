@@ -1,3 +1,4 @@
+local motion = require("@ds/motion")
 local ds = require("@ds")
 local agents = require("@account/agents")
 local toast = require("@ds/toast")
@@ -257,6 +258,6 @@ return function(props: Props): Node
 				return ui.t("onboarding.providers.found", { n = #installed() }):get()
 			end,
 		},
-		ui.presence(kind, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = 140 }, exit = { opacity = 0, duration = 80 }, mode = "wait" }),
+		ui.presence(kind, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 	}
 end

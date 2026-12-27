@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 export type Props = { count: number | () -> number, current: State<number> | () -> number }
 
 local DOT, LONG = 6, 20
@@ -17,8 +18,8 @@ return function(props: Props): Node
 		return ui.div {
 			h = DOT,
 			rounded = "$radius.full",
-			w = ui.spring(here, { from = DOT, to = LONG, stiffness = 320, damping = 22 }),
-			bg = ui.tween(reached, { from = "$border.strong", to = "$text.primary", duration = 220 }),
+			w = ui.spring(here, { from = DOT, to = LONG, stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
+			bg = ui.tween(reached, { from = "$border.strong", to = "$text.primary", duration = motion.HOVER_MS }),
 		}
 	end
 	local count = props.count
@@ -43,8 +44,8 @@ return function(props: Props): Node
 		direction = "row",
 		gap = "$space.1",
 		items = "center",
-		animate = { duration = 220, ease = "outCubic" },
-		enter = { opacity = { 0, 1 }, duration = 160 },
-		exit = { opacity = 0, duration = 100 },
+		animate = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE },
+		enter = { opacity = { 0, 1 }, duration = motion.BASE },
+		exit = { opacity = 0, duration = motion.OUT },
 	})
 end

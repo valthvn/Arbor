@@ -1,5 +1,6 @@
 -- Settings → MCP: the MCP servers every agent gets in every chat, on any provider (the engine's gateway hands them to each harness).
 
+local motion = require("@ds/motion")
 local ds = require("@ds")
 local ds_select = require("@ds/select")
 local material = require("@ds/material")
@@ -872,7 +873,7 @@ local function connect_dialog(): Node
 		},
 		ui.presence(function(): string
 			return connect_step:get()
-		end, connect_body, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
+		end, connect_body, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 	}
 end
 

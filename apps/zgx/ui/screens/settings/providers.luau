@@ -1,5 +1,6 @@
 -- Settings → Providers: the coding agents on this Mac and the accounts they sign in with, the gallery's Providers (demos/example_providers) on the engine's data (
 
+local motion = require("@ds/motion")
 local host = require("@app/screens/settings/host")
 local ds = require("@ds")
 local agents = require("@account/agents")
@@ -815,7 +816,7 @@ local function agents_page(): Node
 	return ds.Settings.Page {
 		title = ui.t("settings.providers.title"),
 		description = ui.t("settings.providers.description"),
-		ui.presence(kind, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
+		ui.presence(kind, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 	}
 end
 
@@ -847,7 +848,7 @@ function M.view(): Node
 			return view:get()
 		end, function(v: string): Node
 			return ui.column { w_full = true, items = "center", page_for(v) }
-		end, { w_full = true, enter = { opacity = { 0, 1 }, y = { 6, 0 }, duration = 160 }, exit = { opacity = 0, duration = 80 }, mode = "wait" }),
+		end, { w_full = true, enter = { opacity = { 0, 1 }, y = { 6, 0 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 		settings_dialog(),
 		resets_dialog(),
 		sign_in_terminal.Dialog(function(id: string)

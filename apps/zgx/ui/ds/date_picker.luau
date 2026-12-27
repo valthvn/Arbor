@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local IconButton = require("@self/icon_button").IconButton
 local Select = require("@self/select")
 local control = require("@self/control")
@@ -213,7 +214,7 @@ return ui.component(function(props: Props): Node
 				end,
 				cursor = "pointer",
 				bg = function(): Color
-					return if on() then "$zeron.segmented.thumb" else "#00000000"
+					return if on() then "$zeron.selected.flat.bg" else "#00000000"
 				end,
 				hover = { bg = "$hover" },
 				active = { bg = "$pressed" },
@@ -419,7 +420,7 @@ return ui.component(function(props: Props): Node
 				table.unpack(rows),
 			},
 		},
-		if with_time then ui.div { h = 1, w_full = true, shrink = 0, bg = "$border.subtle", aria_hidden = true } else nil,
+		if with_time then dots.Rule {} else nil,
 		if with_time
 			then ui.row {
 				w_full = true,

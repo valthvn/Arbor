@@ -15,7 +15,7 @@ local splits = require("@app/screens/shell/split")
 local M = {}
 
 local TAB_H, SLOT, LABEL_MAX, TILE = 28, 20, 160, 20
-local SLIDE = { duration = 150, ease = "out(3)" }
+local SLIDE = { duration = motion.HOVER_MS, ease = motion.PANEL_EASE }
 local FADE, FADE_RATE = 36, 12
 local STACK = 3
 local FAN = { { x = 0, turn = -3 }, { x = 6, turn = 3 }, { x = 10, turn = 7 } }
@@ -177,7 +177,7 @@ local function others(id: string, side: string?): { string }
 	return out
 end
 
-local tile_enter = { opacity = { 0, 1 }, scale = { 0.6, 1 }, duration = 220, ease = "outBack(1.6)" }
+local tile_enter = { opacity = { 0, 1 }, scale = { 0.6, 1 }, duration = motion.BASE, ease = motion.PANEL_EASE }
 local tile_exit = { opacity = 0, scale = 0.6, duration = 120, ease = "inQuad" }
 
 local function pane_tile(id: string, place: number): Node

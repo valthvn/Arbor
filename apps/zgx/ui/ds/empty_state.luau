@@ -16,23 +16,6 @@ export type Props = {
 return function(props: Props): Node
 	local sm = props.size == "sm"
 	local tile = props.art
-	if not tile and props.icon then
-		local box = if sm then 36 else 44
-		tile = ui.row {
-			w = box,
-			h = box,
-			shrink = 0,
-			aria_hidden = true,
-			items = "center",
-			justify = "center",
-			rounded = "$radius.xl",
-			bg = "$zeron.secondary.bg",
-			border = 1,
-			border_color = "$border.subtle",
-			color = "$text.secondary",
-			Icon { name = props.icon, size = if sm then 18 else 20 },
-		}
-	end
 	local actions: { Node } = {}
 	if props.action then
 		local a = props.action
@@ -64,8 +47,8 @@ return function(props: Props): Node
 				props.title,
 				literal = true,
 				align = "center",
-				text_size = if sm then "$font.size.md" else "$font.size.lg",
-				line_height = if sm then "$font.line.md" else "$font.line.lg",
+				text_size = "$font.size.md",
+				line_height = "$font.line.md",
 				weight = "$font.weight.medium",
 				color = "$text.primary",
 				wrap = true,
@@ -75,8 +58,8 @@ return function(props: Props): Node
 					props.body,
 					literal = true,
 					align = "center",
-					text_size = if sm then "$font.size.sm" else "$font.size.md",
-					line_height = if sm then "$font.line.sm" else 20,
+					text_size = "$font.size.sm",
+					line_height = "$font.line.sm",
 					color = "$text.secondary",
 					wrap = true,
 				}

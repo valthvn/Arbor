@@ -446,10 +446,6 @@ return ui.component(function(props: Props): Node
 			items = "center",
 			justify = "center",
 			rounded = Menu.row_radius(),
-			border = 1,
-			border_color = function(): string
-				return if shown() then "$border.strong" else "#00000000"
-			end,
 			bg = function(): string
 				return if shown() then "$zeron.menu.selected" else "#00000000"
 			end,
@@ -628,6 +624,8 @@ return ui.component(function(props: Props): Node
 	end
 
 	local function option_row(opt: Option, before: (() -> ())?): Node
+		-- The agents' own word for it, said as Helm says it everywhere else.
+		local name = if string.lower(opt.label) == "context window" then locale.s("ds.composer.context.heading") else opt.label
 		local value = ui.use_state(chosen(opt).id :: string?)
 		ui.effect(function()
 			local c = chosen(opt).id
@@ -642,7 +640,7 @@ return ui.component(function(props: Props): Node
 		return Dropdown {
 			value = value,
 			items = items,
-			label = opt.label,
+			label = name,
 			search = false,
 			width = CHOICES_W,
 			placement = { side = "right", align = "start", offset = 7 },
@@ -654,12 +652,12 @@ return ui.component(function(props: Props): Node
 			end,
 			trigger = function(menu: Dropdown.Menu): Node
 				local row: ContainerProps = {
-					label = opt.label,
+					label = name,
 					bg = function()
 						return if menu.open:get() then "$hover" else "#00000000"
 					end,
 					on_click = menu.toggle,
-					ui.text { opt.label, text_size = "$font.size.md", color = "$text.primary", grow = 1 },
+					ui.text { name, text_size = "$font.size.md", color = "$text.primary", grow = 1 },
 					FadeText {
 						function(): string
 							return chosen(opt).label

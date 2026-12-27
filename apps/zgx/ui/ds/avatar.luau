@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local palette = require("@self/palette")
 
 export type Props = {
@@ -113,5 +114,5 @@ return function(props: Props): Node
 				fallback = waves({ seed = props.seed, size = size }),
 			},
 		}
-	end, { w = size, h = size, shrink = 0, enter = { opacity = { 0, 1 }, duration = 160 }, exit = { opacity = 0, duration = 80 } })
+	end, { w = size, h = size, shrink = 0, enter = { opacity = { 0, 1 }, duration = motion.BASE }, exit = { opacity = 0, duration = motion.OUT } })
 end

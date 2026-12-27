@@ -10,6 +10,10 @@ function M.reduced_now(): boolean
 	return M.reduce:peek() or prefers.reduced_motion:peek()
 end
 M.FADE = 120
+-- The one table of durations: a touch 150 (HOVER_MS), what comes 180 (BASE), what leaves 120, what moves 280 (PANEL_MS).
+M.OUT = 120
+-- One content in place of another in the same spot: the old goes first, so the two together last no longer than one entrance.
+M.SWAP_OUT, M.SWAP_IN = 60, 120
 
 function M.ms(ms: number): number
 	return if M.reduced_now() then 0 else ms
@@ -94,12 +98,7 @@ function M.layout(spec: { [string]: any }?): { [string]: any }?
 end
 
 M.EASE = "cubicBezier(.25,.1,.25,1)"
-M.BASE, M.LONGEST, M.SIDEBAR = 180, 240, 256
-
-function M.duration(distance: number): number
-	local scale = math.clamp(math.sqrt(math.abs(distance) / M.SIDEBAR), 1, M.LONGEST / M.BASE)
-	return M.BASE * scale
-end
+M.BASE = 180
 
 M.PANEL_MS = 280
 M.PANEL_EASE = "cubicBezier(.22, 1, .36, 1)"
@@ -107,11 +106,11 @@ function M.panel(to: number): TableParams
 	return { value = to, duration = M.ms(M.PANEL_MS), ease = M.PANEL_EASE }
 end
 
-function M.column(from: number, to: number): TableParams
-	return { value = to, duration = M.ms(M.duration(to - from)), ease = M.EASE }
+function M.column(_from: number, to: number): TableParams
+	return { value = to, duration = M.ms(M.PANEL_MS), ease = M.PANEL_EASE }
 end
 
-M.sidebar = { duration = M.BASE, ease = M.EASE } :: TweenOptions
+M.sidebar = { duration = M.PANEL_MS, ease = M.PANEL_EASE } :: TweenOptions
 
 M.FADE_FLOOR = 0.3
 M.FADE_MS = 150
@@ -146,7 +145,7 @@ function M.bounce(toward: number): TableParams?
 	} :: any
 end
 
-M.SNAPPY = { open = 250, close = 200, zoom = 200, ease = "out(4)" }
+M.SNAPPY = { open = M.PANEL_MS, close = M.PANEL_MS, zoom = M.PANEL_MS, ease = M.PANEL_EASE }
 
 M.HOVER_MS, M.HOVER_EASE = 150, "cubicBezier(.4,0,.2,1)"
 function M.hover(): TweenOptions
@@ -154,12 +153,135 @@ function M.hover(): TweenOptions
 end
 
 
-M.TAB_SPRING = { stiffness = 420, damping = 34 } :: SpringOptions
+-- The dark behind a dialog, over the whole window (`M.Veil`, once, at the app's root) and as deep as the dialog that
+-- stands there: it comes and goes with it. The toolkit's own would drop at once, so its color is clear in the themes.
+local veils: { [any]: boolean } = {}
+local veils_rev = ui.state("dialog_veils", 0)
+function M.veiled(phase: State<number>, on: boolean)
+	if (veils[phase] == true) ~= on then
+		veils[phase] = if on then true else nil
+		veils_rev:set(veils_rev:peek() + 1)
+	end
+end
+function M.Veil(): Node
+	return ui.div {
+		absolute = true,
+		left = 0,
+		right = 0,
+		top = 0,
+		bottom = 0,
+		pointer_events = "none",
+		aria_hidden = true,
+		bg = "$zeron.dialog.dark",
+		opacity = function(): number
+			veils_rev:get()
+			local deepest = 0
+			for phase in veils do
+				deepest = math.max(deepest, (phase :: State<number>):get())
+			end
+			return deepest
+		end,
+	}
+end
+
+-- What floats (a menu, a list, a card opened on a press) comes in a step from its anchor and fades out in place.
+-- It holds on screen until it has faded: `open` says at once what the person did.
+M.STEP = 4
+function M.floating(props: { [any]: any }): { [any]: any }
+	local open = props.open
+	if open == nil or type(open) == "function" then
+		return props
+	end
+	local phase = ui.use_state(if open:peek() then 1 else 0)
+	local shown = ui.use_state(open:peek() == true)
+	local moving: any = nil
+	ui.effect(function()
+		local want = open:get() == true
+		if moving then
+			moving:cancel()
+			moving = nil
+		end
+		if M.reduced_now() then
+			phase:set(if want then 1 else 0)
+			shown:set(want)
+		elseif want then
+			shown:set(true)
+			moving = anime.animate(phase, { value = 1, duration = M.BASE, ease = M.PANEL_EASE })
+		elseif shown:peek() then
+			moving = anime.animate(phase, {
+				value = 0,
+				duration = M.OUT,
+				ease = M.PANEL_EASE,
+				onComplete = function()
+					shown:set(false)
+				end,
+			})
+		end
+	end)
+	ui.on_cleanup(function()
+		if moving then
+			moving:cancel()
+		end
+	end)
+	-- What it holds is made again each time it opens, and kept as it closes. The app's own `build` does as much only
+	-- for a dialog, or when `open` is a state.
+	local build = props.build
+	if build and not props.trigger and props.anchor then
+		props.build = nil
+		local opened, was = 0, false
+		table.insert(props, ui.presence(function(): number
+			local now = shown:get()
+			if now and not was then
+				opened += 1
+			end
+			was = now
+			return opened
+		end, function(n: number): Node
+			return if n == 0 then ui.div {} else build()
+		end, { w_full = true }))
+	end
+	if build and not props.anchor and not props.trigger then
+		ui.effect(function()
+			M.veiled(phase, shown:get())
+		end)
+		ui.on_cleanup(function()
+			M.veiled(phase, false)
+		end)
+	end
+	-- A submenu follows the pointer from row to row: it leaves at once, for the next to take its place.
+	if not props.trigger then
+		local closed = props.on_close
+		props.open = function(): boolean
+			return shown:get()
+		end
+		props.on_close = function()
+			open:set(false)
+			if closed then
+				closed()
+			end
+		end
+	end
+	local side = if type(props.placement) == "table" then props.placement.side else "bottom"
+	local from = if side == "top" then M.STEP elseif side == "bottom" or side == nil then -M.STEP else 0
+	props.opacity = function(): number
+		return phase:get()
+	end
+	if from ~= 0 then
+		props.y = function(): number
+			return if open:get() then (1 - phase:get()) * from else 0
+		end
+	end
+	return props
+end
+
+-- A knob, a thumb, a chevron: the one spring.
+M.KNOB = { stiffness = 420, damping = 34 }
+M.TAB_SPRING = { stiffness = M.KNOB.stiffness, damping = M.KNOB.damping } :: SpringOptions
 function M.tab_ease(): AnimeEase
 	return anime.createSpring { stiffness = M.TAB_SPRING.stiffness, damping = M.TAB_SPRING.damping }
 end
 M.TAB_LIFT = 1.03
-M.TAB_LIFT_TWEEN = { duration = 120, ease = "out(3)" } :: TweenOptions
+M.TAB_LIFT_TWEEN = { duration = M.HOVER_MS, ease = M.PANEL_EASE } :: TweenOptions
 M.TAB_SLIDE_SPRING = { stiffness = 600, damping = 49 } :: SpringOptions
 function M.tab_slide(): { [string]: any }?
 	return M.layout { spring = anime.createSpring(M.TAB_SLIDE_SPRING) }

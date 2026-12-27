@@ -47,10 +47,10 @@ local function box(on: () -> boolean, mixed: () -> boolean, hovered: () -> boole
 			justify = "center",
 			opacity = ui.tween(ui.computed(function(): number
 				return if on() and not mixed() then 1 else 0
-			end), { duration = 120 }),
+			end), motion.hover()),
 			scale = motion.spring(ui.computed(function(): number
 				return if on() and not mixed() then 1 else 0.5
-			end), { stiffness = 520, damping = 26 }),
+			end), { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 			ui.svg {
 				src = `code:{require("@ds/icon_svgs").check}`,
 				w = 12,
@@ -68,10 +68,10 @@ local function box(on: () -> boolean, mixed: () -> boolean, hovered: () -> boole
 			bg = "$zeron.check.mark",
 			opacity = ui.tween(ui.computed(function(): number
 				return if mixed() then 1 else 0
-			end), { duration = 120 }),
+			end), motion.hover()),
 			scale = motion.spring(ui.computed(function(): number
 				return if mixed() then 1 else 0.4
-			end), { stiffness = 520, damping = 26 }),
+			end), { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 		},
 	}
 end

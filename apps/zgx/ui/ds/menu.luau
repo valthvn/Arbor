@@ -238,7 +238,7 @@ function M.Row(props: RowProps): Node
 		table.insert(p, t)
 	end
 	if props.shortcut then
-		table.insert(p, Kbd { keys = props.shortcut, look = "plain", size = "md", tone = if enabled then "quiet" else "disabled" })
+		table.insert(p, Kbd { keys = props.shortcut, tone = if enabled then "quiet" else "disabled" })
 	end
 	if props.checked then
 		table.insert(p, M.check(props.checked))
@@ -262,9 +262,10 @@ function M.Heading(props: { [any]: any }): Node
 		ui.text {
 			props[1],
 			literal = true,
+			font = "$font.mono",
 			text_size = "$font.size.xs",
 			weight = "$font.weight.medium",
-			color = "$text.tertiary",
+			color = "$text.secondary",
 		},
 	}
 end

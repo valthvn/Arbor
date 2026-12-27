@@ -1,5 +1,6 @@
 --!strict
 
+local motion = require("@ds/motion")
 local ds = require("@ds")
 local words = require("@screens/plugins/words")
 
@@ -418,7 +419,7 @@ function M.View(): Node
 				return "none"
 			end
 			return `{it.id}@{it.hash}:{it.author and it.author.kind or ""}`
-		end, body, { w_full = true, h_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
+		end, body, { w_full = true, h_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 	}
 end
 

@@ -1201,7 +1201,7 @@ local function Composer(props: Props?): Node
 		local rest = rest_tall:get() or tall
 		return Placement.dock_offset(h, rest, tall, FOOT, Dock.hero_offset())
 	end
-	local GLIDE = { duration = 260, ease = "out(3)" }
+	local GLIDE = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }
 	local place = ui.state("chat_composer_place", 0)
 	local was_new: boolean? = nil
 	local hold = ui.state("chat_composer_hold", 0)

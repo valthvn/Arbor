@@ -1,5 +1,7 @@
 --!strict
 
+local motion = require("@ds/motion")
+local dots = require("@ds/dots")
 local Changes = require("@ds/git_changes")
 local git = require("@ds/git")
 local Badge = require("@ds/badge")
@@ -502,7 +504,7 @@ return function(zeron: any, Repo: any, words: any)
 						offset = diff_offset,
 					},
 				}
-			end, { w_full = true, h_full = true, enter = { opacity = { 0, 1 }, duration = 100 } })
+			end, { w_full = true, h_full = true, enter = { opacity = { 0, 1 }, duration = motion.BASE } })
 		end
 
 		local function phase(): string
@@ -580,7 +582,7 @@ return function(zeron: any, Repo: any, words: any)
 				ui.column { w = ui.raw(360, "the gallery's file list beside a diff"), shrink = 0, min_h = 0, panel(false) },
 				ui.column { grow = 1, min_w = 0, min_h = 0, diff_card() },
 			}
-		end, { w_full = true, grow = 1, min_h = 0, enter = { opacity = { 0, 1 }, duration = 120 } })
+		end, { w_full = true, grow = 1, min_h = 0, enter = { opacity = { 0, 1 }, duration = motion.BASE } })
 
 		local function commit(push: boolean, amend: boolean)
 			local message = m.message:peek()
@@ -739,7 +741,7 @@ return function(zeron: any, Repo: any, words: any)
 				w_full = true,
 				shrink = 0,
 				pt = "$space.3",
-				ui.div { w_full = true, shrink = 0, pt = "$space.3", border_sides = { 1, 0, 0, 0 }, border_color = "$zeron.settings.rule", inner },
+				ui.div { w_full = true, shrink = 0, pt = "$space.3", relative = true, dots.Edge("top"), inner },
 			}
 		end, { w_full = true, shrink = 0 })
 

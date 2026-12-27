@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local control = require("@self/control")
 local token = require("@self/token")
 local motion = require("@self/motion")
@@ -51,10 +52,10 @@ local CHEV = 16
 local ICON = 16
 local BEND = 6
 local MAX_STICKY = 4
-local GO = 70
-local CLOSE, CLOSE_AFTER = 180, 40
-local OPEN = 200
-local COME, COME_AFTER = 140, 70
+local GO = motion.OUT
+local CLOSE, CLOSE_AFTER = motion.PANEL_MS, 60
+local OPEN = motion.PANEL_MS
+local COME, COME_AFTER = motion.BASE, motion.OUT
 local TYPEAHEAD = 750
 local SCROLL_BAND, SCROLL_MAX = 28, 14
 
@@ -1918,7 +1919,7 @@ local function component(props: Props): Node
 				version:get()
 				return if wants_open(id) then 90 else 0
 			end),
-			{ duration = OPEN, ease = "out(3)" }
+			{ duration = OPEN, ease = motion.PANEL_EASE }
 		)
 		return ui.div {
 			w = CHEV,
@@ -2576,8 +2577,8 @@ local function component(props: Props): Node
 		end,
 		pr = ui.raw(if as_band then BAND_ROOM else PAD, "as far from the end as the field is from the band's top and foot"),
 		pb = if as_band then nil else "$space.1",
-		border_sides = if as_band and not props.head_cut then { 0, 0, 1, 0 } else nil,
-		border_color = "$border.subtle",
+		relative = true,
+		if as_band and not props.head_cut then dots.Edge("bottom") else nil,
 		gap = "$space.1",
 		items = "center",
 		shrink = 0,
@@ -2783,8 +2784,8 @@ local function component(props: Props): Node
 			note_props.shadow = "$shadow.md"
 			return ui.row(note_props)
 		end, {
-			enter = motion.transition({ opacity = { 0, 1 }, y = { 4, 0 }, duration = 140 }),
-			exit = motion.transition({ opacity = 0, duration = 160 }),
+			enter = motion.transition({ opacity = { 0, 1 }, y = { 4, 0 }, duration = motion.BASE }),
+			exit = motion.transition({ opacity = 0, duration = motion.OUT }),
 		}),
 	}
 
@@ -2807,8 +2808,7 @@ local function component(props: Props): Node
 			w_full = true,
 			h = props.head or 32,
 			shrink = 0,
-			border_sides = if as_band then { 0, 0, 1, 0 } else nil,
-			border_color = "$border.subtle",
+			if as_band then dots.Edge("bottom") else nil,
 			on_resize = function(size: { w: number, h: number })
 				if math.abs(band_w:peek() - size.w) >= 0.5 then
 					band_w:set(size.w)

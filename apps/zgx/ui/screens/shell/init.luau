@@ -553,8 +553,8 @@ return function(): Node
 			end, {
 				w_full = true,
 				h_full = true,
-				enter = motion.transition({ opacity = { 0, 1 }, duration = 140 }),
-				exit = motion.transition({ opacity = 0, duration = 100 }),
+				enter = motion.transition({ opacity = { 0, 1 }, duration = motion.BASE }),
+				exit = motion.transition({ opacity = 0, duration = motion.OUT }),
 			}),
 		},
 		boundary.screen(boundary.named("shell.boundary.screen.call"), "@app/screens/shell/call", function(call): Node
@@ -563,6 +563,7 @@ return function(): Node
 				return collapsed:get() or route.current:get().name == "settings"
 			end)
 		end, { pass = true }),
+		motion.Veil(),
 		ds.toast.Host {},
 		MenuAt.Host {},
 		boundary.screen(boundary.named("shell.boundary.screen.update_watch"), "@app/screens/engine/update", function(update): Node

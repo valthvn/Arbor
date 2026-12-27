@@ -153,7 +153,7 @@ return ui.component(function(props: Props): Node
 			color = function()
 				return if open:get() then "$text.secondary" else "$text.tertiary"
 			end,
-			rotate = motion.spring(open, { from = 0, to = 180, stiffness = 380, damping = 30 }),
+			rotate = motion.spring(open, { from = 0, to = 180, stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 			Icon { name = "alt-arrow-down", size = 14 },
 		},
 	}
@@ -220,7 +220,7 @@ return ui.component(function(props: Props): Node
 		end,
 		placement = { side = "bottom", align = "start", offset = 4 },
 		on_mount = function(el: Element)
-			anime.animate(el, { opacity = { 0, 1 }, duration = 120, ease = "out(3)" })
+			anime.animate(el, { opacity = { 0, 1 }, duration = motion.HOVER_MS, ease = motion.PANEL_EASE })
 		end,
 		build = function()
 			local now = shape:peek()

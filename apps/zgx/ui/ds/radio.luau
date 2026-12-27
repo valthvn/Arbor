@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local control = require("@self/control")
 
 export type Option = { value: any, label: string | Message, description: (string | Message)?, disabled: boolean? }
@@ -67,7 +68,7 @@ local Radio = ui.component(function(props: { option: Option, value: State<any>, 
 					bg = "$zeron.check.mark",
 					scale = ui.spring(ui.computed(function(): number
 						return if chosen() then 1 else 0
-					end), { stiffness = 520, damping = 26 }),
+					end), { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 				},
 			},
 		},

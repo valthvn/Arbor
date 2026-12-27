@@ -1,5 +1,6 @@
 -- Settings → Providers → Add an agent: every agent that speaks the Agent Client Protocol (the ACP registry, account/registry), a page of its own inside Providers
 
+local motion = require("@ds/motion")
 local ds = require("@ds")
 local host = require("@app/screens/settings/host")
 local registry = require("@account/registry")
@@ -237,7 +238,7 @@ function M.registry_page(nav: Nav): Node
 			},
 			ui.presence(function(): string
 				return registry.now:get().state
-			end, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = 100 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
+			end, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 		}
 	)
 end
@@ -466,7 +467,7 @@ function M.agent_page(id: string, nav: Nav): Node
 				description = a.about,
 				trail = ds.AgentMark { label = a.name, seed = a.id, icon = a.icon, size = 48 },
 				facts(a, device),
-				ui.presence(shown, outcome, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
+				ui.presence(shown, outcome, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" }),
 			}
 		),
 		ds.Dialog {

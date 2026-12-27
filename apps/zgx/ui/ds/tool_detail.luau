@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local locale = require("@self/locale")
 local Badge = require("@self/badge")
 local Icon = require("@self/icon")
@@ -391,12 +392,7 @@ local WHY = {
 }
 
 local function divider(): Node
-	return ui.div {
-		w_full = true,
-		h = 1,
-		bg = "$border.subtle",
-		shrink = 0,
-	}
+	return dots.Rule {}
 end
 
 local function mono_note(text: () -> string, color: string): Node
@@ -994,10 +990,10 @@ local function diff_view(d: Diff, hide_header: boolean): Node
 						color = "$text.secondary",
 					},
 					if type(d.added) == "number" and d.added > 0
-						then ui.text { `+{d.added}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$zeron.diff.added" }
+						then ui.text { `+{d.added}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$text.primary" }
 						else nil,
 					if type(d.removed) == "number" and d.removed > 0
-						then ui.text { `−{d.removed}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$zeron.diff.removed" }
+						then ui.text { `−{d.removed}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$text.tertiary" }
 						else nil,
 				},
 				divider(),
@@ -1037,8 +1033,8 @@ local function stats_view(stats: { Stat }): Node
 					items = "center",
 					h = 24,
 					ui.text { if type(s.path) == "string" then s.path else "", literal = true, truncate = true, grow = 1, font = "$font.mono", text_size = "$font.size.sm", color = "$zeron.title", min_w = 0 },
-					ui.text { `+{s.added or 0}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$zeron.diff.added" },
-					ui.text { `−{s.removed or 0}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$zeron.diff.removed" },
+					ui.text { `+{s.added or 0}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$text.primary" },
+					ui.text { `−{s.removed or 0}`, shrink = 0, tabular = true, font = "$font.mono", text_size = "$font.size.xs", color = "$text.tertiary" },
 				})
 			end
 		end

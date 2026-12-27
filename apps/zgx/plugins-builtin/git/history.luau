@@ -1,5 +1,6 @@
 --!strict
 
+local dots = require("@ds/dots")
 local Changes = require("@ds/git_changes")
 local git = require("@ds/git")
 local Badge = require("@ds/badge")
@@ -793,7 +794,7 @@ return function(zeron: any, Repo: any, words: any)
 					open = open,
 					lines = lines_of,
 				}
-			end, { w_full = true, grow = 1, min_h = 0, enter = { opacity = { 0, 1 }, duration = 120 } }),
+			end, { w_full = true, grow = 1, min_h = 0, enter = { opacity = { 0, 1 }, duration = motion.BASE } }),
 		}
 	end)
 
@@ -1130,10 +1131,6 @@ return function(zeron: any, Repo: any, words: any)
 				w_full = true,
 				grow = 1,
 				min_h = 0,
-				rounded = git.RADIUS,
-				bg = "$zeron.settings.card",
-				border = git.EDGE,
-				border_color = "$zeron.settings.edge",
 				overflow = "hidden",
 				ui.row {
 					id = "git-history-head",
@@ -1200,7 +1197,7 @@ return function(zeron: any, Repo: any, words: any)
 					end, { shrink = 0 }),
 					},
 				},
-				ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true },
+				dots.Rule {},
 				ui.div {
 					w_full = true,
 					shrink = 0,
@@ -1208,7 +1205,7 @@ return function(zeron: any, Repo: any, words: any)
 					theme = { radius = { md = control.nest(git.RADIUS, git.EDGE, "$space.1") } },
 					SearchField { value = query, placeholder = zeron.t("history.search"), size = "sm", quiet = true, w_full = true },
 				},
-				ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true },
+				dots.Rule {},
 				ui.presence(function(): string
 					local a = model.act_problem:get()
 					return if a and a.what == "fetch" then `{a.problem.reason}:{a.problem.words}` else ""

@@ -402,7 +402,7 @@ local Frame = ui.component(function(props: FrameProps): Node
 	end
 	local alpha = Motion.tween(ui.computed(function(): number
 		return if ready() then 1 else 0
-	end), { duration = 200, ease = Motion.EASE })
+	end), { duration = Motion.PANEL_MS, ease = Motion.PANEL_EASE })
 	local function crop_now(): Fit
 		return props.crop() or FALLBACK_FIT
 	end
@@ -513,7 +513,7 @@ local Frame = ui.component(function(props: FrameProps): Node
 			gap = "$space.1",
 			opacity = Motion.tween(ui.computed(function(): number
 				return if controls_up() then 1 else 0
-			end), { duration = 140, ease = Motion.EASE }),
+			end), Motion.hover()),
 			pointer_events = function(): string
 				return if controls_up() then "auto" else "none"
 			end,
@@ -558,11 +558,11 @@ local Frame = ui.component(function(props: FrameProps): Node
 		w = if props.fixed then nil else Motion.tween(ui.computed(function(): number
 			local w = props.size()
 			return w or 1
-		end), { duration = 200, ease = Motion.EASE }),
+		end), { duration = Motion.PANEL_MS, ease = Motion.PANEL_EASE }),
 		aspect = if props.fixed then nil else Motion.tween(ui.computed(function(): number
 			local w, h = props.size()
 			return if w and h and h > 0 then w / h else 1
-		end), { duration = 200, ease = Motion.EASE }),
+		end), { duration = Motion.PANEL_MS, ease = Motion.PANEL_EASE }),
 		items = function(): any
 			local p = now()
 			if p.state ~= "ready" then

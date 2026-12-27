@@ -4,14 +4,11 @@ local TabStrip = require("@self/tab_strip")
 local control = require("@self/control")
 
 export type Option = { value: any, label: string | Message, icon: Icon.Name?, count: (number | () -> number)?, disabled: boolean? }
-export type Look = "underline" | "pill"
 export type Props = {
 	value: State<any>,
 	options: { Option },
-	look: Look?,
 	size: ("sm" | "md")?,
 	label: Label?,
-	rule: boolean?,
 	trail: Node?,
 	inset: any?,
 	on_change: ((value: any) -> ())?,
@@ -21,10 +18,8 @@ local SPRING: SpringOptions = motion.TAB_SPRING
 
 return ui.component(function(props: Props): Node
 	local value = props.value
-	local look: Look = props.look or "underline"
 	local size = props.size or "md"
-	local pill = look == "pill"
-	local H = if pill then (if size == "sm" then 26 else 30) else (if size == "sm" then 32 else 36)
+	local H = if size == "sm" then 26 else 30
 	local refs: { any } = {}
 	local tabs: { Node } = {}
 	local index = ui.computed(function(): number
@@ -84,16 +79,16 @@ return ui.component(function(props: Props): Node
 				disabled = o.disabled,
 				cursor = if o.disabled then nil else "pointer",
 				h = H,
-				px = if pill then "$space.3" else "$space.1",
+				px = "$space.3",
 				gap = "$zeron.space.tight",
 				items = "center",
 				shrink = 0,
-				rounded = if pill then "$radius.lg" else "$radius.sm",
+				rounded = "$radius.lg",
 				relative = true,
 				color = ink,
 				hover = if o.disabled then nil else { color = "$text.primary" },
-				active = if pill and not o.disabled then { bg = "$pressed" } else nil,
-				on_hover = if pill and not o.disabled
+				active = if not o.disabled then { bg = "$pressed" } else nil,
+				on_hover = if not o.disabled
 					then function(inside: boolean)
 						hovered:set(inside)
 					end
@@ -105,11 +100,9 @@ return ui.component(function(props: Props): Node
 				on_focus = function()
 					choose(o)
 				end,
-				if pill
-					then TabStrip.Wash(function(): boolean
-						return hovered:get() and not chosen()
-					end)
-					else nil,
+				TabStrip.Wash(function(): boolean
+					return hovered:get() and not chosen()
+				end),
 				if o.icon then ui.div { y = -0.5, Icon { name = o.icon, size = if size == "sm" then 14 else 16 } } else nil,
 				ui.text {
 					o.label,
@@ -124,7 +117,7 @@ return ui.component(function(props: Props): Node
 	local function width(i: number): number
 		return refs[i].width or 0
 	end
-	local GAP = if pill then 2 else 16
+	local GAP = 2
 	local function measured(): boolean
 		for i in refs do
 			if width(i) <= 0 then
@@ -143,8 +136,7 @@ return ui.component(function(props: Props): Node
 		end
 		return at
 	end), SPRING)
-	local indicator = if pill
-		then ui.div {
+	local indicator = ui.div {
 			absolute = true,
 			left = 0,
 			top = 0,
@@ -155,37 +147,17 @@ return ui.component(function(props: Props): Node
 			x = x,
 			pointer_events = "none",
 		}
-		else ui.div {
-			absolute = true,
-			left = 0,
-			bottom = 0,
-			h = 2,
-			rounded = "$radius.full",
-			bg = "$text.primary",
-			w = w,
-			x = x,
-			pointer_events = "none",
-		}
 	local row = ui.row {
 		role = "tablist",
 		label = props.label,
 		relative = true,
-		gap = if pill then "$zeron.space.hair" else "$space.4",
+		gap = "$zeron.space.hair",
 		items = "center",
 		shrink = 0,
 		ui.show(measured, indicator),
 		table.unpack(tabs),
 	}
-	if pill or props.rule == false then
-		return row
-	end
-	local line = if props.trail or props.inset
+	return if props.trail or props.inset
 		then ui.row { w_full = true, px = props.inset, items = "center", gap = "$space.3", row, ui.div { grow = 1 }, props.trail }
 		else row
-	return ui.column {
-		relative = true,
-		w_full = true,
-		ui.div { absolute = true, left = 0, right = 0, bottom = 0, h = 1, bg = "$border.subtle", pointer_events = "none" },
-		line,
-	}
 end)

@@ -22,7 +22,7 @@ local recipe = ui.variants {
 	},
 	variants = {
 		chosen = {
-			[true] = { color = "$text.primary" },
+			[true] = { color = "$zeron.primary.text" },
 			[false] = { color = "$text.secondary", hover = { color = "$text.primary" } },
 		},
 	},
@@ -112,7 +112,7 @@ return ui.component(function(props: Props): Node
 		if motion.reduced_now() then
 			at:set(to)
 		else
-			stop = ui.spring_to(at, to, { stiffness = 380, damping = 30, velocity = speed })
+			stop = ui.spring_to(at, to, { stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping, velocity = speed })
 		end
 	end)
 	ui.on_cleanup(function()

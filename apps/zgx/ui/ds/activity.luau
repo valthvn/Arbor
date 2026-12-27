@@ -73,8 +73,8 @@ local TRUNK, BEND, BRANCH_END = TREE.trunk, TREE.bend, TREE.tip
 local GLYPH_LEFT, GLYPH_SIZE = TREE.glyph_left, TREE.glyph
 local GUTTER = TREE.gutter
 local ROW, HEADER = TREE.row, TREE.header
-local FOLD = 200
-local ENTER: any = { opacity = { 0, 1 }, y = { -6, 0 }, duration = 360, ease = "outExpo" }
+local FOLD = motion.PANEL_MS
+local ENTER: any = { opacity = { 0, 1 }, y = { -6, 0 }, duration = motion.BASE, ease = motion.PANEL_EASE }
 
 local KEPT_MOST = 8192
 local MEASURED: { [string]: number } = {}
@@ -453,8 +453,8 @@ local function thought_row(
 					max_h = window,
 					layout = "height",
 					layout_clip = true,
-					layout_duration = 260,
-					layout_ease = "outQuart",
+					layout_duration = motion.PANEL_MS,
+					layout_ease = motion.PANEL_EASE,
 					fade = fade,
 					ui.column {
 						ref = body,
@@ -1247,7 +1247,7 @@ return ui.component(function(props: Props): Node
 			layout = "height",
 			layout_clip = true,
 			layout_duration = FOLD,
-			layout_ease = "outQuart",
+			layout_ease = motion.PANEL_EASE,
 			max_h = function(): number
 				return if opened:get() and unfolded:get() then 1e6 else 0
 			end,
@@ -1323,7 +1323,7 @@ return ui.component(function(props: Props): Node
 					items = "center",
 					justify = "center",
 					color = "$text.tertiary",
-					rotate = motion.spring(chevron_open, { from = 0, to = 90, stiffness = 380, damping = 30 }),
+					rotate = motion.spring(chevron_open, { from = 0, to = 90, stiffness = motion.KNOB.stiffness, damping = motion.KNOB.damping }),
 					Icon { name = "alt-arrow-right", size = 12 },
 				},
 			}

@@ -617,7 +617,7 @@ function M.area(): { w: number, h: number }
 	return { w = if el then el.width or 0 else 0, h = if el then el.height or 0 else 0 }
 end
 local settle = ui.state("split.settle", 1)
-local SETTLE_MS, SETTLE_EASE = 280, "outQuint"
+local SETTLE_MS, SETTLE_EASE = motion.PANEL_MS, motion.PANEL_EASE
 local settle_from: { [string]: Box } = {}
 local settle_new: { [string]: boolean } = {}
 local settling: any = nil

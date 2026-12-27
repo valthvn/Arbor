@@ -1376,6 +1376,19 @@ M.Panel = ui.component(function(props: Props): Node
 	for _, place in PLACES do
 		table.insert(places, place_button(place))
 	end
+	local function plain(): boolean
+		local seen = {}
+		for _, t in tabs() do
+			local p = place_of(state.find(key:get() :: any, t.id))
+			if not p or seen[p] then
+				return false
+			end
+			seen[p] = true
+		end
+		return true
+	end
+	table.insert(places, ui.div { grow = 1 })
+	table.insert(places, ui.show(plain, ui.div { new_tab_button() }))
 	local places_row = ui.row(places)
 
 	-- A task's panel first shown is on Preview. Once anything was opened or closed there, it is left as it was.
@@ -1403,7 +1416,7 @@ M.Panel = ui.component(function(props: Props): Node
 		pr = STRIP_START,
 		items = "center",
 		hidden = function(): boolean
-			return #tabs() == 0
+			return plain()
 		end,
 		strip.Frame(ui.scroll_x {
 			ref = strip_ref,

@@ -292,6 +292,8 @@
     },
     "kbd": {
       "space": "Space",
+      "shift": "Shift",
+      "esc": "Esc",
       "spoken": {
         "command": "Command",
         "shift": "Shift",
@@ -1396,7 +1398,7 @@
       "backdrop": {
         "label": "Backdrop",
         "terms": "background dots corners wave shade compare",
-        "description": "To compare: dots in the corners, or a wave behind where you write.",
+        "description": "Dots in the corners, or a wave behind where you write.",
         "corners": "Corners",
         "wave": "Wave"
       },
@@ -1688,7 +1690,7 @@
       }
     },
     "providers": {
-      "title": "Providers",
+      "title": "Subscriptions",
       "terms": "harnesses agents cli claude code codex cursor devin grok hermes pi opencode antigravity muse omp oh my pi install enable disable accounts sign in login",
       "agent_settings": "Agent settings",
       "agents": {
@@ -2126,7 +2128,7 @@
       }
     },
     "voice": {
-      "title": "Voice",
+      "title": "Nemo and their voice",
       "terms": "speech dictation microphone model parakeet cohere hesitations fillers nemo piper speak aloud gemini xai grok openai elevenlabs api",
       "description": "Speak into the composer. Transcription runs on this device; audio is never saved or sent.",
       "couldnt": "Voice couldn't do that",
@@ -3687,7 +3689,10 @@
         "tampered": "Changed since you allowed it.",
         "asks_more": "Asks for more than you allowed.",
         "waiting": "Waiting for you to allow it.",
-        "no_description": "No description."
+        "no_description": "No description.",
+        "git": "A task's changes and history: stage, discard, commit, push and switch branches, as git does.",
+        "github": "Your tasks' pull requests: their state in the sidebar, and each one in a task's panel.",
+        "parallax_scenes": "Scenes behind a new task, each layer moving with the pointer."
       },
       "grants": "It can {list}.",
       "update": {

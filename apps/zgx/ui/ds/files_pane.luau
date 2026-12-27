@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local FileTree = require("@self/file_tree")
 local FileViewer = require("@self/file_viewer")
 local SidebarIcon = require("@self/sidebar_icon")
@@ -19,8 +20,8 @@ export type Props = {
 
 local OWN = { shown = true, tree = true, viewer = true, head = true, width = true, commands = true, room = true, over = true, children = true }
 
-local SLIDE = { duration = 260, ease = "out(3)" }
-local INK = { duration = 160 }
+local SLIDE = { duration = motion.PANEL_MS, ease = motion.PANEL_EASE }
+local INK = { duration = motion.HOVER_MS }
 local KEYS = "cmd+shift+e"
 local FILE_LEAST = 240
 
@@ -178,13 +179,13 @@ local made = ui.component(function(props: Props): Node
 				return if dock_w:get() > 0.5 then "auto" else "none"
 			end,
 			FileTree(tree_props()),
-			ui.div {
+			dots.Rule {
+				standing = true,
+				h_full = false,
 				absolute = true,
 				right = 0,
 				top = head_h,
 				bottom = 0,
-				w = 1,
-				bg = "$border.subtle",
 				opacity = function(): number
 					return if dock_w:get() >= room:get() - 0.5 then 0 else 1
 				end,

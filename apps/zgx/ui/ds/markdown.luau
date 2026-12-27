@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local control = require("@self/control")
 local token = require("@self/token")
 local Icon = require("@self/icon")
@@ -1446,7 +1447,7 @@ local function block(b: MarkdownBlock, ink: string?, ctx: Ctx?, veil_id: string?
 			ui.column { grow = 1, min_w = 0, gap = "$space.3", blocks(b.b, "$text.secondary", ctx, if veil_id then `{veil_id}.q` else nil) },
 		}
 	elseif b.t == "hr" then
-		return ui.div { w_full = true, h = 1, my = "$space.2", bg = "$border" }
+		return dots.Rule { my = "$space.2" }
 	elseif b.t == "table" then
 		return TableBlock { b = b, ctx = ctx, veil_id = veil_id }
 	elseif (b.t == "img" or b.t == "pics") and ctx and ctx.pictures then

@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local data = require("@self/emoji_data")
 local locale = require("@self/locale")
 local Icon = require("@self/icon")
@@ -523,7 +524,7 @@ return ui.component(function(props: Props): Node
 			return not string.find(query:get(), "%S")
 		end, ui.row { w_full = true, justify = "between", items = "center", table.unpack(tabs) }),
 		grid,
-		ui.div { w_full = true, h = 1, bg = "$border" },
+		dots.Rule {},
 		foot,
 	}
 end)

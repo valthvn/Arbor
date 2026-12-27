@@ -1391,7 +1391,6 @@ function M.Card(c: CardProps): Node
 			if c.fixed then nil else Switch { value = c.enabled, label = locale.t("ds.provider_card.enabled", { name = provider.name }) :: any },
 		},
 	}
-	head = ui.column { w_full = true, rounded = "$radius.lg", bg = "$zeron.secondary.bg", head }
 	local list = ui.each(ui.computed(accounts), function(a: Account, _i: number, row: State<Account>): Node
 		return ui.column {
 			w_full = true,

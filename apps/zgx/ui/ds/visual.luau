@@ -1,3 +1,4 @@
+local dots = require("@self/dots")
 local Button = require("@self/button")
 local Switch = require("@self/switch")
 local Slider = require("@self/slider")
@@ -755,9 +756,9 @@ build = function(n: any, ctx: Ctx, parent: string): Node
 		return node
 	elseif k == "rule" then
 		if parent == "row" then
-			return ui.div { w = 1, self = "stretch", shrink = 0, bg = "$border" }
+			return dots.Rule { standing = true, h_full = false, self = "stretch" }
 		end
-		return ui.div { w_full = true, h = 1, shrink = 0, bg = "$border" }
+		return dots.Rule {}
 	elseif k == "space" then
 		local s = raw(n.size, "a visual's room, as its script asks")
 		return ui.div { w = s, h = s, shrink = 0 }

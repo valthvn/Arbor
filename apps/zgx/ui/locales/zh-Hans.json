@@ -292,6 +292,8 @@
     },
     "kbd": {
       "space": "空格",
+      "shift": "Shift",
+      "esc": "Esc",
       "spoken": {
         "command": "Command",
         "shift": "Shift",
@@ -1396,7 +1398,7 @@
       "backdrop": {
         "label": "背景",
         "terms": "背景 圆点 角落 波浪 background wave corners",
-        "description": "用于比较：角落的圆点，或输入框后面的波浪。",
+        "description": "角落的圆点，或输入框后面的波浪。",
         "corners": "角落",
         "wave": "波浪"
       },
@@ -1688,7 +1690,7 @@
       }
     },
     "providers": {
-      "title": "提供方",
+      "title": "订阅",
       "terms": "提供方 智能体 命令行 安装 启用 停用 账户 登录 harnesses agents cli claude code codex cursor devin grok hermes pi opencode antigravity muse omp oh my pi install enable disable accounts sign in login",
       "agent_settings": "智能体设置",
       "agents": {
@@ -2126,7 +2128,7 @@
       }
     },
     "voice": {
-      "title": "语音",
+      "title": "Nemo 与语音",
       "terms": "语音 听写 麦克风 模型 speech dictation microphone model parakeet cohere nemo piper gemini xai grok openai elevenlabs api",
       "description": "对着输入框说话。转写在本设备上完成,音频不会被保存或发送。",
       "couldnt": "语音无法完成此操作",
@@ -3686,7 +3688,10 @@
         "tampered": "自你允许后已发生更改。",
         "asks_more": "请求的权限超出你的授权。",
         "waiting": "等待你的授权。",
-        "no_description": "无描述。"
+        "no_description": "无描述。",
+        "git": "任务的更改与历史：暂存、放弃、提交、推送和切换分支。",
+        "github": "任务的拉取请求：侧边栏中显示状态，任务面板中查看每一个。",
+        "parallax_scenes": "新任务背后的场景，每一层随指针移动。"
       },
       "grants": "它可以{list}。",
       "update": {

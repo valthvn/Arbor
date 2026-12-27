@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Settings = require("@self/settings")
 local Segmented = require("@self/segmented")
 local control = require("@self/control")
@@ -154,7 +155,7 @@ local function scheme_card(scheme: State<string>, value: string, label: string |
 			pointer_events = "none",
 			opacity = ui.tween(ui.computed(function(): number
 				return if on() then 1 else 0
-			end), { duration = 140 }),
+			end), motion.hover()),
 		},
 	}
 end

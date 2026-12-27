@@ -392,8 +392,8 @@ function M.DiffStat(props: { added: number, removed: number, bar: boolean?, size
 		gap = "$zeron.space.tight",
 		items = "center",
 		label = locale.t("ds.badge.diff", { added = tostring(props.added), removed = tostring(props.removed) }),
-		ui.text { `+{short(props.added)}`, font = "$font.mono", text_size = text, tabular = true, color = "$zeron.diff.added" },
-		ui.text { `−{short(props.removed)}`, font = "$font.mono", text_size = text, tabular = true, color = "$zeron.diff.removed" },
+		ui.text { `+{short(props.added)}`, font = "$font.mono", text_size = text, tabular = true, color = "$text.primary" },
+		ui.text { `−{short(props.removed)}`, font = "$font.mono", text_size = text, tabular = true, color = "$text.tertiary" },
 		bar,
 	}
 end

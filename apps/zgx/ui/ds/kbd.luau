@@ -59,11 +59,12 @@ local NAMED: { [string]: string } = {
 }
 local mac = string.find(ui.shortcut_text("cmd+a"), "⌘", 1, true) ~= nil
 
+local WORDS: { [string]: string } = { enter = "↵", up = "↑", down = "↓", left = "←", right = "→", tab = "Tab", shift = "Shift", esc = "Esc", escape = "Esc" }
 local function split(spec: string): { string }
 	if not mac then
 		local out: { string } = {}
 		for part in string.gmatch(ui.shortcut_text(spec), "[^+]+") do
-			table.insert(out, part)
+			table.insert(out, WORDS[string.lower(part)] or part)
 		end
 		return out
 	end
@@ -118,8 +119,11 @@ local function spoken(parts: { string }): string
 	return table.concat(words, " ")
 end
 
+-- The keys whose name is a word, in the interface's language.
+local NAMES: { [string]: string } = { Space = "ds.kbd.space", Shift = "ds.kbd.shift", Esc = "ds.kbd.esc" }
 local function shown(part: string): string
-	return if part == "Space" then locale.s("ds.kbd.space") else part
+	local name = NAMES[part]
+	return if name then locale.s(name) else part
 end
 
 return function(props: Props): Node
@@ -149,7 +153,7 @@ return function(props: Props): Node
 	end
 	local row: { [any]: any } = { gap = "$zeron.space.hair", items = "center", shrink = 0, role = "img", label = said }
 	for _, key in parts do
-		local text: any = if key == "Space" then locale.t("ds.kbd.space") else key
+		local text: any = if NAMES[key] then locale.t(NAMES[key]) else key
 		table.insert(row, ui.row { variants = recipe(style), aria_hidden = true, ui.text { text, literal = true } })
 	end
 	return ui.row(row)

@@ -1,5 +1,6 @@
 --!strict
 
+local motion = require("@ds/motion")
 local git = require("@ds/git")
 local Changes = require("@ds/git_changes")
 local Badge = require("@ds/badge")
@@ -334,7 +335,7 @@ local Details = ui.component(function(props: { seg: Html.Segment }): Node
 				pl = ui.raw(20, "the chevron's box and its gap"),
 				table.unpack(segments(seg.body or {})),
 			}
-		end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 } }),
+		end, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT } }),
 	}
 end)
 
@@ -1216,7 +1217,7 @@ return function(zeron: any, pulls: any): (props: { tab: any }) -> Node
 						}
 					end, { w_full = true, grow = 1, min_h = 0 }),
 				}
-			end, { w_full = true, h_full = true, enter = { opacity = { 0, 1 }, duration = 100 }, exit = { opacity = 0, duration = 50 }, mode = "wait" })
+			end, { w_full = true, h_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" })
 			return ui.column {
 				id = "github-pr-code",
 				w_full = true,
@@ -1837,7 +1838,7 @@ return function(zeron: any, pulls: any): (props: { tab: any }) -> Node
 				return tab:get()
 			end, function(t: string): Node
 				return if t == "activity" then activity(d) else summary(d, narrow)
-			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" })
+			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = motion.SWAP_IN }, exit = { opacity = 0, duration = motion.SWAP_OUT }, mode = "wait" })
 			return ui.scroll {
 				ref = page_ref,
 				w_full = true,
