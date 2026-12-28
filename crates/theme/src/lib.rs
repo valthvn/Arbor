@@ -789,7 +789,7 @@ mod tests {
     #[test]
     fn builtins_have_complete_provenance_and_no_validation_errors() {
         let registry = ThemeRegistry::builtin();
-        assert_eq!(registry.families.len(), 21);
+        assert_eq!(registry.families.len(), 24);
         assert!(registry.variant("zeron-light").is_some());
         assert!(registry.variant("zeron-dark").is_some());
         let errors: Vec<_> = registry
@@ -808,7 +808,7 @@ mod tests {
             .iter()
             .map(|family| family.variants.len())
             .sum::<usize>();
-        assert_eq!(variants, 32);
-        assert_eq!(variants * VisualFixture::ALL.len(), 320);
+        assert_eq!(variants, 35);
+        assert_eq!(variants * VisualFixture::ALL.len(), 350);
     }
 }
