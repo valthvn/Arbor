@@ -54,31 +54,29 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]])
 
--- A drawn theme (ds/theme_art) has its own drawing: no shade, and a plain line between two things.
-local function own(make: () -> Node, plain: (() -> Node)?): Node
-	return if theme_art.on() then (if plain then plain() else ui.div { w = 0, h = 0, absolute = true }) else make()
+-- What fills a box of dots. A drawn theme (ds/theme_art) has its own drawing: no shade there, and a plain line between two things. It follows the theme worn.
+local function filled(shader: any, params: { any }, plain: (() -> Node)?): Node
+	local function dotted(): Node
+		return ui.div { absolute = true, left = 0, right = 0, top = 0, bottom = 0, pointer_events = "none", bg_shader = shader, shader_params = params }
+	end
+	return ui.show(function(): boolean
+		return not theme_art.on()
+	end, dotted, plain)
 end
 
 function M.Dots(props: Props): Node
-	return own(function(): Node
-		return M.OwnDots(props)
-	end)
-end
-
-function M.OwnDots(props: Props): Node
-	local box: { [string]: any } = { pointer_events = "none", aria_hidden = true }
+	local box: { [string]: any } = { pointer_events = "none", aria_hidden = true, relative = if props.absolute then nil else true }
 	for k, v in props do
 		if k ~= "from" and k ~= "reach" and k ~= "pitch" and k ~= "most" and k ~= "ink" then
 			box[k] = v
 		end
 	end
-	box.bg_shader = SHADE
-	box.shader_params = {
+	table.insert(box :: any, filled(SHADE, {
 		props.ink or "$text.primary",
 		{ props.from[1], props.from[2], props.reach[1], props.reach[2] },
 		{ props.pitch or 4, props.most or 1, 0, 0 },
 		{ 0, 0, 0, 0 },
-	}
+	}))
 	return ui.div(box)
 end
 
@@ -103,24 +101,22 @@ function M.Rule(props: { [string]: any }?): Node
 		box[k] = v
 	end
 	box.standing = nil
-	if theme_art.on() then
-		local thin = table.clone(box)
-		if standing then
-			thin.w = 1
-			thin.mx = ui.raw(1.5, "a thin line where the dots' would be")
-		else
-			thin.h = 1
-			thin.my = if box.my == nil and box.mt == nil then ui.raw(1.5, "a thin line where the dots' would be") else nil
-		end
-		thin.bg = "$zeron.rule"
-		thin.pointer_events = "none"
-		thin.aria_hidden = true
-		return ui.div(thin)
-	end
 	box.pointer_events = "none"
 	box.aria_hidden = true
-	box.bg_shader = LINE
-	box.shader_params = { "$zeron.rule", { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }
+	if not box.absolute then
+		box.relative = true
+	end
+	table.insert(box :: any, filled(LINE, { "$zeron.rule", { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, function(): Node
+		return ui.div {
+			absolute = true,
+			left = if standing then 1.5 else 0,
+			top = if standing then 0 else 1.5,
+			w = if standing then 1 else "100%",
+			h = if standing then "100%" else 1,
+			bg = "$zeron.rule",
+			pointer_events = "none",
+		}
+	end))
 	return ui.div(box)
 end
 

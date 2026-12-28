@@ -510,7 +510,7 @@ function M.Preview(): Node
 		ink = "#eef1f5",
 		hot = "#ff5f45",
 		place = function(w: number, h: number): (number, number, number)
-			return w / 2, h * 0.52, h * 0.44
+			return w / 2, h * 0.48, h * 0.39
 		end,
 		beats = function(): (number, number)
 			return 0.2, 1.5

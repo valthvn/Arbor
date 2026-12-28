@@ -304,7 +304,7 @@ local function theme_card(id: string): Node
 			border_color = function(): string
 				return if on() then "$text.primary" else "$border.strong"
 			end,
-			if id == "helm" then helm_preview() else ui.div { w_full = true, h_full = true, relative = true, bg = theme_art.of(id).tokens["zeron.page.bg"], theme_art.of(id).Preview() },
+			if id == "helm" then helm_preview() else ui.div { w_full = true, h_full = true, relative = true, bg = ui.raw(theme_art.of(id).tokens["zeron.page.bg"], "a theme shown in its own colours, whichever is worn"), theme_art.of(id).Preview() },
 		},
 		ui.row {
 			w_full = true,
