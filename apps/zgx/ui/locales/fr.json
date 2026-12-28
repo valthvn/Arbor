@@ -4180,6 +4180,11 @@
       "keys_move": "↑↓ Bouger",
       "keys_open": "↵ Ouvrir",
       "keys_close": "Échap pour fermer"
+    },
+    "on_it": "C’est parti.",
+    "ago": {
+      "minutes": "{n} min",
+      "hours": "{n} h"
     }
   }
 }

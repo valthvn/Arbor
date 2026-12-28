@@ -4181,6 +4181,11 @@
       "keys_move": "↑↓ Move",
       "keys_open": "↵ Open",
       "keys_close": "Esc to close"
+    },
+    "on_it": "On it.",
+    "ago": {
+      "minutes": "{n} min",
+      "hours": "{n} h"
     }
   }
 }

@@ -4,6 +4,8 @@ export type Props = {
 	options: { Option },
 	segment: number?,
 	fill: boolean?,
+	-- Set into the box to write in, darker than it.
+	sunk: boolean?,
 	id: string?,
 	label: Label?,
 }
@@ -32,7 +34,10 @@ local recipe = ui.variants {
 return ui.component(function(props: Props): Node
 	local value = props.value
 	local fixed = props.segment
-	local PAD = ui.theme.get("zeron.space.hair") :: number
+	local sunk = props.sunk == true
+	local PAD = if sunk then 3 else ui.theme.get("zeron.space.hair") :: number
+	local H = if sunk then 32 else H
+	local TRACK_RADIUS: any = if sunk then 10 else TRACK_RADIUS
 	local index = ui.computed(function(): number
 		local v = value:get()
 		for i, option in props.options do
@@ -62,7 +67,7 @@ return ui.component(function(props: Props): Node
 				grow = if props.fill then 1 else nil,
 				basis = if props.fill then 0 else nil,
 				min_w = if props.fill then 0 else nil,
-				px = if fixed or props.fill then nil else "$space.3",
+				px = if fixed or props.fill then nil elseif sunk then ui.raw(10, "a word to its edge") else "$space.3",
 				shrink = if props.fill then 1 else 0,
 				h_full = true,
 				items = "center",
@@ -80,7 +85,7 @@ return ui.component(function(props: Props): Node
 				ui.text {
 					option.label,
 					literal = true,
-					text_size = "$font.size.sm",
+					text_size = if sunk then "$font.size.md" else "$font.size.sm",
 					weight = "$font.weight.medium",
 				},
 			}
@@ -154,7 +159,7 @@ return ui.component(function(props: Props): Node
 				return sum
 			end,
 		relative = true,
-		bg = "$zeron.secondary.bg",
+		bg = if sunk then "#00000042" else "$zeron.secondary.bg",
 		ui.show(
 			measured,
 			ui.div {
@@ -163,8 +168,8 @@ return ui.component(function(props: Props): Node
 				left = PAD,
 				top = PAD,
 				h = H - PAD * 2,
-				rounded = ui.raw(control.nest(TRACK_RADIUS, PAD), "the track's corner less the thumb's inset: concentric"),
-				bg = "$zeron.segmented.thumb",
+				rounded = ui.raw(if sunk then 7 else control.nest(TRACK_RADIUS, PAD), "the track's corner less the thumb's inset: concentric"),
+				bg = if sunk then "$zeron.selected.flat.bg" else "$zeron.segmented.thumb",
 				w = function(): number
 					return between(width)
 				end,
@@ -175,6 +180,9 @@ return ui.component(function(props: Props): Node
 		),
 		table.unpack(segments),
 	}
-	control.contain(track, { radius = TRACK_RADIUS, inset = "$zeron.space.hair" })
+	control.contain(track, { radius = TRACK_RADIUS, inset = if sunk then 3 else "$zeron.space.hair" })
+	if sunk then
+		track.rounded, track.p = ui.raw(10, "the box's corner less this one's inset"), ui.raw(3, "the track's edge to the chosen one")
+	end
 	return ui.row(track)
 end)

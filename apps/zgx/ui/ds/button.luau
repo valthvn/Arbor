@@ -47,7 +47,7 @@ local recipe = ui.variants {
 			rest = {
 				bg = "$zeron.selected.flat.bg",
 				color = "$text.secondary",
-				disabled = { opacity = 0.85 },
+				disabled = { opacity = 1 },
 			},
 			danger = {
 				bg = "$zeron.destructive.bg",

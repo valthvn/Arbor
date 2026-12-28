@@ -30,6 +30,7 @@ function M.Who(): Node
 			pointer_events = "auto",
 			ds.Segmented {
 				value = M.who,
+				sunk = true,
 				label = ui.t("theme.who.label"),
 				options = {
 					{ value = "lead", label = ui.t("theme.lead") },

@@ -1,13 +1,15 @@
 -- Coppice: several stems from one stump, drawn in characters. A stem is a task; it flowers when it is the person's turn.
 
 local parts = require("@self/parts")
+local locale = require("@ds/locale")
 local motion = require("@ds/motion")
 
 local M = {}
 
 M.id = "coppice"
 M.name = "Coppice"
-M.home_top = 0.55
+-- Of the page, which ends at its card's edge.
+M.home_top = 472 / 851
 M.ask_w = 96
 M.gutter = 52
 M.fleet_side = "left"
@@ -70,8 +72,9 @@ function M.Mark(state: parts.State, size: number, seed: number?): Node
 end
 
 -- The drawing says, for each character: how far along its stem it is (red), whether it is a leaf and how light (green), and which stem, and whether it flowers (blue). This gives it its colour and its place.
--- params: ink, hot; grown, shoots, how far shoots have come, light running up the stems; pointer and its reach.
-local GROVE = ui.layer_shader([[
+-- params: ink, hot; how much has grown and is lit; pointer and its reach.
+local function grove_shader(grown: string, light: string, falls: string): any
+	local source = string.gsub([[
 fn fallen(p:vec2<f32>,size:vec2<f32>,t:f32,origin:vec2<f32>,s:f32)->f32 {
  var a=0.;
  for(var i=0;i<8;i++) {
@@ -96,24 +99,30 @@ fn layer(input:LayerInput)->vec4<f32> {
  var out=vec4(0.);
  if c.a>.004 {
   let u=c.r*1.1; let leaf=c.g; let b=c.b*31.; let flowers=b>15.5; let k=floor(select(b,b-16.,flowers)+.5);
-  let shoot=k>2.5 && how.y>=0.;
-  let grown=select(how.x,clamp(how.y-(k-3.),0.,1.)*how.z,shoot);
+   let grown=GROWN; let light=LIGHT;
   if u<=grown {
    var a=select(.62,.3+(leaf-.25)/.75*.6,leaf>.2);
    let wave=(t*.32+k*.27)%1.5;
-   if how.w>.5 && (shoot || how.y<0.) && !flowers { a=min(1.,a+exp(-pow((u-wave)/.07,2.))*.9); }
+   if light>0. { a=min(1.,a+exp(-pow((u-wave)/.07,2.))*.9*light); }
    if grown-u<.05 && grown<1. { a=1.; }
    if leaf>.2 { a=max(a,min(1.,near*2.)); }
    out=vec4(select(ink.rgb,hot.rgb,flowers && leaf>.2),a*c.a);
   }
  }
- if at.w>0. {
-  let f=fallen(p,input.size,t,vec2(at.w,input.size.y*.14),input.scale);
+ let falls=FALLS;
+ if falls.x>0. {
+  let f=fallen(p,input.size,t,falls,input.scale);
   out=vec4(mix(out.rgb,hot.rgb,step(.001,f)*max(f,step(out.a,f))),max(out.a,f));
  }
  return out;
 }
-]], { fps = parts.FPS })
+]], "%u%u%u%u%u", { GROWN = grown, LIGHT = light, FALLS = falls })
+	return ui.layer_shader(source, { fps = parts.FPS })
+end
+-- how: grown, -, -, light running up the stems. The last of `at`: where petals fall from.
+local GROVE = grove_shader("how.x", "select(how.w,0.,flowers)", "vec2(at.w,input.size.y*.14)")
+-- how: how far each of the four shoots has come. The last of `at`: the light in them, once they are on their way.
+local SHOOTS = grove_shader("how[u32(clamp(k-3.,0.,3.))]", "at.w", "select(vec2(0.),vec2(input.size.x*.5-.32*min(input.size.x,1000.),input.size.y*.36+14.),at.w>0. && how.x>.8)")
 
 type Told = { s: number, every: number, leaves: number, bend: number, flowers: boolean }
 
@@ -177,34 +186,56 @@ local function stem(c: any, k: number, bx: number, by: number, tx: number, ty: n
 	leaves(tx, ty, math.floor(o.leaves * 3.2 + 0.5), s * 2.9, 1)
 end
 
+-- Fast at first, then ever slower: how all that grows here grows, and draws back.
+local GROWTH, RETREAT, SLOWER = 3700, 1400, "out(5)"
+
 -- Grows from the stump the first time it shows.
 local function growing(): State<number>
 	local grown = ui.use_state(if motion.reduced_now() then 1.12 else 0)
 	if grown:peek() == 0 then
-		anime.animate(grown, { value = 1.12, duration = 2600, ease = "out(3)" })
+		anime.animate(grown, { value = 1.12, duration = GROWTH, ease = SLOWER })
 	end
 	return grown
 end
 
 -- Where the stems of a new chat end: the three that stand, then a shoot for each task being written.
 local TIPS = { { -0.17, 0.2 }, { 0.03, 0.07 }, { 0.2, 0.16 }, { -0.32, 0.36 }, { 0.35, 0.34 }, { -0.09, 0.32 }, { 0.12, 0.4 } }
+-- How far a shoot comes while its task is only written.
+local WRITTEN = 0.62
 
 M.Home = ui.component(function(props: any): Node
 	local grown = growing()
-	local shoots = ui.use_state(0)
+	local shoots: { State<number> } = {}
+	local wanted: { number } = {}
+	for i = 1, #TIPS - 3 do
+		shoots[i], wanted[i] = ui.use_state(0), 0
+	end
+	local function on_the_way(): boolean
+		return props.silent == true or (props.sent ~= nil and props.sent())
+	end
 	ui.effect(function()
-		local n = math.min(#TIPS - 3, props.jobs())
-		if motion.reduced_now() then
-			shoots:set(n)
-		else
-			anime.animate(shoots, { value = n, duration = 700, ease = "out(3)" })
+		local n, far = props.jobs(), if on_the_way() then 1.12 else WRITTEN
+		for i, shoot in shoots do
+			local want = if i <= n then far else 0
+			if want ~= wanted[i] then
+				wanted[i] = want
+				if motion.reduced_now() then
+					shoot:set(want)
+				else
+					anime.animate(shoot, { value = want, duration = if want > 0 then GROWTH else RETREAT, ease = SLOWER })
+				end
+			end
 		end
 	end)
+	local function light(): number
+		return if props.talking then math.clamp(props.talking(), 0, 1) elseif on_the_way() then 1 else 0
+	end
 	local function grove(id: string, first: number, last: number): Node
+		local shoot = first > 3
 		return parts.Moving {
 			id = id,
 			layer = true,
-			shader = GROVE,
+			shader = if shoot then SHOOTS else GROVE,
 			w_full = true,
 			h_full = true,
 			params = function(): { any }
@@ -212,8 +243,10 @@ M.Home = ui.component(function(props: any): Node
 				return {
 					ui.theme.get("text.primary"),
 					ui.theme.get("zeron.hot.bg"),
-					{ grown:get(), shoots:get(), if props.silent then 1.12 else 0.8, if props.talking and props.talking() > 0 then 1 else 0 },
-					{ if at then at.x else 0, if at then at.y else 0, if at then 60 else 0, 0 },
+					if shoot
+						then { shoots[1]:get(), shoots[2]:get(), shoots[3]:get(), shoots[4]:get() }
+						else { grown:get(), 0, 0, if props.talking then light() else 0 },
+					{ if at then at.x else 0, if at then at.y else 0, if at then 60 else 0, if shoot then light() else 0 },
 				}
 			end,
 			parts.Drawn(function(c: any, w: number, h: number)
@@ -242,16 +275,23 @@ M.Home = ui.component(function(props: any): Node
 		grove("theme-home", 1, 3),
 		-- The shoots, one for each task being written, over the stems that stand.
 		ui.show(function(): boolean
-			return shoots:get() > 0
+			for _, shoot in shoots do
+				if shoot:get() > 0.01 then
+					return true
+				end
+			end
+			return false
 		end, function(): Node
 			return ui.div { absolute = true, left = 0, top = 0, right = 0, bottom = 0, grove("theme-shoots", 4, #TIPS) }
 		end),
 		if props.silent then nil else ui.text {
-			ui.t("theme.coppice.hello"),
+			function(): string
+				return locale.s(if on_the_way() then "theme.on_it" else "theme.coppice.hello")
+			end,
 			id = "theme-hello",
 			absolute = true,
 			left = ui.raw(32, "the page's inset"),
-			top = ui.raw(44, "under the window's own line"),
+			top = ui.raw(24, "the page's inset"),
 			w = 200,
 			wrap = true,
 			text_size = ui.raw(32, "the page's one large line"),
@@ -290,7 +330,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 				return {
 					ui.theme.get("text.primary"),
 					ui.theme.get("zeron.hot.bg"),
-					{ grown:get(), -1, 0, 1 },
+					{ grown:get(), 0, 0, 1 },
 					{ 0, 0, 0, if hot() then (box.width or 0) * 0.46 else 0 },
 				}
 			end,
@@ -501,13 +541,18 @@ M.Seed = ui.component(function(props: { full: () -> number }): Node
 	}
 end)
 
--- The sign of a bot: a hedge of its own, in dots.
-local BOT = {
-	{ 12, 21, 1.4 }, { 12, 17.4, 1.4 }, { 12, 13.8, 1.4 }, { 12, 4, 1.5 }, { 7.6, 5.8, 1.5 }, { 16.4, 5.8, 1.5 }, { 5, 9.6, 1.5 }, { 19, 9.6, 1.5 },
-	{ 6.4, 14, 1.5 }, { 17.6, 14, 1.5 }, { 9.4, 9.8, 1.3 }, { 14.6, 9.8, 1.3 }, { 8.6, 18, 1.3 }, { 15.4, 18, 1.3 },
-}
-function M.Bot(size: number): Node
-	return parts.Logo(BOT, size)
+-- The sign of a bot: a hedge clipped round, in dots, its own by their sizes.
+function M.Bot(size: number, seed: number?): Node
+	local dots = {}
+	local s = 24 / 7
+	for y = 0, 6 do
+		for x = 0, 6 do
+			if (x - 3) ^ 2 + (y - 3) ^ 2 <= 10.5 then
+				table.insert(dots, { (x + 0.5) * s, (y + 0.5) * s, (0.16 + 0.27 * parts.hash(x + y * 7, 90 + (seed or 0))) * s })
+			end
+		end
+	end
+	return parts.Logo(dots, size)
 end
 
 function M.Call(talking: () -> number): Node
@@ -613,7 +658,7 @@ function M.Preview(): Node
 			w_full = true,
 			h_full = true,
 			params = function(): { any }
-				return { "#e4efe4", "#ff9dc2", { 1.12, 2, 1.12, 0 }, parts.ZERO }
+				return { "#e4efe4", "#ff9dc2", { 1.12, 0, 0, 0 }, parts.ZERO }
 			end,
 			parts.Drawn(function(c: any, w: number, h: number)
 				for i, tip in { { -0.2, 0.3 }, { 0.02, 0.12 }, { 0.22, 0.26 }, { -0.36, 0.52 }, { 0.38, 0.48 } } do

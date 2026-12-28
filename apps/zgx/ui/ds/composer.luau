@@ -1086,7 +1086,7 @@ return ui.component(function(props: Props): Node
 			else { top = 13, bottom = 10, least = 47, side = 19, actions = 53, edge = 7, inset = 9, lead = if dictating() then 0 else who_w:get() }
 	end
 	local function band(): number
-		return if hears() then HEARD_H + 6 elseif #listed:get() > 0 then #listed:get() * PART_H + 6 else 0
+		return if hears() then HEARD_H + 6 elseif #listed:get() > 0 then #listed:get() * PART_H else 0
 	end
 	local previous_text_expanded = ui.use_state(read(props.expanded) == true)
 	local function layout_input(): Layout.Input
@@ -1179,7 +1179,7 @@ return ui.component(function(props: Props): Node
 		label = locale.t("ds.composer.attach"),
 		disabled = disabled,
 		on_click = props.on_attach,
-		Icon { name = "plus", size = 18 },
+		Icon { name = "plus", size = if theme_art.on() then 16 else 18 },
 	})
 	local function side(): string
 		local below = props.menus_below
@@ -1441,7 +1441,7 @@ return ui.component(function(props: Props): Node
 		label = locale.t("ds.composer.dictate"),
 		disabled = disabled,
 		on_click = props.on_dictate,
-		Icon { name = "microphone", size = 18 },
+		Icon { name = "microphone", size = if theme_art.on() then 16 else 18 },
 	})
 	local send_control: () -> Node = function(): Node
 		return Button {
@@ -1462,8 +1462,9 @@ return ui.component(function(props: Props): Node
 	-- A drawn theme says it in words, in the colour of what is the person's to do.
 	local function worded(id: string, words: Message, tone: any, glyph: Node, more: { [string]: any }): Node
 		local p: { [any]: any } = table.clone(more)
-		p.id, p.tone, p.size, p.px = id, tone, "sm", "$space.3"
-		p[1], p[2] = ui.text { words }, glyph
+		p.id, p.tone, p.size, p.px, p.h = id, tone, "md", "$space.3", 32
+		p.gap, p.rounded = ui.raw(6, "the word to its glyph"), ui.raw(9, "the box's corner less the button's inset")
+		p[1], p[2] = ui.text { words, weight = "$font.weight.semibold" }, glyph
 		return Button(p :: any)
 	end
 	local round_send = send_control
@@ -1474,7 +1475,7 @@ return ui.component(function(props: Props): Node
 			end
 			local function button(tone: any): () -> Node
 				return function(): Node
-					return worded("composer-send", locale.t("theme.send"), tone, Icon { name = "arrow-up", size = 14 }, {
+					return worded("composer-send", locale.t("theme.send"), tone, Icon { name = "arrow-up", size = 16 }, {
 						disabled = tone == "rest",
 						label = function()
 							return locale.s(if running and running:get() then "ds.composer.queue_message" else "ds.composer.send_message")
@@ -2121,9 +2122,9 @@ return ui.component(function(props: Props): Node
 		ui.div {
 			id = "composer-band",
 			absolute = true,
-			left = ui.raw(16, "level with the words"),
-			right = ui.raw(16, "level with the words"),
-			bottom = ui.raw(44, "over the buttons"),
+			left = ui.raw(19, "level with the words"),
+			right = ui.raw(19, "level with the words"),
+			bottom = ui.raw(53, "over the buttons"),
 			pointer_events = "none",
 			ui.presence(function(): string?
 				if asking() then
@@ -2493,7 +2494,8 @@ return ui.component(function(props: Props): Node
 			end :: any,
 			mt = function(): any
 				if inside() then
-					return ui.raw(-(view_geometry:get().tray_inset + 14 + BAR / 2), "on the box's last line")
+					local g = view_geometry:get()
+					return ui.raw(-(g.controls.leading.bottom + 1 + 14 + BAR / 2), "on the box's last line")
 				end
 				return "$space.2"
 			end :: any,

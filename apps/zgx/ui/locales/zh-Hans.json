@@ -4180,6 +4180,11 @@
       "keys_move": "↑↓ 移动",
       "keys_open": "↵ 打开",
       "keys_close": "Esc 关闭"
+    },
+    "on_it": "这就去办。",
+    "ago": {
+      "minutes": "{n} 分钟",
+      "hours": "{n} 小时"
     }
   }
 }

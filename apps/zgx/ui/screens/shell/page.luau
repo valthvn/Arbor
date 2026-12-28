@@ -1708,6 +1708,10 @@ return function(props: Props): Node
 		h_full = true,
 		relative = true,
 		pt = function(): number
+			-- A drawn theme's new chat fills its card, up to the card's edge.
+			if theme_art.on() and not in_session() and home() then
+				return 0
+			end
 			return ui.raw(top_bar() + drop() * 2, "room for the top bar")
 		end,
 		pl = function(): number

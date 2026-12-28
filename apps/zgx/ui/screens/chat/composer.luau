@@ -669,7 +669,52 @@ local function Composer(props: Props?): Node
 		end)
 	end)
 
+	-- In a drawn theme a new chat's drawing grows as its message leaves, then the page turns to who took it. The message itself doesn't wait.
+	local LEAVING = 1100
+	local left_at = 0
+	local turn_now: (() -> ())? = nil
+	local function leaving(text: string)
+		if theme_art.on() and new_chat() then
+			left_at = os.clock()
+			shared.sent:set { n = if Lead.takes() then math.max(1, Lead.parts(text)) else 1 }
+		else
+			own_notice:set { key = "chat.composer.starting", spinner = true }
+		end
+	end
+	local function arrive(id: string)
+		local sent = shared.sent:peek()
+		local rest = if sent and not motion.reduced() then LEAVING - (os.clock() - left_at) * 1000 else 0
+		local done = false
+		local function turn()
+			if done then
+				return
+			end
+			done, turn_now = true, nil
+			shared.sent:set(nil)
+			-- Somewhere else by now: the page stays where the person took it.
+			if rest > 0 and not new_chat() then
+				return
+			end
+			slide_to = id
+			route.open_session(id)
+		end
+		if rest <= 0 then
+			turn()
+			return
+		end
+		shared.sent:set { n = (sent :: any).n, id = id }
+		turn_now = turn
+		ui.after(rest, turn)
+	end
+	local function stayed()
+		own_notice:set(nil)
+		shared.sent:set(nil)
+	end
+
 	local function send(text: string)
+		if shared.sent:peek() and new_chat() then
+			return
+		end
 		if editing:peek() then
 			end_edit("commit")
 			return
@@ -764,13 +809,12 @@ local function Composer(props: Props?): Node
 			return
 		end
 		if Lead.takes() then
-			own_notice:set { key = "chat.composer.starting", spinner = true }
+			leaving(text)
 			require("@account/nemo").open(false):after(function(chat: any)
 				own_notice:set(nil)
 				local lead, mid = chat.chatId, store.new_id()
 				T.sent_here(mid)
-				slide_to = lead
-				route.open_session(lead)
+				arrive(lead)
 				store.send({ session = lead, text = text_out, attachments = attachments, appshots = Appshots.of_cargo(carried), message_id = mid } :: any)
 					:after(function() end, function(e: any)
 						own_notice:set { tone = "danger", key = send_error_key(e), dismissable = true }
@@ -778,7 +822,7 @@ local function Composer(props: Props?): Node
 						shared.restore_cargo_of(lead, carried)
 					end)
 			end, function(e: any)
-				own_notice:set(nil)
+				stayed()
 				Nemo.failed(e)
 				if shared.text:peek() == "" then
 					ComposerAtoms.apply(shared.text, shared.atoms, if #raw_atoms > 0 then raw_draft else text_out, raw_atoms)
@@ -813,6 +857,7 @@ local function Composer(props: Props?): Node
 		end
 		local plan = where.plan()
 		local failed = function(why: string?)
+			stayed()
 			own_notice:set { tone = "danger", text = why, key = if why then nil else "chat.composer.didnt_start", dismissable = true }
 			if shared.text:peek() == "" then
 				ComposerAtoms.apply(shared.text, shared.atoms, if #raw_atoms > 0 then raw_draft else text_out, raw_atoms)
@@ -820,6 +865,9 @@ local function Composer(props: Props?): Node
 			shared.restore_cargo_of("", carried)
 		end
 		local function first_send_failed(chat_id: string, e: any)
+			if turn_now then
+				turn_now()
+			end
 			if session_id:peek() == chat_id then
 				own_notice:set { tone = "danger", key = send_error_key(e), dismissable = true }
 				if shared.text:peek() == "" then
@@ -828,7 +876,7 @@ local function Composer(props: Props?): Node
 			end
 			shared.restore_cargo_of(chat_id, carried)
 		end
-		own_notice:set { key = "chat.composer.starting", spinner = true }
+		leaving(text)
 		req.project = plan.project
 		req.device = plan.device
 		req.branch = plan.branch
@@ -858,8 +906,7 @@ local function Composer(props: Props?): Node
 				req.worktree = plan.worktree
 				own_notice:set(nil)
 				store.open(id)
-				slide_to = id
-				route.open_session(id)
+				arrive(id)
 				store.send(req):after(function() end, function(e: any)
 					first_send_failed(id, e)
 				end)
@@ -1020,7 +1067,9 @@ local function Composer(props: Props?): Node
 			expanded = true,
 			snap = snap,
 			menus_below = shown_new,
-			running = running,
+			running = ui.computed(function(): boolean
+				return running:get() or (new_chat() and shared.sent:get() ~= nil)
+			end),
 			access = access,
 			access_auto = function(): boolean
 				return store.offers_auto(model:get())
@@ -1112,7 +1161,8 @@ local function Composer(props: Props?): Node
 			drop_overlay = false,
 			on_send = send,
 			on_stop = function()
-				local id = session_id:peek()
+				local sent = shared.sent:peek()
+				local id = session_id:peek() or if sent then sent.id else nil
 				if id then
 					store.interrupt(id)
 				end

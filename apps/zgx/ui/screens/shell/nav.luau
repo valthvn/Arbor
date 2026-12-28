@@ -116,6 +116,21 @@ local function heading(words: Message, button: Node?): Node
 	}
 end
 
+-- How long ago, then the day of the week, then the date.
+local function ago(at: number): string
+	local t = Status.since(at)
+	if t < 60 then
+		return locale.s("time.now")
+	elseif t < 3600 then
+		return locale.s("theme.ago.minutes", { n = t // 60 })
+	elseif t < 86400 then
+		return locale.s("theme.ago.hours", { n = t // 3600 })
+	elseif t < 6 * 86400 then
+		return locale.weekday(os.time() - t)
+	end
+	return locale.month_day(os.time() - t)
+end
+
 local function shown(id: string): boolean
 	local now = route.current:get()
 	return now.name == "session" and now.session == id
@@ -173,7 +188,7 @@ local function task_row(props: Props, id: string, of: () -> { tasks.Task }): Nod
 				if not task then
 					return ""
 				end
-				return if state == "done" then Status.ago(Status.since(task.updated)) else task.project or ""
+				return if state == "done" then ago(task.updated) else task.project or ""
 			end,
 			selected = function(): boolean
 				return shown(id)
@@ -231,8 +246,15 @@ local function bot_group(): Node
 		end
 		return out
 	end)
+	local over = ui.use_state(false)
+	local none = ui.computed(function(): boolean
+		return #ids:get() == 0
+	end)
 	return ui.column {
 		id = "nav-bots",
+		on_hover = function(inside: boolean)
+			over:set(inside)
+		end,
 		role = "group",
 		label = ui.t("bots.title"),
 		w_full = true,
@@ -245,6 +267,11 @@ local function bot_group(): Node
 			label = ui.t("bots.new"),
 			size = "sm",
 			tone = "quiet",
+			-- Under the pointer, or the focus; always, before there is a bot.
+			opacity = function(): number
+				return if over:get() or none:get() then 1 else 0
+			end,
+			focus = { opacity = 1 },
 			on_click = function()
 				require("@app/screens/bots/form").open()
 			end,
@@ -265,7 +292,7 @@ local function bot_group(): Node
 				end, function(face: string): Node
 					local own = if face == "" then ui.div {} else ds.BotFace { face = face, size = 16 }
 					return theme_art.Switch(function(art): Node
-						return if art.Bot then (art.Bot :: any)(16) else own
+						return if art.Bot then (art.Bot :: any)(16, seed_of(id)) else own
 					end)
 				end),
 				words = function(): string
@@ -278,11 +305,12 @@ local function bot_group(): Node
 						return ""
 					end
 					local new = bot_format.badge(bot)
-					return if new then locale.s("theme.new_from_bot", { n = new }) else bot_format.state_word(bot)
-				end,
-				note_ink = function(): string
-					local bot = now()
-					return if bot and bot_format.badge(bot) then "$text.primary" else "$text.secondary"
+					if new then
+						return locale.s("theme.new_from_bot", { n = new })
+					end
+					-- The hour alone, up to the same hour tomorrow.
+					local at = bots.next_at(bot)
+					return if not bot_format.state(bot) and at and at - os.time() < 86400 then bot_format.time_of_day(at) else bot_format.state_word(bot)
 				end,
 				selected = function(): boolean
 					local bot = now()

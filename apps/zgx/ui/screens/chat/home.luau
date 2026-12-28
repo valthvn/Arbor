@@ -34,7 +34,14 @@ local function drawing(): Node
 		end,
 		theme_art.Switch(function(art): Node
 			return art.Home {
+				sent = function(): boolean
+					return shared.sent:get() ~= nil
+				end,
 				jobs = function(): number
+					local sent = shared.sent:get()
+					if sent then
+						return sent.n
+					end
 					local text = shared.text:get()
 					if string.find(text, "%S") == nil then
 						return 0
@@ -145,7 +152,7 @@ local function Home(): Node
 			return theme_art.on() and not route.needs_project:get()
 		end, drawing),
 		ui.show(function(): boolean
-			return theme_art.on() and not route.needs_project:get() and shared.hero_top:get() > 0 and string.find(shared.text:get(), "%S") == nil and #shared.cargo:get() == 0
+			return theme_art.on() and not route.needs_project:get() and shared.hero_top:get() > 0 and shared.sent:get() == nil and string.find(shared.text:get(), "%S") == nil and #shared.cargo:get() == 0
 		end, starts),
 		ui.show(function(): boolean
 			return not route.needs_project:get()
