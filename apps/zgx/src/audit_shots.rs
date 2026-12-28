@@ -84,6 +84,8 @@ fn take(shot: &Shot, out: &Path, scale: f32, dark: bool) -> Result<PathBuf, Stri
         zgx_run::install_fetcher(&host);
         crate::plugins::dev_plugins(&host);
         crate::visuals::register(&host);
+        // The drawn theme worn: AUDIT_THEME=coppice, aloft or pharos.
+        host.shared("themes.library", crate::themes::wearing(&std::env::var("AUDIT_THEME").unwrap_or_default()));
         host.shared("zgx.window.size", zgx_script::window_size_value(shot.size.0, shot.size.1));
         host
     })

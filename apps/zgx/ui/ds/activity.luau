@@ -11,6 +11,7 @@ local FoldButton = require("@self/fold_button")
 local Tooltip = require("@self/tooltip")
 local motion = require("@self/motion")
 local Rule = require("@self/dots").Rule
+local theme_art = require("@self/theme_art")
 
 export type Kind = "exec" | "read" | "edit" | "write" | "search" | "glob" | "web" | "todo" | "agent" | "thought"
 export type Tool = {
@@ -49,6 +50,8 @@ export type Props = {
 	pictures: ReplyPicture.Pictures?,
 	thought: Writing?,
 	window: Window?,
+	-- Whether a drawn theme's branch goes by at its left (ds/transcript).
+	drawn: boolean?,
 }
 
 export type Window = { key: string, view: Ref, offset: State<number>, at_end: State<boolean>?, row: Ref? }
@@ -1300,6 +1303,15 @@ return ui.component(function(props: Props): Node
 				color = "$text.secondary",
 				hover = { color = "$text.primary", bg = "#00000000" },
 				focus = { border = 0 },
+				relative = if props.drawn then true else nil,
+				if props.drawn
+					then ui.presence(function(): string?
+						local art = theme_art.current()
+						return if art and art.Knot then art.id else nil
+					end, function(id: string): Node
+						return ui.div { absolute = true, left = -42, top = (HEADER - 24) / 2, (theme_art.of(id).Knot :: any)(#(props.key or "") + count:peek()) }
+					end, { absolute = true, left = 0, top = 0, w = 0, h = 0, overflow = "visible", pointer_events = "none" })
+					else nil,
 				on_click = function()
 					choose(not open())
 				end,
@@ -1312,7 +1324,11 @@ return ui.component(function(props: Props): Node
 						shrink = 0,
 						items = "center",
 						justify = "center",
-						status.StatusIcon { kind = "working", size = LOADER },
+						theme_art.Switch(function(art): Node
+							return art.Mark("work", LOADER)
+						end, function(): Node
+							return status.StatusIcon { kind = "working", size = LOADER }
+						end),
 					})
 					else nil,
 				FadeText { title, roll = working, glide = false, shrink = 1, min_w = 0, text_size = "$font.size.sm", font = "$font.mono" },

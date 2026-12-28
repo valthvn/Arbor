@@ -1,6 +1,7 @@
 local RollText = require("@self/roll_text")
 local status = require("@self/status")
 local locale = require("@self/locale")
+local theme_art = require("@self/theme_art")
 
 export type Props = { since: number | () -> number, seed: number?, sending: (() -> boolean)? }
 
@@ -56,7 +57,11 @@ return ui.component(function(props: Props): Node
 				now:set(ui.now() / 1000)
 			end
 		end,
-		status.StatusIcon { kind = "working", size = 16 },
+		theme_art.Switch(function(art): Node
+			return art.Mark("work", 15, seed)
+		end, function(): Node
+			return status.StatusIcon { kind = "working", size = 16 }
+		end),
 		RollText {
 			function(): string
 				if sending() then

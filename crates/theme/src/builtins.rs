@@ -15,6 +15,9 @@ pub fn builtin_registry() -> &'static ThemeRegistry {
             family("zeron", "Helm", vec![zeron_light(), zeron_dark()]),
             family("midnight", "Midnight", vec![midnight()]),
             family("coral", "Coral", vec![coral()]),
+            family("coppice", "Coppice", vec![coppice()]),
+            family("aloft", "Aloft", vec![aloft()]),
+            family("pharos", "Pharos", vec![pharos()]),
             family(
                 "vscode-default",
                 "VS Code Default",
@@ -372,6 +375,117 @@ fn coral() -> ThemeVariant {
             "native",
             "https://github.com/valthvn/helm",
             "1d1efb2",
+            "MIT",
+        ),
+    })
+}
+
+fn coppice() -> ThemeVariant {
+    variant(Seeds {
+        id: "coppice",
+        family_id: "coppice",
+        name: "Coppice",
+        appearance: Appearance::Dark,
+        treatment: SurfaceTreatment::Opaque,
+        background: "#080d0a",
+        shell: "#080d0a",
+        raised: "#26382e",
+        card: "#0d1410",
+        text: "#e4efe4",
+        muted: "#94a698",
+        faint: "#728577",
+        accent: "#e4efe4",
+        danger: "#ea8c83",
+        warning: "#ff9dc2",
+        success: "#74c592",
+        terminal_background: "#0d1410",
+        ansi: [
+            "#5d6e62", "#ea8c83", "#74c592", "#e6c98a", "#8fb8d8", "#ff9dc2", "#86cfc0", "#cfdccf",
+            "#7f9285", "#f5aaa2", "#97dcb0", "#f2dcaa", "#b1d0e8", "#ffbdd6", "#a9e2d6", "#f4faf4",
+        ],
+        syntax: [
+            "#728577", "#ff9dc2", "#a5d8a8", "#e6c98a", "#8fd3c4", "#b1d0e8", "#d5e2cf", "#e4efe4",
+            "#94a698", "#f5aaa2", "#c9d99a", "#ea8c83",
+        ],
+        source: source(
+            "coppice",
+            "native",
+            "https://github.com/valthvn/helm",
+            "9791e27",
+            "MIT",
+        ),
+    })
+}
+
+fn aloft() -> ThemeVariant {
+    variant(Seeds {
+        id: "aloft",
+        family_id: "aloft",
+        name: "Aloft",
+        appearance: Appearance::Dark,
+        treatment: SurfaceTreatment::Opaque,
+        background: "#0a0c10",
+        shell: "#0a0c10",
+        raised: "#272d38",
+        card: "#0f1217",
+        text: "#eef1f5",
+        muted: "#98a0ac",
+        faint: "#737b88",
+        accent: "#eef1f5",
+        danger: "#f0837a",
+        warning: "#ff5f45",
+        success: "#74c592",
+        terminal_background: "#0f1217",
+        ansi: [
+            "#5b6370", "#f0837a", "#74c592", "#e3bd7a", "#86aee6", "#c9a2e8", "#7fc6d6", "#d3d8e0",
+            "#7d8694", "#f7a59e", "#97dcb0", "#f0d3a0", "#aac7f0", "#dbbdf2", "#a3dbe7", "#ffffff",
+        ],
+        syntax: [
+            "#737b88", "#ff8a76", "#a5d3a8", "#e3bd7a", "#7fc6d6", "#aac7f0", "#d3d8e0", "#eef1f5",
+            "#98a0ac", "#f7a59e", "#c9bdf2", "#f0837a",
+        ],
+        source: source(
+            "aloft",
+            "native",
+            "https://github.com/valthvn/helm",
+            "9791e27",
+            "MIT",
+        ),
+    })
+}
+
+fn pharos() -> ThemeVariant {
+    variant(Seeds {
+        id: "pharos",
+        family_id: "pharos",
+        name: "Pharos",
+        appearance: Appearance::Dark,
+        treatment: SurfaceTreatment::Opaque,
+        background: "#060a14",
+        shell: "#060a14",
+        raised: "#24304d",
+        card: "#0a1020",
+        text: "#e9eefb",
+        muted: "#95a1bb",
+        faint: "#707c97",
+        accent: "#e9eefb",
+        danger: "#ea8c83",
+        warning: "#ffcf70",
+        success: "#74c592",
+        terminal_background: "#0a1020",
+        ansi: [
+            "#5a6681", "#ea8c83", "#74c592", "#ffcf70", "#84aef2", "#c3a6f0", "#7cc9de", "#ccd5ea",
+            "#7a87a3", "#f5aaa2", "#97dcb0", "#ffe0a1", "#a8c7f8", "#d8c2f6", "#a1ddec", "#ffffff",
+        ],
+        syntax: [
+            "#707c97", "#ffcf70", "#9fd6b0", "#ffb98a", "#7cc9de", "#a8c7f8", "#ccd5ea", "#e9eefb",
+            "#95a1bb", "#f5aaa2", "#d8c2f6", "#ea8c83",
+        ],
+        source: source(
+            "pharos",
+            "native",
+            "https://github.com/valthvn/helm",
+            "9791e27",
             "MIT",
         ),
     })

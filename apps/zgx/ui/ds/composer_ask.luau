@@ -5,6 +5,7 @@ local Button = require("@self/button")
 local control = require("@self/control")
 local SelectionMenu = require("@self/selection_menu")
 local locale = require("@self/locale")
+local theme_art = require("@self/theme_art")
 
 local M = {}
 
@@ -258,6 +259,10 @@ end
 M.Approval = ui.component(function(props: ApprovalProps): Node
 	local a = props.approval
 	local what = a.what or "other"
+	local function beside(): number
+		local art = theme_art.current()
+		return if art then ui.raw(art.ask_w + 8, "beside the theme's own sign") else 0
+	end
 	return ui.column {
 		w_full = true,
 		px = "$space.4",
@@ -265,8 +270,14 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 		gap = "$space.2",
 		role = "group",
 		label = locale.t("ds.composer_ask.approval"),
+		relative = true,
+		-- The theme's own sign for a question, over the card's corner.
+		theme_art.Switch(function(art): Node
+			return ui.div { id = "theme-ask", art.Ask() }
+		end, nil, { absolute = true, right = 12, top = 4, pointer_events = "none" }),
 		ui.row {
 			w_full = true,
+			pr = beside,
 			gap = "$space.2",
 			justify = "between",
 			items = "center",
@@ -286,6 +297,7 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 			a.title or locale.s(`ds.composer_ask.what.{what}`),
 			literal = true,
 			wrap = true,
+			pr = beside,
 			live = "polite",
 			text_size = "$font.size.lg",
 			line_height = "$font.line.lg",
@@ -293,12 +305,15 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 			color = "$text.primary",
 		},
 		if a.command
-			then ui.scroll {
-				w_full = true,
+			then ui.row { w_full = true, pr = beside, ui.scroll {
+				grow = 1,
+				min_w = 0,
 				max_h = 176,
 				px = "$space.3",
 				py = "$space.2",
-				rounded = "$zeron.composer.chip.radius",
+				rounded = function(): string
+					return if theme_art.on() then "$radius.md" else "$zeron.composer.chip.radius"
+				end,
 				bg = "$zeron.code.wash",
 				border = 1,
 				border_color = "$zeron.prose.code.edge",
@@ -311,7 +326,7 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 					line_height = "$zeron.prose.code.line",
 					color = "$text.primary",
 				} },
-			}
+			} }
 			else nil,
 		if a.detail
 			then ui.text { a.detail, literal = true, wrap = true, text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.secondary" }
@@ -322,7 +337,36 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 			if a.reason then fact(locale.t("ds.composer_ask.why"), a.reason) else nil,
 			if a.cwd then fact(locale.t("ds.composer_ask.where"), if a.device then `{a.cwd} · {a.device}` else a.cwd) else nil,
 		},
-		ui.row {
+		theme_art.Switch(function(): Node
+			return ui.row {
+				w_full = true,
+				pt = "$space.1",
+				gap = "$space.2",
+				items = "center",
+				Button { locale.t("ds.composer.deny"), size = "md", tone = "ghost", on_click = props.on_deny },
+				ui.div { grow = 1 },
+				ui.show(props.can_always, Button {
+					locale.t("ds.composer.always_allow"),
+					size = "md",
+					tone = "ghost",
+					on_click = function()
+						if props.on_approve then
+							props.on_approve("always")
+						end
+					end,
+				}),
+				Button {
+					locale.t("ds.composer.allow"),
+					size = "md",
+					tone = "hot",
+					on_click = function()
+						if props.on_approve then
+							props.on_approve("once")
+						end
+					end,
+				},
+			}
+		end, function(): Node return ui.row {
 			w_full = true,
 			pt = "$space.1",
 			gap = "$space.2",
@@ -348,7 +392,7 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 				end,
 			}),
 			Button { locale.t("ds.composer.deny"), size = "md", tone = "secondary", on_click = props.on_deny },
-		},
+		} end, { w_full = true }),
 	}
 end)
 

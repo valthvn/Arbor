@@ -17,6 +17,7 @@ local host = require("@app/screens/settings/host")
 local appearance = require("@app/screens/shell/appearance")
 local motion = require("@ds/motion")
 local CommandPalette = require("@ds/command_palette")
+local theme_art = require("@ds/theme_art")
 
 local TITLE_H = 38
 
@@ -560,7 +561,11 @@ return function(): Node
 		boundary.screen(boundary.named("shell.boundary.screen.call"), "@app/screens/shell/call", function(call): Node
 			return call.Host(function(): boolean
 				-- Nemo's card isn't on the screen.
-				return collapsed:get() or route.current:get().name == "settings"
+				local now = route.current:get()
+				if theme_art.on() then
+					return not (now.name == "session" and route.is_nemo(now.session))
+				end
+				return collapsed:get() or now.name == "settings"
 			end)
 		end, { pass = true }),
 		ds.toast.Host {},

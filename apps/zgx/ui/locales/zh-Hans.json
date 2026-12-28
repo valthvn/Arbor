@@ -3969,5 +3969,71 @@
       "unverified_body": "Helm 无法确认它的作者。只有在你信任它的来源时才安装。",
       "unverified_body_from": "Helm 无法确认它的作者。只有在你信任它的来源时才安装：{where}。"
     }
+  },
+  "theme": {
+    "lead": "Lead",
+    "tasks": "{n, plural, other {# 个任务}}",
+    "new_from_bot": "{n} 条新消息",
+    "left": "剩余 {list}",
+    "more_done": "{n, plural, other {还有 # 个}}",
+    "to_review": "+{added} −{removed} 待查看",
+    "group": {
+      "ask": "需要你",
+      "work": "进行中",
+      "done": "已完成"
+    },
+    "asks": {
+      "input": "有一个问题",
+      "approval": "等待你的批准",
+      "plan": "有计划给你看",
+      "failed": "遇到问题",
+      "limited": "已达上限",
+      "woke": "回来了"
+    },
+    "coppice": {
+      "hello": "今天种点什么？",
+      "about": "生长的枝干"
+    },
+    "aloft": {
+      "hello": "有什么要做的？",
+      "about": "飞翔的点"
+    },
+    "pharos": {
+      "hello": "今天海上有什么？",
+      "about": "海上的灯光"
+    },
+    "helm": {
+      "name": "Helm",
+      "about": "Nemo，浅色或深色"
+    },
+    "runs": "{n, plural, =0 {没有进行中的任务} other {正在进行 # 个任务}}{p, plural, =0 {} =1 {} other {，涉及 # 个项目}}",
+    "placeholder": {
+      "lead": "告诉 Lead 你想要什么…",
+      "task": "补充细节…",
+      "home": "全都说出来，Lead 来拆分。",
+      "solo": "一个智能体，一个任务。@ 文件，/ 命令"
+    },
+    "welcome": "说出你想完成的事。Lead 会拆成任务并跟进，需要你时会告诉你。",
+    "choose": {
+      "label": "主题",
+      "description": "颜色、字体和会动的图案。Coppice、Aloft 和 Pharos 始终为深色。",
+      "terms": "主题 theme 颜色 colours colors coppice aloft pharos 鸟 bird 树 tree 灯塔 lighthouse 图案 drawing"
+    },
+    "send": "发送",
+    "stop": "停止",
+    "solo": "单独",
+    "fleet": "Lead 手上的任务",
+    "who": {
+      "label": "由谁处理"
+    },
+    "asks_you": "需要你",
+    "call": {
+      "start": "通话",
+      "mute": "静音",
+      "unmute": "取消静音",
+      "write": "改为打字",
+      "end": "结束通话"
+    },
+    "section": "Lead 和语音"
   }
 }

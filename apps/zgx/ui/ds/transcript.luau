@@ -10,6 +10,7 @@ local Delegation = require("@self/delegation")
 local tree_line = require("@self/tree_line")
 local status = require("@self/status")
 local Working = require("@self/working")
+local theme_art = require("@self/theme_art")
 local Mark = require("@self/mark")
 local glass = require("@self/glass")
 local control = require("@self/control")
@@ -219,6 +220,8 @@ export type Props = {
 	link_chip: ((target: string) -> { file: boolean?, skill: string? }?)?,
 	find: TranscriptFind?,
 	tail: (() -> Node)?,
+	-- The drawn theme's own drawing goes along the conversation, and over what a task is doing (ds/theme_art).
+	drawn: boolean?,
 	on_open_subagent: ((sub: { ref: string, title: string?, status: string? }) -> ())?,
 }
 export type Anchor = { id: string, dy: number }
@@ -691,7 +694,18 @@ type View = {
 	chat_of: ((id: string) -> { title: string, mark: Mark.Name?, status: string?, detail: string? }?)?,
 	open_chat: ((chat: string, title: string) -> ())?,
 	find: ((key: string) -> any)?,
+	drawn: boolean?,
 }
+
+-- What a drawn theme shows between the words and the box to write in while a task works.
+local function at_work(working: () -> boolean): Node
+	return ui.presence(function(): string?
+		local art = theme_art.current()
+		return if art and art.Working and working() then art.id else nil
+	end, function(id: string): Node
+		return ui.div { class = "theme-working", w_full = true, pt = "$space.4", (theme_art.of(id).Working :: any)() }
+	end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 400 }, exit = { opacity = 0, duration = 160 } })
+end
 
 local function thought_of(m: Message, now: () -> Message, draft: State<Draft>?): Activity.Writing
 	return {
@@ -800,6 +814,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 			return Activity {
 				key = `{m.id}:{b.id}`,
 				open_subagent = if view then view.open_subagent else nil,
+				drawn = view ~= nil and view.drawn == true,
 				pictures = if view then view.shown_pictures else nil,
 				window = if view
 					then { key = `{m.id}:{b.id}`, view = view.view, offset = view.offset, at_end = view.at_end, row = view.row }
@@ -1259,6 +1274,7 @@ local function reply(
 			Activity {
 				key = m.id,
 				open_subagent = if view then view.open_subagent else nil,
+				drawn = view ~= nil and view.drawn == true,
 				pictures = if view then view.shown_pictures else nil,
 				thought = thought_of(m, now, draft),
 				tools = function()
@@ -1285,6 +1301,11 @@ local function reply(
 			group = `reply:{m.id}`,
 			track = track(m.id),
 		},
+		if view and view.drawn
+			then at_work(function(): boolean
+				return now().streaming == true
+			end)
+			else nil,
 		ui.overlay {
 			w_full = true,
 			h = LANE,
@@ -2341,10 +2362,16 @@ local function Transcript(props: Props): Node
 					find = if find_for then find_for(`{m.id}:u`) else nil,
 				},
 				strip(m, state, hovered),
+				if props.drawn
+					then at_work(function(): boolean
+						local w = state:get().waiting
+						return w ~= nil and w ~= "failed"
+					end)
+					else nil,
 				waiting_line(state, props.on_retry, props.turn_state),
 			}
 		else
-			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for })
+			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn })
 			content = if marker then ui.column { w_full = true, body, marker_line(marker, m.id) } else body
 		end
 		return ui.row {
@@ -2389,6 +2416,33 @@ local function Transcript(props: Props): Node
 				w_full = true,
 				max_w = measure,
 				min_w = 0,
+				pl = if props.drawn
+					then function(): number
+						local art = theme_art.current()
+						return if art then ui.raw(art.gutter, "beside the drawing along the conversation") else 0
+					end
+					else nil,
+				relative = if props.drawn then true else nil,
+				if props.drawn
+					then ui.presence(function(): string?
+						local art = theme_art.current()
+						return if art and art.Along then art.id else nil
+					end, function(id: string): Node
+						return ui.div {
+							absolute = true,
+							left = 0,
+							w = 48,
+							bottom = 0,
+							top = function(): number
+								return ui.raw(-pt(), "from the message before")
+							end,
+							(theme_art.of(id).Along :: any)(function(): boolean
+								local now = state:get()
+								return last() and (now.streaming == true or (now.waiting ~= nil and now.waiting ~= "failed"))
+							end),
+						}
+					end, { absolute = true, left = 0, top = 0, bottom = 0, w = 0, overflow = "visible", pointer_events = "none" })
+					else nil,
 				on_hover = if m.role == "switch" or routine
 					then nil
 					else function(inside: boolean)

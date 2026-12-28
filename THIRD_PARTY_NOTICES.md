@@ -577,6 +577,8 @@ licensed under `LICENSE`, like the rest of the repository.
 | Font | License | Source | Licence file |
 | --- | --- | --- | --- |
 | Geist and Geist Mono | OFL-1.1 | https://github.com/vercel/geist-font | `Geist-OFL.txt` |
+| Figtree | OFL-1.1 | https://github.com/erikdkennedy/figtree | `Figtree-OFL.txt` |
+| Hanken Grotesk | OFL-1.1 | https://github.com/marcologous/hanken-grotesk | `HankenGrotesk-OFL.txt` |
 | Instrument Serif | OFL-1.1 | https://github.com/Instrument/instrument-serif | `InstrumentSerif-OFL.txt` |
 
 **Solar icons.** Most interface glyphs, in `apps/zgx/ui/assets/icons/ui/`

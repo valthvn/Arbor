@@ -1464,6 +1464,16 @@ fn fonts() -> impl Iterator<Item = Result<FontData, Box<dyn std::error::Error>>>
         include_bytes!("../fonts/GeistMono-Medium.ttf"),
         include_bytes!("../fonts/InstrumentSerif-Regular.ttf"),
         include_bytes!("../fonts/InstrumentSerif-Italic.ttf"),
+        include_bytes!("../fonts/Figtree.ttf"),
+        include_bytes!("../fonts/Figtree-Italic.ttf"),
+        include_bytes!("../fonts/Figtree-Medium.ttf"),
+        include_bytes!("../fonts/Figtree-SemiBold.ttf"),
+        include_bytes!("../fonts/Figtree-Bold.ttf"),
+        include_bytes!("../fonts/HankenGrotesk.ttf"),
+        include_bytes!("../fonts/HankenGrotesk-Italic.ttf"),
+        include_bytes!("../fonts/HankenGrotesk-Medium.ttf"),
+        include_bytes!("../fonts/HankenGrotesk-SemiBold.ttf"),
+        include_bytes!("../fonts/HankenGrotesk-Bold.ttf"),
     ]
     .into_iter()
     .map(|bytes| FontData::new(Arc::<[u8]>::from(bytes)).map_err(Into::into))

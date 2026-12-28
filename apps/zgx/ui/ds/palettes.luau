@@ -434,8 +434,16 @@ end
 
 local worn: { [string]: string } = {}
 
-function M.wear(slots: Slots?, extra: { [string]: any }?): { dark: string, light: string }
+-- `drawn`: what a drawn theme (ds/theme_art) sets besides its palette. Those are dark.
+function M.wear(slots: Slots?, own: { [string]: any }?, drawn: { [string]: any }?): { dark: string, light: string }
 	for _, kind: any in { "dark", "light" } do
+		local extra = own
+		if drawn and kind == "dark" then
+			extra = table.clone(drawn)
+			for k, v in own or {} do
+				(extra :: any)[k] = v
+			end
+		end
 		local p = if slots then (slots :: any)[kind] :: Palette? else nil
 		if slots and p == nil then
 			p = M.find(`zeron-{kind}`)

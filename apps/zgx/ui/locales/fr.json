@@ -3969,5 +3969,71 @@
       "unverified_body": "Helm ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source.",
       "unverified_body_from": "Helm ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source : {where}."
     }
+  },
+  "theme": {
+    "lead": "Lead",
+    "tasks": "{n, plural, one {# tâche} other {# tâches}}",
+    "new_from_bot": "{n, plural, one {# neuf} other {# neufs}}",
+    "left": "Reste {list}",
+    "more_done": "{n, plural, one {# autre} other {# autres}}",
+    "to_review": "+{added} −{removed} à relire",
+    "group": {
+      "ask": "À toi",
+      "work": "En cours",
+      "done": "Fini"
+    },
+    "asks": {
+      "input": "a une question",
+      "approval": "attend ton accord",
+      "plan": "a un plan à te montrer",
+      "failed": "a rencontré un problème",
+      "limited": "a atteint sa limite",
+      "woke": "est de retour"
+    },
+    "coppice": {
+      "hello": "Qu’est-ce qu’on fait pousser ?",
+      "about": "des tiges qui poussent"
+    },
+    "aloft": {
+      "hello": "Qu’est-ce qu’il y a à faire ?",
+      "about": "des points qui volent"
+    },
+    "pharos": {
+      "hello": "Quoi de neuf au large ?",
+      "about": "une lumière en mer"
+    },
+    "helm": {
+      "name": "Helm",
+      "about": "Nemo, clair ou sombre"
+    },
+    "runs": "{n, plural, =0 {rien en cours} one {mène # tâche} other {mène # tâches}}{p, plural, =0 {} =1 {} other { dans # projets}}",
+    "placeholder": {
+      "lead": "Dis à Lead ce que tu veux…",
+      "task": "Ajoute une précision…",
+      "home": "Dis tout. Lead répartit.",
+      "solo": "Un agent, une tâche. @ fichiers, / commandes"
+    },
+    "welcome": "Dis ce que tu veux. Lead le découpe en tâches, les suit et te prévient quand c’est à toi.",
+    "choose": {
+      "label": "Thème",
+      "description": "Les couleurs, la police et le dessin qui bouge. Coppice, Aloft et Pharos sont toujours sombres.",
+      "terms": "thème theme couleurs colours colors coppice aloft pharos oiseau bird arbre tree phare lighthouse dessin drawing"
+    },
+    "send": "Envoyer",
+    "stop": "Arrêter",
+    "solo": "Solo",
+    "fleet": "Ce que Lead a en main",
+    "who": {
+      "label": "Qui s’en occupe"
+    },
+    "asks_you": "t’attend",
+    "call": {
+      "start": "Appeler",
+      "mute": "Couper le micro",
+      "unmute": "Remettre le micro",
+      "write": "Écrire plutôt",
+      "end": "Raccrocher"
+    },
+    "section": "Lead et sa voix"
   }
 }

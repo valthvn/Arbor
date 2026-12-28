@@ -18,6 +18,7 @@ local locale = require("@ds/locale")
 local ds_session_row = require("@ds/session_row")
 local activity = require("@app/screens/shell/activity")
 local task_changes = require("@account/task_changes")
+local theme_art = require("@ds/theme_art")
 
 export type Props = {
 	collapsed: State<boolean>,
@@ -1346,99 +1347,117 @@ M.Sidebar = ui.component(function(props: Props): Node
 	if not props.island then
 		M.card:set(nil)
 	end
-	local bar = ds.Sidebar {
-		compact = shared.compact,
-		organize = shared.organize :: any,
-		organize_order = shared.organize_order,
-		sort = shared.sort :: any,
-		details = shared.details,
-		places = shared.places :: any,
-		width = shared.width,
-		default_width = fit.SIDEBAR_DEFAULT,
-		shown = if props.island then nil else view.sidebar_shown,
-		on_reset = function()
-			view.seam_reset:set(view.seam_reset:peek() + 1)
-		end,
-		collapsed = props.collapsed,
-		limit = props.limit,
-		direct = props.direct,
-		loading = function(): boolean
-			return sessions.state:get() ~= "ready"
-		end,
-		island = props.island,
-		selected = shared.selected,
-		projects = projects,
-		here = function(): string?
-			local _, here = devices()
-			return here
-		end :: any,
-		top = props.top,
-		on_new = function(project: string?, device: string?)
-			route.new_chat(if device then project else checkout_here(project), if device then device_named(device, project) else nil)
-		end,
-		on_archive = M.archive,
-		archived = shelf,
-		known = function(): { ds.SidebarProject }
-			return groups:get().list
-		end :: any,
-		activity = activity.on,
-		on_activity_settings = function()
-			route.settings("activity")
-		end,
-		on_unarchive = function(id: string)
-			sessions.unarchive(id)
-		end,
-		pages = ui.shared("plugins.pages", {} :: { any }),
-		on_page = function(page: any)
-			route.plugin_page(page.plugin, page.id)
-		end,
-		on_search = function()
-			view.palette:set(true)
-		end,
-		on_toggle = fit.toggle_sidebar,
-		on_settings = M.account.on_settings,
-		settings_open = M.account.settings_open,
-		menu = menu,
-		marked = if props.island then nil else shared.marked,
-		menu_many = menu_of,
-		project_menu = project_menu,
-		narrowed = function(): boolean
-			return narrow:get() ~= nil
-		end,
-		notice = if props.island
-			then nil
-			else ui.column {
-				w_full = true,
-				gap = "$zeron.list.gap",
-				require("@app/screens/bots/section").Section(),
-				project_filter(),
-				filter_notice(),
-			},
-		head = if props.island then nil else require("@app/screens/shell/nemo").Card(),
-		tip = if props.island then nil else foot_notes(),
-		foot = if props.island then nil else require("@app/screens/shell/quotas").Quotas(),
-		offset = if props.island then nil else shared.offset,
-		folded = if props.island then nil else shared.folded,
-		expanded = if props.island then nil else shared.expanded,
-		order =if props.island then nil else M.order,
-		jump_hints = if props.island
-			then nil
-			else function(): boolean
+	local function own(): Node
+		return ds.Sidebar {
+			compact = shared.compact,
+			organize = shared.organize :: any,
+			organize_order = shared.organize_order,
+			sort = shared.sort :: any,
+			details = shared.details,
+			places = shared.places :: any,
+			width = shared.width,
+			default_width = fit.SIDEBAR_DEFAULT,
+			shown = if props.island then nil else view.sidebar_shown,
+			on_reset = function()
+				view.seam_reset:set(view.seam_reset:peek() + 1)
+			end,
+			collapsed = props.collapsed,
+			limit = props.limit,
+			direct = props.direct,
+			loading = function(): boolean
+				return sessions.state:get() ~= "ready"
+			end,
+			island = props.island,
+			selected = shared.selected,
+			projects = projects,
+			here = function(): string?
+				local _, here = devices()
+				return here
+			end :: any,
+			top = props.top,
+			on_new = function(project: string?, device: string?)
+				route.new_chat(if device then project else checkout_here(project), if device then device_named(device, project) else nil)
+			end,
+			on_archive = M.archive,
+			archived = shelf,
+			known = function(): { ds.SidebarProject }
+				return groups:get().list
+			end :: any,
+			activity = activity.on,
+			on_activity_settings = function()
+				route.settings("activity")
+			end,
+			on_unarchive = function(id: string)
+				sessions.unarchive(id)
+			end,
+			pages = ui.shared("plugins.pages", {} :: { any }),
+			on_page = function(page: any)
+				route.plugin_page(page.plugin, page.id)
+			end,
+			on_search = function()
+				view.palette:set(true)
+			end,
+			on_toggle = fit.toggle_sidebar,
+			on_settings = M.account.on_settings,
+			settings_open = M.account.settings_open,
+			menu = menu,
+			marked = if props.island then nil else shared.marked,
+			menu_many = menu_of,
+			project_menu = project_menu,
+			narrowed = function(): boolean
+				return narrow:get() ~= nil
+			end,
+			notice = if props.island
+				then nil
+				else ui.column {
+					w_full = true,
+					gap = "$zeron.list.gap",
+					require("@app/screens/bots/section").Section(),
+					project_filter(),
+					filter_notice(),
+				},
+			head = if props.island then nil else require("@app/screens/shell/nemo").Card(),
+			tip = if props.island then nil else foot_notes(),
+			foot = if props.island then nil else require("@app/screens/shell/quotas").Quotas(),
+			offset = if props.island then nil else shared.offset,
+			folded = if props.island then nil else shared.folded,
+			expanded = if props.island then nil else shared.expanded,
+			order =if props.island then nil else M.order,
+			jump_hints = if props.island
+				then nil
+				else function(): boolean
+					return M.jump_hints:get()
+				end,
+			renaming_session = if props.island then nil else renaming_row,
+			on_card = if props.island
+				then nil
+				else function(c: Card?)
+					M.card:set(c)
+				end,
+			on_rename = function(id: string, title: string)
+				sessions.rename(id, string.sub(title, 1, 200))
+			end,
+		}
+	end
+	if props.island then
+		return own()
+	end
+	local bar = theme_art.Switch(function(): Node
+		return require("@app/screens/shell/nav") {
+			collapsed = props.collapsed,
+			limit = props.limit,
+			top = props.top,
+			width = shared.width,
+			order = M.order,
+			menu = menu,
+			jump_hints = function(): boolean
 				return M.jump_hints:get()
 			end,
-		renaming_session = if props.island then nil else renaming_row,
-		on_card = if props.island
-			then nil
-			else function(c: Card?)
-				M.card:set(c)
-			end,
-		on_rename = function(id: string, title: string)
-			sessions.rename(id, string.sub(title, 1, 200))
-		end,
-	}
-	if props.island then
-		return bar
-	end
+			tip = foot_notes(),
+			on_settings = M.account.on_settings,
+			settings_open = M.account.settings_open,
+		}
+	end, own, { h_full = true, shrink = 0 })
 	task_changes.watch()
 	local nemo = require("@app/screens/shell/nemo")
 	local holder: { [any]: any } = {
@@ -1467,7 +1486,8 @@ function M.edit_project(id: string, start: { [string]: any }?, also: { string }?
 end
 
 function M.rename(id: string)
-	if table.find(M.order:peek(), id) then
+	-- A drawn theme's column names a task in a box of its own.
+	if theme_art.key() == "" and table.find(M.order:peek(), id) then
 		renaming_row:set(id)
 		return
 	end

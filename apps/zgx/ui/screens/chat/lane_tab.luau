@@ -1133,7 +1133,7 @@ M.Tab = ui.component(function(props: { tab: any }): Node
 					w_full = true,
 					h_full = true,
 					min_h = 0,
-					pb = Dock.page_pad(),
+					pb = Dock.page_pad,
 					ui.column { w_full = true, grow = 1, min_h = 0, relative = true, transcript, if split then nil else find.Bar() },
 				},
 				ui.div {

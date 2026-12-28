@@ -3,6 +3,8 @@
 local state = require("@app/screens/onboarding/state")
 local actions = require("@app/screens/onboarding/actions")
 local plugins = require("@app/screens/plugins/state")
+local theme_art = require("@ds/theme_art")
+local host = require("@app/screens/settings/host")
 
 local M = {}
 
@@ -10,6 +12,27 @@ M.scheme = state.appearance
 ui.effect(function()
 	actions.apply_scheme(state.appearance:get())
 end)
+
+-- The drawn theme worn (ds/theme_art), "helm" for Helm's own look. Those are dark: the scheme chosen before comes back with Helm's.
+local before = ui.persist("shell_scheme_before", "system")
+function M.theme(): string
+	local id = theme_art.worn:get()
+	return if id == "" then "helm" else id
+end
+function M.wear(id: string)
+	local drawn = table.find(theme_art.IDS, id) ~= nil
+	ui.batch(function()
+		if drawn and theme_art.worn:peek() == "" then
+			before:set(M.scheme:peek())
+		end
+		if drawn then
+			M.scheme:set("dark")
+		elseif theme_art.worn:peek() ~= "" then
+			M.scheme:set(before:peek())
+		end
+	end)
+	host.invoke("themes.wear", id)
+end
 
 -- What the page is drawn over, while the two are being compared: shaded corners, or a wave at its foot.
 M.backdrop = ui.persist("shell_backdrop", "corners")

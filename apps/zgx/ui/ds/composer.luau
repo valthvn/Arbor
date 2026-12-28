@@ -16,6 +16,7 @@ local cargo = require("@self/composer_cargo")
 local Lightbox = require("@self/lightbox")
 local dock = require("@self/composer_dock")
 local ask = require("@self/composer_ask")
+local theme_art = require("@self/theme_art")
 local mentions = require("@self/composer_mentions")
 local locale = require("@self/locale")
 local Tooltip = require("@self/tooltip")
@@ -107,6 +108,8 @@ export type Props = {
 	branches_empty: ((query: string) -> Dropdown.Empty)?,
 	branch_fixed: (() -> Fixed?)?,
 	on_send: ((text: string) -> ())?,
+	-- Who takes a new message, first in the toolbar: while `lead` answers, the other choices are Lead's own and go.
+	who: { node: Node, lead: () -> boolean }?,
 	on_stop: (() -> ())?,
 	on_escape: (() -> boolean)?,
 	on_attach: (() -> ())?,
@@ -1404,7 +1407,7 @@ return ui.component(function(props: Props): Node
 		on_click = props.on_dictate,
 		Icon { name = "microphone", size = 18 },
 	})
-	local function send_control(): Node
+	local send_control: () -> Node = function(): Node
 		return Button {
 			shape = "pill",
 			size = "sm",
@@ -1419,6 +1422,34 @@ return ui.component(function(props: Props): Node
 			on_click = send,
 			Icon { name = "arrow-up", size = 14 },
 		}
+	end
+	-- A drawn theme says it in words, in the colour of what is the person's to do.
+	local function worded(id: string, words: Message, tone: any, glyph: Node, more: { [string]: any }): Node
+		local p: { [any]: any } = table.clone(more)
+		p.id, p.tone, p.size, p.px = id, tone, "sm", "$space.3"
+		p[1], p[2] = ui.text { words }, glyph
+		return Button(p :: any)
+	end
+	local round_send = send_control
+	send_control = function(): Node
+		return theme_art.Switch(function(): Node
+			local function ready(): boolean
+				return not disabled() and not access_blocked() and (has_text() or has_cargo() or dictating())
+			end
+			local function button(tone: any): () -> Node
+				return function(): Node
+					return worded("composer-send", locale.t("theme.send"), tone, Icon { name = "arrow-up", size = 14 }, {
+						disabled = tone == "rest",
+						label = function()
+							return locale.s(if running and running:get() then "ds.composer.queue_message" else "ds.composer.send_message")
+						end,
+						on_press = if spoken then spoken.on_send_press else nil,
+						on_click = send,
+					})
+				end
+			end
+			return ui.show(ready, button("hot"), button("rest"))
+		end, round_send)
 	end
 	local send_button = ui.show(
 		access_blocked,
@@ -1436,14 +1467,19 @@ return ui.component(function(props: Props): Node
 		},
 		send_control()
 	)
-	local stop_button = Button {
+	local stop_button = theme_art.Switch(function(): Node
+		return worded("composer-stop", locale.t("theme.stop"), "primary", ui.div { w = 8, h = 8, rounded = ui.raw(2, "the stop glyph's corner"), bg = "$zeron.primary.text" }, {
+			label = locale.t("ds.composer.stop"),
+			on_click = props.on_stop,
+		})
+	end, function(): Node return Button {
 		shape = "pill",
 		size = "sm",
 		icon = true,
 		label = locale.t("ds.composer.stop"),
 		on_click = props.on_stop,
 		ui.div { w = 10, h = 10, rounded = ui.raw(3, "the stop glyph's corner"), bg = "$zeron.primary.text" },
-	}
+	} end)
 	local function ask_controls(): Node
 		return ui.row {
 			gap = "$space.2",
@@ -2004,6 +2040,26 @@ return ui.component(function(props: Props): Node
 				end,
 			}, { takes_paste = props.on_paste_image ~= nil or props.on_files ~= nil })),
 		},
+		ui.presence(function(): string?
+			local art = theme_art.current()
+			return if art and art.Wire and read(props.expanded) == true and not asking() then art.id else nil
+		end, function(id: string): Node
+			return ui.div {
+				absolute = true,
+				left = 16,
+				right = 16,
+				bottom = 42,
+				pointer_events = "none",
+				(theme_art.of(id).Wire :: any) {
+					state = function(): string
+						return if dictating() then "voice" elseif stopping() then "work" else "rest"
+					end,
+					text = function(): string
+						return value:get()
+					end,
+				},
+			}
+		end, { absolute = true, left = 0, right = 0, top = 0, bottom = 0, pointer_events = "none" }),
 		ui.div {
 			absolute = true,
 			left = presented(function(g) return g.controls.leading.left end),
@@ -2050,9 +2106,19 @@ return ui.component(function(props: Props): Node
 	local footer: Node? = nil
 	do
 		local left: { Child } = {}
-		table.insert(left, ui.row { on_resize = measure(model_w, "w"), items = "center", shrink = 0, model })
+		local who = props.who
+		local function solo_only(): boolean
+			return who ~= nil and who.lead()
+		end
+		table.insert(left, ui.row {
+			on_resize = measure(model_w, "w"),
+			items = "center",
+			shrink = 0,
+			if who then who.node else nil,
+			ui.row { items = "center", shrink = 0, hidden = solo_only, model },
+		})
 		if access then
-			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, access })
+			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, hidden = solo_only, access })
 		end
 		if props.branch then
 			local checkout = props.checkout
@@ -2224,6 +2290,7 @@ return ui.component(function(props: Props): Node
 				ui.row {
 					on_resize = measure(where_w, "w"),
 					min_w = 0,
+					hidden = solo_only,
 					if static
 						then ui.show(function(): boolean
 							return (fixed :: any)() ~= nil

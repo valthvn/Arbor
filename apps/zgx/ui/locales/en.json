@@ -3970,5 +3970,71 @@
       "unverified_body": "Helm can't confirm who made this. Install it only if you trust where it came from.",
       "unverified_body_from": "Helm can't confirm who made this. Install it only if you trust where it came from: {where}."
     }
+  },
+  "theme": {
+    "lead": "Lead",
+    "tasks": "{n, plural, one {# task} other {# tasks}}",
+    "new_from_bot": "{n} new",
+    "left": "{list} left",
+    "more_done": "{n, plural, one {# more} other {# more}}",
+    "to_review": "+{added} −{removed} to review",
+    "group": {
+      "ask": "Needs you",
+      "work": "Working",
+      "done": "Done"
+    },
+    "asks": {
+      "input": "has a question",
+      "approval": "needs your OK",
+      "plan": "has a plan to show you",
+      "failed": "ran into a problem",
+      "limited": "reached its limit",
+      "woke": "is back"
+    },
+    "coppice": {
+      "hello": "What should we grow?",
+      "about": "stems that grow"
+    },
+    "aloft": {
+      "hello": "What needs doing?",
+      "about": "dots that fly"
+    },
+    "pharos": {
+      "hello": "What’s out there today?",
+      "about": "a light at sea"
+    },
+    "helm": {
+      "name": "Helm",
+      "about": "Nemo, light or dark"
+    },
+    "runs": "{n, plural, =0 {nothing running} one {runs # task} other {runs # tasks}}{p, plural, =0 {} =1 {} other { across # projects}}",
+    "placeholder": {
+      "lead": "Tell Lead what you want…",
+      "task": "Add a detail…",
+      "home": "Say it all. Lead splits it.",
+      "solo": "One agent, one task. @ files, / commands"
+    },
+    "welcome": "Say what you want done. Lead splits it into tasks, follows them and tells you when it needs you.",
+    "choose": {
+      "label": "Theme",
+      "description": "Colours, type and the drawing that moves. Coppice, Aloft and Pharos are always dark.",
+      "terms": "theme colours colors coppice aloft pharos bird tree lighthouse drawing"
+    },
+    "send": "Send",
+    "stop": "Stop",
+    "solo": "Solo",
+    "fleet": "What Lead has in hand",
+    "who": {
+      "label": "Who takes it"
+    },
+    "asks_you": "needs you",
+    "call": {
+      "start": "Call",
+      "mute": "Mute",
+      "unmute": "Unmute",
+      "write": "Type instead",
+      "end": "End call"
+    },
+    "section": "Lead and their voice"
   }
 }

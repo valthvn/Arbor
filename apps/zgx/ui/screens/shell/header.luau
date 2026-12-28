@@ -6,6 +6,8 @@ local motion = require("@ds/motion")
 local route = require("@app/screens/shell/route")
 local sessions = require("@account/sessions")
 
+local theme_art = require("@ds/theme_art")
+
 local M = {}
 
 -- What stands before the bar, and after it.
@@ -24,7 +26,7 @@ local function words(): (string, string)
 		return "", locale.s("shell.page.plugin")
 	end
 	if route.is_nemo(now.session) then
-		return "", "Nemo"
+		return "", if theme_art.on() then locale.s("theme.lead") else "Nemo"
 	end
 	if route.is_bot(now.session) then
 		local bot = require("@account/bots").by_chat(now.session)
@@ -65,6 +67,17 @@ function M.Header(props: Props): Node
 	local function name(): Node
 		return ds.FadeText { title, id = "page-name", min_w = 0, text_size = "$zeron.list.text", weight = "$font.weight.semibold", color = "$text.primary" }
 	end
+	-- A drawn theme says the page first, then where it belongs, or what Lead has in hand.
+	local function after(): string
+		if not theme_art.on() then
+			return ""
+		end
+		local now = route.current:get()
+		if now.name == "session" and route.is_nemo(now.session) then
+			return require("@app/screens/chat/lead").says()
+		end
+		return if now.name == "home" then "" else place()
+	end
 	-- It glides with the left column as that folds.
 	local left = motion.tween(ui.computed(props.left), motion.sidebar)
 	return ui.row {
@@ -78,7 +91,9 @@ function M.Header(props: Props): Node
 		absolute = true,
 		left = left,
 		right = props.right,
-		top = 0,
+		top = function(): number
+			return if theme_art.on() then ui.raw(theme_art.DROP, "on the card's own line") else 0
+		end,
 		h = props.h,
 		gap = "$space.3",
 		items = "center",
@@ -87,7 +102,7 @@ function M.Header(props: Props): Node
 			return not props.shown()
 		end,
 		ui.show(function(): boolean
-			return place() ~= ""
+			return place() ~= "" and not theme_art.on()
 		end, ui.row {
 			shrink = 0,
 			max_w = "50%",
@@ -99,7 +114,13 @@ function M.Header(props: Props): Node
 		-- A task's title has the name plugins place by; another page's hasn't, having no task to give them.
 		ui.show(in_session, function(): Node
 			return ui.row { id = "page-title", min_w = 0, shrink = 1, name() }
-		end, name),
+		end, ui.show(function(): boolean
+			-- A new task's page says so itself.
+			return not theme_art.on() or route.current:get().name ~= "home"
+		end, name)),
+		ui.show(function(): boolean
+			return after() ~= ""
+		end, ds.FadeText { after, id = "page-about", min_w = 0, text_size = "$font.size.sm", color = "$text.secondary" }),
 	}
 end
 

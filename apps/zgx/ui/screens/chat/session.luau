@@ -222,7 +222,7 @@ local function Session(id: Id?): Node
 				w_full = true,
 				h_full = true,
 				min_h = 0,
-				pb = Dock.page_pad(),
+				pb = Dock.page_pad,
 				ui.column {
 					w_full = true,
 					grow = 1,
@@ -248,6 +248,7 @@ local function Session(id: Id?): Node
 						end,
 						on_jump_width = shared.pill_teller("jump", "page"),
 						draft = store.draft,
+						drawn = true,
 						compact = function(): boolean
 							return prefs.compact_transcript:get()
 						end,

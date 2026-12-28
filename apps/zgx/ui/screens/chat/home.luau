@@ -5,6 +5,47 @@ local EmptyState = require("@ds/empty_state")
 local route = require("@app/screens/shell/route")
 local boundary = require("@app/screens/shell/boundary")
 
+local theme_art = require("@ds/theme_art")
+local Lead = require("@app/screens/chat/lead")
+
+-- A drawn theme's drawing, down to the box to write in.
+local function drawing(): Node
+	local at = ui.use_state(nil :: { x: number, y: number }?)
+	return ui.div {
+		id = "home-drawing",
+		absolute = true,
+		left = 0,
+		right = 0,
+		top = 0,
+		bottom = 0,
+		on_pointer_move = function(e: any)
+			at:set({ x = e.local_x or 0, y = e.local_y or 0 })
+		end,
+		on_hover = function(inside: boolean)
+			if not inside then
+				at:set(nil)
+			end
+		end,
+		theme_art.Switch(function(art): Node
+			return art.Home {
+				jobs = function(): number
+					local text = shared.text:get()
+					if string.find(text, "%S") == nil then
+						return 0
+					end
+					return if Lead.takes() then math.max(1, Lead.parts(text)) else 1
+				end,
+				top = function(): number
+					return shared.hero_top:get()
+				end,
+				pointer = function(): any
+					return at:get()
+				end,
+			}
+		end, nil, { w_full = true, h_full = true }),
+	}
+end
+
 local function first_project(): Node
 	return EmptyState {
 		icon = "folder-with-files",
@@ -40,6 +81,10 @@ local function Home(): Node
 		on_drag_leave = zone.on_drag_leave,
 		on_hover = zone.on_hover,
 		on_drop = zone.on_drop,
+		relative = true,
+		ui.show(function(): boolean
+			return theme_art.on() and not route.needs_project:get()
+		end, drawing),
 		ui.show(function(): boolean
 			return not route.needs_project:get()
 		end, ui.slot("chat.home", { w_full = true, items = "center", gap = "$space.3", mb = "$space.8" })),

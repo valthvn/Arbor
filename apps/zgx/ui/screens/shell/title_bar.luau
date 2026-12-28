@@ -5,6 +5,7 @@ local route = require("@app/screens/shell/route")
 local fit = require("@app/screens/shell/fit")
 local boundary = require("@app/screens/shell/boundary")
 local locale = require("@ds/locale")
+local theme_art = require("@ds/theme_art")
 
 -- Shared with the page, which keeps clear of them.
 local actions_width = ui.shared("shell.titlebar_actions_w", 0)
@@ -86,6 +87,9 @@ return function(props: Props): Node
 	local actions = ui.row {
 		id = "titlebar-actions",
 		items = "center",
+		y = function(): number
+			return if theme_art.on() then theme_art.DROP else 0
+		end,
 		gap = "$zeron.island.gap",
 		ui.show(
 			function(): boolean
@@ -147,6 +151,13 @@ return function(props: Props): Node
 				),
 			}
 		),
+		-- A drawn theme has no card for Lead in its column: calling them is here.
+		ui.show(function(): boolean
+			local now = route.current:get()
+			return theme_art.on() and now.name == "session" and route.is_nemo(now.session)
+		end, function(): Node
+			return ui.div { mr = "$space.2", require("@app/screens/shell/call").Lead() }
+		end),
 		place("changes", "plus-minus"),
 		place("terminal", "prompt"),
 		place("preview", "global"),

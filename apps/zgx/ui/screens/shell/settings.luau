@@ -3,6 +3,7 @@
 local motion = require("@ds/motion")
 local ds = require("@ds")
 local locale = require("@ds/locale")
+local theme_art = require("@ds/theme_art")
 local route = require("@app/screens/shell/route")
 
 local M = {}
@@ -178,7 +179,7 @@ end
 function M.heading_of(id: string): string
 	for _, s in SECTIONS do
 		if s ~= LAST and s.pages[1] == id then
-			return locale.s(`settings.section.{s.id}`)
+			return locale.s(if s.id == "nemo" and theme_art.on() then "theme.section" else `settings.section.{s.id}`)
 		end
 	end
 	return M.title_of(id)
@@ -316,7 +317,11 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 						},
 						ui.text { ui.t("settings.shell.heading"), text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary" },
 					},
-					require("@app/screens/shell/nemo").Card { quiet = true },
+					theme_art.Switch(function(): Node
+						return ui.div { h = 4 }
+					end, function(): Node
+						return require("@app/screens/shell/nemo").Card { quiet = true }
+					end, { w_full = true, shrink = 0 }),
 				},
 				items = function(): { any }
 					local out: { any } = {}
@@ -328,7 +333,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 							local alone = section ~= LAST
 							table.insert(out, {
 								value = if alone then first.id else `section:{section.id}`,
-								label = ui.t(`settings.section.{section.id}`),
+								label = if section.id == "nemo" and theme_art.on() then locale.s("theme.section") else ui.t(`settings.section.{section.id}`),
 								open = section.id == open,
 								class = "settings-nav-section",
 							})

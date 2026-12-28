@@ -10,6 +10,8 @@ local prefs = require("@app/screens/settings/prefs")
 local Memory = require("@app/screens/chat/memory")
 local first_call = require("@app/screens/shell/first_call")
 
+local theme_art = require("@ds/theme_art")
+
 local M = {}
 
 -- The agents that can be Nemo's brain, as in the engine (zeron_proto::nemo::can_be_brain).
@@ -50,6 +52,8 @@ function M.refresh()
 		M.brains:set(brains or {})
 	end, function() end)
 end
+
+M.failed = failed
 
 local function opened(fresh: boolean)
 	if busy:peek() then
@@ -389,14 +393,27 @@ function M.Welcome(): Node
 		end,
 		ui.show(function(): boolean
 			-- Already at the top of the left column when it is open.
-			return side() > 0 and require("@app/screens/shell/view").collapsed:get()
+			return not theme_art.on() and side() > 0 and require("@app/screens/shell/view").collapsed:get()
 		end, Portrait { id = "nemo-portrait", size = side }),
+		theme_art.Switch(function(art): Node
+			return ui.div {
+				w_full = true,
+				h = function(): number
+					return math.floor(room:get() * 0.42)
+				end,
+				relative = true,
+				overflow = "hidden",
+				art.Call(function(): number
+					return 0
+				end),
+			}
+		end, nil, { w_full = true }),
 		ui.column {
 			items = "center",
 			gap = "$space.2",
 			max_w = 440,
 			ui.text { ui.t("chat.nemo.hello"), text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary", align = "center" },
-			ui.text { ui.t("chat.nemo.what"), text_size = "$font.size.sm", color = "$text.secondary", align = "center" },
+			ui.text { function(): string return locale.s(if theme_art.on() then "theme.welcome" else "chat.nemo.what") end, text_size = "$font.size.sm", color = "$text.secondary", align = "center" },
 		},
 		ui.show(first_call.coming, ui.text {
 			function(): string

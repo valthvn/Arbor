@@ -22,6 +22,8 @@ M.quotes = ui.shared("chat.composer.quotes", {} :: { [string]: string })
 M.chosen = ui.shared("chat.composer.chosen", {} :: { [string]: boolean })
 M.picks = ui.shared("chat.composer.picks", {} :: { [string]: { [string]: any } })
 M.offset = ui.shared("chat.transcript.offset", 1e9)
+-- Where a new chat's box begins, down the page.
+M.hero_top = ui.state("chat_hero_top", 0)
 M.shown = ui.shared("chat.transcript.session", nil :: string?)
 M.anchor = ui.shared("chat.transcript.anchor", nil :: any)
 local pill_widths: { [string]: State<number?> } = {}

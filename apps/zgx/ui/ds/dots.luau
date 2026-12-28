@@ -1,5 +1,7 @@
 -- Shade drawn in dots, the way Nemo is: a 4x4 pattern of dots, thicker toward one side. It lies beside words, never behind them.
 
+local theme_art = require("@self/theme_art")
+
 local M = {}
 
 -- `from`: where the shade is thickest, across and down (0 to 1), and `most` how thick (0 to 1). `reach`: how far it goes, in the box's widths and heights.
@@ -52,7 +54,18 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]])
 
+-- A drawn theme (ds/theme_art) has its own drawing: no shade, and a plain line between two things.
+local function own(make: () -> Node, plain: (() -> Node)?): Node
+	return if theme_art.on() then (if plain then plain() else ui.div { w = 0, h = 0, absolute = true }) else make()
+end
+
 function M.Dots(props: Props): Node
+	return own(function(): Node
+		return M.OwnDots(props)
+	end)
+end
+
+function M.OwnDots(props: Props): Node
 	local box: { [string]: any } = { pointer_events = "none", aria_hidden = true }
 	for k, v in props do
 		if k ~= "from" and k ~= "reach" and k ~= "pitch" and k ~= "most" and k ~= "ink" then
@@ -90,6 +103,20 @@ function M.Rule(props: { [string]: any }?): Node
 		box[k] = v
 	end
 	box.standing = nil
+	if theme_art.on() then
+		local thin = table.clone(box)
+		if standing then
+			thin.w = 1
+			thin.mx = ui.raw(1.5, "a thin line where the dots' would be")
+		else
+			thin.h = 1
+			thin.my = if box.my == nil and box.mt == nil then ui.raw(1.5, "a thin line where the dots' would be") else nil
+		end
+		thin.bg = "$zeron.rule"
+		thin.pointer_events = "none"
+		thin.aria_hidden = true
+		return ui.div(thin)
+	end
 	box.pointer_events = "none"
 	box.aria_hidden = true
 	box.bg_shader = LINE

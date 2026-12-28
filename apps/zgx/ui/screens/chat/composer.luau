@@ -5,6 +5,8 @@ local Draft = require("@ds/draft_text")
 local Dictation = require("@app/screens/chat/dictation")
 local motion = require("@ds/motion")
 local Placement = require("@app/screens/chat/composer_place")
+local theme_art = require("@ds/theme_art")
+local Lead = require("@app/screens/chat/lead")
 local T = require("@ds/transcript")
 local prefs = require("@app/screens/settings/prefs")
 local store = require("@app/screens/chat/store")
@@ -30,7 +32,6 @@ local Completions = require("@app/screens/chat/completions")
 
 local DOCK: SpringOptions = { stiffness = 730, damping = 54 }
 local Dock = require("@app/screens/chat/dock")
-local FOOT = Dock.GAP
 
 local defaults = ui.persist("chat_new_defaults", {
 	model = nil :: string?,
@@ -96,7 +97,7 @@ local function same_pick(a: { [string]: any }?, b: { [string]: any }?): boolean
 end
 local TRAY = ui.state("chat_tray", nil :: ("todos" | "tasks" | "queue")?)
 
-export type Props = { right: (() -> number)?, hidden: (() -> boolean)? }
+export type Props = { left: (() -> number)?, right: (() -> number)?, hidden: (() -> boolean)? }
 
 local function Composer(props: Props?): Node
 	local session_id = ui.computed(function(): string?
@@ -772,6 +773,30 @@ local function Composer(props: Props?): Node
 			end, mid, if lane then `lane.{lane}` else nil)
 			return
 		end
+		if Lead.takes() then
+			own_notice:set { key = "chat.composer.starting", spinner = true }
+			require("@account/nemo").open(false):after(function(chat: any)
+				own_notice:set(nil)
+				local lead, mid = chat.chatId, store.new_id()
+				T.sent_here(mid)
+				slide_to = lead
+				route.open_session(lead)
+				store.send({ session = lead, text = text_out, attachments = attachments, appshots = Appshots.of_cargo(carried), message_id = mid } :: any)
+					:after(function() end, function(e: any)
+						own_notice:set { tone = "danger", key = send_error_key(e), dismissable = true }
+						ComposerAtoms.apply(shared.text, shared.atoms, if #raw_atoms > 0 then raw_draft else text_out, raw_atoms)
+						shared.restore_cargo_of(lead, carried)
+					end)
+			end, function(e: any)
+				own_notice:set(nil)
+				Nemo.failed(e)
+				if shared.text:peek() == "" then
+					ComposerAtoms.apply(shared.text, shared.atoms, if #raw_atoms > 0 then raw_draft else text_out, raw_atoms)
+				end
+				shared.restore_cargo_of("", carried)
+			end)
+			return
+		end
 		local req: store.Request = {
 			text = text_out,
 			attachments = attachments,
@@ -971,14 +996,23 @@ local function Composer(props: Props?): Node
 			atoms = shared.atoms,
 			placeholder = ui.computed(function(): string
 				if with_nemo() then
-					return locale.s("chat.nemo.placeholder")
+					return locale.s(if theme_art.on() then "theme.placeholder.lead" else "chat.nemo.placeholder")
 				end
 				local bot = with_bot()
 				if bot then
 					return locale.s("bots.placeholder", { name = bot.name })
 				end
+				if theme_art.on() then
+					return locale.s(if not new_chat() then "theme.placeholder.task" elseif Lead.takes() then "theme.placeholder.home" else "theme.placeholder.solo")
+				end
 				return locale.s("chat.composer.placeholder")
 			end) :: any,
+			who = {
+				node = ui.show(shown_new, Lead.Who()),
+				lead = function(): boolean
+					return shown_new() and Lead.takes()
+				end,
+			},
 			own_bar = { shown = with_nemo, node = Nemo.Bar(with_nemo) },
 			expanded = true,
 			snap = snap,
@@ -1187,6 +1221,11 @@ local function Composer(props: Props?): Node
 		local sizes = composer_sizes:get()
 		return if sizes then sizes.presented else shared.dock_h:get()
 	end
+	-- A drawn theme sets a new chat's box under its drawing, wherever the page's middle is.
+	local function hero(h: number, rest: number): number
+		local art = theme_art.current()
+		return if art then (art.home_top - 0.5) * h + rest / 2 else Dock.hero_offset()
+	end
 	local function target_y(): number
 		if not new_chat() then
 			return 0
@@ -1200,7 +1239,7 @@ local function Composer(props: Props?): Node
 			tall = shared.dock_h:get()
 		end
 		local rest = rest_tall:get() or tall
-		return Placement.dock_offset(h, rest, tall, FOOT, Dock.hero_offset())
+		return Placement.dock_offset(h, rest, tall, Dock.foot(), hero(h, rest))
 	end
 	local GLIDE = { duration = 260, ease = "out(3)" }
 	local place = ui.state("chat_composer_place", 0)
@@ -1302,7 +1341,9 @@ local function Composer(props: Props?): Node
 			end
 		end,
 		absolute = true,
-		left = 0,
+		left = function(): number
+			return if props ~= nil and props.left ~= nil then props.left() else 0
+		end,
 		right = function(): number
 			return if props ~= nil and props.right ~= nil then props.right() else 0
 		end,
@@ -1321,7 +1362,7 @@ local function Composer(props: Props?): Node
 				return if new_chat() then "50%" else nil
 			end,
 			bottom = function(): any
-				return if new_chat() then nil else FOOT
+				return if new_chat() then nil else Dock.foot()
 			end,
 			px = require("@app/screens/chat/dock").SIDES,
 			justify = "center",
@@ -1335,8 +1376,15 @@ local function Composer(props: Props?): Node
 					tall = shared.dock_h:get()
 				end
 				local rest = rest_tall:get() or tall
-				local at = Placement.new_offset(page.height or 0, rest, tall, FOOT, Dock.hero_offset())
-				return at + hold:get()
+				local h = page.height or 0
+				local at = Placement.new_offset(h, rest, tall, Dock.foot(), hero(h, rest)) + hold:get()
+				local top = math.floor(h / 2 + at)
+				if shared.hero_top:peek() ~= top then
+					ui.after(0, function()
+						shared.hero_top:set(top)
+					end)
+				end
+				return at
 			end,
 			ui.div {
 				id = "chat-composer",
