@@ -182,6 +182,8 @@ export type Props = {
 	own_bar: { shown: () -> boolean, node: Node }?,
 	-- In a drawn theme: the tasks what is written would make, listed under it from two on.
 	parts: (() -> { string })?,
+	-- In a drawn theme: the first message's box, whose words are larger.
+	large: (() -> boolean)?,
 	-- Answers a request for leave with words in place of a yes or a no.
 	on_say: ((text: string) -> ())?,
 	drop_overlay: boolean?,
@@ -877,7 +879,7 @@ return ui.component(function(props: Props): Node
 		keep = props.keep,
 		editor = field,
 		width = function(peek: boolean?): number
-			return Layout.measurement(if peek then pill_w:peek() else pill_w:get()).width
+			return Layout.measurement(if peek then pill_w:peek() else pill_w:get(), if theme_art.on() then 19 else nil).width
 		end,
 		estimate = function(line_height: number): Layout.Sample?
 			local line = ui.theme.get("zeron.composer.line")
@@ -1072,6 +1074,17 @@ return ui.component(function(props: Props): Node
 		local art = theme_art.current()
 		return dictating() and art ~= nil and art.Voice ~= nil
 	end
+	-- Lead or one agent, before the button that attaches: how wide that is.
+	local who_w = ui.use_state(0)
+	local function skin(): Layout.Skin?
+		if not theme_art.on() or read(props.expanded) ~= true then
+			return nil
+		end
+		local large = props.large ~= nil and props.large()
+		return if large
+			then { top = 17, bottom = 14, least = 57, side = 19, actions = 53, edge = 7, inset = 9, lead = if dictating() then 0 else who_w:get() }
+			else { top = 13, bottom = 10, least = 47, side = 19, actions = 53, edge = 7, inset = 9, lead = if dictating() then 0 else who_w:get() }
+	end
 	local function band(): number
 		return if hears() then HEARD_H + 6 elseif #listed:get() > 0 then #listed:get() * PART_H + 6 else 0
 	end
@@ -1092,6 +1105,7 @@ return ui.component(function(props: Props): Node
 			dictating = dictating(),
 			multiline = Draft.multiline(value),
 			band = band(),
+			skin = skin(),
 		}
 	end
 	local target_geometry = ui.use_state(Layout.calculate(layout_input(), previous_text_expanded:peek()))
@@ -1332,7 +1346,7 @@ return ui.component(function(props: Props): Node
 	end)
 
 	local model = ui.presence(function(): string
-		return `{if theme_art.on() then "ghost" else "outlined"}:{side()}`
+		return `{if theme_art.on() then "plain" else "outlined"}:{side()}`
 	end, function(key: string): Node
 		local tone, at = string.match(key, "^(.-):(.*)$")
 		return ModelPicker {
@@ -1382,9 +1396,9 @@ return ui.component(function(props: Props): Node
 				local chosen = props.access and props.access:get()
 				return ACCESS(access_refused, chosen)
 			end,
-			tone = "chip",
+			tone = if theme_art.on() then "plain" else "chip",
 			-- What limits the agent is said in words; full access is the way it is.
-			terse = function(): boolean
+			terse = if theme_art.on() then nil else function(): boolean
 				return (props.access :: State<string>):get() == "full"
 			end,
 			label = locale.t("ds.composer.access.label") :: any,
@@ -1962,8 +1976,12 @@ return ui.component(function(props: Props): Node
 				bg = "#00000000",
 				focus = { border = 0, outline = 0 },
 				wrap = true,
-				text_size = "$zeron.composer.text",
-				line_height = "$zeron.composer.line",
+				text_size = function(): any
+					return if not theme_art.on() then "$zeron.composer.text" elseif props.large and props.large() then ui.raw(17, "the first message, larger") else ui.raw(15, "as the conversation's words")
+				end,
+				line_height = function(): any
+					return if not theme_art.on() then "$zeron.composer.line" elseif props.large and props.large() then 26 else 24
+				end,
 				color = "$text.primary",
 				caret_color = "$zeron.composer.caret",
 				caret_width = ui.theme.get("zeron.composer.caret_width"),
@@ -2159,6 +2177,25 @@ return ui.component(function(props: Props): Node
 				}
 			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 200 }, exit = { opacity = 0, duration = 80 } }),
 		},
+		if props.who
+			then ui.show(theme_art.on, function(): Node
+				return ui.div {
+					absolute = true,
+					left = ui.raw(7, "the box's edge to its first button"),
+					bottom = ui.raw(8, "level with the buttons"),
+					hidden = function(): boolean
+						return dictating() or asking()
+					end,
+					on_resize = function(size: Size)
+						local w = if size.w > 0 then size.w + 4 else 0
+						if math.abs(who_w:peek() - w) >= 0.5 then
+							who_w:set(w)
+						end
+					end,
+					(props.who :: any).node,
+				}
+			end)
+			else nil,
 		ui.div {
 			absolute = true,
 			left = presented(function(g) return g.controls.leading.left end),
@@ -2209,15 +2246,16 @@ return ui.component(function(props: Props): Node
 		local function solo_only(): boolean
 			return who ~= nil and who.lead()
 		end
+		local drawn = theme_art.on()
 		table.insert(left, ui.row {
 			on_resize = measure(model_w, "w"),
 			items = "center",
 			shrink = 0,
-			if who then who.node else nil,
-			ui.row { items = "center", shrink = 0, hidden = solo_only, model },
+			if who and not drawn then who.node else nil,
+			ui.row { items = "center", shrink = 0, hidden = if drawn then nil else solo_only, model },
 		})
 		if access then
-			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, hidden = solo_only, access })
+			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, hidden = if drawn then nil else solo_only, access })
 		end
 		if props.branch then
 			local checkout = props.checkout
@@ -2316,6 +2354,33 @@ return ui.component(function(props: Props): Node
 					table.unpack(place_line(place)),
 				}
 			end
+			local function plain_chip(menu: Dropdown.Menu, label: Message | () -> string): Node
+				return ui.button {
+					label = label :: any,
+					h = 28,
+					px = ui.raw(10, "a choice's words, in from its wash"),
+					items = "center",
+					min_w = 0,
+					rounded = ui.raw(7, "a row's corner in the drawn themes"),
+					text_size = "$font.size.md",
+					weight = "$font.weight.medium",
+					bg = function(): string
+						return if menu.open:get() then "$hover" else "#00000000"
+					end,
+					color = "$text.secondary",
+					hover = { bg = "$hover", color = "$text.primary" },
+					active = { bg = "$pressed" },
+					on_click = menu.toggle,
+					FadeText {
+						function(): string
+							local p = chosen_project()
+							return if p then p.label else locale.s("ds.composer.project.none")
+						end,
+						id = "composer-place-project",
+						max_w = PROJECT_MAX,
+					},
+				}
+			end
 			local picker = Dropdown {
 				value = props.branch,
 				label = locale.t("ds.composer.branch.label") :: any,
@@ -2327,6 +2392,9 @@ return ui.component(function(props: Props): Node
 				corridor = picker_corridor,
 				head = head_node(),
 				trigger = function(menu: Dropdown.Menu): Node
+					if drawn then
+						return plain_chip(menu, locale.t("ds.composer.project.label"))
+					end
 					return chip(menu, locale.t("ds.composer.branch.label"), {
 						device = chosen_device,
 						project = chosen_project,
@@ -2384,12 +2452,16 @@ return ui.component(function(props: Props): Node
 					end,
 				}
 				else nil
+			-- First where a drawn theme says it; a task's own is over its conversation.
 			table.insert(
 				left,
+				if drawn then 1 else #left + 1,
 				ui.row {
 					on_resize = measure(where_w, "w"),
 					min_w = 0,
-					hidden = solo_only,
+					hidden = if drawn then function(): boolean
+						return fixed ~= nil and fixed() ~= nil
+					end else solo_only,
 					if static
 						then ui.show(function(): boolean
 							return (fixed :: any)() ~= nil
@@ -2611,7 +2683,7 @@ return ui.component(function(props: Props): Node
 				width = pill_w:peek(), sample = nil, trailing_width = trailing_seen:get(),
 				control_corner = CORNER,
 				header_height = 0, header_gap = 0, expanded = read(props.expanded) == true,
-				cargo = false, asking = false, dictating = false, multiline = false,
+				cargo = false, asking = false, dictating = false, multiline = false, skin = skin(),
 			}, false).height
 		end)
 		local ready = ui.computed(function(): boolean

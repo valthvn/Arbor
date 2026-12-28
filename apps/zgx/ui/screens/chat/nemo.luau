@@ -351,7 +351,7 @@ function M.Asks(which: () -> string?): Node
 		ui.column {
 			w_full = true,
 			max_w = function(): number
-				return prefs.conversation_width:get() + 24
+				return prefs.column()
 			end,
 			Rule(),
 			ui.each(ids, function(id: string): Node

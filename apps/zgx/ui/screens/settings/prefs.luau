@@ -73,6 +73,10 @@ M.CODE_FONT_SIZES = { 11, 12, 13, 14, 15, 16 }
 
 M.CONVERSATION_WIDTH = { min = 560, max = 1200, step = 20 }
 M.conversation_width = ui.persist("settings_conversation_width", 660)
+-- The column a conversation and its box share: a drawn theme's is wider, for its drawing along the words.
+function M.column(): number
+	return M.conversation_width:get() + (if require("@ds/theme_art").on() then 60 else 24)
+end
 
 M.heavier_text = ui.persist("settings_heavier_text", false)
 ui.effect(function()

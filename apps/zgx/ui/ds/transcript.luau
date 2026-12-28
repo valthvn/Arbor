@@ -336,14 +336,14 @@ local function strip(m: Message, row: State<Message>, hovered: () -> boolean): N
 			set_copied(false)
 		end)
 	end
+	local drawn = theme_art.on()
 	return ui.row {
 		w_full = true,
-		h = LANE,
-		pt = ui.raw(LANE_TOP, "Helm's 8 over the lane's 24-point line"),
-		-- A drawn theme sets the lane in the gap between two messages.
-		mb = function(): number
-			return if theme_art.on() then ui.raw(-16, "shared with the gap over the next message") else 0
-		end,
+		-- A drawn theme has it in the gap between two messages, which it doesn't widen.
+		h = if drawn then 0 else LANE,
+		pt = if drawn then 0 else ui.raw(LANE_TOP, "Helm's 8 over the lane's 24-point line"),
+		y = if drawn then 8 else nil,
+		overflow = if drawn then "visible" else nil,
 		items = "center",
 		justify = if mine then "end" else "start",
 		selectable = false,
@@ -968,7 +968,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 	if not view or (not aside and not sub_key and #(m.blocks or {}) <= LONG_REPLY and not m.streaming) then
 		return ui.each(ui.computed(list), function(b: Block, _i: number, brow: State<Block>): Node
 			return block(b, brow)
-		end, { key = key, w_full = true, gap = "$space.3" })
+		end, { key = key, w_full = true, gap = if theme_art.on() then "$space.4" else "$space.3" })
 	end
 	local w = view :: View
 	local starts: { [string]: boolean } = {}
@@ -1182,7 +1182,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 				return row:get().blocks
 			end), function(b: Block, _j: number, brow: State<Block>): Node
 				return block(b, brow)
-			end, { key = key, w_full = true, gap = "$space.3" })
+			end, { key = key, w_full = true, gap = if theme_art.on() then "$space.4" else "$space.3" })
 		end)
 		judges[run.key] = judge
 		ui.on_cleanup(function()
@@ -1279,7 +1279,7 @@ local function reply(
 		class = "message message-assistant",
 		provide = { message = m.id },
 		w_full = true,
-		gap = "$space.3",
+		gap = if theme_art.on() then "$space.4" else "$space.3",
 		if m.runs ~= nil or (m.blocks ~= nil and m.streaming)
 			then ui.presence(function(): string
 				local n = now()
@@ -1345,14 +1345,16 @@ local function reply(
 			end)
 			else nil, ui.overlay {
 			w_full = true,
-			h = LANE,
-			mt = ui.raw(-12, "the lane sits under the text, not a block gap below it"),
+			h = if theme_art.on() then 0 else LANE,
+			overflow = if theme_art.on() then "visible" else nil,
+			mt = if theme_art.on() then ui.raw(-16, "the lane sits in the gap after the message") else ui.raw(-12, "the lane sits under the text, not a block gap below it"),
 			ui.presence(function()
 				if not now().streaming then
 					return nil
 				end
 				local said = view and view.turn_state and view.turn_state(now(), false)
-				return if said then "said" else "working"
+				-- A drawn theme says what is being done over the box to write in (screens/chat/composer).
+				return if said then "said" elseif theme_art.on() then nil else "working"
 			end, function(kind: string)
 				if kind == "said" then
 					return ui.column {

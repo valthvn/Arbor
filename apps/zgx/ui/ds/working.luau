@@ -3,7 +3,7 @@ local status = require("@self/status")
 local locale = require("@self/locale")
 local theme_art = require("@self/theme_art")
 
-export type Props = { since: number | () -> number, seed: number?, sending: (() -> boolean)? }
+export type Props = { since: number | () -> number, seed: number?, sending: (() -> boolean)?, doing: (() -> string?)? }
 
 local WORDS = {
 	"ds.working.words.thinking",
@@ -44,6 +44,53 @@ return ui.component(function(props: Props): Node
 	local function seconds(): number
 		return math.max(0, math.floor(now:get() - since()))
 	end
+	local function words(): string
+		if sending() then
+			return locale.s("ds.working.sending")
+		end
+		local word = WORDS[(seed + seconds() // ROTATE) % #WORDS + 1]
+		return locale.s("ds.working.word", { word = locale.s(word) })
+	end
+	-- Over the box to write in: what is being done at its left, for how long at its right.
+	if props.doing then
+		local doing = props.doing
+		return ui.row {
+			id = "at-work",
+			role = "status",
+			w_full = true,
+			h = 20,
+			px = "$space.5",
+			gap = "$space.3",
+			items = "center",
+			label = locale.t("ds.working.label"),
+			on_visible = function(visible: boolean)
+				shown = visible
+			end,
+			RollText {
+				function(): string
+					return doing() or words()
+				end,
+				rolls = function(): boolean
+					return shown
+				end,
+				glide = false,
+				grow = 1,
+				min_w = 0,
+				text_size = "$font.size.md",
+				color = "$text.primary",
+			},
+			ui.text {
+				function(): string
+					return if sending() then "" else status.elapsed(seconds())
+				end,
+				literal = true,
+				shrink = 0,
+				tabular = true,
+				text_size = "$font.size.sm",
+				color = "$text.secondary",
+			},
+		}
+	end
 	return ui.row {
 		h = 26,
 		gap = "$space.2",
@@ -64,11 +111,7 @@ return ui.component(function(props: Props): Node
 		end),
 		RollText {
 			function(): string
-				if sending() then
-					return locale.s("ds.working.sending")
-				end
-				local word = WORDS[(seed + seconds() // ROTATE) % #WORDS + 1]
-				return locale.s("ds.working.word", { word = locale.s(word) })
+				return words()
 			end,
 			rolls = function(): boolean
 				return shown

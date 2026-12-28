@@ -411,7 +411,7 @@ return ui.component(function(props: Props): Node
 			ui.row {
 				id = "sidebar-bar",
 				mx = ui.raw(-PAD, "to the window's edge, which moves it too"),
-				h = props.top,
+				h = 52,
 				shrink = 0,
 				pl = function(): number
 					return ui.raw(math.max(ds.TitleBar.start(), PAD + 10), "level with the rows, or past the window's own buttons")
@@ -458,8 +458,7 @@ return ui.component(function(props: Props): Node
 				id = "sidebar-actions",
 				w_full = true,
 				shrink = 0,
-				pt = "$space.1",
-				gap = ui.raw(1, "between rows"),
+				mt = ui.raw(-2, "the first row nearer the name"),
 				row {
 					id = "nav-new",
 					lead = ds.Icon { name = "pen-new-square", size = 16 },

@@ -112,7 +112,7 @@ return function(props: Props): Node
 	end
 	local function column_w(): number
 		local room = (box.width or 0) - conversation_left() - 40
-		return math.max(0, math.min(prefs.conversation_width:get() + 24, room))
+		return math.max(0, math.min(prefs.column(), room))
 	end
 	ui.effect(function()
 		local bot = active_bot()

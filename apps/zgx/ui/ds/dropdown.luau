@@ -45,7 +45,7 @@ export type Menu = {
 }
 export type Action = { label: string | Message | () -> string, icon: Icon.Name, on_click: (() -> ())?, shown: (() -> boolean)?, keep_open: boolean? }
 export type Empty = { title: string | Message, hint: (string | Message)? }
-export type Tone = "filled" | "ghost" | "chip" | "outlined" | "field"
+export type Tone = "filled" | "ghost" | "plain" | "chip" | "outlined" | "field"
 export type Props = {
 	value: State<string?>,
 	items: { Item } | State<{ Item }> | () -> { Item },
@@ -207,6 +207,21 @@ local TRIGGER = {
 		active = { bg = "$pressed" },
 		label = nil,
 		detail = "$text.tertiary",
+		glyph = 16,
+	},
+	-- Words alone, as a drawn theme has them under what is written.
+	plain = {
+		h = 28,
+		px = 10,
+		gap = "$zeron.space.tight",
+		rounded = 7,
+		text_size = "$font.size.md",
+		bg = "#00000000",
+		color = "$text.secondary",
+		hover = { bg = "$hover", color = "$text.primary" },
+		active = { bg = "$pressed", color = "$text.primary" },
+		label = nil,
+		detail = nil,
 		glyph = 16,
 	},
 	outlined = {
@@ -683,6 +698,9 @@ return ui.component(function(props: Props): Node
 				else glyph())
 		end
 	end
+	if tone == "plain" then
+		leading = nil
+	end
 	local rolls = if props.roll_in_panel
 		then function(): boolean
 			return open:peek()
@@ -921,7 +939,7 @@ return ui.component(function(props: Props): Node
 			end, label_node)
 			else label_node,
 		detail,
-		props.trail,
+		if tone == "plain" then nil else props.trail,
 		if tone == "filled" or tone == "outlined" or tone == "field"
 			then ui.div {
 				shrink = 0,

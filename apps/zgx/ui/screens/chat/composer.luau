@@ -1003,6 +1003,7 @@ local function Composer(props: Props?): Node
 					return shown_new() and Lead.takes()
 				end,
 			},
+			large = shown_new,
 			parts = function(): { string }
 				return if new_chat() and Lead.takes() then Lead.list(shared.text:get()) else {}
 			end,
@@ -1398,7 +1399,7 @@ local function Composer(props: Props?): Node
 				pointer_events = "auto",
 				max_w = ui.spring(
 					ui.computed(function(): number
-						return prefs.conversation_width:get() + 24
+						return prefs.column()
 					end),
 					DOCK
 				),
@@ -1410,6 +1411,8 @@ local function Composer(props: Props?): Node
 				on_drag_leave = composer_zone.on_drag_leave,
 				on_hover = composer_zone.on_hover,
 				on_drop = composer_zone.on_drop,
+				relative = true,
+				require("@app/screens/chat/at_work").Line(),
 				ui.show(function(): boolean
 					return not route.needs_project:get() and route.current:get().name ~= "plugin"
 				end, composer()),

@@ -71,11 +71,7 @@ function M.about_bot(chat: string?): string
 		end
 	end
 	local says = if on then locale.s("theme.bot.on", { project = on }) else locale.s("theme.bot.a_bot")
-	local at = if bot.paused then nil else bots.next_at(bot)
-	return if bot.paused
-		then `{says}, {locale.s("bots.state.paused")}`
-		elseif at then locale.s("theme.bot.next", { says = says, when = require("@app/screens/bots/format").next_time(at) })
-		else says
+	return if bot.paused then `{says}, {locale.s("bots.state.paused")}` else says
 end
 
 export type Props = { left: () -> number, right: () -> number, h: () -> number, shown: () -> boolean }
@@ -92,7 +88,9 @@ function M.Header(props: Props): Node
 		return route.current:get().name == "session"
 	end
 	local function name(): Node
-		return ds.FadeText { title, id = "page-name", min_w = 0, text_size = "$zeron.list.text", weight = "$font.weight.semibold", color = "$text.primary" }
+		return ds.FadeText { title, id = "page-name", min_w = 0, text_size = function(): any
+			return if theme_art.on() then "$font.size.lg" else "$zeron.list.text"
+		end, weight = if theme_art.on() then "$font.weight.medium" else "$font.weight.semibold", color = "$text.primary" }
 	end
 	-- A drawn theme says the page first, then where it belongs, or what Lead has in hand.
 	local function after(): string
@@ -131,7 +129,9 @@ function M.Header(props: Props): Node
 			return if theme_art.on() then ui.raw(theme_art.DROP, "on the card's own line") else 0
 		end,
 		h = props.h,
-		gap = "$space.3",
+		gap = function(): any
+			return if theme_art.on() then "$space.2" else "$space.3"
+		end,
 		items = "center",
 		pointer_events = "none",
 		hidden = function(): boolean

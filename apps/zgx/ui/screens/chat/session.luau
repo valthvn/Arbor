@@ -5,6 +5,7 @@ local T = require("@ds/transcript")
 local store = require("@app/screens/chat/store")
 local route = require("@app/screens/shell/route")
 local Lead = require("@app/screens/chat/lead")
+local at_work = require("@app/screens/chat/at_work")
 local lanes = require("@app/screens/chat/lanes")
 local TurnGlue = require("@app/screens/chat/turn_glue")
 local shared = require("@app/screens/chat/shared")
@@ -69,7 +70,7 @@ local function loading(): Node
 		ui.column {
 			w_full = true,
 			max_w = function(): number
-				return prefs.conversation_width:get() + 24
+				return prefs.column()
 			end,
 			gap = "$space.3",
 			ui.row { w_full = true, justify = "end", ds.Skeleton { w = 220, h = 36, rounded = "$zeron.prose.bubble.radius" } },
@@ -109,9 +110,9 @@ local function Session(id: Id?): Node
 	end)
 	local offset = shared.offset
 	local room = Dock.room(function(): number
-		return shared.dock_h:get()
+		return shared.dock_h:get() + at_work.room()
 	end, function(): number
-		return shared.dock_target:get()
+		return shared.dock_target:get() + at_work.room()
 	end)
 	local entering: { id: string, at_end: boolean }? = nil
 	ui.effect(function()
@@ -231,7 +232,7 @@ local function Session(id: Id?): Node
 					relative = true,
 					T.Transcript {
 						measure = function(): number
-							return prefs.conversation_width:get() + 24
+							return prefs.column()
 						end,
 						side = 20,
 						fade_lead = 12,

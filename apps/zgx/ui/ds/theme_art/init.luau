@@ -57,7 +57,7 @@ export type Art = {
 }
 
 -- How far under the window's top line what is on the page's card stands: the card begins lower than the window.
-M.DROP = 7
+M.DROP = 12
 
 M.IDS = palettes.DRAWN
 

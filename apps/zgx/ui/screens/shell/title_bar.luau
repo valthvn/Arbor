@@ -68,6 +68,9 @@ return function(props: Props): Node
 		local label = ui.t(`panel.places.{id}`)
 		return ui.show(function(): boolean
 			local now = route.current:get()
+			if id == "preview" and theme_art.on() then
+				return false
+			end
 			return now.name == "session" and not new_bot.on() and not opened() and (id == "preview" or not route.is_nemo(now.session))
 		end, if id == "changes" and theme_art.on() then ds.Button {
 			ds.Icon { name = icon, size = 15 },
@@ -200,7 +203,8 @@ return function(props: Props): Node
 		ui.show(
 			function(): boolean
 				local name = if props.panel_on_home == true then route.chat:get().name else route.current:get().name
-				if name == "session" and not opened() then
+				-- A drawn theme opens it from what it shows, and closes it here.
+				if (name == "session" or theme_art.on()) and not opened() then
 					return false
 				end
 				return name == "session" or name == "plugin" or (props.panel_on_home == true and name == "home")

@@ -4050,7 +4050,10 @@
       "give_named": "Confier à Lead : {title}",
       "given": "Chez Lead",
       "not_given": "Impossible de le confier à Lead",
-      "hand_over": "{name} a trouvé ceci, occupe-t’en s’il te plaît : {title}"
+      "hand_over": "{name} a trouvé ceci, occupe-t’en s’il te plaît : {title}",
+      "watching": "Surveille {project}",
+      "waiting": "Attend son prochain passage",
+      "next_check": "prochain passage : {when}"
     },
     "new_bot": {
       "what": "Que doit-il faire ?",

@@ -421,7 +421,7 @@ function M.hand(session: string?): any?
 end
 
 function M.width(): number
-	return prefs.conversation_width:get() + 24
+	return prefs.column()
 end
 
 return M

@@ -4051,7 +4051,10 @@
       "give_named": "Give to Lead: {title}",
       "given": "With Lead",
       "not_given": "It couldn’t be given to Lead",
-      "hand_over": "{name} found this, please take care of it: {title}"
+      "hand_over": "{name} found this, please take care of it: {title}",
+      "watching": "Watching {project}",
+      "waiting": "Waiting for its next check",
+      "next_check": "next check: {when}"
     },
     "new_bot": {
       "what": "What should it do?",

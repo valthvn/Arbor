@@ -4050,7 +4050,10 @@
       "give_named": "交给 Lead：{title}",
       "given": "已交给 Lead",
       "not_given": "无法交给 Lead",
-      "hand_over": "{name} 发现了这个，请处理：{title}"
+      "hand_over": "{name} 发现了这个，请处理：{title}",
+      "watching": "正在关注 {project}",
+      "waiting": "等待下次检查",
+      "next_check": "下次检查：{when}"
     },
     "new_bot": {
       "what": "它应该做什么？",

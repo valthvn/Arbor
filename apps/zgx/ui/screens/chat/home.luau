@@ -11,6 +11,9 @@ local prefs = require("@app/screens/settings/prefs")
 local theme_art = require("@ds/theme_art")
 local Lead = require("@app/screens/chat/lead")
 
+-- The card's own edge, in from the page's top (screens/shell/page).
+local CARD = 9
+
 -- A drawn theme's drawing, down to the box to write in.
 local function drawing(): Node
 	local at = ui.use_state(nil :: { x: number, y: number }?)
@@ -19,7 +22,7 @@ local function drawing(): Node
 		absolute = true,
 		left = 0,
 		right = 0,
-		top = 0,
+		top = ui.raw(CARD, "inside the card"),
 		bottom = 0,
 		on_pointer_move = function(e: any)
 			at:set({ x = e.local_x or 0, y = e.local_y or 0 })
@@ -39,7 +42,7 @@ local function drawing(): Node
 					return if Lead.takes() then math.max(1, Lead.parts(text)) else 1
 				end,
 				top = function(): number
-					return shared.hero_top:get()
+					return shared.hero_top:get() - CARD
 				end,
 				pointer = function(): any
 					return at:get()
@@ -63,7 +66,7 @@ local function starts(): Node
 			focusable = true,
 			focus = control.ring,
 			max_w = "100%",
-			h = 30,
+			h = 28,
 			px = ui.raw(12, "level with the words in the box"),
 			items = "center",
 			rounded = "$radius.md",
@@ -85,7 +88,7 @@ local function starts(): Node
 		left = 0,
 		right = 0,
 		top = function(): number
-			return ui.raw(shared.hero_top:get() + shared.dock_h:get() + 14, "under the box")
+			return ui.raw(shared.hero_top:get() + shared.dock_h:get() + 13, "under the box")
 		end,
 		px = require("@app/screens/chat/dock").SIDES,
 		justify = "center",
@@ -93,7 +96,7 @@ local function starts(): Node
 			id = "home-starts",
 			w_full = true,
 			max_w = function(): number
-				return prefs.conversation_width:get() + 24
+				return prefs.column()
 			end,
 			gap = "$space.1",
 			items = "start",

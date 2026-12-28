@@ -131,7 +131,7 @@ function M.editor_height(shown: Layout.Geometry, dest: Layout.Geometry, pending:
 	end
 
 	if opening_to_expanded and not capped and compact_w > 0 then
-		local expanded_w = Layout.measurement(width).width
+		local expanded_w = Layout.measurement(width, if dest.expanded then dest.text.left else nil).width
 		if expanded_w > compact_w then
 			local lh = math.max(1, if pending then pending.line_height else dest.line_height)
 			local compact_fit = math.ceil(expanded_need * (expanded_w / compact_w) / lh) * lh + lh * 2

@@ -9,7 +9,7 @@ M.id = "coppice"
 M.name = "Coppice"
 M.home_top = 0.55
 M.ask_w = 96
-M.gutter = 44
+M.gutter = 52
 M.fleet_side = "left"
 
 local function line(a: number): string
