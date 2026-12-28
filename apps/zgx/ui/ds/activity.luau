@@ -1331,7 +1331,11 @@ return ui.component(function(props: Props): Node
 						end),
 					})
 					else nil,
-				FadeText { title, roll = working, glide = false, shrink = 1, min_w = 0, text_size = "$font.size.sm", font = "$font.mono" },
+				FadeText { title, roll = working, glide = false, shrink = 1, min_w = 0, text_size = function(): string
+					return if theme_art.on() then "$font.size.md" else "$font.size.sm"
+				end, font = function(): string
+					return if theme_art.on() then "$font.sans" else "$font.mono"
+				end },
 				ui.div {
 					w = 12,
 					h = 12,

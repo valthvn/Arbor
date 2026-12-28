@@ -212,7 +212,7 @@ M.Home = ui.component(function(props: any): Node
 				return {
 					ui.theme.get("text.primary"),
 					ui.theme.get("zeron.hot.bg"),
-					{ grown:get(), shoots:get(), 0.8, 0 },
+					{ grown:get(), shoots:get(), if props.silent then 1.12 else 0.8, if props.talking and props.talking() > 0 then 1 else 0 },
 					{ if at then at.x else 0, if at then at.y else 0, if at then 60 else 0, 0 },
 				}
 			end,
@@ -364,13 +364,159 @@ function M.Ask(): Node
 	}
 end
 
+-- Grass that grows with the voice: the taller, the louder. Its tips flower when it is loud.
+-- params: ink, hot; how loud it is, from 0 to 1.
+local GRASS = ui.shader([[
+fn fill(input:FillInput)->vec4<f32> {
+ let ink=input.params[0]; let hot=input.params[1]; let loud=input.params[2].x; let t=input.time;
+ let n=floor(input.size.x/6.4); let m=floor(input.size.y/7.);
+ let i=floor(input.p.x/6.4); if i>=n { return vec4(0.); }
+ let u=i/n*2.-1.;
+ let v=min(1.,abs(sin(t*3.3+i*.31)*cos(t*1.7-i*.17))*1.5)*(1.-u*u*.8)*loud;
+ let k=1.+round(v*(m-1.));
+ let j=floor((input.size.y-input.p.y)/7.); if j>=k { return vec4(0.); }
+ let top=j>=k-1.;
+ let at=vec2((i+.5)*6.4+sin(t*2.+i*.4)*j*.4,input.size.y-3.5-j*7.);
+ let d=input.p-at; var a=0.;
+ if top && k>1.5 {
+  for(var q=0;q<3;q++) { let g=f32(q)*1.0472; let w=vec2(cos(g),sin(g)); let x=clamp(dot(d,w),-2.1,2.1); a=max(a,clamp(.5-(length(d-w*x)-.4)*input.scale,0.,1.)); }
+ } else if top { a=clamp(.5-(length(d-vec2(0.,1.5))-.75)*input.scale,0.,1.); }
+ else { a=clamp(.5-(length(vec2(d.x,max(abs(d.y)-2.4,0.)))-.5)*input.scale,0.,1.); }
+ let lit=select(ink.rgb,hot.rgb,top && v>.6);
+ return vec4(lit,a*min(1.,.4+v*.6));
+}
+]], { fps = parts.FPS })
+
+function M.Voice(loud: () -> number, h: number): Node
+	return parts.Moving {
+		shader = GRASS,
+		w_full = true,
+		h = h,
+		shrink = 0,
+		params = function(): { any }
+			return { "$text.primary", "$zeron.hot.bg", { loud(), 0, 0, 0 }, parts.ZERO }
+		end,
+	}
+end
+
+-- A branch that stirs. The drawing says how light each character is (green), and whether it is in the theme's colour (red).
+local STIR = ui.layer_shader([[
+fn layer(input:LayerInput)->vec4<f32> {
+ let dy=floor((sin(input.time*.8+input.p.x*.02)*1.2)*input.scale+.5)/input.scale;
+ let c=zgx_sample(vec2(input.p.x,input.p.y-dy));
+ return vec4(select(input.params[0].rgb,input.params[1].rgb,c.r>.5),c.a*c.g);
+}
+]], { fps = parts.FPS })
+
+local HOURS = 24
+
+-- A bot's day on a branch: a leaf for each hour it looked, a flower where it found something, a bud for each still to come.
+M.Day = ui.component(function(props: { hours: () -> { string? }, tall: boolean? }): Node
+	return parts.Moving {
+		layer = true,
+		shader = STIR,
+		w_full = true,
+		h = if props.tall then 60 else 76,
+		params = function(): { any }
+			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), parts.ZERO, parts.ZERO }
+		end,
+		parts.Drawn(function(c: any, w: number, h: number)
+			local hours = props.hours()
+			local text = { size = 11, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
+			local function put(ch: string, x: number, y: number, light: number, hot: boolean?)
+				text.color = parts.told(if hot then 1 else 0, light, 0)
+				c:text(ch, x, y, text)
+			end
+			local function at(i: number): number
+				return 11 + i * (w - 22) / (HOURS - 1)
+			end
+			local function branch(x: number): number
+				return h * (if props.tall then 0.72 else 0.62) + math.sin(x * 0.03) * (if props.tall then 4 else 5)
+			end
+			local reach, few = -1, 0
+			for i = 0, HOURS - 1 do
+				local is = hours[i + 1]
+				if is and is ~= "" then
+					few += 1
+				end
+				if is == "looked" or is == "found" then
+					reach = i
+				end
+			end
+			local now = at(reach) + 6
+			local x = 4
+			while x < w - 4 do
+				local grown = props.tall or x < now
+				put(if not grown then "." elseif math.cos(x * 0.03) > 0.4 then "~" else "-", x, branch(x), if grown then 0.65 else 0.25)
+				x += 6.2
+			end
+			for i = 0, HOURS - 1 do
+				local is = hours[i + 1]
+				local cx, cy = at(i), branch(at(i))
+				if is == "coming" and not props.tall then
+					put("o", cx, cy, 0.5)
+				elseif is == "looked" or is == "found" then
+					-- One hour alone flowers: it is the whole day.
+					local hot = is == "found" or (props.tall == true and few <= 2)
+					local up = if props.tall or hot or i % 2 == 1 then -1 else 1
+					local tall = if hot then (if props.tall then 17 else 20) elseif props.tall then 9 + i % 2 * 5 else 9
+					local d = 6
+					while d < tall do
+						put("|", cx, cy + up * d, 0.6)
+						d += 7
+					end
+					local n, r0 = if hot then 24 else 6, if hot then 10.5 else 5.4
+					for j = 0, n - 1 do
+						local a, r = j * 2.4 + i, math.sqrt(j / n) * r0
+						put(({ "*", "o", "+", "&", "%" })[j % 5 + 1], cx + math.cos(a) * r, cy + up * (tall + 5) + math.sin(a) * r * 0.85, if hot then 0.95 - j / n * 0.35 else 0.45 + parts.hash(j + i * 9, 81) * 0.5, hot)
+					end
+				end
+			end
+		end),
+	}
+end)
+
+-- A new bot: one stem that grows as it is described. `full`: how far, from 0 to 1.
+M.Seed = ui.component(function(props: { full: () -> number }): Node
+	local grown = ui.use_state(if motion.reduced_now() then 0.3 + 0.82 * props.full() else 0)
+	ui.effect(function()
+		local to = 0.3 + 0.82 * props.full()
+		if motion.reduced_now() then
+			grown:set(to)
+		else
+			anime.animate(grown, { value = to, duration = 900, ease = "out(3)" })
+		end
+	end)
+	return parts.Moving {
+		layer = true,
+		shader = GROVE,
+		w_full = true,
+		h = 200,
+		params = function(): { any }
+			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), { grown:get(), -1, 0, 0 }, parts.ZERO }
+		end,
+		parts.Drawn(function(c: any, w: number, h: number)
+			stem(c, 0, w / 2, h - 1, w / 2, h * 0.3, { s = 7, every = 5, leaves = 9, bend = 0.04, flowers = true })
+		end),
+	}
+end)
+
+-- The sign of a bot: a hedge of its own, in dots.
+local BOT = {
+	{ 12, 21, 1.4 }, { 12, 17.4, 1.4 }, { 12, 13.8, 1.4 }, { 12, 4, 1.5 }, { 7.6, 5.8, 1.5 }, { 16.4, 5.8, 1.5 }, { 5, 9.6, 1.5 }, { 19, 9.6, 1.5 },
+	{ 6.4, 14, 1.5 }, { 17.6, 14, 1.5 }, { 9.4, 9.8, 1.3 }, { 14.6, 9.8, 1.3 }, { 8.6, 18, 1.3 }, { 15.4, 18, 1.3 },
+}
+function M.Bot(size: number): Node
+	return parts.Logo(BOT, size)
+end
+
 function M.Call(talking: () -> number): Node
 	return ui.div {
 		w_full = true,
 		h_full = true,
 		M.Home {
 			jobs = function(): number
-				return if talking() > 0 then 2 else 0
+				return #TIPS - 3
 			end,
 			pointer = function(): any
 				return nil
@@ -378,6 +524,7 @@ function M.Call(talking: () -> number): Node
 			top = function(): number
 				return 0
 			end,
+			talking = talking,
 			silent = true,
 		},
 	}

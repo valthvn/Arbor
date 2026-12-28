@@ -118,7 +118,11 @@ impl EngineRpc {
     fn calling(&self, chat_id: &str, chats: &[Chat]) -> Calling {
         let chat = chats.iter().find(|c| c.id == chat_id);
         let ceiling = if is_bot_chat(chat_id) {
-            Some(zeron_proto::bots::BOT_ACCESS)
+            Some(
+                self.bots
+                    .as_ref()
+                    .map_or(zeron_proto::bots::BOT_ACCESS, |bots| bots.access_for_chat(chat_id)),
+            )
         } else if zeron_proto::nemo::is_nemo_chat(chat_id) {
             Some(AccessMode::FullAccess)
         } else if zeron_proto::nemo::is_lead_chat(chat_id) {
@@ -188,6 +192,9 @@ impl EngineRpc {
         }
         if matches!(method, methods::BOT_REMEMBER | methods::BOT_FORGET) && !bot {
             return Err(refused("A Bot's memory tool works only in that Bot's own conversation"));
+        }
+        if method == methods::SEARCH_MESSAGES {
+            return Err(refused("Only the person searches through every conversation"));
         }
         if method == methods::BOT_MEMORY {
             return Err(refused("Only the person reads or changes a Bot's memory"));

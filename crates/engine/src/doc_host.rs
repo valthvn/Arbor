@@ -3916,5 +3916,7 @@ mod eviction_tests {
 
 }
 
+#[path = "doc_host_search.rs"]
+mod search;
 #[path = "doc_host_waiting.rs"]
 mod waiting;

@@ -18,6 +18,8 @@ struct CreateBotParams {
     #[serde(default)]
     reasoning: Option<ReasoningLevel>,
     #[serde(default)]
+    only_tells: Option<bool>,
+    #[serde(default)]
     routines: Vec<NewRoutineParams>,
 }
 
@@ -44,6 +46,8 @@ struct ChangeBotParams {
     model: Option<String>,
     #[serde(default)]
     reasoning: Option<ReasoningLevel>,
+    #[serde(default)]
+    only_tells: Option<bool>,
 }
 
 #[derive(Debug, serde::Deserialize)]
@@ -139,6 +143,7 @@ fn from_params(p: CreateBotParams) -> crate::bots::NewBot {
         harness: p.harness,
         model: p.model,
         reasoning: p.reasoning,
+        only_tells: p.only_tells,
     }
 }
 
@@ -198,6 +203,7 @@ impl EngineRpc {
                     harness: p.harness,
                     model: p.model,
                     reasoning: p.reasoning,
+                    only_tells: p.only_tells,
                 };
                 RpcReply::value(&bots.change_bot(&p.bot_id, next).map_err(failed)?)
             }

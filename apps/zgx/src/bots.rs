@@ -207,6 +207,7 @@ fn bot_value(
         "reasoning": bot["reasoning"].clone(),
         "chat_id": bot["chatId"].clone(),
         "paused": bot["paused"].as_bool().unwrap_or(false),
+        "only_tells": bot["onlyTells"].as_bool().unwrap_or(false),
         "created_at": seconds(&bot["createdAt"]).map_or(Json::Null, |at| json!(at)),
         "state": state.map_or(Json::Null, |state| json!(state)),
         "unread": unread_count(chat),
@@ -309,6 +310,7 @@ fn bot_params(args: &Value) -> Json {
         "harness": field(args, "harness").unwrap_or_default(),
         "model": field(args, "model"),
         "reasoning": field(args, "reasoning"),
+        "onlyTells": args.field("only_tells").map(Value::truthy),
     })
 }
 

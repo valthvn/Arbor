@@ -341,6 +341,10 @@ local function themes(): Node
 	return search.anchor("theme", ui.row(cards))
 end
 
+M.Themes = function(): Node
+	return ui.div { w_full = true, mx = ui.raw(-16, "its cards stand on the page's edge"), w = "auto", themes() }
+end
+
 -- What only Helm's own look has: a drawn theme sets these itself.
 local function own_look(row: Node): Node
 	return ui.show(function(): boolean

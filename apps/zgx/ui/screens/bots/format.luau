@@ -142,6 +142,9 @@ end
 function M.routine_when(when: bots.When): string
 	if when.kind == "every" then
 		local minutes = tonumber(when.minutes) or 5
+		if minutes == 60 then
+			return locale.s("bots.routine.every_hour")
+		end
 		if minutes >= 60 and minutes % 60 == 0 then
 			return locale.s("bots.routine.every_hours", { n = tostring(minutes // 60) })
 		end
@@ -149,6 +152,9 @@ function M.routine_when(when: bots.When): string
 	end
 	local at = clock(tonumber(when.hour) or 0, tonumber(when.minute) or 0)
 	local named = days(when)
+	if named and #when.weekdays == 5 and not table.find(when.weekdays, "sat") and not table.find(when.weekdays, "sun") then
+		return locale.s("bots.routine.workdays", { time = at })
+	end
 	if not named then
 		return locale.s("bots.routine.daily", { time = at })
 	end

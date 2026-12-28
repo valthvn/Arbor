@@ -665,7 +665,7 @@ M.account = {
 		if route.current:peek().name == "settings" then
 			route.leave_settings()
 		else
-			route.settings()
+			route.settings(if theme_art.on() then "main" else nil)
 		end
 	end,
 	settings_open = function(): boolean

@@ -766,7 +766,7 @@ impl WorkspaceHost {
 
     pub fn set_chat_config(&self, chat_id: &str, config: &ChatConfig) -> Result<bool, EngineError> {
         let mut config = config.clone();
-        if zeron_proto::bots::is_bot_chat(chat_id) {
+        if zeron_proto::bots::is_bot_chat(chat_id) && !config.access.is_read_only() {
             config.access = zeron_proto::bots::BOT_ACCESS;
         }
         Ok(self.mutate(|doc| doc.set_chat_config(chat_id, &config))?)

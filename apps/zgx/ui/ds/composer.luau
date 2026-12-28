@@ -180,6 +180,10 @@ export type Props = {
 	toolbar_id: string?,
 	-- What stands in the toolbar instead of the pickers, while it is shown.
 	own_bar: { shown: () -> boolean, node: Node }?,
+	-- In a drawn theme: the tasks what is written would make, listed under it from two on.
+	parts: (() -> { string })?,
+	-- Answers a request for leave with words in place of a yes or a no.
+	on_say: ((text: string) -> ())?,
 	drop_overlay: boolean?,
 	open_model: State<number>?,
 	model_seek: State<string>?,
@@ -851,6 +855,9 @@ fn fill(input: FillInput) -> vec4<f32> {
 
 local lightboxes = 0
 
+-- What goes between the words and the buttons in a drawn theme: a line for each task, or the voice as it is heard.
+local PART_H, HEARD_H = 28, 30
+
 return ui.component(function(props: Props): Node
 	local value = props.value
 	local running = props.running
@@ -1057,6 +1064,17 @@ return ui.component(function(props: Props): Node
 		return (if w > 0 then w else 1000) < NARROW
 	end
 
+	local listed = ui.computed(function(): { string }
+		local parts = if theme_art.on() and props.parts and not dictating() then props.parts() else {}
+		return if #parts > 1 then parts else {}
+	end)
+	local function hears(): boolean
+		local art = theme_art.current()
+		return dictating() and art ~= nil and art.Voice ~= nil
+	end
+	local function band(): number
+		return if hears() then HEARD_H + 6 elseif #listed:get() > 0 then #listed:get() * PART_H + 6 else 0
+	end
 	local previous_text_expanded = ui.use_state(read(props.expanded) == true)
 	local function layout_input(): Layout.Input
 		local _ = ui.theme.current:get()
@@ -1073,6 +1091,7 @@ return ui.component(function(props: Props): Node
 			approval = approval() ~= nil,
 			dictating = dictating(),
 			multiline = Draft.multiline(value),
+			band = band(),
 		}
 	end
 	local target_geometry = ui.use_state(Layout.calculate(layout_input(), previous_text_expanded:peek()))
@@ -1312,7 +1331,10 @@ return ui.component(function(props: Props): Node
 		folded:set { level = now, access_at = at, where_icon = where_icon, model_at = chip_at }
 	end)
 
-	local model = ui.presence(side, function(at: string): Node
+	local model = ui.presence(function(): string
+		return `{if theme_art.on() then "ghost" else "outlined"}:{side()}`
+	end, function(key: string): Node
+		local tone, at = string.match(key, "^(.-):(.*)$")
 		return ModelPicker {
 			model = props.model,
 			effort = props.effort,
@@ -1332,7 +1354,7 @@ return ui.component(function(props: Props): Node
 			about = if props.agents then props.agents.about else nil,
 			on_more = if props.agents then props.agents.on_more else nil,
 			seek = props.model_seek,
-			tone = "outlined",
+			tone = tone :: any,
 			placement = { side = at, align = "start", offset = 6 },
 			open_with = props.open_model,
 			showing = props.model_open,
@@ -1548,8 +1570,25 @@ return ui.component(function(props: Props): Node
 			rounded = "$radius.full",
 			pointer_events = "none",
 			ui.presence(function(): string?
-				return if dictating() then `on:{ui.theme.current:get()}` else nil
-			end, function(_k: string): Node
+				return if dictating() then `{if hears() then "words" else "on"}:{ui.theme.current:get()}` else nil
+			end, function(k: string): Node
+				if string.sub(k, 1, 5) == "words" then
+					return ui.row {
+						h_full = true,
+						items = "center",
+						ui.text {
+							function(): string
+								return locale.s("theme.listening", { time = clock() })
+							end,
+							literal = true,
+							tabular = true,
+							text_size = "$font.size.md",
+							color = function(): string
+								return if VOICE_LIMIT - voice_seconds:get() <= VOICE_WARN then "$warning" else "$text.secondary"
+							end,
+						},
+					}
+				end
 				return ui.row {
 					absolute = true,
 					right = 0,
@@ -1700,6 +1739,7 @@ return ui.component(function(props: Props): Node
 				end,
 				on_approve = props.on_approve,
 				on_deny = props.on_deny,
+				on_say = props.on_say,
 			}
 		end, {
 			w_full = true,
@@ -2060,6 +2100,65 @@ return ui.component(function(props: Props): Node
 				},
 			}
 		end, { absolute = true, left = 0, right = 0, top = 0, bottom = 0, pointer_events = "none" }),
+		ui.div {
+			id = "composer-band",
+			absolute = true,
+			left = ui.raw(16, "level with the words"),
+			right = ui.raw(16, "level with the words"),
+			bottom = ui.raw(44, "over the buttons"),
+			pointer_events = "none",
+			ui.presence(function(): string?
+				if asking() then
+					return nil
+				end
+				return if hears() then "voice" elseif #listed:get() > 0 then "parts" else nil
+			end, function(kind: string): Node
+				if kind == "voice" then
+					return ui.div {
+						w_full = true,
+						(theme_art.current() :: any).Voice(function(): number
+							local all = if spoken and spoken.levels then spoken.levels:get() else {}
+							local most = 0
+							for i = math.max(1, #all - 5), #all do
+								most = math.max(most, all[i])
+							end
+							return if #all == 0 then 0.35 else math.clamp(0.15 + most * 1.4, 0.15, 1)
+						end, HEARD_H),
+					}
+				end
+				return ui.column {
+					role = "list",
+					label = locale.t("theme.parts"),
+					w_full = true,
+					ui.each(listed, function(_part: string, i: number, now: State<string>): Node
+						return ui.row {
+							role = "listitem",
+							w_full = true,
+							h = PART_H,
+							gap = ui.raw(10, "a task's sign to its words"),
+							items = "center",
+							theme_art.Switch(function(art): Node
+								return art.Mark("work", 13, i * 1.7)
+							end),
+							FadeText {
+								function(): string
+									return now:get()
+								end,
+								grow = 1,
+								min_w = 0,
+								text_size = "$font.size.md",
+								color = "$text.primary",
+							},
+						}
+					end, {
+						key = function(_part: string, i: number): string
+							return tostring(i)
+						end,
+						w_full = true,
+					}),
+				}
+			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 200 }, exit = { opacity = 0, duration = 80 } }),
+		},
 		ui.div {
 			absolute = true,
 			left = presented(function(g) return g.controls.leading.left end),

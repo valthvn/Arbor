@@ -66,7 +66,9 @@
       "none": "No Routines",
       "run_now": "Run now",
       "enabled": "Routine on",
-      "last_failed": "Couldn't start that Routine"
+      "last_failed": "Couldn't start that Routine",
+      "every_hour": "Every hour",
+      "workdays": "Weekdays at {time}"
     },
     "marker": {
       "nothing_new": "nothing new",
@@ -4033,8 +4035,153 @@
       "mute": "Mute",
       "unmute": "Unmute",
       "write": "Type instead",
-      "end": "End call"
+      "end": "End call",
+      "on": "on a call, {time}"
     },
-    "section": "Lead and their voice"
+    "section": "Lead and their voice",
+    "bot": {
+      "today": "Today",
+      "today_said": "Today: {looked} checks, {found} found something, {coming} to come",
+      "looked": "Checked",
+      "found": "Found something",
+      "coming": "Coming",
+      "remembers": "What it remembers",
+      "asks": "Bots always ask before they change anything.",
+      "only_tells": "This bot only reads and reports. It changes nothing.",
+      "a_bot": "a bot",
+      "on": "a bot, on {project}",
+      "next": "{says}, next check at {when}",
+      "give": "Give to Lead",
+      "give_named": "Give to Lead: {title}",
+      "given": "With Lead",
+      "not_given": "It couldn’t be given to Lead",
+      "hand_over": "{name} found this, please take care of it: {title}"
+    },
+    "new_bot": {
+      "what": "What should it do?",
+      "what_hint": "Say it as you would to a teammate.",
+      "start": "Start from",
+      "issues": {
+        "title": "Sort new issues",
+        "name": "Triage",
+        "mission": "Read each new issue. Group the duplicates and tell me which ones matter."
+      },
+      "builds": {
+        "title": "Watch the builds",
+        "name": "Builds",
+        "mission": "Watch the builds. When one breaks, find the change that did it."
+      },
+      "deps": {
+        "title": "Check dependencies",
+        "name": "Upkeep",
+        "mission": "Look for dependencies that are out of date or unsafe, and say what an update would break."
+      },
+      "day": {
+        "title": "Sum up my day",
+        "name": "Evening",
+        "mission": "Sum up what moved today and what is waiting for me, in five lines."
+      },
+      "name_hint": "Give it a name",
+      "when": "When it runs",
+      "runs": {
+        "hour": "Every hour",
+        "hour_about": "Good for builds and issues",
+        "morning": "Every morning",
+        "morning_about": "A report at 09:00",
+        "evening": "Every evening",
+        "evening_about": "A report at 18:00",
+        "change": "When something changes",
+        "change_about": "It looks every 15 minutes and speaks only of what is new"
+      },
+      "may": "What it may do",
+      "does": {
+        "tell": "Only tell me",
+        "tell_about": "It reads and reports",
+        "ask": "Suggest changes",
+        "ask_about": "It asks you before each one"
+      },
+      "yours": "Your new bot",
+      "day_like": "A normal day",
+      "on": "{when}, on {project}",
+      "line": {
+        "hour": "Every hour",
+        "morning": "Every day at 09:00",
+        "evening": "Every day at 18:00",
+        "change": "Every 15 minutes"
+      },
+      "first": "First check: {when}. It writes to you in its own chat, and you can change all this later.",
+      "needs": "It needs a name and something to do.",
+      "routine": {
+        "hour": "Check what is new for your mission",
+        "morning": "Morning report: what is new and what needs me",
+        "evening": "Evening report: what moved today and what needs me",
+        "change": "Look for what changed since the last time, and speak only if something did"
+      }
+    },
+    "listening": "Listening, {time}",
+    "parts": "Tasks this would make",
+    "ask": {
+      "say": "Or say what to change…"
+    },
+    "start": {
+      "split": "Fix the login bug, write its tests, then update the changelog",
+      "issues": "Read the open issues and tell me what matters",
+      "next": "What is left before the next release?"
+    },
+    "terminal": {
+      "title": "Terminal",
+      "agent": "Agent",
+      "shell": "Shell",
+      "close": "Close the terminal",
+      "nothing": "No command yet.",
+      "above": "{n} lines above",
+      "own": "in {project}",
+      "copy": "its own copy of {project}"
+    },
+    "settings": {
+      "look": "Appearance",
+      "look_about": "Always dark. Pick how it feels.",
+      "motion": "Animations",
+      "motion_about": "Try it on the pictures above",
+      "motion_full": "Full",
+      "motion_calm": "Calm",
+      "motion_off": "Off",
+      "agents": "Agents",
+      "agents_about": "The accounts Lead can hand work to.",
+      "signed_in": "Signed in",
+      "signed_in_plan": "Signed in, {plan} plan",
+      "signed_out": "Not signed in",
+      "left": "{pct}% left",
+      "left_until": "{pct}% left, resets {when}",
+      "no_agent": "No account yet.",
+      "add_agent": "Add one",
+      "access": "Permissions",
+      "access_about": "What a new task may do without asking you. Each task can have its own.",
+      "access_read_only": "Looks, never touches",
+      "access_supervised": "Asks before each change",
+      "access_edits": "Edits files, asks before running commands",
+      "access_auto": "Asks only when something looks risky",
+      "access_full": "Never asks",
+      "notify": "Notifications",
+      "notify_about": "When the app may interrupt you.",
+      "sounds": "Choose the sounds",
+      "more": "More",
+      "text": "Text and width"
+    },
+    "search": {
+      "hint": "Tasks, chats, files, actions",
+      "clear": "Clear",
+      "tasks": "Tasks",
+      "said": "In chats",
+      "files": "Files",
+      "go": "Go to",
+      "ask": "Ask Lead",
+      "archived": "Archived",
+      "you_in": "You, in {where}",
+      "none": "Nothing here by that name.",
+      "keys_move": "↑↓ Move",
+      "keys_open": "↵ Open",
+      "keys_close": "Esc to close"
+    }
   }
 }

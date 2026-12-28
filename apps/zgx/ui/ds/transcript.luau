@@ -11,6 +11,7 @@ local tree_line = require("@self/tree_line")
 local status = require("@self/status")
 local Working = require("@self/working")
 local theme_art = require("@self/theme_art")
+local Findings = require("@self/findings")
 local Mark = require("@self/mark")
 local glass = require("@self/glass")
 local control = require("@self/control")
@@ -148,7 +149,7 @@ local function midnight(at: number): number
 	return as_utc - offset(guess)
 end
 
-local function routine_words(m: Message): string
+local function routine_words(m: Message, bare: boolean?): string
 	local at = m.at_seconds
 	if not at then
 		if m.at and m.at ~= "" then
@@ -163,7 +164,7 @@ local function routine_words(m: Message): string
 		elseif days == 1 then locale.s("bots.tomorrow_time", { time = time })
 		elseif days == -1 then locale.s("bots.yesterday_time", { time = time })
 		else locale.s("bots.date_time", { date = locale.month_day(at), time = time })
-	return locale.s("bots.routine.line", { when = when })
+	return if bare then when else locale.s("bots.routine.line", { when = when })
 end
 
 local function marker_line(kind: "nothing_new" | "waiting", id: string): Node
@@ -181,7 +182,9 @@ local function marker_line(kind: "nothing_new" | "waiting", id: string): Node
 		ui.text {
 			words,
 			literal = true,
-			font = "$font.mono",
+			font = function(): string
+				return if theme_art.on() then "$font.sans" else "$font.mono"
+			end,
 			text_size = "$font.size.sm",
 			line_height = "$font.line.sm",
 			color = "$text.tertiary",
@@ -222,6 +225,8 @@ export type Props = {
 	tail: (() -> Node)?,
 	-- The drawn theme's own drawing goes along the conversation, and over what a task is doing (ds/theme_art).
 	drawn: boolean?,
+	-- For a Bot's conversation: what it found is listed, each to hand to Lead (ds/findings).
+	hand: (() -> Findings.Hand?)?,
 	on_open_subagent: ((sub: { ref: string, title: string?, status: string? }) -> ())?,
 }
 export type Anchor = { id: string, dy: number }
@@ -335,6 +340,10 @@ local function strip(m: Message, row: State<Message>, hovered: () -> boolean): N
 		w_full = true,
 		h = LANE,
 		pt = ui.raw(LANE_TOP, "Helm's 8 over the lane's 24-point line"),
+		-- A drawn theme sets the lane in the gap between two messages.
+		mb = function(): number
+			return if theme_art.on() then ui.raw(-16, "shared with the gap over the next message") else 0
+		end,
 		items = "center",
 		justify = if mine then "end" else "start",
 		selectable = false,
@@ -695,6 +704,7 @@ type View = {
 	open_chat: ((chat: string, title: string) -> ())?,
 	find: ((key: string) -> any)?,
 	drawn: boolean?,
+	hand: (() -> Findings.Hand?)?,
 }
 
 -- What a drawn theme shows between the words and the box to write in while a task works.
@@ -892,7 +902,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 			return brow:get().text or ""
 		end
 		local streaming = now().streaming == true
-		return Markdown {
+		local function plain(): Node return Markdown {
 			text = words,
 			key = if streaming then `reply:{m.id}:{b.id}` else nil,
 			veil = streaming,
@@ -916,7 +926,35 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 			link_chip = if view then view.link_chip else nil,
 			find = if view and view.find then view.find(`{m.id}:{b.id}`) else nil,
 			group = `reply:{m.id}`,
-		}
+		} end
+		local hand = if view then view.hand else nil
+		if not hand then
+			return plain()
+		end
+		return ui.presence(function(): string
+			if now().streaming or hand() == nil or Findings.split(words()) == nil then
+				return "plain"
+			end
+			return words()
+		end, function(kind: string): Node
+			local with = hand()
+			if kind == "plain" or not with then
+				return plain()
+			end
+			local before, found, after = Findings.split(kind)
+			local function part(text: string): Node?
+				return if string.find(text, "%S")
+					then Markdown { text = text, open = if view then view.open else nil, link_menu = if view then view.link_menu else nil, link_chip = if view then view.link_chip else nil, group = `reply:{m.id}` }
+					else nil
+			end
+			return ui.column {
+				w_full = true,
+				gap = "$space.4",
+				part(before or ""),
+				Findings.List { id = `findings-{b.id}`, found = found, hand = with },
+				part(after),
+			}
+		end, { w_full = true, min_w = 0 })
 	end
 	local function key(b: Block): string
 		return b.id
@@ -2332,14 +2370,33 @@ local function Transcript(props: Props): Node
 				class = "message message-routine",
 				role = "status",
 				label = words,
-				ui.text {
+				theme_art.Switch(function(): Node
+					-- When it ran, over the rest of the line.
+					return ui.row {
+						w_full = true,
+						pt = "$space.2",
+						gap = ui.raw(10, "the time to its line"),
+						items = "center",
+						ui.text {
+							function(): string
+								return routine_words(m, true)
+							end,
+							literal = true,
+							shrink = 0,
+							text_size = "$font.size.sm",
+							line_height = 20,
+							color = "$text.secondary",
+						},
+						ui.div { grow = 1, h = 1, bg = "$zeron.page.edge" },
+					}
+				end, function(): Node return ui.text {
 					words,
 					literal = true,
 					font = "$font.mono",
 					text_size = "$font.size.sm",
 					line_height = "$font.line.sm",
 					color = "$text.tertiary",
-				},
+				} end, { w_full = true }),
 			}
 		elseif mine then
 			content = ui.column {
@@ -2373,7 +2430,7 @@ local function Transcript(props: Props): Node
 					else waiting_line(state, props.on_retry, props.turn_state),
 			}
 		else
-			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn })
+			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn, hand = props.hand })
 			content = if marker then ui.column { w_full = true, body, marker_line(marker, m.id) } else body
 		end
 		return ui.row {

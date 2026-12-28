@@ -66,7 +66,9 @@
       "none": "没有例行任务",
       "run_now": "立即运行",
       "enabled": "启用例行任务",
-      "last_failed": "无法启动该例行任务"
+      "last_failed": "无法启动该例行任务",
+      "every_hour": "每小时",
+      "workdays": "工作日 {time}"
     },
     "marker": {
       "nothing_new": "没有新内容",
@@ -4032,8 +4034,153 @@
       "mute": "静音",
       "unmute": "取消静音",
       "write": "改为打字",
-      "end": "结束通话"
+      "end": "结束通话",
+      "on": "通话中，{time}"
     },
-    "section": "Lead 和语音"
+    "section": "Lead 和语音",
+    "bot": {
+      "today": "今天",
+      "today_said": "今天：检查 {looked} 次，{found} 次有发现，还有 {coming} 次",
+      "looked": "已检查",
+      "found": "有发现",
+      "coming": "待检查",
+      "remembers": "它记住的",
+      "asks": "机器人在更改任何内容前都会先询问。",
+      "only_tells": "此机器人只读取并汇报，不做任何更改。",
+      "a_bot": "机器人",
+      "on": "机器人，用于 {project}",
+      "next": "{says}，下次检查 {when}",
+      "give": "交给 Lead",
+      "give_named": "交给 Lead：{title}",
+      "given": "已交给 Lead",
+      "not_given": "无法交给 Lead",
+      "hand_over": "{name} 发现了这个，请处理：{title}"
+    },
+    "new_bot": {
+      "what": "它应该做什么？",
+      "what_hint": "像对同事那样说。",
+      "start": "从这里开始",
+      "issues": {
+        "title": "整理新 issue",
+        "name": "分类",
+        "mission": "阅读每个新 issue，合并重复的，并告诉我哪些重要。"
+      },
+      "builds": {
+        "title": "监视构建",
+        "name": "构建",
+        "mission": "监视构建。出错时，找出是哪次更改造成的。"
+      },
+      "deps": {
+        "title": "检查依赖",
+        "name": "维护",
+        "mission": "查找过时或不安全的依赖，并说明更新会破坏什么。"
+      },
+      "day": {
+        "title": "总结我的一天",
+        "name": "傍晚",
+        "mission": "用五行总结今天的进展以及等我处理的事。"
+      },
+      "name_hint": "起个名字",
+      "when": "何时运行",
+      "runs": {
+        "hour": "每小时",
+        "hour_about": "适合构建和 issue",
+        "morning": "每天早上",
+        "morning_about": "09:00 汇报",
+        "evening": "每天晚上",
+        "evening_about": "18:00 汇报",
+        "change": "有变化时",
+        "change_about": "每 15 分钟查看一次，只说新内容"
+      },
+      "may": "它可以做什么",
+      "does": {
+        "tell": "只告诉我",
+        "tell_about": "读取并汇报",
+        "ask": "建议更改",
+        "ask_about": "每次都会先询问你"
+      },
+      "yours": "你的新机器人",
+      "day_like": "平常的一天",
+      "on": "{when}，用于 {project}",
+      "line": {
+        "hour": "每小时",
+        "morning": "每天 09:00",
+        "evening": "每天 18:00",
+        "change": "每 15 分钟"
+      },
+      "first": "首次检查：{when}。它会在自己的对话中给你写信，之后你都可以更改。",
+      "needs": "它需要一个名字和要做的事。",
+      "routine": {
+        "hour": "查看与你的任务相关的新内容",
+        "morning": "早间汇报：有什么新内容，什么需要我处理",
+        "evening": "晚间汇报：今天的进展，以及什么需要我处理",
+        "change": "查看自上次以来的变化，有变化时才说"
+      }
+    },
+    "listening": "正在听，{time}",
+    "parts": "这会创建的任务",
+    "ask": {
+      "say": "或者说说要改什么…"
+    },
+    "start": {
+      "split": "修复登录问题，编写测试，然后更新变更日志",
+      "issues": "阅读未关闭的 issue，告诉我哪些重要",
+      "next": "下个版本发布前还剩什么？"
+    },
+    "terminal": {
+      "title": "终端",
+      "agent": "代理",
+      "shell": "Shell",
+      "close": "关闭终端",
+      "nothing": "还没有命令。",
+      "above": "上方还有 {n} 行",
+      "own": "位于 {project}",
+      "copy": "{project} 的独立副本"
+    },
+    "settings": {
+      "look": "外观",
+      "look_about": "始终为深色。选择你喜欢的感觉。",
+      "motion": "动画",
+      "motion_about": "在上方图片上试试",
+      "motion_full": "完整",
+      "motion_calm": "舒缓",
+      "motion_off": "关闭",
+      "agents": "代理",
+      "agents_about": "Lead 可以分派工作的账户。",
+      "signed_in": "已登录",
+      "signed_in_plan": "已登录，{plan} 套餐",
+      "signed_out": "未登录",
+      "left": "剩余 {pct}%",
+      "left_until": "剩余 {pct}%，{when} 重置",
+      "no_agent": "还没有账户。",
+      "add_agent": "添加",
+      "access": "权限",
+      "access_about": "新任务无需询问即可执行的操作。每个任务可单独设置。",
+      "access_read_only": "只看不改",
+      "access_supervised": "每次更改前询问",
+      "access_edits": "可编辑文件，运行命令前询问",
+      "access_auto": "仅在有风险时询问",
+      "access_full": "从不询问",
+      "notify": "通知",
+      "notify_about": "应用何时可以打扰你。",
+      "sounds": "选择声音",
+      "more": "更多",
+      "text": "文字与宽度"
+    },
+    "search": {
+      "hint": "任务、对话、文件、操作",
+      "clear": "清除",
+      "tasks": "任务",
+      "said": "对话中",
+      "files": "文件",
+      "go": "前往",
+      "ask": "问 Lead",
+      "archived": "已归档",
+      "you_in": "你，在 {where}",
+      "none": "没有找到。",
+      "keys_move": "↑↓ 移动",
+      "keys_open": "↵ 打开",
+      "keys_close": "Esc 关闭"
+    }
   }
 }

@@ -38,6 +38,14 @@ export type Art = {
 	ask_w: number,
 	Call: (talking: () -> number) -> Node,
 	Preview: () -> Node,
+	-- What follows the voice as it is heard, in dictation and in a call, `h` points tall.
+	Voice: ((loud: () -> number, h: number) -> Node)?,
+	-- A bot's hours, from midnight: "looked", "found" something, "coming", or nil. `tall`: a day like any other, for one not made yet.
+	Day: ((props: { hours: () -> { string? }, tall: boolean? }) -> Node)?,
+	-- A new bot as it is described, `full` from 0 to 1.
+	Seed: ((props: { full: () -> number }) -> Node)?,
+	-- A bot's sign. Its own face otherwise.
+	Bot: ((size: number) -> Node)?,
 	-- Over the line that says what a task is doing.
 	Working: (() -> Node)?,
 	-- Along the conversation.

@@ -194,7 +194,12 @@ return function(): Node
 		end
 	end
 	runs["shell.toggle_files_tab"] = panel_call("toggle_files")
-	runs["shell.toggle_terminal"] = panel_call("toggle_terminal")
+	local beside = panel_call("toggle_terminal")
+	runs["shell.toggle_terminal"] = function()
+		if not require("@app/screens/shell/terminal_dock").toggle() then
+			beside()
+		end
+	end
 	runs["shell.model_picker"] = function()
 		local panel: any = boundary.load("@app/screens/panel")
 		if panel and panel.model_in_lane and (panel.model_in_lane :: any)() == true then
@@ -416,7 +421,10 @@ return function(): Node
 				ui.div {
 					h_full = true,
 					shrink = 0,
-					hidden = in_settings,
+					-- A drawn theme has its settings in the page: the tasks stay.
+					hidden = function(): boolean
+						return in_settings() and not theme_art.on()
+					end,
 					boundary.screen(boundary.named("shell.boundary.screen.sidebar"), "@app/screens/shell/sidebar", function(Sidebar): Node
 						return Sidebar { collapsed = collapsed :: any, limit = sidebar_limit, direct = sidebar_direct, top = ds.TitleBar.bar_height }
 					end),

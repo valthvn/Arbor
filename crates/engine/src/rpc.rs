@@ -3851,6 +3851,19 @@ impl RpcService for EngineRpc {
                 .map_err(RpcError::from)?;
                 RpcReply::value(&result)
             }
+            methods::SEARCH_MESSAGES => {
+                #[derive(serde::Deserialize)]
+                struct SearchMessagesParams {
+                    query: String,
+                }
+                let p: SearchMessagesParams = parse_params(params)?;
+                let chats = self.workspace.read_chats().map_err(|e| RpcError::Failed(e.to_string()))?;
+                let docs = self.doc_host.clone();
+                let found = tokio::task::spawn_blocking(move || docs.search_messages(chats, &p.query))
+                    .await
+                    .map_err(|e| RpcError::Failed(e.to_string()))?;
+                RpcReply::value(&found)
+            }
             methods::WARM_WORKSPACE_SEARCH => {
                 let request: zeron_proto::WarmWorkspaceSearchRequest = parse_params(params)?;
                 let result = tokio::time::timeout(

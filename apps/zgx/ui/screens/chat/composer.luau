@@ -33,18 +33,8 @@ local Completions = require("@app/screens/chat/completions")
 local DOCK: SpringOptions = { stiffness = 730, damping = 54 }
 local Dock = require("@app/screens/chat/dock")
 
-local defaults = ui.persist("chat_new_defaults", {
-	model = nil :: string?,
-	effort = nil :: string?,
-	fast = false,
-	options = nil :: { [string]: string }?,
-	access = "full" :: string?,
-	plan = false,
-	checkout = "worktree" :: string?,
-	device = nil :: string?,
-	project = nil :: string?,
-	branch = nil :: string?,
-})
+local new_task = require("@app/screens/chat/new_task")
+local defaults = new_task.defaults
 local NONE: { [string]: any } = { fast = false, options = {}, plan = false }
 
 local plugin_default_seen = ui.persist("chat_new_defaults_plugin", 0)
@@ -213,7 +203,7 @@ local function Composer(props: Props?): Node
 	local leveled: string? = nil
 	local function level_key(): (string, string?)
 		local level = sessions.project_access(project:get())
-		return `{project:get() or ""}|{level or ""}`, level
+		return `{project:get() or ""}|{level or ""}|{new_task.said:get()}`, level
 	end
 	ui.effect(function()
 		if session_id:get() ~= nil then
@@ -1013,6 +1003,18 @@ local function Composer(props: Props?): Node
 					return shown_new() and Lead.takes()
 				end,
 			},
+			parts = function(): { string }
+				return if new_chat() and Lead.takes() then Lead.list(shared.text:get()) else {}
+			end,
+			on_say = function(text: string)
+				local id = session_id:peek()
+				asks.on_deny()
+				if id then
+					store.send({ session = id, text = text, attachments = {} } :: any):after(function() end, function(e: any)
+						own_notice:set { tone = "danger", key = send_error_key(e), dismissable = true }
+					end)
+				end
+			end,
 			own_bar = { shown = with_nemo, node = Nemo.Bar(with_nemo) },
 			expanded = true,
 			snap = snap,
@@ -1348,7 +1350,9 @@ local function Composer(props: Props?): Node
 			return if props ~= nil and props.right ~= nil then props.right() else 0
 		end,
 		top = 0,
-		bottom = 0,
+		bottom = function(): number
+			return if props ~= nil and props.bottom ~= nil then props.bottom() else 0
+		end,
 		hidden = function(): boolean
 			return props ~= nil and props.hidden ~= nil and props.hidden()
 		end,

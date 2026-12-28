@@ -62,13 +62,27 @@ return function(props: Props): Node
 	local function opened(): boolean
 		return props.files:get() and fit.current:get().right
 	end
+	local new_bot = require("@app/screens/bots/new")
 	-- What the panel shows, each one press away. The panel has them on its own line once it is open.
 	local function place(id: string, icon: any): Node
 		local label = ui.t(`panel.places.{id}`)
 		return ui.show(function(): boolean
 			local now = route.current:get()
-			return now.name == "session" and not opened() and (id == "preview" or not route.is_nemo(now.session))
-		end, ds.IconButton {
+			return now.name == "session" and not new_bot.on() and not opened() and (id == "preview" or not route.is_nemo(now.session))
+		end, if id == "changes" and theme_art.on() then ds.Button {
+			ds.Icon { name = icon, size = 15 },
+			ui.text { label },
+			id = "titlebar-changes",
+			label = label,
+			tone = "ghost",
+			size = "sm",
+			on_click = function()
+				local panel: any = boundary.load("@app/screens/panel")
+				if panel and panel.show_place then
+					panel.show_place(id)
+				end
+			end,
+		} else ds.IconButton {
 			id = `titlebar-{id}`,
 			icon = icon,
 			label = label,
@@ -76,7 +90,12 @@ return function(props: Props): Node
 			w = size,
 			h = size,
 			tone = "bar",
+			lit = if id == "terminal" then require("@app/screens/shell/terminal_dock").shown else nil,
 			on_click = function()
+				-- A drawn theme has it under the conversation.
+				if id == "terminal" and require("@app/screens/shell/terminal_dock").toggle() then
+					return
+				end
 				local panel: any = boundary.load("@app/screens/panel")
 				if panel and panel.show_place then
 					panel.show_place(id)
@@ -84,9 +103,15 @@ return function(props: Props): Node
 			end,
 		})
 	end
+	local function calling(): boolean
+		return require("@app/screens/chat/lead").calling()
+	end
 	local actions = ui.row {
 		id = "titlebar-actions",
 		items = "center",
+		hidden = function(): boolean
+			return calling()
+		end,
 		y = function(): number
 			return if theme_art.on() then theme_art.DROP else 0
 		end,
@@ -151,6 +176,17 @@ return function(props: Props): Node
 				),
 			}
 		),
+		ui.show(new_bot.on, function(): Node
+			return ds.Button { ui.t("common.cancel"), id = "bot-new-cancel", tone = "ghost", size = "sm", mr = "$space.2", on_click = new_bot.close }
+		end),
+		ui.show(function(): boolean
+			local now = route.current:get()
+			return theme_art.on() and not new_bot.on() and now.name == "session" and route.is_bot(now.session)
+		end, function(): Node
+			return ds.Button { ds.Icon { name = "plus", size = 14 }, ui.text { ui.t("bots.new") }, id = "titlebar-new-bot", tone = "ghost", size = "sm", mr = "$space.1", on_click = function()
+				new_bot.show()
+			end }
+		end),
 		-- A drawn theme has no card for Lead in its column: calling them is here.
 		ui.show(function(): boolean
 			local now = route.current:get()

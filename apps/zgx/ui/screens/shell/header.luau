@@ -13,8 +13,14 @@ local M = {}
 -- What stands before the bar, and after it.
 local function words(): (string, string)
 	local now = route.current:get()
+	if require("@app/screens/bots/new").on() then
+		return "", locale.s("bots.new")
+	end
 	if now.name == "settings" then
 		local settings: any = require("@app/screens/shell/settings")
+		if now.page == settings.MAIN then
+			return "", settings.heading_of(now.page)
+		end
 		return locale.s("settings.shell.heading"), settings.heading_of(now.page or "general")
 	end
 	if now.name == "plugin" then
@@ -51,6 +57,27 @@ local function words(): (string, string)
 	return "", ""
 end
 
+-- A Bot, the project it is on, and when it looks next.
+function M.about_bot(chat: string?): string
+	local bots = require("@account/bots")
+	local bot = bots.by_chat(chat)
+	if not bot then
+		return ""
+	end
+	local on = nil
+	for _, p in sessions.projects:get() do
+		if p.id == bot.project_id then
+			on = p.name
+		end
+	end
+	local says = if on then locale.s("theme.bot.on", { project = on }) else locale.s("theme.bot.a_bot")
+	local at = if bot.paused then nil else bots.next_at(bot)
+	return if bot.paused
+		then `{says}, {locale.s("bots.state.paused")}`
+		elseif at then locale.s("theme.bot.next", { says = says, when = require("@app/screens/bots/format").next_time(at) })
+		else says
+end
+
 export type Props = { left: () -> number, right: () -> number, h: () -> number, shown: () -> boolean }
 
 function M.Header(props: Props): Node
@@ -73,8 +100,17 @@ function M.Header(props: Props): Node
 			return ""
 		end
 		local now = route.current:get()
+		if require("@app/screens/bots/new").on() then
+			return ""
+		end
+		if now.name == "session" and route.is_nemo(now.session) and require("@app/screens/chat/lead").calling() then
+			return require("@app/screens/chat/lead").call_time()
+		end
 		if now.name == "session" and route.is_nemo(now.session) then
 			return require("@app/screens/chat/lead").says()
+		end
+		if now.name == "session" and route.is_bot(now.session) then
+			return M.about_bot(now.session)
 		end
 		return if now.name == "home" then "" else place()
 	end

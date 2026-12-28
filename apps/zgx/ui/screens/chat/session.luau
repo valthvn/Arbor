@@ -4,6 +4,7 @@ local ds = require("@ds")
 local T = require("@ds/transcript")
 local store = require("@app/screens/chat/store")
 local route = require("@app/screens/shell/route")
+local Lead = require("@app/screens/chat/lead")
 local lanes = require("@app/screens/chat/lanes")
 local TurnGlue = require("@app/screens/chat/turn_glue")
 local shared = require("@app/screens/chat/shared")
@@ -249,6 +250,9 @@ local function Session(id: Id?): Node
 						on_jump_width = shared.pill_teller("jump", "page"),
 						draft = store.draft,
 						drawn = true,
+						hand = function(): any
+							return Lead.hand(which())
+						end,
 						compact = function(): boolean
 							return prefs.compact_transcript:get()
 						end,

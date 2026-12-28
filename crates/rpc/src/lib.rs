@@ -107,6 +107,8 @@ pub mod methods {
     pub const SEARCH_WORKSPACE_FILES: &str = "SearchWorkspaceFiles";
     pub const WARM_WORKSPACE_SEARCH: &str = "WarmWorkspaceSearch";
     pub const SEARCH_WORKSPACE_CONTENT: &str = "SearchWorkspaceContent";
+    /// What was said in the person's conversations, found by its words.
+    pub const SEARCH_MESSAGES: &str = "SearchMessages";
     pub const READ_WORKSPACE_IMAGE: &str = "ReadWorkspaceImage";
     pub const READ_WORKSPACE_FILE: &str = "ReadWorkspaceFile";
     pub const MOVE_WORKSPACE_ENTRY: &str = "MoveWorkspaceEntry";

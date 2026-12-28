@@ -1,4 +1,4 @@
--- The main window as the drawn themes were agreed on: the same tasks, in the same words. `theme_page` is the page shown: home, lead, task, review or settings.
+-- The main window as the drawn themes were agreed on: the same tasks, in the same words. `theme_page` is the page shown: home, lead, task, review, call, bot, new_bot, settings, search or terminal.
 
 local shell = require("./shell_fixture") :: any
 local sessions = require("@account/sessions")
@@ -7,6 +7,8 @@ local bots = require("@account/bots") :: any
 local nemo = require("@account/nemo") :: any
 
 local NOW, HOUR = os.time(), 3600
+-- Midnight.
+local DAY = NOW - (NOW % (24 * HOUR))
 local function chat(id: string, title: string, project: string, status: string?, ago: number): any
 	return { id = id, title = title, project = project, device = "mac", status = status, updated = NOW - ago, created = NOW - ago - HOUR, agent = "claude", harness = "claude-code", cwd = `/work/.copies/{id}` }
 end
@@ -46,16 +48,47 @@ api.task_work = function(id: string): any
 end
 bots.now:set({
 	state = "ready",
-	routines = {},
+	routines = {
+		{ id = "r1", bot_id = "watch", instruction = "Check builds and issues", when = { kind = "every", minutes = 60 }, enabled = true, next_at = DAY + 17 * HOUR },
+		{ id = "r2", bot_id = "watch", instruction = "Morning report", when = { kind = "weekly", weekdays = { "mon", "tue", "wed", "thu", "fri", "sat", "sun" }, hour = 9, minute = 0 }, enabled = true },
+		{ id = "r3", bot_id = "watch", instruction = "Sum up the day", when = { kind = "weekly", weekdays = { "mon", "tue", "wed", "thu", "fri" }, hour = 18, minute = 0 }, enabled = true },
+	},
 	bots = {
-		{ id = "watch", name = "Watch", face = "veille", mission = "Keep an eye on atlas.", chat_id = "bot-watch", paused = false, unread = 2 },
+		{ id = "watch", name = "Watch", face = "veille", mission = "Keep an eye on atlas while I’m away. Tell me only what needs me.", project_id = "atlas", chat_id = "bot-watch", paused = false, unread = 2 },
 		{ id = "mail", name = "Mail", face = "courrier", mission = "Sort the mail.", chat_id = "bot-mail", paused = false, unread = 0, next_at = NOW + 2 * HOUR },
 	},
 })
+local kept = bots.memory
+bots.memory = function(id: string, forget: string?): any
+	if id ~= "watch" then
+		return kept(id, forget)
+	end
+	return {
+		after = function(_, ok: (any) -> ())
+			ui.after(0, function()
+				ok({ lines = { "0.4 comes before everything else.", "Build alerts matter, style warnings don’t.", "Keep the reports under five lines." } })
+			end)
+		end,
+	}
+end
+-- What the engine would find in the conversations.
+local search = require("@app/screens/shell/search") :: any
+search.look = function(_query: string): any
+	return {
+		after = function(_, ok: (any) -> ())
+			ui.after(0, function()
+				ok({
+					{ chat = "nemo-1", message = "l2", mine = false, text = "Approve the retry loop first. I’ll line up 0.4 right after.", at = NOW - 60 },
+					{ chat = "retry", message = "t3", mine = true, text = "Do uploads retry too?", at = NOW - 900 },
+				})
+			end)
+		end,
+	}
+end
 ui.shared("agents.on_device", {} :: any):set({
 	[""] = {
-		["claude-code"] = { { id = "c", email = "a@example.test", plan = "Max", active = true, windows = { { label = "5 hours", used = 0.38 } } } },
-		codex = { { id = "x", email = "b@example.test", plan = "Plus", active = true, windows = { { label = "5 hours", used = 0.15 } } } },
+		["claude-code"] = { { id = "c", email = "a@example.test", plan = "Max", active = true, windows = { { label = "5 hours", used = 0.38, resets = DAY + 42 * HOUR } } } },
+		codex = { { id = "x", email = "b@example.test", plan = "Plus", active = true, windows = { { label = "5 hours", used = 0.15, resets = DAY + 45 * HOUR } } } },
 	},
 })
 
@@ -99,7 +132,7 @@ ui.shared("fixture.chats", {} :: any):set({
 			user("d3", "Good catch. Keep the examples short."),
 			agent("d4", {
 				said("a", "Will do. Ten lines at most, and I’m trimming the two that ran longer."),
-				did("b", { { id = "e1", kind = "edit", verb = "Edited", target = "docs/files.md" }, { id = "e2", kind = "exec", verb = "Ran", target = "npm run examples" } }),
+				did("b", { { id = "e1", kind = "edit", verb = "Edited", target = "docs/files.md" }, { id = "e2", kind = "exec", verb = "Ran", target = "cargo test --test docs_examples", output = "   Compiling atlas v0.4.0\n    Finished test profile in 6.2 s\nrunning 6 examples\n    ok  sign_in, projects, tasks, files, search, webhooks" } }),
 				said("c", "All six still pass. Notes come next, then settings and export. I’ll tell you when the nine are ready to read."),
 			}, { streaming = true, started = NOW - 40 }),
 		},
@@ -120,6 +153,27 @@ ui.shared("fixture.chats", {} :: any):set({
 			running = true,
 			ask = { request = "p1", kind = "approval", approval = { title = "Push the branch to GitHub?", command = "git push origin retry-loop", for_task = true } },
 		}),
+	},
+	["bot-watch"] = {
+		messages = (function(): { any }
+			local out: { any } = {
+				{ id = "y1", role = "routine", text = "", at_seconds = DAY - 6 * HOUR },
+				agent("y2", {
+					said("a", "A calm day. Lead finished offline mode, two issues were closed, and nothing is waiting for you."),
+					did("b", { { id = "r1", kind = "exec", verb = "Ran", target = "24 checks" }, { id = "r2", kind = "edit", verb = "Closed", target = "2 duplicate issues" } }),
+				}, { at_seconds = DAY - 6 * HOUR }),
+			}
+			for h = 9, 14, 5 do
+				table.insert(out, { id = `t{h}`, role = "routine", text = "", at_seconds = DAY + h * HOUR })
+				table.insert(out, agent(`a{h}`, { said("a", if h == 9
+					then "Quiet night. The build passed and nobody opened an issue."
+					else "Two things since this morning. The first one blocks 0.4.\n\n- **The Windows build fails**: Since 13:42. The installer is missing a font.\n- **Search is slow on large projects**: New issue, 3 people hit it. It can wait.") }, { at_seconds = DAY + h * HOUR, marker = if h == 9 then "nothing_new" else nil }))
+			end
+			table.insert(out, user("q", "Is the search one easy to fix?"))
+			table.insert(out, agent("r", { said("a", "Probably. It reads every file again on each key press. Keeping the results between two presses should be enough, and Lead can fit it in after 0.4.") }))
+			return out
+		end)(),
+		session = session("bot-watch", { model_label = "Opus 5.6" }),
 	},
 	["nemo-1"] = {
 		messages = {
@@ -145,12 +199,34 @@ local page = ui.state("theme_page", "home")
 ui.effect(function()
 	local now = page:get()
 	ui.after(0, function()
-		if now == "home" then
+		if now == "home" or now == "typed" or now == "spoken" or now == "search" then
 			route.new_chat()
 		elseif now == "settings" then
-			route.settings("appearance")
+			route.settings("main")
 		else
-			route.open_session(if now == "lead" or now == "call" then "nemo-1" elseif now == "task" then "docs" else "retry")
+			route.open_session(if now == "bot" or now == "new_bot" then "bot-watch" elseif now == "lead" or now == "call" then "nemo-1" elseif now == "task" or now == "terminal" then "docs" else "retry")
+		end
+		if now == "search" then
+			ui.after(200, function()
+				search.words:set("retry")
+				local view = require("@app/screens/shell/view") :: any
+				view.palette:set(true)
+			end)
+		end
+		if now == "terminal" then
+			require("@app/screens/shell/terminal_dock").toggle()
+		end
+		local text = require("@app/screens/chat/shared").text
+		text:set(if now == "typed" then "Fix the login bug, write its tests, then update the changelog" else "")
+		ui.shared("dictation", { phase = "idle" } :: any):set({ phase = if now == "spoken" then "listening" else "idle", target = "main" })
+		if now == "new_bot" then
+			ui.after(50, function()
+				local form = require("@app/screens/bots/form") :: any
+				require("@app/screens/bots/new").show()
+				form.fields.name:set("Triage")
+				form.fields.mission:set("Read each new issue. Group the duplicates and tell me which ones matter.")
+				form.fields.project:set("atlas")
+			end)
 		end
 		nemo.line:set({ phase = if now == "call" then "listening" else "off", muted = false, heard = if now == "call" then { n = 1, text = "Is 0.4 good to go?" } else nil })
 		nemo.reply:set(if now == "call" then { message = "m", text = "Almost. The retry fix is ready, it only needs your OK to push. Want me to read you the change?", done = true } else nil)

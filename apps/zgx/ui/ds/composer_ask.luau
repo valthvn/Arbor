@@ -45,6 +45,7 @@ export type ApprovalProps = {
 	can_always: () -> boolean,
 	on_approve: ((scope: "once" | "always") -> ())?,
 	on_deny: (() -> ())?,
+	on_say: ((text: string) -> ())?,
 }
 
 local function head(kind: string | () -> string, page: string?, on_close: (() -> ())?, close_hint: (() -> string)?): Node
@@ -255,14 +256,137 @@ local function deadline(at: number): Node
 	}
 end
 
+-- The same, in a drawn theme: the question with the theme's sign, a line to answer in words, then the answers.
+local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: any }): Node
+	local props, art = given.props, given.art
+	local a = props.approval
+	local words = ui.use_state("")
+	local function text(): string
+		return string.match(words:peek(), "^%s*(.-)%s*$") or ""
+	end
+	local function written(): boolean
+		return string.find(words:get(), "%S") ~= nil
+	end
+	local function say()
+		if props.on_say and text() ~= "" then
+			props.on_say(text())
+			words:set("")
+		end
+	end
+	local notes: { Node } = {}
+	if a.detail then
+		table.insert(notes, ui.text { a.detail, literal = true, wrap = true, text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.secondary" })
+	end
+	if a.reason then
+		table.insert(notes, fact(locale.t("ds.composer_ask.why"), a.reason))
+	end
+	if a.cwd then
+		table.insert(notes, fact(locale.t("ds.composer_ask.where"), if a.device then `{a.cwd} · {a.device}` else a.cwd))
+	end
+	return ui.column {
+		w_full = true,
+		role = "group",
+		label = locale.t("ds.composer_ask.approval"),
+		relative = true,
+		ui.div { id = "theme-ask", absolute = true, right = 20, top = 8, pointer_events = "none", art.Ask() },
+		ui.column {
+			w_full = true,
+			min_h = 100,
+			justify = "center",
+			pl = "$space.5",
+			pr = ui.raw(art.ask_w + 40, "beside the theme's own sign"),
+			py = "$space.3",
+			gap = "$space.1",
+			ui.text {
+				a.title or locale.s(`ds.composer_ask.what.{a.what or "other"}`),
+				literal = true,
+				wrap = true,
+				live = "polite",
+				text_size = ui.raw(16, "the question"),
+				line_height = 24,
+				weight = "$font.weight.medium",
+				color = "$text.primary",
+			},
+			if a.command
+				then ui.scroll {
+					w_full = true,
+					max_h = 132,
+					SelectionMenu { w_full = true, ui.text {
+						a.command,
+						literal = true,
+						wrap = true,
+						font = "$font.mono",
+						text_size = "$font.size.sm",
+						line_height = 20,
+						color = "$text.secondary",
+					} },
+				}
+				else nil,
+			table.unpack(notes),
+		},
+		if a["until"] then ui.row { px = "$space.5", pb = "$space.2", deadline(a["until"]) } else nil,
+		ui.div { h = 1, mx = "$space.5", bg = "$zeron.page.edge" },
+		if props.on_say
+			then ui.input {
+				id = "ask-say",
+				value = words,
+				label = locale.t("theme.ask.say"),
+				placeholder = locale.t("theme.ask.say"),
+				w_full = true,
+				h = 48,
+				px = "$space.5",
+				bg = "#00000000",
+				text_size = ui.raw(15, "as the box to write in"),
+				color = "$text.primary",
+				on_key = function(e: any): boolean
+					if e.key == "Enter" then
+						say()
+						return true
+					end
+					return false
+				end,
+			}
+			else nil,
+		ui.row {
+			w_full = true,
+			px = "$space.2",
+			pt = "$space.1",
+			gap = "$space.1",
+			items = "center",
+			Button { locale.t("ds.composer.deny"), size = "sm", tone = "ghost", on_click = props.on_deny },
+			ui.div { grow = 1 },
+			ui.show(function(): boolean
+				return props.can_always() and not written()
+			end, Button {
+				locale.t("ds.composer.always_allow"),
+				size = "sm",
+				tone = "ghost",
+				on_click = function()
+					if props.on_approve then
+						props.on_approve("always")
+					end
+				end,
+			}),
+			-- What is written goes before a yes.
+			ui.show(written, Button { locale.t("theme.send"), id = "ask-send", size = "sm", tone = "hot", px = "$space.3", on_click = say }, Button {
+				locale.t("ds.composer.allow"),
+				size = "sm",
+				tone = "hot",
+				px = "$space.3",
+				on_click = function()
+					if props.on_approve then
+						props.on_approve("once")
+					end
+				end,
+			}),
+		},
+	}
+end)
+
 -- What the agent asks leave for, in place of the box to write in: what, why, where, and the answers.
-M.Approval = ui.component(function(props: ApprovalProps): Node
+local HelmApproval = ui.component(function(props: ApprovalProps): Node
 	local a = props.approval
 	local what = a.what or "other"
-	local function beside(): number
-		local art = theme_art.current()
-		return if art then ui.raw(art.ask_w + 8, "beside the theme's own sign") else 0
-	end
 	return ui.column {
 		w_full = true,
 		px = "$space.4",
@@ -271,13 +395,8 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 		role = "group",
 		label = locale.t("ds.composer_ask.approval"),
 		relative = true,
-		-- The theme's own sign for a question, over the card's corner.
-		theme_art.Switch(function(art): Node
-			return ui.div { id = "theme-ask", art.Ask() }
-		end, nil, { absolute = true, right = 12, top = 4, pointer_events = "none" }),
 		ui.row {
 			w_full = true,
-			pr = beside,
 			gap = "$space.2",
 			justify = "between",
 			items = "center",
@@ -297,7 +416,6 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 			a.title or locale.s(`ds.composer_ask.what.{what}`),
 			literal = true,
 			wrap = true,
-			pr = beside,
 			live = "polite",
 			text_size = "$font.size.lg",
 			line_height = "$font.line.lg",
@@ -305,15 +423,13 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 			color = "$text.primary",
 		},
 		if a.command
-			then ui.row { w_full = true, pr = beside, ui.scroll {
+			then ui.row { w_full = true, ui.scroll {
 				grow = 1,
 				min_w = 0,
 				max_h = 176,
 				px = "$space.3",
 				py = "$space.2",
-				rounded = function(): string
-					return if theme_art.on() then "$radius.md" else "$zeron.composer.chip.radius"
-				end,
+				rounded = "$zeron.composer.chip.radius",
 				bg = "$zeron.code.wash",
 				border = 1,
 				border_color = "$zeron.prose.code.edge",
@@ -337,36 +453,7 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 			if a.reason then fact(locale.t("ds.composer_ask.why"), a.reason) else nil,
 			if a.cwd then fact(locale.t("ds.composer_ask.where"), if a.device then `{a.cwd} · {a.device}` else a.cwd) else nil,
 		},
-		theme_art.Switch(function(): Node
-			return ui.row {
-				w_full = true,
-				pt = "$space.1",
-				gap = "$space.2",
-				items = "center",
-				Button { locale.t("ds.composer.deny"), size = "md", tone = "ghost", on_click = props.on_deny },
-				ui.div { grow = 1 },
-				ui.show(props.can_always, Button {
-					locale.t("ds.composer.always_allow"),
-					size = "md",
-					tone = "ghost",
-					on_click = function()
-						if props.on_approve then
-							props.on_approve("always")
-						end
-					end,
-				}),
-				Button {
-					locale.t("ds.composer.allow"),
-					size = "md",
-					tone = "hot",
-					on_click = function()
-						if props.on_approve then
-							props.on_approve("once")
-						end
-					end,
-				},
-			}
-		end, function(): Node return ui.row {
+		ui.row {
 			w_full = true,
 			pt = "$space.1",
 			gap = "$space.2",
@@ -392,8 +479,16 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 				end,
 			}),
 			Button { locale.t("ds.composer.deny"), size = "md", tone = "secondary", on_click = props.on_deny },
-		} end, { w_full = true }),
+		},
 	}
 end)
+
+function M.Approval(props: ApprovalProps): Node
+	return theme_art.Switch(function(art): Node
+		return DrawnApproval { props = props, art = art }
+	end, function(): Node
+		return HelmApproval(props)
+	end, { w_full = true })
+end
 
 return M

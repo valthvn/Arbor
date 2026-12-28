@@ -2,6 +2,7 @@
 
 local ds = require("@ds")
 local api = require("@account/nemo")
+local bots = require("@account/bots")
 local control = require("@ds/control")
 local locale = require("@ds/locale")
 local theme_art = require("@ds/theme_art")
@@ -39,19 +40,40 @@ function M.Who(): Node
 	end)
 end
 
--- How many tasks these words sound like: what the drawing answers with as they are written. Lead alone decides.
-function M.parts(text: string): number
-	local flat = string.lower(string.gsub(text, "%s+", " "))
-	for _, word in { " and then ", ", then ", " then ", ", and ", " and ", "; ", ". ", ", " } do
-		flat = string.gsub(flat, string.gsub(word, "%p", "%%%0"), "\n")
-	end
-	local n = 0
-	for part in string.gmatch(flat, "[^\n]+") do
-		if #(string.match(part, "^%s*(.-)%s*$") or "") > 3 then
-			n += 1
+-- The tasks these words sound like, in the person's own words: what is listed and drawn as they write. Lead alone decides.
+local MARKS = { " and then ", ", then ", " then ", ", and ", " and ", "; ", ". ", ", ", " et puis ", ", puis ", " puis ", " et " }
+function M.list(text: string): { string }
+	local flat = string.gsub(text, "%s+", " ")
+	local low = string.lower(flat)
+	local out: { string } = {}
+	local at, from = 1, 1
+	local function take(to: number)
+		local part = string.match(string.sub(flat, from, to), "^%s*(.-)[%s%.,;]*$") or ""
+		if #part > 3 and #out < 4 then
+			table.insert(out, string.upper(string.sub(part, 1, 1)) .. string.sub(part, 2))
 		end
 	end
-	return math.min(4, n)
+	while at <= #low do
+		local met: string? = nil
+		for _, mark in MARKS do
+			if string.sub(low, at, at + #mark - 1) == mark and (met == nil or #mark > #met) then
+				met = mark
+			end
+		end
+		if met then
+			take(at - 1)
+			at += #met
+			from = at
+		else
+			at += 1
+		end
+	end
+	take(#flat)
+	return out
+end
+
+function M.parts(text: string): number
+	return #M.list(text)
 end
 
 local function on_lead(): boolean
@@ -234,6 +256,29 @@ function M.calling(): boolean
 	return theme_art.on() and on_lead() and api.on_call() and not writes:get()
 end
 
+-- How long the call has lasted, said beside Lead's name.
+local since = ui.state("lead_call_since", 0)
+local clock = ui.state("lead_call_clock", 0)
+local ticking: (() -> ())? = nil
+ui.effect(function()
+	local on = theme_art.on() and api.on_call()
+	if on and not ticking then
+		since:set(os.time())
+		clock:set(os.time())
+		ticking = ui.every(1000, function()
+			clock:set(os.time())
+		end)
+	elseif not on and ticking then
+		ticking()
+		ticking = nil
+	end
+end)
+
+function M.call_time(): string
+	local s = math.max(0, clock:get() - since:get())
+	return locale.s("theme.call.on", { time = `{s // 60}:{string.format("%02d", s % 60)}` })
+end
+
 function M.Call(): Node
 	local call = require("@app/screens/shell/call")
 	local function heard(): string
@@ -265,7 +310,17 @@ function M.Call(): Node
 				end)
 			end, nil, { w_full = true, h_full = true }),
 		},
+		theme_art.Switch(function(art): Node
+			if not art.Voice then
+				return ui.div {}
+			end
+			return (art.Voice :: any)(function(): number
+				local mood = api.mood()
+				return if api.line:get().muted then 0.1 elseif mood == "speaking" then 1 elseif mood == "thinking" then 0.3 else 0.7
+			end, 34)
+		end, nil, { w_full = true, shrink = 0 }),
 		ui.row {
+			mt = "$space.6",
 			gap = "$space.2",
 			items = "center",
 			ui.text { heard, literal = true, max_w = 560, wrap = true, lines = 2, align = "center", text_size = "$font.size.md", color = "$text.secondary" },
@@ -285,8 +340,9 @@ function M.Call(): Node
 			wrap = true,
 			lines = 4,
 			align = "center",
-			text_size = "$font.size.xl",
-			line_height = "$font.line.xl",
+			text_size = ui.raw(24, "what Lead says, the call's one large line"),
+			line_height = 32,
+			letter_spacing = -0.36,
 			weight = "$font.weight.medium",
 			color = "$text.primary",
 		},
@@ -316,6 +372,51 @@ function M.Call(): Node
 			},
 			ds.Button { ui.t("theme.call.end"), id = "lead-call-end", tone = "primary", on_click = call.hang_up },
 		},
+	}
+end
+
+-- What a Bot found, handed to Lead: said to them in the person's name, as if written there.
+local handed = ui.persist("bot_findings_handed", {} :: { string })
+local MOST_HANDED = 200
+
+function M.hand(session: string?): any?
+	local bot = if theme_art.on() then bots.by_chat(session) else nil
+	if not bot then
+		return nil
+	end
+	local function key(f: any): string
+		return `{bot.id}|{f.title}`
+	end
+	local function mark(id: string, on: boolean)
+		local list = table.clone(handed:peek())
+		local at = table.find(list, id)
+		if on and not at then
+			table.insert(list, id)
+			if #list > MOST_HANDED then
+				table.remove(list, 1)
+			end
+		elseif not on and at then
+			table.remove(list, at)
+		end
+		handed:set(list)
+	end
+	return {
+		given = function(f: any): boolean
+			return table.find(handed:get(), key(f)) ~= nil
+		end,
+		give = function(f: any)
+			local id = key(f)
+			mark(id, true)
+			local function failed(e: any)
+				mark(id, false)
+				ds.toast.show { title = locale.s("theme.bot.not_given"), body = if type(e) == "table" and e.message then tostring(e.message) else nil, tone = "danger" }
+			end
+			local store = require("@app/screens/chat/store")
+			api.open(false):after(function(chat: any)
+				local about = if f.about ~= "" then `\n\n{f.about}` else ""
+				store.send({ session = chat.chatId, text = locale.s("theme.bot.hand_over", { name = bot.name, title = f.title }) .. about, attachments = {}, message_id = store.new_id() } :: any):after(function() end, failed)
+			end, failed)
+		end,
 	}
 end
 

@@ -12,6 +12,8 @@ local appearance = require("@app/screens/shell/appearance")
 local prefs = require("@app/screens/settings/prefs")
 local bots = require("@account/bots")
 local bot_screen = require("@app/screens/bots")
+local TerminalDock = require("@app/screens/shell/terminal_dock")
+local new_bot = require("@app/screens/bots/new")
 local art = require("@app/screens/shell/art")
 local boundary = require("@app/screens/shell/boundary")
 local updates = require("@app/screens/shell/updates")
@@ -79,9 +81,13 @@ return function(props: Props): Node
 		return bots.by_chat(now.session)
 	end
 	local function bot_faces(): boolean
-		return active_bot() ~= nil and appearance.bots:get() == "faces"
+		return active_bot() ~= nil and not theme_art.on() and appearance.bots:get() == "faces"
 	end
+	-- A drawn theme has one way to show a Bot: what it is stands beside what it says, where there is room.
 	local function bot_messages(): boolean
+		if theme_art.on() then
+			return active_bot() ~= nil and not new_bot.on() and (box.width or 0) >= 860
+		end
 		return active_bot() ~= nil and appearance.bots:get() == "messages"
 	end
 	local function bot_tab_open(): boolean
@@ -95,10 +101,14 @@ return function(props: Props): Node
 		return lead_room:get().left
 	end
 	local function conversation_right(): number
-		return if bot_messages() then 320 else 0
+		return if not bot_messages() then 0 elseif theme_art.on() then bot_screen.SIDE else 320
 	end
 	local function conversation_top(): number
 		return if bot_faces() then 72 else lead_room:get().top
+	end
+	-- What the terminal takes under a task's conversation in a drawn theme.
+	local function conversation_foot(): number
+		return if #splits.members:get() >= 2 then 0 else TerminalDock.height(box.height or 0)
 	end
 	local function column_w(): number
 		local room = (box.width or 0) - conversation_left() - 40
@@ -230,9 +240,9 @@ return function(props: Props): Node
 			return if grouped() then "none" else "auto"
 		end,
 		top = conversation_top,
-		bottom = 0,
+		bottom = conversation_foot,
 		hidden = function(): boolean
-			return not bot_tab_open() or Lead.calling()
+			return not bot_tab_open() or Lead.calling() or new_bot.on()
 		end,
 		opacity = function(): number
 			return if on_plugin() then 0 else 1
@@ -259,8 +269,9 @@ return function(props: Props): Node
 			return c.Composer({
 				left = conversation_left,
 				right = conversation_right,
+				bottom = conversation_foot,
 				hidden = function(): boolean
-					return not bot_tab_open() or Lead.calling()
+					return not bot_tab_open() or Lead.calling() or new_bot.on()
 				end,
 			})
 		end, { pass = true }))
@@ -294,13 +305,25 @@ return function(props: Props): Node
 			},
 		}
 	end))
+	table.insert(pane, ui.show(function(): boolean
+		return conversation_foot() > 0
+	end, function(): Node
+		return TerminalDock.Dock {
+			room = function(): number
+				return box.height or 0
+			end,
+		}
+	end))
+	table.insert(pane, ui.show(new_bot.on, function(): Node
+		return new_bot.Page()
+	end))
 	table.insert(pane, ui.show(Lead.calling, function(): Node
 		return ui.div { absolute = true, left = 0, top = 0, right = 0, bottom = 0, pointer_events = "auto", Lead.Call() }
 	end))
 	table.insert(pane, ui.div {})
 	table.insert(pane, ui.presence(function(): string?
 		local bot = active_bot()
-		return if bot and appearance.bots:get() == "faces" then bot.id else nil
+		return if bot and bot_faces() then bot.id else nil
 	end, function(_bot_id: string): Node
 		return ui.column {
 			id = "bot-faces-bar",
@@ -346,7 +369,7 @@ return function(props: Props): Node
 	end))
 	table.insert(pane, ui.show(function(): boolean
 		local bot = active_bot()
-		return bot ~= nil and appearance.bots:get() == "faces" and bot_screen.tab:get() ~= "conversation"
+		return bot ~= nil and bot_faces() and bot_screen.tab:get() ~= "conversation"
 	end, ui.column {
 		id = "bot-faces-content",
 		absolute = true,
@@ -359,7 +382,7 @@ return function(props: Props): Node
 		ui.presence(function(): string?
 			local bot = active_bot()
 			local tab = bot_screen.tab:get()
-			return if bot and appearance.bots:get() == "faces" and tab ~= "conversation" then `{bot.id}:{tab}` else nil
+			return if bot and bot_faces() and tab ~= "conversation" then `{bot.id}:{tab}` else nil
 		end, function(key: string): Node
 			local id, tab = string.match(key, "^(.-):(.+)$")
 			return ui.column {
@@ -388,15 +411,27 @@ return function(props: Props): Node
 		right = 0,
 		top = 0,
 		bottom = 0,
-		w = 320,
-		bg = "$zeron.panel.tint",
+		w = conversation_right,
+		bg = function(): string
+			return if theme_art.on() then "$zeron.page.bg" else "$zeron.panel.tint"
+		end,
 		pointer_events = "auto",
-		dots.Rule { standing = true, absolute = true, left = 0, top = 0, bottom = 0 },
+		theme_art.Switch(function(): Node
+			return ui.div { w = 1, h_full = true, bg = "$zeron.page.edge" }
+		end, function(): Node
+			return dots.Rule { standing = true, h_full = true }
+		end, { absolute = true, left = 0, top = 0, bottom = 0 }),
 		ui.presence(function(): string?
 			local bot = active_bot()
-			return if bot and appearance.bots:get() == "messages" then `{bot.id}:{bot.face}` else nil
+			if bot and theme_art.on() then
+				return `{bot.id}:`
+			end
+			return if bot and bot_messages() then `{bot.id}:{bot.face}` else nil
 		end, function(key: string): Node
 			local id = string.match(key, "^(.-):") or key
+			if string.sub(key, -1) == ":" then
+				return bot_screen.Side { bot = id }
+			end
 			return bot_screen.Panel(id)
 		end, { w_full = true, h_full = true }),
 	}))
@@ -1600,7 +1635,7 @@ return function(props: Props): Node
 	end
 	-- Where the top line's words begin: past the toggle when the left column is away.
 	local function start(): number
-		local out = if away() then shell_view.collapsed:get() else sidebar_settled() <= 0
+		local out = if away() and not theme_art.on() then shell_view.collapsed:get() else sidebar_settled() <= 0
 		return beside_list() + (if out then ds.TitleBar.last_control_end() + 12 else 22)
 	end
 	local actions_w = ui.shared("shell.titlebar_actions_w", 0)

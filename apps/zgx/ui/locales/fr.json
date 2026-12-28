@@ -66,7 +66,9 @@
       "none": "Aucune routine",
       "run_now": "Lancer maintenant",
       "enabled": "Routine activée",
-      "last_failed": "Impossible de lancer cette routine"
+      "last_failed": "Impossible de lancer cette routine",
+      "every_hour": "Toutes les heures",
+      "workdays": "En semaine à {time}"
     },
     "marker": {
       "nothing_new": "rien de neuf",
@@ -4032,8 +4034,153 @@
       "mute": "Couper le micro",
       "unmute": "Remettre le micro",
       "write": "Écrire plutôt",
-      "end": "Raccrocher"
+      "end": "Raccrocher",
+      "on": "en appel, {time}"
     },
-    "section": "Lead et sa voix"
+    "section": "Lead et sa voix",
+    "bot": {
+      "today": "Aujourd’hui",
+      "today_said": "Aujourd’hui : {looked} passages, {found} avec une trouvaille, {coming} à venir",
+      "looked": "Passé",
+      "found": "A trouvé",
+      "coming": "À venir",
+      "remembers": "Ce qu’il retient",
+      "asks": "Les bots demandent toujours avant de changer quoi que ce soit.",
+      "only_tells": "Ce bot lit et raconte, rien de plus. Il ne change rien.",
+      "a_bot": "un bot",
+      "on": "un bot, sur {project}",
+      "next": "{says}, prochain passage à {when}",
+      "give": "Confier à Lead",
+      "give_named": "Confier à Lead : {title}",
+      "given": "Chez Lead",
+      "not_given": "Impossible de le confier à Lead",
+      "hand_over": "{name} a trouvé ceci, occupe-t’en s’il te plaît : {title}"
+    },
+    "new_bot": {
+      "what": "Que doit-il faire ?",
+      "what_hint": "Dis-le comme à un collègue.",
+      "start": "Partir de",
+      "issues": {
+        "title": "Trier les nouvelles issues",
+        "name": "Tri",
+        "mission": "Lis chaque nouvelle issue. Regroupe les doublons et dis-moi lesquelles comptent."
+      },
+      "builds": {
+        "title": "Surveiller les builds",
+        "name": "Builds",
+        "mission": "Surveille les builds. Quand l’un casse, trouve la modification en cause."
+      },
+      "deps": {
+        "title": "Vérifier les dépendances",
+        "name": "Entretien",
+        "mission": "Cherche les dépendances dépassées ou risquées, et dis ce qu’une mise à jour casserait."
+      },
+      "day": {
+        "title": "Résumer ma journée",
+        "name": "Soir",
+        "mission": "Résume ce qui a avancé aujourd’hui et ce qui m’attend, en cinq lignes."
+      },
+      "name_hint": "Donne-lui un nom",
+      "when": "Quand il passe",
+      "runs": {
+        "hour": "Toutes les heures",
+        "hour_about": "Bien pour les builds et les issues",
+        "morning": "Chaque matin",
+        "morning_about": "Un compte rendu à 09:00",
+        "evening": "Chaque soir",
+        "evening_about": "Un compte rendu à 18:00",
+        "change": "Quand quelque chose change",
+        "change_about": "Il regarde toutes les 15 minutes et ne parle que du nouveau"
+      },
+      "may": "Ce qu’il peut faire",
+      "does": {
+        "tell": "Seulement me raconter",
+        "tell_about": "Il lit et raconte",
+        "ask": "Proposer des changements",
+        "ask_about": "Il te demande avant chacun"
+      },
+      "yours": "Ton nouveau bot",
+      "day_like": "Une journée normale",
+      "on": "{when}, sur {project}",
+      "line": {
+        "hour": "Toutes les heures",
+        "morning": "Chaque jour à 09:00",
+        "evening": "Chaque jour à 18:00",
+        "change": "Toutes les 15 minutes"
+      },
+      "first": "Premier passage : {when}. Il t’écrit dans son propre chat, et tu peux tout changer plus tard.",
+      "needs": "Il lui faut un nom et quelque chose à faire.",
+      "routine": {
+        "hour": "Regarde ce qui est nouveau pour ta mission",
+        "morning": "Compte rendu du matin : ce qui est nouveau et ce qui m’attend",
+        "evening": "Compte rendu du soir : ce qui a avancé et ce qui m’attend",
+        "change": "Cherche ce qui a changé depuis la dernière fois, et ne parle que si c’est le cas"
+      }
+    },
+    "listening": "J’écoute, {time}",
+    "parts": "Les tâches que ça ferait",
+    "ask": {
+      "say": "Ou dis ce qu’il faut changer…"
+    },
+    "start": {
+      "split": "Corrige le bug de connexion, écris ses tests, puis mets à jour le changelog",
+      "issues": "Lis les issues ouvertes et dis-moi ce qui compte",
+      "next": "Que reste-t-il avant la prochaine version ?"
+    },
+    "terminal": {
+      "title": "Terminal",
+      "agent": "Agent",
+      "shell": "Shell",
+      "close": "Fermer le terminal",
+      "nothing": "Aucune commande pour l’instant.",
+      "above": "{n} lignes au-dessus",
+      "own": "dans {project}",
+      "copy": "sa propre copie de {project}"
+    },
+    "settings": {
+      "look": "Apparence",
+      "look_about": "Toujours sombre. Choisis l’ambiance.",
+      "motion": "Animations",
+      "motion_about": "Essaie sur les images au-dessus",
+      "motion_full": "Toutes",
+      "motion_calm": "Calmes",
+      "motion_off": "Aucune",
+      "agents": "Agents",
+      "agents_about": "Les comptes à qui Lead peut confier du travail.",
+      "signed_in": "Connecté",
+      "signed_in_plan": "Connecté, forfait {plan}",
+      "signed_out": "Pas connecté",
+      "left": "{pct} % restants",
+      "left_until": "{pct} % restants, remise à zéro : {when}",
+      "no_agent": "Aucun compte pour l’instant.",
+      "add_agent": "En ajouter un",
+      "access": "Permissions",
+      "access_about": "Ce qu’une nouvelle tâche peut faire sans te demander. Chaque tâche peut avoir la sienne.",
+      "access_read_only": "Regarde, ne touche à rien",
+      "access_supervised": "Demande avant chaque changement",
+      "access_edits": "Modifie les fichiers, demande avant les commandes",
+      "access_auto": "Demande seulement si ça semble risqué",
+      "access_full": "Ne demande jamais",
+      "notify": "Notifications",
+      "notify_about": "Quand l’app peut t’interrompre.",
+      "sounds": "Choisir les sons",
+      "more": "Le reste",
+      "text": "Texte et largeur"
+    },
+    "search": {
+      "hint": "Tâches, chats, fichiers, actions",
+      "clear": "Effacer",
+      "tasks": "Tâches",
+      "said": "Dans les chats",
+      "files": "Fichiers",
+      "go": "Aller à",
+      "ask": "Demander à Lead",
+      "archived": "Archivée",
+      "you_in": "Toi, dans {where}",
+      "none": "Rien ici sous ce nom.",
+      "keys_move": "↑↓ Bouger",
+      "keys_open": "↵ Ouvrir",
+      "keys_close": "Échap pour fermer"
+    }
   }
 }

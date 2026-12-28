@@ -263,7 +263,10 @@ local function bot_group(): Node
 					local bot = now()
 					return if bot then bot.face else ""
 				end, function(face: string): Node
-					return if face == "" then ui.div {} else ds.BotFace { face = face, size = 16 }
+					local own = if face == "" then ui.div {} else ds.BotFace { face = face, size = 16 }
+					return theme_art.Switch(function(art): Node
+						return if art.Bot then (art.Bot :: any)(16) else own
+					end)
 				end),
 				words = function(): string
 					local bot = now()
@@ -569,6 +572,7 @@ return ui.component(function(props: Props): Node
 					id = "nav-settings",
 					icon = "sliders",
 					label = ui.t("ds.sidebar.settings"),
+					lit = props.settings_open,
 					on_click = props.on_settings,
 				},
 			},

@@ -45,11 +45,12 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 		box.bg_shader = props.shader
 		box.shader_params = M.inked(if type(props.params) == "function" then props.params() else props.params :: { any })
 	end
+	local pace = 1
 	local function start()
 		local from = still + (props.phase or 0)
 		playing = anime.animate(el, {
 			[`{prefix}Time`] = { from, from + 3600 },
-			duration = 3600000,
+			duration = 3600000 / pace,
 			loop = true,
 			ease = "linear",
 			frameRate = props.fps or M.FPS,
@@ -64,6 +65,14 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 	end
 	ui.effect(function()
 		local on = runs()
+		local now = if motion.calm:get() then motion.CALM else 1
+		if now ~= pace then
+			pace = now
+			if playing then
+				playing:cancel()
+				playing = nil
+			end
+		end
 		if not el then
 			return
 		elseif on and not playing then

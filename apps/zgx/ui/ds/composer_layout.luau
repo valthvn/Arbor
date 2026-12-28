@@ -25,6 +25,8 @@ export type Input = {
 	approval: boolean?,
 	dictating: boolean,
 	multiline: boolean,
+	-- What stands between the words and the buttons.
+	band: number?,
 }
 export type Controls = {
 	leading: { left: number, bottom: number, height: number },
@@ -109,6 +111,9 @@ end
 
 function M.calculate(p: Input, previous_text_expanded: boolean): Geometry
 	local chrome = chrome_of(p.control_corner)
+	if not p.asking then
+		chrome.actions_height += p.band or 0
+	end
 	local tail = if p.trailing_width > 0 then p.trailing_width else CONTROL * 2 + TEXT_SIDE
 	local line_left = INSET_LINE + CONTROL + TEXT_SIDE
 	local line_right = TEXT_SIDE + tail + INSET_LINE

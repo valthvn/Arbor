@@ -9,7 +9,7 @@ pub const BOT_CHAT_PREFIX: &str = "bot-";
 /// Marks a run as belonging to a Bot's own conversation.
 pub const BOT_ENV: &str = "HELM_ADE_BOT";
 pub const MIN_EVERY_MINUTES: u32 = 5;
-/// What every Bot runs with. It is Helm's to set, not the conversation's.
+/// What a Bot runs with, unless it only tells ([`Bot::access`]). It is Helm's to set, not the conversation's.
 pub const BOT_ACCESS: AccessMode = AccessMode::Supervised;
 
 pub fn chat_id_for_bot(bot_id: &str) -> String {
@@ -46,7 +46,16 @@ pub struct Bot {
     pub reasoning: Option<ReasoningLevel>,
     pub chat_id: String,
     pub paused: bool,
+    /// It reads and reports: it can't even ask to change something.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub only_tells: bool,
     pub created_at: DateTime<Utc>,
+}
+
+impl Bot {
+    pub fn access(&self) -> AccessMode {
+        if self.only_tells { AccessMode::ReadOnly } else { BOT_ACCESS }
+    }
 }
 
 /// An instruction a Bot carries out by itself at set times.
