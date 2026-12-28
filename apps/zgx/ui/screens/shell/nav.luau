@@ -430,7 +430,7 @@ return ui.component(function(props: Props): Node
 				end),
 				ui.div { grow = 1 },
 				-- What is needed less often shows when the pointer comes near.
-				ui.div { relative = true, opacity = motion.tween(ui.computed(function(): number
+				ui.row { relative = true, items = "center", shrink = 0, opacity = motion.tween(ui.computed(function(): number
 					return if near:get() then 1 else 0
 				end), { duration = 120 }), ds.IconButton {
 					id = "sidebar-toggle",

@@ -156,7 +156,8 @@ local function project_field(): Node
 	end, { w_full = true })
 end
 
-local function ask(): Node
+-- `under`: what comes after the questions where the page is too narrow for two columns.
+local function ask(under: Node?): Node
 	local starts: { Node } = { ui.text { ui.t("theme.new_bot.start"), mr = "$space.1", text_size = "$font.size.sm", color = "$text.secondary" } }
 	for _, s in STARTS do
 		table.insert(
@@ -204,9 +205,10 @@ local function ask(): Node
 				ui.row {
 					w_full = true,
 					gap = "$space.5",
+					flex_wrap = under ~= nil,
 					items = "start",
-					block(ui.t("bots.form.name"), ds.TextField { value = fields.name, name = ui.t("bots.form.name"), placeholder = ui.t("theme.new_bot.name_hint"), size = "lg", w_full = true }, { id = "bot-new-name", grow = 1, basis = 0, min_w = 0 }),
-					block(ui.t("bots.form.project"), project_field(), { id = "bot-new-project", grow = 1, basis = 0, min_w = 0 }),
+					block(ui.t("bots.form.name"), ds.TextField { value = fields.name, name = ui.t("bots.form.name"), placeholder = ui.t("theme.new_bot.name_hint"), size = "lg", w_full = true }, { id = "bot-new-name", grow = 1, basis = 0, min_w = if under then 220 else 0 }),
+					block(ui.t("bots.form.project"), project_field(), { id = "bot-new-project", grow = 1, basis = 0, min_w = if under then 220 else 0 }),
 				},
 				block(ui.t("theme.new_bot.when"), choice_rows.Rows {
 					id = "bot-new-when",
@@ -230,12 +232,13 @@ local function ask(): Node
 					end,
 					choices = { row("does", "tell"), row("does", "ask") },
 				}),
+				under,
 			},
 		},
 	}
 end
 
-local function preview(): Node
+local function preview(beside: boolean): Node
 	local function ready(): boolean
 		return has(fields.name) and has(fields.mission)
 	end
@@ -244,13 +247,7 @@ local function preview(): Node
 		local runs = locale.s(`theme.new_bot.line.{when:get()}`)
 		return if project then locale.s("theme.new_bot.on", { when = runs, project = project }) else runs
 	end
-	return ui.scroll {
-		id = "bot-new-preview",
-		role = "group",
-		w = Side.W,
-		shrink = 0,
-		h_full = true,
-		ui.column {
+	local body: { [any]: any } = {
 			w_full = true,
 			theme_art.Switch(function(art): Node
 				return if art.Seed
@@ -267,7 +264,7 @@ local function preview(): Node
 			end, nil, { w_full = true }),
 			ui.column {
 				w_full = true,
-				px = "$space.5",
+				px = if beside then "$space.5" else 0,
 				pt = ui.raw(18, "under its drawing"),
 				pb = "$space.5",
 				gap = ui.raw(18, "between its parts"),
@@ -355,12 +352,25 @@ local function preview(): Node
 					}),
 				},
 			},
-		},
 	}
+	if not beside then
+		body.id = "bot-new-preview"
+		return ui.column(body)
+	end
+	return ui.scroll { id = "bot-new-preview", role = "group", w = Side.W, shrink = 0, h_full = true, ui.column(body) }
 end
 
+local BESIDE = 760
+
 function M.Page(): Node
+	local wide = ui.state("bot_new_wide", true)
 	return ui.column {
+		on_resize = function(size: { w: number, h: number })
+			local now = size.w >= BESIDE
+			if size.w > 0 and wide:peek() ~= now then
+				wide:set(now)
+			end
+		end,
 		id = "bot-new",
 		role = "group",
 		label = ui.t("bots.new"),
@@ -382,9 +392,19 @@ function M.Page(): Node
 			w_full = true,
 			grow = 1,
 			min_h = 0,
-			ask(),
-			ui.div { w = 1, h_full = true, shrink = 0, bg = "$zeron.page.edge" },
-			preview(),
+			ui.show(function(): boolean
+				return wide:get()
+			end, function(): Node
+				return ui.row {
+					w_full = true,
+					h_full = true,
+					ask(),
+					ui.div { w = 1, h_full = true, shrink = 0, bg = "$zeron.page.edge" },
+					preview(true),
+				}
+			end, function(): Node
+				return ask(preview(false))
+			end),
 		},
 	}
 end

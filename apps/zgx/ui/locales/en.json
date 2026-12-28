@@ -4050,7 +4050,7 @@
       "only_tells": "This bot only reads and reports. It changes nothing.",
       "a_bot": "a bot",
       "on": "a bot, on {project}",
-      "next": "{says}, next check at {when}",
+      "next": "{says}, next check: {when}",
       "give": "Give to Lead",
       "give_named": "Give to Lead: {title}",
       "given": "With Lead",

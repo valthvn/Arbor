@@ -4049,7 +4049,7 @@
       "only_tells": "Ce bot lit et raconte, rien de plus. Il ne change rien.",
       "a_bot": "un bot",
       "on": "un bot, sur {project}",
-      "next": "{says}, prochain passage à {when}",
+      "next": "{says}, prochain passage : {when}",
       "give": "Confier à Lead",
       "give_named": "Confier à Lead : {title}",
       "given": "Chez Lead",

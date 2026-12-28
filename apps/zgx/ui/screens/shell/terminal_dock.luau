@@ -124,9 +124,7 @@ local function ask(c: Command)
 	ui.call("chat.tool_output", { chat = chat, id = c.id }):after(function(answer: any)
 		local text = if type(answer) == "table" then answer.text or answer.output else answer
 		if type(text) == "string" then
-			local all = table.clone(said:peek())
-			all[c.id] = text
-			said:set(all)
+			said:set_key({ c.id }, text)
 		end
 	end, function() end)
 end
@@ -198,10 +196,10 @@ local Agent = ui.component(function(_props: {}): Node
 							ui.show(function(): boolean
 								local _, over = last_lines(output())
 								return over > 0
-							end, line(function(): string
+							end, function(): Node return line(function(): string
 								local _, over = last_lines(output())
 								return locale.s("theme.terminal.above", { n = over })
-							end, "$text.tertiary")),
+							end, "$text.tertiary") end),
 							ui.text {
 								function(): string
 									return (last_lines(output()))
