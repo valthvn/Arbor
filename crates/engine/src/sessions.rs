@@ -1449,7 +1449,7 @@ impl SessionsEngine {
         request.cwd = crate::repos::resolve_chat_cwd(&request.cwd, &scratch_root)
             .map_err(EngineError::Other)?;
         if is_nemo_chat(chat_id) && !zeron_proto::nemo::can_be_brain(harness_id) {
-            return Err(EngineError::Other("Nemo runs on Claude Code or Codex".into()));
+            return Err(EngineError::Other("Lead runs on Claude Code or Codex".into()));
         }
         if is_bot_chat(chat_id) {
             request.access = self

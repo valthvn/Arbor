@@ -1541,7 +1541,7 @@
       "desktop": {
         "label": "Notifications du bureau",
         "terms": "alertes système alerts banners system",
-        "description": "Quand une tâche finit, a besoin de toi ou s’arrête sur une erreur. Pendant un appel, c’est Nemo qui te le dit."
+        "description": "Quand une tâche finit, a besoin de toi ou s’arrête sur une erreur. Pendant un appel, c’est Lead qui te le dit."
       },
       "agent_updates": {
         "label": "Mises à jour des agents",
@@ -1583,7 +1583,7 @@
         "limited": "En pause : quota épuisé",
         "untitled": "Une tâche",
         "several": "Du nouveau pour {n} tâches",
-        "asks": "Nemo a besoin de ton accord",
+        "asks": "Lead a besoin de ton accord",
         "updates": "Des mises à jour d’agents sont prêtes",
         "bot_found_title": "{name} a trouvé quelque chose",
         "bot_failed_title": "{name} n’a pas pu finir",
@@ -2177,16 +2177,16 @@
         "separator": ", "
       },
       "nemo": {
-        "title": "Voix de Nemo",
-        "unsupported": "La voix de Nemo n’existe pas encore pour ce système. Les réponses restent écrites.",
+        "title": "Voix de Lead",
+        "unsupported": "La voix de Lead n’existe pas encore pour ce système. Les réponses restent écrites.",
         "speaks": {
-          "label": "Langue de Nemo",
-          "description": "Nemo répond dans la langue que tu parles, ou toujours dans celle que tu choisis.",
+          "label": "Langue de Lead",
+          "description": "Lead répond dans la langue que tu parles, ou toujours dans celle que tu choisis.",
           "auto": "La même que toi"
         },
         "hears": {
           "label": "Langue que tu parles",
-          "description": "La dire d’avance aide pour les phrases courtes. Pour Nemo et pour la dictée.",
+          "description": "La dire d’avance aide pour les phrases courtes. Pour Lead et pour la dictée.",
           "tells": "{name} reconnaît la langue par lui-même.",
           "auto": "Reconnue"
         },
@@ -2200,7 +2200,7 @@
         "scottish": "Accent écossais",
         "listen": "Écouter",
         "stop": "Arrêter",
-        "shortcut": "Parler à Nemo",
+        "shortcut": "Parler à Lead",
         "shortcut_description": "Maintiens pour parler, relâche pour envoyer."
       },
       "language": {
@@ -2237,7 +2237,7 @@
       },
       "words": {
         "title": "Tes mots",
-        "description": "Les noms que Nemo et la dictée doivent écrire à ta façon : un projet, un outil, une personne. Les mots techniques courants, comme GitHub, sont déjà connus.",
+        "description": "Les noms que Lead et la dictée doivent écrire à ta façon : un projet, un outil, une personne. Les mots techniques courants, comme GitHub, sont déjà connus.",
         "label": "Des mots, un par ligne",
         "placeholder": "Helm\nZeron = zéro rond",
         "hint": "Après un signe égal, ce qui est écrit à la place quand c’est mal entendu."
@@ -2248,16 +2248,16 @@
         "description": "Écouter ou parler en passant par une autre entreprise, avec ta propre clé. C’est payé sur ton compte chez elle, et ce qui est dit quitte ton ordinateur. Sans service, tout reste ici.",
         "here": "Cet ordinateur",
         "usual": "Voix habituelle",
-        "voice": "Voix de Nemo chez {name}",
+        "voice": "Voix de Lead chez {name}",
         "both": "Écoute et parle",
         "listens": "Écoute seulement",
         "listen": {
           "label": "Qui écoute",
-          "description": "Pour Nemo et pour la dictée. Un service reçoit tes enregistrements."
+          "description": "Pour Lead et pour la dictée. Un service reçoit tes enregistrements."
         },
         "speak": {
           "label": "Qui parle",
-          "description": "Un service reçoit le texte des réponses de Nemo."
+          "description": "Un service reçoit le texte des réponses de Lead."
         },
         "key": {
           "title": "Ta clé pour {name}",
@@ -2451,7 +2451,7 @@
     "section": {
       "general": "Général",
       "appearance": "Apparence",
-      "nemo": "Nemo et sa voix",
+      "nemo": "Lead et sa voix",
       "subscriptions": "Abonnements",
       "projects": "Projets",
       "shortcuts": "Raccourcis",
@@ -2626,7 +2626,7 @@
         "update_watch": "La veille des mises à jour",
         "search": "Rechercher",
         "new_project": "Nouveau projet",
-        "call": "Parler à Nemo"
+        "call": "Parler à Lead"
       }
     },
     "title_bar": {
@@ -2666,8 +2666,8 @@
         "shell_reload": "Recharger Helm",
         "shell_reload_interface": "Recharger l’interface",
         "shell_dictate": "Maintenir pour dicter",
-        "shell_talk_to_nemo": "Maintenir pour parler à Nemo",
-        "shell_call_nemo": "Appeler Nemo ou raccrocher",
+        "shell_talk_to_nemo": "Maintenir pour parler à Lead",
+        "shell_call_nemo": "Appeler Lead ou raccrocher",
         "shell_mute_nemo": "Couper ou rétablir le micro de l’appel",
         "shell_focus_composer": "Aller à la zone de saisie"
       },
@@ -2818,12 +2818,12 @@
       "stop_delegated_failed": "Impossible d’arrêter les sous-agents"
     },
     "nemo": {
-      "open": "Aller à Nemo",
+      "open": "Aller à Lead",
       "portrait": {
-        "idle": "Nemo, le capitaine",
-        "listening": "Nemo, le capitaine, écoute",
-        "thinking": "Nemo, le capitaine, réfléchit",
-        "speaking": "Nemo, le capitaine, parle"
+        "idle": "Lead",
+        "listening": "Lead, écoute",
+        "thinking": "Lead, réfléchit",
+        "speaking": "Lead, parle"
       },
       "off_call": "Demande-moi ce que tu veux.",
       "listening": "Écoute",
@@ -2831,38 +2831,38 @@
       "speaking": "Parle",
       "muted": "Micro coupé",
       "call": {
-        "hold": "Maintenir pour parler à Nemo",
+        "hold": "Maintenir pour parler à Lead",
         "hold_hint": "Garde-le enfoncé pendant que tu parles, puis relâche.",
         "listening": "Je t’écoute…",
         "hearing": "Je comprends ce que tu as dit…",
         "send_now": "Envoyer maintenant",
-        "nothing_heard": "Nemo n’a rien entendu",
-        "no_model": "Nemo ne peut pas encore t’entendre",
+        "nothing_heard": "Lead n’a rien entendu",
+        "no_model": "Lead ne peut pas encore t’entendre",
         "no_model_body": "Télécharge un modèle de parole : il écoute sur cet ordinateur, et rien de ce que tu dis n’en sort.",
         "no_microphone": "Aucun microphone trouvé",
         "no_microphone_body": "Branches-en un, ou choisis-le dans les réglages.",
-        "couldnt_listen": "Nemo n’a pas pu écouter",
-        "couldnt_send": "Nemo n’a pas reçu tes mots",
-        "couldnt_speak": "Nemo n’a pas pu parler",
-        "no_voice": "Nemo te répondra par écrit",
+        "couldnt_listen": "Lead n’a pas pu écouter",
+        "couldnt_send": "Lead n’a pas reçu tes mots",
+        "couldnt_speak": "Lead n’a pas pu parler",
+        "no_voice": "Lead te répondra par écrit",
         "no_voice_body": "Télécharge sa voix pour l’entendre.",
         "set_up": "Préparer",
-        "start": "Appeler Nemo",
+        "start": "Appeler Lead",
         "hang_up": "Raccrocher",
         "mute": "Couper le microphone",
         "unmute": "Rétablir le microphone",
-        "bar": "L’appel avec Nemo",
+        "bar": "L’appel avec Lead",
         "busy": "Le microphone est occupé",
         "busy_body": "Une dictée ou une autre fenêtre l’utilise. Réessaie quand ce sera fini.",
-        "offer": "En parler avec Nemo ?"
+        "offer": "En parler avec Lead ?"
       },
       "first_call": {
-        "rings": "Nemo t’appelle",
+        "rings": "Lead t’appelle",
         "rings_body": "Parle-lui comme à n’importe qui.",
         "answer": "Décrocher",
-        "stopped": "La voix de Nemo n’est pas encore là",
+        "stopped": "La voix de Lead n’est pas encore là",
         "stopped_body": "Le téléchargement s’est arrêté. Il reprendra là où il en était.",
-        "coming": "La voix de Nemo arrive ({percent} %). Il t’appellera dès qu’elle est là."
+        "coming": "La voix de Lead arrive ({percent} %). Il t’appellera dès qu’elle est là."
       },
       "yes": "Oui",
       "see": "Voir",
@@ -2876,10 +2876,10 @@
       "window": "{window} : il reste {percent} %"
     },
     "shown": {
-      "page": "Nemo a une page à te montrer : {title}",
-      "preview": "Nemo veut te montrer l’aperçu de « {title} »",
-      "file": "Nemo veut te montrer un fichier de « {title} »",
-      "changes": "Nemo veut te montrer les changements de « {title} »",
+      "page": "Lead a une page à te montrer : {title}",
+      "preview": "Lead veut te montrer l’aperçu de « {title} »",
+      "file": "Lead veut te montrer un fichier de « {title} »",
+      "changes": "Lead veut te montrer les changements de « {title} »",
       "see": "Voir"
     }
   },
@@ -2889,7 +2889,7 @@
       "title": "Bienvenue\ndans Helm",
       "language": "Langue",
       "lines": {
-        "nemo": "Nemo est ton capitaine : dis-lui ce que tu veux construire, il met des agents de code au travail.",
+        "nemo": "Dis à Lead ce que tu veux construire, il met des agents de code au travail.",
         "agents": "Chaque agent et chaque ligne de code restent à portée de main.",
         "account": "Pas de compte à créer : tu utilises les abonnements que tu as déjà."
       },
@@ -2905,13 +2905,13 @@
       "this_mac": "cet ordinateur"
     },
     "voice": {
-      "title": "Parle à Nemo",
-      "body": "Maintiens une touche ou lance un appel : Nemo t’écoute et te répond à voix haute. Ta voix est comprise ici, elle ne quitte jamais cet ordinateur.",
+      "title": "Parle à Lead",
+      "body": "Maintiens une touche ou lance un appel : Lead t’écoute et te répond à voix haute. Ta voix est comprise ici, elle ne quitte jamais cet ordinateur.",
       "skip": "Continuer sans la voix",
       "download": {
-        "label": "La voix de Nemo",
+        "label": "La voix de Lead",
         "looking": "Je regarde ce qu’il y a sur cet ordinateur…",
-        "unsupported": "Le processeur de cet ordinateur ne peut pas faire tourner la voix. Tu peux toujours écrire à Nemo.",
+        "unsupported": "Le processeur de cet ordinateur ne peut pas faire tourner la voix. Tu peux toujours écrire à Lead.",
         "ready": "Prête.",
         "failed": "Le téléchargement s’est arrêté. Il reprendra là où il en était.",
         "downloading": "{done} sur {total}. Tu peux continuer pendant ce temps.",
@@ -2933,7 +2933,7 @@
     "project": {
       "title": "Ton premier projet",
       "body": "Un projet est un dossier où travaillent tes agents. Tu peux en ajouter d’autres après.",
-      "finish": "Rencontrer Nemo",
+      "finish": "Rencontrer Lead",
       "folder": {
         "label": "Ouvrir un dossier",
         "description": "Du code que tu as déjà sur cet ordinateur.",
@@ -3105,7 +3105,7 @@
         "failed": "Impossible de télécharger le nouveau modèle Cohere",
         "retry": "Réessayer"
       },
-      "on_call": "Tu es en appel avec Nemo",
+      "on_call": "Tu es en appel avec Lead",
       "on_call_body": "Raccroche pour dicter."
     },
     "turn_state": {
@@ -3157,22 +3157,22 @@
       "apart": "Dans une copie à part : ton projet n’a pas changé."
     },
     "nemo": {
-      "brain": "Cerveau de Nemo",
+      "brain": "Cerveau de Lead",
       "brain_on": "Cerveau : {model}",
-      "brain_hint": "Ce avec quoi Nemo réfléchit. Un changement s’applique à la prochaine conversation ; tes tâches gardent leurs propres agents.",
+      "brain_hint": "Ce avec quoi Lead réfléchit. Un changement s’applique à la prochaine conversation ; tes tâches gardent leurs propres agents.",
       "auto": "Choisi par Helm",
       "auto_hint": "Un modèle rapide, sur l’abonnement où il reste le plus",
-      "brain_next": "La prochaine conversation de Nemo l’utilisera",
+      "brain_next": "La prochaine conversation de Lead l’utilisera",
       "fresh": "Nouvelle conversation",
-      "placeholder": "Dis à Nemo ce que tu veux faire",
+      "placeholder": "Dis à Lead ce que tu veux faire",
       "hello": "On fait quoi ?",
-      "what": "Dis ce que tu veux, avec tes mots. Nemo trouve le projet, met des agents au travail et te prévient quand c’est fini.",
-      "failed": "Impossible d’ouvrir la conversation de Nemo",
-      "no_brain_title": "Nemo a besoin d’un agent pour réfléchir",
+      "what": "Dis ce que tu veux, avec tes mots. Lead trouve le projet, met des agents au travail et te prévient quand c’est fini.",
+      "failed": "Impossible d’ouvrir la conversation de Lead",
+      "no_brain_title": "Lead a besoin d’un agent pour réfléchir",
       "no_brain_body": "Installe Claude Code ou Codex et connecte-toi, puis reviens ici.",
       "no_brain_action": "Préparer",
       "ask": {
-        "label": "Ce que Nemo te demande",
+        "label": "Ce que Lead te demande",
         "allow": "Autoriser",
         "refuse": "Refuser",
         "failed": "Ça n’a pas pu se faire",
@@ -3190,14 +3190,14 @@
       },
       "memory": {
         "button": "Mémoire",
-        "title": "Ce que Nemo retient",
-        "body": "Tes préférences et l’essentiel de chaque projet, dans des fichiers texte sur cet ordinateur. Nemo les lit au début de chaque conversation. Ce que tu changes ou supprimes le reste.",
-        "empty": "Rien pour l’instant. Dis à Nemo « retiens que… », ou laisse Nemo noter ce qui compte au fil de vos échanges.",
+        "title": "Ce que Lead retient",
+        "body": "Tes préférences et l’essentiel de chaque projet, dans des fichiers texte sur cet ordinateur. Lead les lit au début de chaque conversation. Ce que tu changes ou supprimes le reste.",
+        "empty": "Rien pour l’instant. Dis à Lead « retiens que… », ou laisse Lead noter ce qui compte au fil de vos échanges.",
         "preferences": "Tes préférences",
         "lines": "{n, plural, one {# ligne} other {# lignes}}",
         "open": "Ouvrir",
         "sure": "Supprimer définitivement ce souvenir ?",
-        "unread": "Impossible de lire la mémoire de Nemo",
+        "unread": "Impossible de lire la mémoire de Lead",
         "unopened": "Impossible d’ouvrir le fichier",
         "undeleted": "Impossible de supprimer le souvenir"
       }
@@ -4003,10 +4003,6 @@
     "pharos": {
       "hello": "Quoi de neuf au large ?",
       "about": "une lumière en mer"
-    },
-    "helm": {
-      "name": "Helm",
-      "about": "Nemo, clair ou sombre"
     },
     "runs": "{n, plural, =0 {rien en cours} one {mène # tâche} other {mène # tâches}}{p, plural, =0 {} =1 {} other { dans # projets}}",
     "placeholder": {

@@ -396,7 +396,7 @@ impl Notifier {
             if self.asked.insert(ask.id.clone())
                 && let Some(chat) = chat
             {
-                let title = Words::read(&self.data_dir).say("asks", "Nemo needs your word");
+                let title = Words::read(&self.data_dir).say("asks", "Lead needs your word");
                 self.tell(&title, &ask.title, chat);
             }
         }
@@ -905,7 +905,7 @@ mod tests {
         notifier.asks(&[ask("2")], Some("nemo-1"));
         assert_eq!(
             *posted.lock().unwrap(),
-            vec![("Nemo needs your word".into(), "Fix the build".into(), Some("nemo-1".into()))]
+            vec![("Lead needs your word".into(), "Fix the build".into(), Some("nemo-1".into()))]
         );
     }
 
@@ -925,7 +925,7 @@ mod tests {
         notifier.flush(now + DONE_SETTLE);
         let words = Words::read(dir.path());
         assert_eq!(posted.lock().unwrap()[0].1, "Finie");
-        assert_eq!(words.say("asks", "Nemo needs your word"), "Nemo needs your word");
+        assert_eq!(words.say("asks", "Lead needs your word"), "Lead needs your word");
         assert_eq!(words.say("input", "Waiting for you"), "Waiting for you");
     }
 

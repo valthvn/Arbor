@@ -1541,7 +1541,7 @@
       "desktop": {
         "label": "桌面通知",
         "terms": "提醒 横幅 系统 alerts banners system",
-        "description": "任务完成、需要你处理或因错误停止时通知。通话期间由 Nemo 告诉你。"
+        "description": "任务完成、需要你处理或因错误停止时通知。通话期间由 Lead 告诉你。"
       },
       "agent_updates": {
         "label": "智能体更新",
@@ -1583,7 +1583,7 @@
         "limited": "已暂停：额度已用完",
         "untitled": "一个任务",
         "several": "{n} 个任务有新进展",
-        "asks": "Nemo 需要你确认",
+        "asks": "Lead 需要你确认",
         "updates": "智能体有可用更新",
         "bot_found_title": "{name} 发现了一些东西",
         "bot_failed_title": "{name} 未能完成",
@@ -2177,16 +2177,16 @@
         "separator": "、"
       },
       "nemo": {
-        "title": "Nemo 的语音",
-        "unsupported": "Nemo 的语音暂不支持此系统，回答仍为文字。",
+        "title": "Lead 的语音",
+        "unsupported": "Lead 的语音暂不支持此系统，回答仍为文字。",
         "speaks": {
-          "label": "Nemo 说的语言",
-          "description": "Nemo 会用你说的语言回答，或始终使用你选择的语言。",
+          "label": "Lead 说的语言",
+          "description": "Lead 会用你说的语言回答，或始终使用你选择的语言。",
           "auto": "与你相同"
         },
         "hears": {
           "label": "你说的语言",
-          "description": "提前指定有助于识别短句。适用于 Nemo 和听写。",
+          "description": "提前指定有助于识别短句。适用于 Lead 和听写。",
           "tells": "{name} 会自行识别语言。",
           "auto": "自动识别"
         },
@@ -2200,7 +2200,7 @@
         "scottish": "苏格兰口音",
         "listen": "试听",
         "stop": "停止",
-        "shortcut": "与 Nemo 说话",
+        "shortcut": "与 Lead 说话",
         "shortcut_description": "按住说话，松开发送。"
       },
       "language": {
@@ -2237,7 +2237,7 @@
       },
       "words": {
         "title": "你的词汇",
-        "description": "让 Nemo 和听写按你的写法记录的名称：项目、工具、人名。GitHub 等常用技术词已内置。",
+        "description": "让 Lead 和听写按你的写法记录的名称：项目、工具、人名。GitHub 等常用技术词已内置。",
         "label": "词汇，每行一个",
         "placeholder": "Helm\nZeron = zero rond",
         "hint": "等号后面填写听错时出现的内容。"
@@ -2248,16 +2248,16 @@
         "description": "使用你自己的密钥，通过其他公司来听或说。费用计入你在该公司的账户，所说内容会离开这台电脑。不使用服务时，一切都留在本机。",
         "here": "这台电脑",
         "usual": "默认声音",
-        "voice": "Nemo 在 {name} 的声音",
+        "voice": "Lead 在 {name} 的声音",
         "both": "可听可说",
         "listens": "仅可听",
         "listen": {
           "label": "由谁来听",
-          "description": "用于 Nemo 和听写。服务会收到你的录音。"
+          "description": "用于 Lead 和听写。服务会收到你的录音。"
         },
         "speak": {
           "label": "由谁来说",
-          "description": "服务会收到 Nemo 回答的文字。"
+          "description": "服务会收到 Lead 回答的文字。"
         },
         "key": {
           "title": "你的 {name} 密钥",
@@ -2451,7 +2451,7 @@
     "section": {
       "general": "通用",
       "appearance": "外观",
-      "nemo": "Nemo 与语音",
+      "nemo": "Lead 与语音",
       "subscriptions": "订阅",
       "projects": "项目",
       "shortcuts": "快捷键",
@@ -2626,7 +2626,7 @@
         "update_watch": "更新监视器",
         "search": "搜索",
         "new_project": "新建项目",
-        "call": "与 Nemo 说话"
+        "call": "与 Lead 说话"
       }
     },
     "title_bar": {
@@ -2666,8 +2666,8 @@
         "shell_reload": "重新启动 Helm",
         "shell_reload_interface": "重新加载界面",
         "shell_dictate": "按住听写",
-        "shell_talk_to_nemo": "按住与 Nemo 说话",
-        "shell_call_nemo": "呼叫 Nemo 或挂断",
+        "shell_talk_to_nemo": "按住与 Lead 说话",
+        "shell_call_nemo": "呼叫 Lead 或挂断",
         "shell_mute_nemo": "通话静音或取消静音",
         "shell_focus_composer": "聚焦输入框"
       },
@@ -2818,12 +2818,12 @@
       "stop_delegated_failed": "无法停止子代理"
     },
     "nemo": {
-      "open": "前往 Nemo",
+      "open": "前往 Lead",
       "portrait": {
-        "idle": "船长 Nemo",
-        "listening": "船长 Nemo，正在聆听",
-        "thinking": "船长 Nemo，正在思考",
-        "speaking": "船长 Nemo，正在说话"
+        "idle": "Lead",
+        "listening": "Lead，正在聆听",
+        "thinking": "Lead，正在思考",
+        "speaking": "Lead，正在说话"
       },
       "off_call": "有什么都可以问我。",
       "listening": "正在聆听",
@@ -2831,38 +2831,38 @@
       "speaking": "正在说话",
       "muted": "已静音",
       "call": {
-        "hold": "按住与 Nemo 说话",
+        "hold": "按住与 Lead 说话",
         "hold_hint": "说话时请按住，说完再松开。",
         "listening": "我在听…",
         "hearing": "正在识别你说的话…",
         "send_now": "立即发送",
-        "nothing_heard": "Nemo 没有听到声音",
-        "no_model": "Nemo 还听不到你",
+        "nothing_heard": "Lead 没有听到声音",
+        "no_model": "Lead 还听不到你",
         "no_model_body": "请下载语音模型：它在本机上聆听，你说的话不会离开这台电脑。",
         "no_microphone": "未找到麦克风",
         "no_microphone_body": "请接入麦克风，或在设置中选择。",
-        "couldnt_listen": "Nemo 无法聆听",
-        "couldnt_send": "Nemo 没有收到你的话",
-        "couldnt_speak": "Nemo 无法说话",
-        "no_voice": "Nemo 将以文字回答",
-        "no_voice_body": "下载 Nemo 的语音即可听到回答。",
+        "couldnt_listen": "Lead 无法聆听",
+        "couldnt_send": "Lead 没有收到你的话",
+        "couldnt_speak": "Lead 无法说话",
+        "no_voice": "Lead 将以文字回答",
+        "no_voice_body": "下载 Lead 的语音即可听到回答。",
         "set_up": "设置",
-        "start": "呼叫 Nemo",
+        "start": "呼叫 Lead",
         "hang_up": "挂断",
         "mute": "将麦克风静音",
         "unmute": "取消静音",
-        "bar": "与 Nemo 的通话",
+        "bar": "与 Lead 的通话",
         "busy": "麦克风正在使用",
         "busy_body": "听写或另一个窗口正在使用它，请稍后再试。",
-        "offer": "要和 Nemo 聊聊吗？"
+        "offer": "要和 Lead 聊聊吗？"
       },
       "first_call": {
-        "rings": "Nemo 来电",
+        "rings": "Lead 来电",
         "rings_body": "像和任何人聊天一样跟 TA 说话就好。",
         "answer": "接听",
-        "stopped": "Nemo 的语音还没准备好",
+        "stopped": "Lead 的语音还没准备好",
         "stopped_body": "下载已中断，会从中断处继续。",
-        "coming": "Nemo 的语音正在下载（{percent}%）。完成后 TA 会打给你。"
+        "coming": "Lead 的语音正在下载（{percent}%）。完成后 TA 会打给你。"
       },
       "yes": "好",
       "see": "查看",
@@ -2876,10 +2876,10 @@
       "window": "{window}：剩余 {percent}%"
     },
     "shown": {
-      "page": "Nemo 有一个页面要给你看：{title}",
-      "preview": "Nemo 想给你看“{title}”的预览",
-      "file": "Nemo 想给你看“{title}”的一个文件",
-      "changes": "Nemo 想给你看“{title}”的更改",
+      "page": "Lead 有一个页面要给你看：{title}",
+      "preview": "Lead 想给你看“{title}”的预览",
+      "file": "Lead 想给你看“{title}”的一个文件",
+      "changes": "Lead 想给你看“{title}”的更改",
       "see": "查看"
     }
   },
@@ -2889,7 +2889,7 @@
       "title": "欢迎使用\nHelm",
       "language": "语言",
       "lines": {
-        "nemo": "Nemo 是你的船长：告诉 TA 你想做什么，TA 会安排编码智能体干活。",
+        "nemo": "告诉 Lead 你想做什么，它会安排编码智能体干活。",
         "agents": "每个智能体、每一行代码都触手可及。",
         "account": "无需创建账户：直接使用你已有的订阅。"
       },
@@ -2905,13 +2905,13 @@
       "this_mac": "此电脑"
     },
     "voice": {
-      "title": "和 Nemo 说话",
-      "body": "按住一个键或发起通话：Nemo 会倾听并出声回答。你的语音只在这台电脑上识别。",
+      "title": "和 Lead 说话",
+      "body": "按住一个键或发起通话：Lead 会倾听并出声回答。你的语音只在这台电脑上识别。",
       "skip": "不使用语音，继续",
       "download": {
-        "label": "Nemo 的语音",
+        "label": "Lead 的语音",
         "looking": "正在查看这台电脑上已有的内容…",
-        "unsupported": "这台电脑的处理器无法运行语音。你仍可以给 Nemo 写消息。",
+        "unsupported": "这台电脑的处理器无法运行语音。你仍可以给 Lead 写消息。",
         "ready": "已就绪。",
         "failed": "下载已中断，会从中断处继续。",
         "downloading": "{done} / {total}。你可以先继续。",
@@ -2933,7 +2933,7 @@
     "project": {
       "title": "你的第一个项目",
       "body": "项目就是智能体工作的文件夹。你可以随时添加更多。",
-      "finish": "认识 Nemo",
+      "finish": "认识 Lead",
       "folder": {
         "label": "打开文件夹",
         "description": "这台电脑上已有的代码。",
@@ -3105,7 +3105,7 @@
         "failed": "无法下载新的 Cohere 模型",
         "retry": "重试"
       },
-      "on_call": "你正在与 Nemo 通话",
+      "on_call": "你正在与 Lead 通话",
       "on_call_body": "挂断后即可听写。"
     },
     "turn_state": {
@@ -3157,22 +3157,22 @@
       "apart": "在独立副本中：你的项目没有改变。"
     },
     "nemo": {
-      "brain": "Nemo 的大脑",
+      "brain": "Lead 的大脑",
       "brain_on": "大脑：{model}",
-      "brain_hint": "Nemo 思考所用的模型。更改从下一次对话开始生效；你的任务仍使用各自的智能体。",
+      "brain_hint": "Lead 思考所用的模型。更改从下一次对话开始生效；你的任务仍使用各自的智能体。",
       "auto": "由 Helm 选择",
       "auto_hint": "剩余额度最多的订阅上的快速模型",
-      "brain_next": "Nemo 的下一次对话将使用它",
+      "brain_next": "Lead 的下一次对话将使用它",
       "fresh": "新对话",
-      "placeholder": "告诉 Nemo 你想做什么",
+      "placeholder": "告诉 Lead 你想做什么",
       "hello": "要做什么？",
-      "what": "用你自己的话说出想做的事。Nemo 会找到项目、安排智能体工作，并在完成时告诉你。",
-      "failed": "无法打开 Nemo 的对话",
-      "no_brain_title": "Nemo 需要一个智能体来思考",
+      "what": "用你自己的话说出想做的事。Lead 会找到项目、安排智能体工作，并在完成时告诉你。",
+      "failed": "无法打开 Lead 的对话",
+      "no_brain_title": "Lead 需要一个智能体来思考",
       "no_brain_body": "请安装 Claude Code 或 Codex 并登录，然后再回来。",
       "no_brain_action": "去设置",
       "ask": {
-        "label": "Nemo 向你请求的事项",
+        "label": "Lead 向你请求的事项",
         "allow": "允许",
         "refuse": "拒绝",
         "failed": "无法完成",
@@ -3190,14 +3190,14 @@
       },
       "memory": {
         "button": "记忆",
-        "title": "Nemo 记住的内容",
-        "body": "你的偏好和每个项目的要点，以文本文件保存在这台电脑上。Nemo 在每次对话开始时读取它们。你修改或删除的内容会保持不变。",
-        "empty": "还没有内容。告诉 Nemo“记住……”，或让 Nemo 在对话中记下重要的事。",
+        "title": "Lead 记住的内容",
+        "body": "你的偏好和每个项目的要点，以文本文件保存在这台电脑上。Lead 在每次对话开始时读取它们。你修改或删除的内容会保持不变。",
+        "empty": "还没有内容。告诉 Lead“记住……”，或让 Lead 在对话中记下重要的事。",
         "preferences": "你的偏好",
         "lines": "{n, plural, other {# 行}}",
         "open": "打开",
         "sure": "永久删除这份记忆？",
-        "unread": "无法读取 Nemo 的记忆",
+        "unread": "无法读取 Lead 的记忆",
         "unopened": "无法打开文件",
         "undeleted": "无法删除这份记忆"
       }
@@ -4003,10 +4003,6 @@
     "pharos": {
       "hello": "今天海上有什么？",
       "about": "海上的灯光"
-    },
-    "helm": {
-      "name": "Helm",
-      "about": "Nemo，浅色或深色"
     },
     "runs": "{n, plural, =0 {没有进行中的任务} other {正在进行 # 个任务}}{p, plural, =0 {} =1 {} other {，涉及 # 个项目}}",
     "placeholder": {

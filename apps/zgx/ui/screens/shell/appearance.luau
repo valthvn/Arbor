@@ -10,27 +10,15 @@ local M = {}
 
 M.scheme = state.appearance
 ui.effect(function()
+	local _ = theme_art.worn:get()
 	actions.apply_scheme(state.appearance:get())
 end)
 
--- The drawn theme worn (ds/theme_art), "helm" for Helm's own look. Those are dark: the scheme chosen before comes back with Helm's.
-local before = ui.persist("shell_scheme_before", "system")
+-- The drawn theme worn (ds/theme_art). Those are dark, whatever the scheme (onboarding/actions).
 function M.theme(): string
-	local id = theme_art.worn:get()
-	return if id == "" then "helm" else id
+	return theme_art.worn:get()
 end
 function M.wear(id: string)
-	local drawn = table.find(theme_art.IDS, id) ~= nil
-	ui.batch(function()
-		if drawn and theme_art.worn:peek() == "" then
-			before:set(M.scheme:peek())
-		end
-		if drawn then
-			M.scheme:set("dark")
-		elseif theme_art.worn:peek() ~= "" then
-			M.scheme:set(before:peek())
-		end
-	end)
 	host.invoke("themes.wear", id)
 end
 

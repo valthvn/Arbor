@@ -32,7 +32,7 @@ local function words(): (string, string)
 		return "", locale.s("shell.page.plugin")
 	end
 	if route.is_nemo(now.session) then
-		return "", if theme_art.on() then locale.s("theme.lead") else "Nemo"
+		return "", locale.s("theme.lead")
 	end
 	if route.is_bot(now.session) then
 		local bot = require("@account/bots").by_chat(now.session)

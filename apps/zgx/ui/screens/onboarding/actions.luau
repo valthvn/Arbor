@@ -3,6 +3,7 @@ local material = require("@ds/material")
 local host = require("@app/screens/settings/host")
 local setup = require("@app/screens/voice_setup")
 local palettes = require("@ds/palettes")
+local theme_art = require("@ds/theme_art")
 
 local M = {}
 
@@ -21,7 +22,9 @@ function M.back()
 	move(-1)
 end
 
-function M.apply_scheme(mode: state.Appearance)
+function M.apply_scheme(chosen: state.Appearance)
+	-- The drawn themes are dark.
+	local mode = if theme_art.worn:peek() ~= "" then "dark" else chosen
 	if mode == "system" then
 		ui.theme.follow_system { dark = palettes.scheme.dark, light = palettes.scheme.light }
 		ui.invoke("appearance", ui.null)

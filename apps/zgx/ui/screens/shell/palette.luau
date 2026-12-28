@@ -122,6 +122,22 @@ end
 
 local function theme_page(): any
 	local items: { Item } = {}
+	if theme_art.on() then
+		for _, id in theme_art.IDS do
+			table.insert(items, {
+				id = `theme:{id}`,
+				label = theme_art.of(id).name,
+				section = locale.s("shell.palette.theme"),
+				checked = function(): boolean
+					return appearance.theme() == id
+				end,
+				run = function()
+					appearance.wear(id)
+				end,
+			})
+		end
+		return { id = "theme", title = locale.s("shell.palette.theme"), items = items }
+	end
 	local schemes: { { value: onboarding_state.Appearance, label: string } } = {
 		{ value = "system", label = locale.s("shell.palette.scheme.system") },
 		{ value = "light", label = locale.s("shell.palette.scheme.light") },

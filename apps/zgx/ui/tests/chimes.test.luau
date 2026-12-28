@@ -156,6 +156,6 @@ test("what Nemo asks out of a call rings once and says what it is about", functi
 	app:set_state("nemo.asks", { ask })
 	app:frames(4)
 	expect(table.concat(played(app), ",")).to_be("request")
-	expect(notified(app)).to_be("Nemo needs your word|Keep the work of “Menu”?")
+	expect(notified(app)).to_be("Lead needs your word|Keep the work of “Menu”?")
 	expect(app:error()).to_be_nil()
 end)

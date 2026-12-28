@@ -741,7 +741,7 @@ local function Bar(): Node
 			function(): string
 				local mood = api.mood()
 				local muted = api.line:get().muted and mood ~= "speaking" and mood ~= "thinking"
-				return `{if theme_art.on() then locale.s("theme.lead") else "Nemo"} · {locale.s(if muted then "shell.nemo.muted" elseif mood == "idle" then "shell.nemo.listening" else `shell.nemo.{mood}`)}`
+				return `{locale.s("theme.lead")} · {locale.s(if muted then "shell.nemo.muted" elseif mood == "idle" then "shell.nemo.listening" else `shell.nemo.{mood}`)}`
 			end,
 			text_size = "$font.size.sm",
 			color = "$text.primary",

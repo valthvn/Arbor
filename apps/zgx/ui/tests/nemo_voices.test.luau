@@ -7,7 +7,7 @@ local function open(): any
 	app:frames(30)
 	app:command("shell.settings")
 	app:frames(20)
-	app:click('#settings-nav >> role:tab "Nemo and their voice"')
+	app:click('#settings-nav >> role:tab "Lead and their voice"')
 	app:frames(30)
 	return app
 end
@@ -71,7 +71,7 @@ end)
 
 test("Nemo can be kept to one language, and only its voices are offered", function()
 	local app = open()
-	pick(app, "Language Nemo speaks", "French")
+	pick(app, "Language Lead speaks", "French")
 	expect(app:state("settings_nemo_speaks")).to_be("fr")
 	expect(shows(app, "French voices")).to_be(true)
 	expect(shows(app, "English voices")).to_be(false)

@@ -250,19 +250,6 @@ local function adjust_dialog(): Node
 	}
 end
 
--- Helm's own look: Nemo, half in a light window and half in a dark one.
-local function helm_preview(): Node
-	return ui.row {
-		theme = "zeron-dark",
-		w_full = true,
-		h_full = true,
-		items = "center",
-		justify = "center",
-		bg = "$zeron.window",
-		require("@ds/captain").Captain { size = 84, decorative = true },
-	}
-end
-
 local function theme_card(id: string): Node
 	local function on(): boolean
 		return appearance.theme() == id
@@ -270,7 +257,7 @@ local function theme_card(id: string): Node
 	local function choose()
 		appearance.wear(id)
 	end
-	local name: any = if id == "helm" then ui.t("theme.helm.name") else theme_art.of(id).name
+	local name = theme_art.of(id).name
 	return ui.column {
 		id = `theme-{id}`,
 		role = "radio",
@@ -304,7 +291,7 @@ local function theme_card(id: string): Node
 			border_color = function(): string
 				return if on() then "$text.primary" else "$border.strong"
 			end,
-			if id == "helm" then helm_preview() else ui.div { w_full = true, h_full = true, relative = true, bg = ui.raw(theme_art.of(id).tokens["zeron.page.bg"], "a theme shown in its own colours, whichever is worn"), theme_art.of(id).Preview() },
+			ui.div { w_full = true, h_full = true, relative = true, bg = ui.raw(theme_art.of(id).tokens["zeron.page.bg"], "a theme shown in its own colours, whichever is worn"), theme_art.of(id).Preview() },
 		},
 		ui.row {
 			w_full = true,
@@ -334,7 +321,6 @@ end
 
 local function themes(): Node
 	local cards: { [any]: any } = { w_full = true, px = "$space.4", gap = "$space.3", flex_wrap = true, role = "radiogroup", label = ui.t("theme.choose.label") }
-	table.insert(cards, theme_card("helm"))
 	for _, id in theme_art.IDS do
 		table.insert(cards, theme_card(id))
 	end
@@ -364,13 +350,6 @@ function M.view(): Node
 	return ds.Settings.Page {
 		title = ui.t("settings.appearance.title"),
 		description = ui.t("settings.appearance.description"),
-		ui.show(theme_art.offered, function(): Node
-			return ds.Settings.Section {
-				title = ui.t("theme.choose.label"),
-				description = ui.t("theme.choose.description"),
-				themes(),
-			}
-		end),
 		own_look(ds.Settings.Section {
 			ds.Settings.Group {
 				row("scheme", {

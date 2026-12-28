@@ -1541,7 +1541,7 @@
       "desktop": {
         "label": "Desktop notifications",
         "terms": "alerts banners system",
-        "description": "When a task finishes, needs you or stops on an error. During a call, Nemo tells you instead."
+        "description": "When a task finishes, needs you or stops on an error. During a call, Lead tells you instead."
       },
       "agent_updates": {
         "label": "Agent updates",
@@ -1583,7 +1583,7 @@
         "limited": "Paused: no quota left",
         "untitled": "A task",
         "several": "News of {n} tasks",
-        "asks": "Nemo needs your word",
+        "asks": "Lead needs your word",
         "updates": "Agent updates are ready",
         "bot_found_title": "{name} found something",
         "bot_failed_title": "{name} couldn't finish",
@@ -2177,16 +2177,16 @@
         "separator": ", "
       },
       "nemo": {
-        "title": "Nemo's voice",
-        "unsupported": "Nemo's voice isn't made for this system yet. Answers stay in writing.",
+        "title": "Lead's voice",
+        "unsupported": "Lead's voice isn't made for this system yet. Answers stay in writing.",
         "speaks": {
-          "label": "Language Nemo speaks",
-          "description": "Nemo answers in the language you speak, or always in the one you choose.",
+          "label": "Language Lead speaks",
+          "description": "Lead answers in the language you speak, or always in the one you choose.",
           "auto": "Same as you"
         },
         "hears": {
           "label": "Language you speak",
-          "description": "Said in advance, it helps with short sentences. For Nemo and for dictation.",
+          "description": "Said in advance, it helps with short sentences. For Lead and for dictation.",
           "tells": "{name} recognises the language by itself.",
           "auto": "Recognised"
         },
@@ -2200,7 +2200,7 @@
         "scottish": "Scottish accent",
         "listen": "Listen",
         "stop": "Stop",
-        "shortcut": "Talk to Nemo",
+        "shortcut": "Talk to Lead",
         "shortcut_description": "Hold to talk, let go to send."
       },
       "language": {
@@ -2237,7 +2237,7 @@
       },
       "words": {
         "title": "Your words",
-        "description": "Names Nemo and dictation should write your way: a project, a tool, a person. The usual technical words, such as GitHub, are known already.",
+        "description": "Names Lead and dictation should write your way: a project, a tool, a person. The usual technical words, such as GitHub, are known already.",
         "label": "Words, one per line",
         "placeholder": "Helm\nZeron = zero rond",
         "hint": "After an equals sign, what is written instead when it’s misheard."
@@ -2248,16 +2248,16 @@
         "description": "Listen or speak through another company, with your own key. It costs money on your account there, and what is said leaves this computer. Without one, everything stays here.",
         "here": "This computer",
         "usual": "Usual voice",
-        "voice": "Nemo's voice at {name}",
+        "voice": "Lead's voice at {name}",
         "both": "Listens and speaks",
         "listens": "Only listens",
         "listen": {
           "label": "Who listens",
-          "description": "For Nemo and for dictation. A service is sent your recordings."
+          "description": "For Lead and for dictation. A service is sent your recordings."
         },
         "speak": {
           "label": "Who speaks",
-          "description": "A service is sent the text of Nemo's answers."
+          "description": "A service is sent the text of Lead's answers."
         },
         "key": {
           "title": "Your key for {name}",
@@ -2451,7 +2451,7 @@
     "section": {
       "general": "General",
       "appearance": "Appearance",
-      "nemo": "Nemo and their voice",
+      "nemo": "Lead and their voice",
       "subscriptions": "Subscriptions",
       "projects": "Projects",
       "shortcuts": "Shortcuts",
@@ -2626,7 +2626,7 @@
         "update_watch": "The update watch",
         "search": "Search",
         "new_project": "New project",
-        "call": "Talking to Nemo"
+        "call": "Talking to Lead"
       }
     },
     "title_bar": {
@@ -2666,8 +2666,8 @@
         "shell_reload": "Reload Helm",
         "shell_reload_interface": "Reload interface",
         "shell_dictate": "Hold to dictate",
-        "shell_talk_to_nemo": "Hold to talk to Nemo",
-        "shell_call_nemo": "Call Nemo or hang up",
+        "shell_talk_to_nemo": "Hold to talk to Lead",
+        "shell_call_nemo": "Call Lead or hang up",
         "shell_mute_nemo": "Mute or unmute the call",
         "shell_focus_composer": "Focus composer"
       },
@@ -2818,12 +2818,12 @@
       "stop_delegated_failed": "Couldn't stop the subagents"
     },
     "nemo": {
-      "open": "Go to Nemo",
+      "open": "Go to Lead",
       "portrait": {
-        "idle": "Nemo, the captain",
-        "listening": "Nemo, the captain, listening",
-        "thinking": "Nemo, the captain, thinking",
-        "speaking": "Nemo, the captain, speaking"
+        "idle": "Lead",
+        "listening": "Lead, listening",
+        "thinking": "Lead, thinking",
+        "speaking": "Lead, speaking"
       },
       "off_call": "Ask me anything.",
       "listening": "Listening",
@@ -2831,38 +2831,38 @@
       "speaking": "Speaking",
       "muted": "Muted",
       "call": {
-        "hold": "Hold to talk to Nemo",
+        "hold": "Hold to talk to Lead",
         "hold_hint": "Hold it down while you speak, then let go.",
         "listening": "I'm listening…",
         "hearing": "Working out what you said…",
         "send_now": "Send now",
-        "nothing_heard": "Nemo heard nothing",
-        "no_model": "Nemo can't hear you yet",
+        "nothing_heard": "Lead heard nothing",
+        "no_model": "Lead can't hear you yet",
         "no_model_body": "Download a speech model: it listens on this computer, and nothing you say leaves it.",
         "no_microphone": "No microphone found",
         "no_microphone_body": "Plug one in, or choose it in the settings.",
-        "couldnt_listen": "Nemo couldn't listen",
-        "couldnt_send": "Nemo didn't get your words",
-        "couldnt_speak": "Nemo couldn't speak",
-        "no_voice": "Nemo will answer in writing",
+        "couldnt_listen": "Lead couldn't listen",
+        "couldnt_send": "Lead didn't get your words",
+        "couldnt_speak": "Lead couldn't speak",
+        "no_voice": "Lead will answer in writing",
         "no_voice_body": "Download their voice to hear them.",
         "set_up": "Set up",
-        "start": "Call Nemo",
+        "start": "Call Lead",
         "hang_up": "Hang up",
         "mute": "Mute the microphone",
         "unmute": "Unmute the microphone",
-        "bar": "The call with Nemo",
+        "bar": "The call with Lead",
         "busy": "The microphone is taken",
         "busy_body": "A dictation or another window is using it. Try again once it's done.",
-        "offer": "Talk it over with Nemo?"
+        "offer": "Talk it over with Lead?"
       },
       "first_call": {
-        "rings": "Nemo is calling you",
+        "rings": "Lead is calling you",
         "rings_body": "Talk to them as you would to anyone.",
         "answer": "Answer",
-        "stopped": "Nemo’s voice isn’t here yet",
+        "stopped": "Lead’s voice isn’t here yet",
         "stopped_body": "The download stopped. It picks up where it left off.",
-        "coming": "Nemo’s voice is on its way ({percent}%). They will call you when it’s here."
+        "coming": "Lead’s voice is on its way ({percent}%). They will call you when it’s here."
       },
       "yes": "Yes",
       "see": "See",
@@ -2876,10 +2876,10 @@
       "window": "{window}: {percent}% left"
     },
     "shown": {
-      "page": "Nemo has a page to show you: {title}",
-      "preview": "Nemo wants to show you the preview of “{title}”",
-      "file": "Nemo wants to show you a file of “{title}”",
-      "changes": "Nemo wants to show you the changes of “{title}”",
+      "page": "Lead has a page to show you: {title}",
+      "preview": "Lead wants to show you the preview of “{title}”",
+      "file": "Lead wants to show you a file of “{title}”",
+      "changes": "Lead wants to show you the changes of “{title}”",
       "see": "See it"
     }
   },
@@ -2889,7 +2889,7 @@
       "title": "Welcome\nto Helm",
       "language": "Language",
       "lines": {
-        "nemo": "Nemo is your captain: tell them what you want built, and they put coding agents to work.",
+        "nemo": "Tell Lead what you want built, and they put coding agents to work.",
         "agents": "Every agent and every line of code stays within reach.",
         "account": "No account to create: use the subscriptions you have."
       },
@@ -2905,13 +2905,13 @@
       "this_mac": "this computer"
     },
     "voice": {
-      "title": "Talk to Nemo",
-      "body": "Hold a key or start a call: Nemo listens, and answers aloud. Your voice is understood right here, it never leaves this computer.",
+      "title": "Talk to Lead",
+      "body": "Hold a key or start a call: Lead listens, and answers aloud. Your voice is understood right here, it never leaves this computer.",
       "skip": "Continue without the voice",
       "download": {
-        "label": "Nemo’s voice",
+        "label": "Lead’s voice",
         "looking": "Looking at what this computer has…",
-        "unsupported": "This computer’s processor can’t run the voice. You can still write to Nemo.",
+        "unsupported": "This computer’s processor can’t run the voice. You can still write to Lead.",
         "ready": "Ready.",
         "failed": "The download stopped. It picks up where it left off.",
         "downloading": "{done} of {total}. You can continue meanwhile.",
@@ -2933,7 +2933,7 @@
     "project": {
       "title": "Your first project",
       "body": "A project is a folder your agents work in. You can add others at any time.",
-      "finish": "Meet Nemo",
+      "finish": "Meet Lead",
       "folder": {
         "label": "Open a folder",
         "description": "Code you already have on this computer.",
@@ -3105,7 +3105,7 @@
         "failed": "Couldn't download the new Cohere model",
         "retry": "Try again"
       },
-      "on_call": "You're on a call with Nemo",
+      "on_call": "You're on a call with Lead",
       "on_call_body": "Hang up to dictate."
     },
     "turn_state": {
@@ -3157,22 +3157,22 @@
       "apart": "In a copy of its own: your project hasn’t changed."
     },
     "nemo": {
-      "brain": "Nemo's brain",
+      "brain": "Lead's brain",
       "brain_on": "Brain: {model}",
-      "brain_hint": "What Nemo thinks with. A change applies to the next conversation; your tasks keep their own agents.",
+      "brain_hint": "What Lead thinks with. A change applies to the next conversation; your tasks keep their own agents.",
       "auto": "Chosen by Helm",
       "auto_hint": "A fast model, on the subscription with the most left",
-      "brain_next": "Nemo's next conversation will use it",
+      "brain_next": "Lead's next conversation will use it",
       "fresh": "New conversation",
-      "placeholder": "Tell Nemo what you want done",
+      "placeholder": "Tell Lead what you want done",
       "hello": "What are we doing?",
-      "what": "Say what you want done, in your own words. Nemo finds the project, puts agents to work and tells you when it's done.",
-      "failed": "Couldn't open Nemo's conversation",
-      "no_brain_title": "Nemo needs an agent to think with",
+      "what": "Say what you want done, in your own words. Lead finds the project, puts agents to work and tells you when it's done.",
+      "failed": "Couldn't open Lead's conversation",
+      "no_brain_title": "Lead needs an agent to think with",
       "no_brain_body": "Install Claude Code or Codex and sign in to it, then come back.",
       "no_brain_action": "Set up",
       "ask": {
-        "label": "What Nemo asks you",
+        "label": "What Lead asks you",
         "allow": "Allow",
         "refuse": "Refuse",
         "failed": "That couldn't be done",
@@ -3190,14 +3190,14 @@
       },
       "memory": {
         "button": "Memory",
-        "title": "What Nemo remembers",
-        "body": "Your preferences and the essentials of each project, in text files on this computer. Nemo reads them at the start of each conversation. What you change or delete stays that way.",
-        "empty": "Nothing yet. Tell Nemo “remember that…”, or let them note what matters as you talk.",
+        "title": "What Lead remembers",
+        "body": "Your preferences and the essentials of each project, in text files on this computer. Lead reads them at the start of each conversation. What you change or delete stays that way.",
+        "empty": "Nothing yet. Tell Lead “remember that…”, or let them note what matters as you talk.",
         "preferences": "Your preferences",
         "lines": "{n, plural, one {# line} other {# lines}}",
         "open": "Open",
         "sure": "Delete this memory for good?",
-        "unread": "Nemo's memory couldn't be read",
+        "unread": "Lead's memory couldn't be read",
         "unopened": "The file couldn't be opened",
         "undeleted": "The memory couldn't be deleted"
       }
@@ -4004,10 +4004,6 @@
     "pharos": {
       "hello": "What’s out there today?",
       "about": "a light at sea"
-    },
-    "helm": {
-      "name": "Helm",
-      "about": "Nemo, light or dark"
     },
     "runs": "{n, plural, =0 {nothing running} one {runs # task} other {runs # tasks}}{p, plural, =0 {} =1 {} other { across # projects}}",
     "placeholder": {

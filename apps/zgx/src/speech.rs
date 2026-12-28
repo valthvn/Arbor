@@ -56,7 +56,7 @@ const WAITS: &[(&str, &str)] = &[
 
 /// In French and in English.
 pub(crate) const GREETING: (&str, &str) =
-    ("Salut, moi c'est Nemo. On construit quoi ?", "Hi, I'm Nemo. What are we building?");
+    ("Salut, moi c'est Lead. On construit quoi ?", "Hi, I'm Lead. What are we building?");
 
 impl Service {
     fn new(models: Option<PathBuf>, speak: impl Fn(PathBuf, Cast) -> Speaker + 'static) -> Self {
@@ -161,7 +161,7 @@ impl Service {
             (None, self.needed().into_iter().cloned().collect())
         };
         if !all.supported() {
-            return Err("Nemo's voice isn't made for this system yet".into());
+            return Err("Lead's voice isn't made for this system yet".into());
         }
         let total = all.missing(&models, &wanted.iter().collect::<Vec<_>>());
         let job = DOWNLOAD

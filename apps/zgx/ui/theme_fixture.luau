@@ -256,7 +256,7 @@ host.invoke = function(name: string, args: any)
 		return invoke(name, args)
 	end
 	local now = table.clone(library:peek())
-	now.chosen = if args == "helm" then {} else { dark = args }
+	now.chosen = { dark = args }
 	library:set(now)
 	return nil
 end
