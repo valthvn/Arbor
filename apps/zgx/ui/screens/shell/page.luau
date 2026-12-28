@@ -179,7 +179,7 @@ return function(props: Props): Node
 		return if grouped() then "none" else "auto"
 	end
 	ui.effect(function()
-		local on = home() and not on_plugin() and appearance.showing:get() ~= "none"
+		local on = home() and not on_plugin() and not theme_art.on() and appearance.showing:get() ~= "none"
 		if art.showing:peek() ~= on then
 			art.showing:set(on)
 		end
@@ -189,7 +189,8 @@ return function(props: Props): Node
 		ds.Wallpaper {
 			effect = appearance.effect_now,
 			shown = function(): boolean
-				return home() and not on_plugin()
+				-- A drawn theme has its own drawing there.
+				return home() and not on_plugin() and not theme_art.on()
 			end,
 			width = fit.viewport,
 			beside = function(): number

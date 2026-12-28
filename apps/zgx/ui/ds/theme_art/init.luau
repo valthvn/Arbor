@@ -51,7 +51,7 @@ export type Art = {
 -- How far under the window's top line what is on the page's card stands: the card begins lower than the window.
 M.DROP = 7
 
-M.IDS = { "coppice", "aloft", "pharos" }
+M.IDS = palettes.DRAWN
 
 local made: { [string]: Art } = {}
 function M.of(id: string): Art
@@ -65,10 +65,18 @@ end
 
 -- The drawn theme worn, or "" for Helm's own look.
 M.worn = ui.computed(function(): string
+	if not palettes.draws:get() then
+		return ""
+	end
 	local chosen = palettes.library():get().chosen or {}
 	local id = chosen.dark
 	return if type(id) == "string" and table.find(M.IDS, id) then id else ""
 end)
+
+-- Whether what runs can draw them: Helm's own window can (ds/tokens).
+function M.offered(): boolean
+	return palettes.draws:get()
+end
 
 -- Drawn themes are dark: in a light window Helm's own look shows.
 function M.on(): boolean

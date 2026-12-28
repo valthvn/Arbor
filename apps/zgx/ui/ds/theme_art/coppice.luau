@@ -186,9 +186,6 @@ local function growing(): State<number>
 	return grown
 end
 
--- Drawn at whole steps of size, so that a window being resized doesn't draw it again at every point.
-local STEP = 24
-
 -- Where the stems of a new chat end: the three that stand, then a shoot for each task being written.
 local TIPS = { { -0.17, 0.2 }, { 0.03, 0.07 }, { 0.2, 0.16 }, { -0.32, 0.36 }, { 0.35, 0.34 }, { -0.09, 0.32 }, { 0.12, 0.4 } }
 
@@ -219,7 +216,7 @@ M.Home = ui.component(function(props: any): Node
 					{ if at then at.x else 0, if at then at.y else 0, if at then 60 else 0, 0 },
 				}
 			end,
-			M.Drawn(function(c: any, w: number, h: number)
+			parts.Drawn(function(c: any, w: number, h: number)
 				local small = w < 520
 				local s = if small then 8 else 9.5
 				local bx = w / 2
@@ -266,45 +263,6 @@ M.Home = ui.component(function(props: any): Node
 	}
 end)
 
--- A canvas over the whole box, drawn at whole steps of its size and stretched between them by nothing: what it gains is at its edge.
-function M.Drawn(draw: (c: any, w: number, h: number) -> ()): Node
-	local size = ui.use_state(nil :: { w: number, h: number }?)
-	return ui.div {
-		absolute = true,
-		left = 0,
-		right = 0,
-		top = 0,
-		bottom = 0,
-		on_resize = function(now: { w: number, h: number })
-			local was = size:peek()
-			local w, h = math.floor(now.w / STEP) * STEP, math.floor(now.h)
-			if w > 0 and h > 0 and (was == nil or was.w ~= w or math.abs(was.h - h) >= 2) then
-				size:set({ w = w, h = h })
-			end
-		end,
-		ui.show(function(): boolean
-			return size:get() ~= nil
-		end, ui.canvas {
-			absolute = true,
-			top = 0,
-			left = 0,
-			w = function(): number
-				local s = size:get()
-				return if s then s.w else 0
-			end,
-			h = function(): number
-				local s = size:get()
-				return if s then s.h else 0
-			end,
-			draw = function(c: any, w: number, h: number)
-				if w > 0 and h > 0 then
-					draw(c, w, h)
-				end
-			end,
-		}),
-	}
-end
-
 -- Lead's tasks: a stem each, to the height of its name.
 M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 	local tasks = props.tasks
@@ -336,7 +294,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 					{ 0, 0, 0, if hot() then (box.width or 0) * 0.46 else 0 },
 				}
 			end,
-			M.Drawn(function(c: any, w: number, h: number)
+			parts.Drawn(function(c: any, w: number, h: number)
 				local list = tasks()
 				for i, task in list do
 					local s = if w < 380 then 8 else 9
@@ -386,10 +344,7 @@ function M.Ask(): Node
 		params = function(): { any }
 			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), parts.ZERO, parts.ZERO }
 		end,
-		ui.canvas {
-			w_full = true,
-			h_full = true,
-			draw = function(c: any, w: number, h: number)
+		parts.Drawn(function(c: any, w: number, h: number)
 				local text = { size = 10, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
 				local x0, y0, reach = w / 2, h * 0.47, h * 0.42
 				text.color = parts.told(0, 0, 0)
@@ -405,8 +360,7 @@ function M.Ask(): Node
 						c:text(if q < 0.3 then "o" elseif q < 0.7 then "*" else "+", x0 + math.cos(a) * q * reach, y0 + math.sin(a) * q * reach * 0.94, text)
 					end
 				end
-			end,
-		},
+			end),
 	}
 end
 
@@ -514,7 +468,7 @@ function M.Preview(): Node
 			params = function(): { any }
 				return { "#e4efe4", "#ff9dc2", { 1.12, 2, 1.12, 0 }, parts.ZERO }
 			end,
-			M.Drawn(function(c: any, w: number, h: number)
+			parts.Drawn(function(c: any, w: number, h: number)
 				for i, tip in { { -0.2, 0.3 }, { 0.02, 0.12 }, { 0.22, 0.26 }, { -0.36, 0.52 }, { 0.38, 0.48 } } do
 					stem(c, i - 1, w / 2 + (i - 3) * 3.6, h, w / 2 + tip[1] * math.min(w, 220), h * tip[2] + 4, { s = 4.4, every = 5, leaves = 7, bend = 0.12, flowers = i > 3 })
 				end

@@ -131,6 +131,26 @@ mod tests {
     }
 
     #[test]
+    fn only_a_theme_with_a_drawing_is_worn_and_no_name_takes_it_off() {
+        for id in DRAWN {
+            let worn = drawn(id).unwrap_or_else(|| panic!("{id} isn't built in"));
+            assert_eq!((worn.dark.as_deref(), worn.light.as_deref()), (Some(id), None), "a drawn theme is dark");
+            assert!(ui().join(format!("ds/theme_art/{id}.luau")).is_file(), "{id} has no drawing");
+        }
+        assert_eq!(drawn("helm"), None);
+        assert_eq!(drawn("dracula"), None, "colours alone, from before");
+    }
+
+    #[test]
+    fn a_drawn_theme_chosen_is_there_at_the_next_launch() {
+        let data = tempfile::tempdir().unwrap();
+        save_choice(data.path(), &drawn("aloft").unwrap()).unwrap();
+        assert_eq!(chosen(data.path()).dark.as_deref().and_then(drawn), drawn("aloft"));
+        save_choice(data.path(), &drawn("helm").unwrap_or_default()).unwrap();
+        assert!(chosen(data.path()).is_empty());
+    }
+
+    #[test]
     fn every_theme_sets_every_role_and_reads() {
         let rig = Rig::new();
         let mut worn = 0;

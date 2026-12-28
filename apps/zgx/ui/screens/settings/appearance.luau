@@ -360,11 +360,13 @@ function M.view(): Node
 	return ds.Settings.Page {
 		title = ui.t("settings.appearance.title"),
 		description = ui.t("settings.appearance.description"),
-		ds.Settings.Section {
-			title = ui.t("theme.choose.label"),
-			description = ui.t("theme.choose.description"),
-			themes(),
-		},
+		ui.show(theme_art.offered, function(): Node
+			return ds.Settings.Section {
+				title = ui.t("theme.choose.label"),
+				description = ui.t("theme.choose.description"),
+				themes(),
+			}
+		end),
 		own_look(ds.Settings.Section {
 			ds.Settings.Group {
 				row("scheme", {
@@ -537,7 +539,7 @@ function M.view(): Node
 				}),
 			},
 		},
-		ds.Settings.Section {
+		own_look(ds.Settings.Section {
 			title = ui.t("settings.appearance.new_chat"),
 			description = ui.t("settings.appearance.new_chat_description"),
 			ui.column {
@@ -652,7 +654,7 @@ function M.view(): Node
 					},
 				},
 			},
-		},
+		}),
 		adjust_dialog(),
 	}
 end

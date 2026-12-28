@@ -1301,12 +1301,11 @@ local function reply(
 			group = `reply:{m.id}`,
 			track = track(m.id),
 		},
-		if view and view.drawn
+		ui.column { w_full = true, if view and view.drawn
 			then at_work(function(): boolean
 				return now().streaming == true
 			end)
-			else nil,
-		ui.overlay {
+			else nil, ui.overlay {
 			w_full = true,
 			h = LANE,
 			mt = ui.raw(-12, "the lane sits under the text, not a block gap below it"),
@@ -1337,7 +1336,7 @@ local function reply(
 				}
 			end, { exit = { opacity = 0, duration = 160 } }),
 			strip(m, row, hovered),
-		},
+		} },
 	}
 end
 
@@ -2363,12 +2362,15 @@ local function Transcript(props: Props): Node
 				},
 				strip(m, state, hovered),
 				if props.drawn
-					then at_work(function(): boolean
-						local w = state:get().waiting
-						return w ~= nil and w ~= "failed"
-					end)
-					else nil,
-				waiting_line(state, props.on_retry, props.turn_state),
+					then ui.column {
+						w_full = true,
+						at_work(function(): boolean
+							local w = state:get().waiting
+							return w ~= nil and w ~= "failed"
+						end),
+						waiting_line(state, props.on_retry, props.turn_state),
+					}
+					else waiting_line(state, props.on_retry, props.turn_state),
 			}
 		else
 			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn })

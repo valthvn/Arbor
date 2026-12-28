@@ -51,6 +51,10 @@ function M.find(id: string?): Palette?
 	return nil
 end
 
+-- The themes with a drawing (ds/theme_art), and whether what runs can draw them: a template with an older window of its own can't, and keeps its look.
+M.DRAWN = { "coppice", "aloft", "pharos" }
+M.draws = ui.state("palettes_draws", false)
+
 local WHITE, BLACK = "#ffffff", "#000000"
 
 local function parse(c: string): (number, number, number, number)
@@ -362,6 +366,9 @@ function M.slots(own: Family?): Slots
 	local out: { [string]: Palette? } = {}
 	for _, kind in { "light", "dark" } do
 		local p = M.find(chosen[kind])
+		if p and table.find(M.DRAWN, p.id) and not M.draws:get() then
+			p = nil
+		end
 		if p and p.kind ~= kind then
 			p = nil
 		end

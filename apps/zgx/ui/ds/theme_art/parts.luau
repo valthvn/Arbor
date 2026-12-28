@@ -21,7 +21,8 @@ end
 -- A box a shader draws or moves, whose clock runs only while it shows, in the window in front, and with motion allowed. `still`: the time it stands at otherwise.
 export type Moving = { shader: any, params: { any } | () -> { any }, layer: boolean?, fps: number?, still: number?, phase: number?, runs: (() -> boolean)?, [any]: any }
 
-function M.Moving(props: Moving): Node
+local Moving = ui.component(function(given: { of: Moving }): Node
+	local props = given.of
 	local prefix = if props.layer then "layer" else "shader"
 	local still = props.still or 6.4
 	local el: any = nil
@@ -97,6 +98,10 @@ function M.Moving(props: Moving): Node
 		end
 	end)
 	return ui.div(box)
+end)
+
+function M.Moving(props: Moving): Node
+	return Moving { of = props }
 end
 
 -- The same numbers from the same places, always: a drawing is the same each time it is made.
@@ -112,6 +117,77 @@ end
 -- What a layer shader is told about each thing drawn, in the place of its colour.
 function M.told(r: number, g: number, b: number): string
 	return string.format("#%02x%02x%02x", byte(r), byte(g), byte(b))
+end
+
+-- A still drawing over the whole box, for a layer shader to move: one picture, however many marks it is made of. Made again at whole steps of its width, so that a window being resized doesn't draw it at every point, and when what `draw` reads changes.
+local STEP = 24
+local Drawn = ui.component(function(props: { draw: (c: any, w: number, h: number) -> () }): Node
+	local draw = props.draw
+	local size = ui.use_state(nil :: { w: number, h: number }?)
+	local shown = ui.use_state(nil :: { picture: any, w: number, h: number, turn: number }?)
+	local room = ui.use_state(0)
+	local turn = 0
+	ui.effect(function()
+		local s = size:get()
+		if not s then
+			return
+		end
+		turn += 1
+		local mine = turn
+		-- Should it not be made, the box stays empty: the page doesn't need it.
+		local function without() end
+		ui.render_canvas(function(c: any, w: number, h: number)
+			draw(c, w, h)
+		end, { width = s.w, height = s.h, scale = 2 }):after(function(png: string)
+			if mine ~= turn then
+				return
+			end
+			ui.decode_image(png):after(function(picture: any)
+				if mine == turn then
+					shown:set({ picture = picture, w = s.w, h = s.h, turn = mine })
+				end
+			end, without)
+		end, without)
+	end)
+	ui.on_cleanup(function()
+		turn += 1
+	end)
+	return ui.div {
+		absolute = true,
+		left = 0,
+		right = 0,
+		top = 0,
+		bottom = 0,
+		on_resize = function(now: { w: number, h: number })
+			room:set(now.w)
+			local was = size:peek()
+			local w, h = math.floor(now.w / STEP) * STEP, math.floor(now.h)
+			if now.w < STEP * 8 then
+				w = math.floor(now.w)
+			end
+			if w > 0 and h > 0 and (was == nil or was.w ~= w or math.abs(was.h - h) >= 2) then
+				size:set({ w = w, h = h })
+			end
+		end,
+		ui.presence(function(): string?
+			local s = shown:get()
+			return if s then tostring(s.turn) else nil
+		end, function(): Node
+			local s = shown:peek() :: any
+			return ui.image { src = s.picture, w = s.w, h = s.h, fit = "fill", decode = "sync", aria_hidden = true }
+		end, {
+			absolute = true,
+			top = 0,
+			left = function(): number
+				local s = shown:get()
+				return if s then ui.raw(math.floor((room:get() - s.w) / 2), "the steps' remainder, shared by both sides") else 0
+			end,
+		}),
+	}
+end)
+
+function M.Drawn(draw: (c: any, w: number, h: number) -> ()): Node
+	return Drawn { draw = draw }
 end
 
 export type Dot = { number }

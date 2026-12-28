@@ -413,6 +413,7 @@ function M.setup()
 	ui.theme.load("ds/themes/zeron-light.json")
 	local palettes = require("@self/palettes")
 	local drawn = require("@self/theme_art")
+	palettes.draws:set(true)
 	local ok, own = pcall(require, "@app/theme")
 	if ok then
 		ui.effect(function()
