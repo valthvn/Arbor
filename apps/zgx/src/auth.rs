@@ -4,7 +4,7 @@ pub fn open_sign_in(url: &str) -> std::io::Result<()> {
     if no_browser(url) {
         return Ok(());
     }
-    if cfg!(target_os = "macos") && std::env::var_os("HELM_ADE_ZGX_PRIVATE_SIGNIN").is_some() {
+    if cfg!(target_os = "macos") && std::env::var_os("ARBOR_ZGX_PRIVATE_SIGNIN").is_some() {
         return std::process::Command::new("/usr/bin/open")
             .args(["-na", "Google Chrome", "--args", "--incognito", url])
             .spawn()
@@ -14,11 +14,11 @@ pub fn open_sign_in(url: &str) -> std::io::Result<()> {
 }
 
 pub fn no_browser(url: &str) -> bool {
-    let Some(setting) = crate::dev::smoke_switch("HELM_ADE_ZGX_NO_BROWSER") else {
+    let Some(setting) = crate::dev::smoke_switch("ARBOR_ZGX_NO_BROWSER") else {
         return false;
     };
     let host = url.split("://").nth(1).and_then(|rest| rest.split(['/', '?']).next()).unwrap_or("");
-    eprintln!("zeron-zgx: (not opened: a page on {host})");
+    eprintln!("arbor-desktop: (not opened: a page on {host})");
     if setting != "1" {
         #[cfg(unix)]
         {
@@ -31,7 +31,7 @@ pub fn no_browser(url: &str) -> bool {
                 .open(&setting)
                 .and_then(|mut file| file.write_all(url.as_bytes()));
             if let Err(error) = written {
-                eprintln!("zeron-zgx: the page couldn't be written for the rig: {error}");
+                eprintln!("arbor-desktop: the page couldn't be written for the rig: {error}");
             }
         }
     }

@@ -2,11 +2,11 @@
 //! carries out that one request, or drops it.
 
 use serde_json::{Value, json};
-use zeron_doc::{MessagePart, MessageRole};
-use zeron_proto::bots::When;
-use zeron_proto::nemo::{ASKED_PREFIX, Approval, Asking, is_lead_chat, is_nemo_chat};
-use zeron_proto::{WakeKind, WakeNotice, agent_messages, delegation as wakes};
-use zeron_rpc::{Caller, methods};
+use arbor_doc::{MessagePart, MessageRole};
+use arbor_proto::bots::When;
+use arbor_proto::nemo::{ASKED_PREFIX, Approval, Asking, is_lead_chat, is_nemo_chat};
+use arbor_proto::{WakeKind, WakeNotice, agent_messages, delegation as wakes};
+use arbor_rpc::{Caller, methods};
 
 use super::*;
 use crate::nemo::{Asked, has_short_title, names};
@@ -67,14 +67,14 @@ fn routine_detail(minutes: u32, instruction: &str) -> String {
 }
 
 impl EngineRpc {
-    pub(super) fn project(&self, id: &str) -> Result<zeron_proto::Space, RpcError> {
+    pub(super) fn project(&self, id: &str) -> Result<arbor_proto::Space, RpcError> {
         self.workspace
             .space(id)
             .map_err(failed)?
             .ok_or_else(|| RpcError::BadParams("no such project".into()))
     }
 
-    /// The last thing the person wrote to Nemo: never what Helm or another agent sent there.
+    /// The last thing the person wrote to Nemo: never what Arbor or another agent sent there.
     fn persons_request(&self, nemo: &str) -> String {
         let Some(entries) = self
             .doc_host
@@ -118,13 +118,13 @@ impl EngineRpc {
         let Some((questions, asked_at)) = asked else {
             return Err(failed("The task no longer asks this"));
         };
-        if zeron_proto::needs_click(&questions) {
+        if arbor_proto::needs_click(&questions) {
             return Err(failed(
                 "This may send, publish or delete something, or doesn't say exactly what it does: a spoken yes isn't enough. \
                  Ask the person to answer it in the task",
             ));
         }
-        let text = |entry: &zeron_doc::SessionMessageEntry| {
+        let text = |entry: &arbor_doc::SessionMessageEntry| {
             let texts = entry.parts.iter().filter_map(|part| match part {
                 MessagePart::Text { text, .. } => Some(text.as_str()),
                 _ => None,
@@ -169,7 +169,7 @@ impl EngineRpc {
     /// For what Nemo asks of the engine, once `agent_gate` has let it through: None goes on, a reply says that the person
     /// is asked instead.
     pub(super) fn nemo_asks(&self, method: &str, params: &Value) -> Result<Option<RpcReply>, RpcError> {
-        let Caller::Agent { chat: Some(nemo) } = zeron_rpc::caller() else {
+        let Caller::Agent { chat: Some(nemo) } = arbor_rpc::caller() else {
             return Ok(None);
         };
         if !is_nemo_chat(&nemo) {
@@ -414,7 +414,7 @@ impl EngineRpc {
     }
 
     pub(super) async fn answer_nemo(&self, params: Value) -> Result<RpcReply, RpcError> {
-        if matches!(zeron_rpc::caller(), Caller::Agent { .. }) {
+        if matches!(arbor_rpc::caller(), Caller::Agent { .. }) {
             return Err(failed("Only the person answers what Nemo asks"));
         }
         let p: AnswerParams = parse_params(params)?;
@@ -431,7 +431,7 @@ impl EngineRpc {
                 self.archive_settled(target);
             }
             self.tell_nemo(format!(
-                "The person refused: you may not {act}. This is Helm, not the person. Leave it there; say so in one short sentence."
+                "The person refused: you may not {act}. This is Arbor, not the person. Leave it there; say so in one short sentence."
             ))?;
             return RpcReply::value(&json!({ "done": false }));
         }
@@ -444,7 +444,7 @@ impl EngineRpc {
                 // What was started or written to is told once the task ends.
                 if !matches!(what, Asking::Start | Asking::Message) {
                     self.tell_nemo(format!(
-                        "The person agreed to {act}. This is Helm, not the person. What came of it:\n{}\nTell them in one sentence.",
+                        "The person agreed to {act}. This is Arbor, not the person. What came of it:\n{}\nTell them in one sentence.",
                         wakes::quoted_result(&result.to_string())
                     ))?;
                 }
@@ -452,7 +452,7 @@ impl EngineRpc {
             }
             Err(error) => {
                 self.tell_nemo(format!(
-                    "The person agreed to {act}, but it failed. This is Helm, not the person. The error:\n{}\nTell them in one sentence.",
+                    "The person agreed to {act}, but it failed. This is Arbor, not the person. The error:\n{}\nTell them in one sentence.",
                     wakes::quoted_result(&error.to_string())
                 ))?;
                 Err(error)

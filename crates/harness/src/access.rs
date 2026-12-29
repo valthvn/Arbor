@@ -1,14 +1,14 @@
 //! What each agent does with each access level: the native setting that holds it to the level, or why it has none.
-//! The one table behind [`crate::Harness::access_modes`], the engine's descriptors, Helm's MCP tools and the interface.
+//! The one table behind [`crate::Harness::access_modes`], the engine's descriptors, Arbor's MCP tools and the interface.
 
-use zeron_proto::{AccessMode, HarnessId};
+use arbor_proto::{AccessMode, HarnessId};
 
 /// Why an agent has no such level. A level it lacks is never run as a wider one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lacks {
-    /// Nothing Helm can set keeps it from changing things.
+    /// Nothing Arbor can set keeps it from changing things.
     ReadOnly,
-    /// It acts without asking, or Helm has no way to make it ask.
+    /// It acts without asking, or Arbor has no way to make it ask.
     Asking,
     /// It asks about edits like about anything else.
     EditsApart,
@@ -28,7 +28,7 @@ impl Lacks {
 
     pub fn reason(self) -> &'static str {
         match self {
-            Lacks::ReadOnly => "Helm has no way to hold it to reading",
+            Lacks::ReadOnly => "Arbor has no way to hold it to reading",
             Lacks::Asking => "it has no way to ask before it acts",
             Lacks::EditsApart => "it can't tell edits from its other actions",
             Lacks::Reviewer => "it has no reviewer of its own",
@@ -38,7 +38,7 @@ impl Lacks {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Support {
-    /// The agent's own setting, as Helm gives it.
+    /// The agent's own setting, as Arbor gives it.
     Native(&'static str),
     Lacks(Lacks),
 }
@@ -49,26 +49,26 @@ use Support::{Lacks as No, Native};
 const FULL_ONLY: [Support; 5] = [No(ReadOnly), No(Asking), No(Asking), No(Reviewer), Native("its default: it never asks")];
 const ASK_OR_FULL: [Support; 5] = [
     No(ReadOnly),
-    Native("Helm asks for each ACP permission request"),
+    Native("Arbor asks for each ACP permission request"),
     No(EditsApart),
     No(Reviewer),
-    Native("Helm answers yes to each ACP permission request"),
+    Native("Arbor answers yes to each ACP permission request"),
 ];
 
 /// One row per agent, in the order of [`AccessMode::ALL`].
 const fn row(agent: HarnessId) -> [Support; 5] {
     match agent {
         HarnessId::ClaudeCode => [
-            Native("--tools with only its reading tools, --strict-mcp-config, and Helm refuses the rest"),
+            Native("--tools with only its reading tools, --strict-mcp-config, and Arbor refuses the rest"),
             Native("--permission-mode default"),
             Native("--permission-mode acceptEdits"),
             Native("--permission-mode auto"),
-            Native("--permission-mode default, and Helm answers yes"),
+            Native("--permission-mode default, and Arbor answers yes"),
         ],
         HarnessId::Codex => [
             Native("sandbox read-only, approvalPolicy never, web search and MCP servers off"),
             Native("sandbox read-only, approvalPolicy untrusted"),
-            Native("sandbox workspace-write, approvalPolicy untrusted, and Helm answers yes to file changes"),
+            Native("sandbox workspace-write, approvalPolicy untrusted, and Arbor answers yes to file changes"),
             Native("sandbox workspace-write, approvalPolicy on-request, approvalsReviewer auto_review"),
             Native("sandbox danger-full-access, approvalPolicy never"),
         ],
@@ -77,7 +77,7 @@ const fn row(agent: HarnessId) -> [Support; 5] {
             Native("permission rules: ask for edits, commands and the web"),
             Native("permission rules: ask for commands and the web"),
             No(Reviewer),
-            Native("its default rules, and Helm answers yes"),
+            Native("its default rules, and Arbor answers yes"),
         ],
         HarnessId::Muse => [
             Native("--disable-shell --disable-write, permissionProfile :read-only, approvalMode denyUnmatched"),
@@ -89,7 +89,7 @@ const fn row(agent: HarnessId) -> [Support; 5] {
         HarnessId::Antigravity => [
             No(ReadOnly),
             Native("mode default"),
-            Native("mode default, and Helm answers yes to edits"),
+            Native("mode default, and Arbor answers yes to edits"),
             Native("mode auto"),
             Native("--dangerously-skip-permissions"),
         ],
@@ -122,7 +122,7 @@ pub fn refusal(name: &str, agent: HarnessId, mode: AccessMode) -> String {
         Native(_) => String::new(),
     };
     format!(
-        "{name} can't run in {}{why}, and Helm never gives it more. Choose another access mode or agent.",
+        "{name} can't run in {}{why}, and Arbor never gives it more. Choose another access mode or agent.",
         mode.label()
     )
 }
@@ -141,7 +141,7 @@ mod tests {
         assert!(!offered(HarnessId::Opencode).contains(&AccessMode::Auto));
         assert_eq!(
             refusal("Pi", HarnessId::Pi, AccessMode::Supervised),
-            "Pi can't run in Supervised: it has no way to ask before it acts, and Helm never gives it more. \
+            "Pi can't run in Supervised: it has no way to ask before it acts, and Arbor never gives it more. \
              Choose another access mode or agent."
         );
     }

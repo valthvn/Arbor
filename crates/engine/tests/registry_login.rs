@@ -5,8 +5,8 @@ use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpStream,
 };
-use zeron_engine::{AgentAccounts, AgentAccountsConfig};
-use zeron_proto::{AgentLoginStatus, HarnessId, RegistryAgent};
+use arbor_engine::{AgentAccounts, AgentAccountsConfig};
+use arbor_proto::{AgentLoginStatus, HarnessId, RegistryAgent};
 
 fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fake-registry-login.py")
@@ -22,12 +22,12 @@ fn added() -> RegistryAgent {
             "program": fixture(), "args": [], "env": {}, "verified": true
         });
         std::fs::write(dir.path().join("fake-login/agent.json"), record.to_string()).unwrap();
-        unsafe { std::env::set_var("HELM_ADE_AGENTS_DIR", dir.path()) };
+        unsafe { std::env::set_var("ARBOR_AGENTS_DIR", dir.path()) };
         dir
     });
     let _ = dir;
     let agent = RegistryAgent::new("fake-login").unwrap();
-    assert!(zeron_harness::acp_registry::installed(agent));
+    assert!(arbor_harness::acp_registry::installed(agent));
     agent
 }
 

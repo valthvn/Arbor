@@ -1,4 +1,4 @@
-use zeron_proto::{AccessMode, ApprovalContext, ApprovalKind, ApprovalSubject, UserInputAnswer, UserInputQuestion};
+use arbor_proto::{AccessMode, ApprovalContext, ApprovalKind, ApprovalSubject, UserInputAnswer, UserInputQuestion};
 
 pub const ALLOW: &str = "Yes";
 pub const DENY: &str = "No";
@@ -10,7 +10,7 @@ pub enum Action {
 }
 
 /// The answer in read only: no, without bothering the person.
-pub const READ_ONLY: &str = "This Task is read only: Helm refuses anything but reading and searching the project.";
+pub const READ_ONLY: &str = "This Task is read only: Arbor refuses anything but reading and searching the project.";
 
 pub fn allowed_without_asking(access: AccessMode, action: Action) -> bool {
     match access {
@@ -57,7 +57,7 @@ pub fn because(mut question: UserInputQuestion, reason: Option<&str>, cwd: Optio
 /// Why a request came back without a yes, in words for the agent.
 pub fn denial(answers: &[UserInputAnswer]) -> &'static str {
     if answers.is_empty() {
-        "Nobody was there to allow this, so Helm refused it. It isn't the person's own answer. Don't look for another way: \
+        "Nobody was there to allow this, so Arbor refused it. It isn't the person's own answer. Don't look for another way: \
          do what you still can, then say what you needed."
     } else {
         "The user did not allow this."
@@ -151,7 +151,7 @@ mod tests {
 
     #[test]
     fn a_request_says_what_it_is_about_or_isnt_for_the_whole_task() {
-        use zeron_proto::{ALLOW_FOR_TASK, AskState, ask_state, is_approval, needs_click};
+        use arbor_proto::{ALLOW_FOR_TASK, AskState, ask_state, is_approval, needs_click};
         let answer = |q: &UserInputQuestion, label: &str| {
             vec![UserInputAnswer { question_id: q.id.clone(), labels: vec![label.into()] }]
         };

@@ -30,23 +30,23 @@ fn main() {
     let dir = std::env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR");
     let manifest = std::path::Path::new(&dir).join("../../Cargo.toml");
     println!("cargo:rerun-if-changed={}", manifest.display());
-    println!("cargo:rerun-if-env-changed=HELM_ADE_BETA_VERSION");
+    println!("cargo:rerun-if-env-changed=ARBOR_BETA_VERSION");
     let text = std::fs::read_to_string(&manifest).unwrap_or_default();
     let version = workspace_version(&text).unwrap_or_default();
-    let app = std::env::var("HELM_ADE_BETA_VERSION")
+    let app = std::env::var("ARBOR_BETA_VERSION")
         .ok()
         .map(|v| v.trim().to_owned())
         .filter(|v| !v.is_empty())
         .unwrap_or_else(|| version.clone());
-    println!("cargo:rustc-env=HELM_ADE_VERSION={version}");
-    println!("cargo:rustc-env=HELM_ADE_APP_VERSION={app}");
+    println!("cargo:rustc-env=ARBOR_VERSION={version}");
+    println!("cargo:rustc-env=ARBOR_APP_VERSION={app}");
 
-    println!("cargo:rerun-if-changed=../../dist/windows/helm-ade.rc");
-    println!("cargo:rerun-if-changed=../../dist/windows/helm-ade.ico");
+    println!("cargo:rerun-if-changed=../../dist/windows/arbor.rc");
+    println!("cargo:rerun-if-changed=../../dist/windows/arbor.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         embed_resource::compile_for(
-            "../../dist/windows/helm-ade.rc",
-            &["zeron-zgx"],
+            "../../dist/windows/arbor.rc",
+            &["arbor-desktop"],
             embed_resource::NONE,
         )
         .manifest_required()

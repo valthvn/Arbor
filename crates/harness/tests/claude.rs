@@ -7,10 +7,10 @@ use std::time::Duration;
 use futures::StreamExt;
 use tokio::sync::{mpsc, oneshot};
 
-use zeron_harness::{
+use arbor_harness::{
     CancellationToken, ClaudeHarness, Harness, HarnessError, RunControls, SteerMessage,
 };
-use zeron_proto::{
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, RunRequest, ToolCall, UserInputAnswer,
     UserInputQuestion,
 };
@@ -227,7 +227,7 @@ async fn happy_path_normalizes_events_and_tags_subagents() {
 
 #[tokio::test]
 async fn a_side_chats_only_run_launches_without_subagent_tools() {
-    let mut server = zeron_proto::McpServer {
+    let mut server = arbor_proto::McpServer {
         name: "zeron".into(),
         command: "zeron".into(),
         args: vec!["mcp".into()],
@@ -238,7 +238,7 @@ async fn a_side_chats_only_run_launches_without_subagent_tools() {
     for side_chats_only in [false, true] {
         if side_chats_only {
             server.env.insert(
-                zeron_proto::McpServer::SIDE_CHATS_ONLY_ENV.into(),
+                arbor_proto::McpServer::SIDE_CHATS_ONLY_ENV.into(),
                 "1".into(),
             );
         }
@@ -315,7 +315,7 @@ async fn eager_done_forwards_wake_turn_as_second_done() {
 #[tokio::test]
 async fn a_background_wake_is_signalled_and_what_the_agent_waits_on_follows_the_roster() {
     let (mut controls, _steer, _token) = controls("A");
-    let turn = zeron_harness::TurnControl::default();
+    let turn = arbor_harness::TurnControl::default();
     controls.turn = turn.clone();
     let mut waiting = turn.watch_waiting();
     let woke = {
@@ -434,8 +434,8 @@ async fn questions_closed_unanswered_deny_the_tool() {
 
 #[tokio::test]
 async fn ultrathink_preserves_selected_commands_on_initial_and_steered_sends() {
-    use zeron_proto::ReasoningLevel;
-    use zeron_proto::invocation::{Invocation, SkillCommand, harness_prompt};
+    use arbor_proto::ReasoningLevel;
+    use arbor_proto::invocation::{Invocation, SkillCommand, harness_prompt};
 
     let invocations = [
         Invocation::Command {
@@ -990,7 +990,7 @@ async fn live_plan_mode_asks_before_implementing() {
     );
     req.model = Some("haiku".into());
     req.cwd = dir.path().display().to_string();
-    req.access = zeron_proto::AccessMode::Supervised;
+    req.access = arbor_proto::AccessMode::Supervised;
     req.plan = true;
     let (controls, _steer, asked) = approving(&["Approve plan", "Approve command"]);
     let mut stream = ClaudeHarness::new()
@@ -1046,7 +1046,7 @@ async fn commands_come_from_the_initialize_control_request() {
 #[tokio::test]
 #[ignore = "spawns the real claude CLI; needs install + auth + network"]
 async fn live_background_shell_is_listed_read_and_stopped() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let dir = tempfile::tempdir().unwrap();
     let mut req = request(
         "Use the Bash tool with run_in_background set to true to run exactly: \
@@ -1158,7 +1158,7 @@ async fn command_discovery_tracks_project_changes() {
 
 #[tokio::test]
 async fn shared_skill_colliding_with_builtin_keeps_file_delivery() {
-    use zeron_proto::invocation::{Invocation, harness_prompt};
+    use arbor_proto::invocation::{Invocation, harness_prompt};
     let cwd = tempfile::tempdir().unwrap();
     std::fs::create_dir(cwd.path().join(".git")).unwrap();
     let directory = cwd.path().join(".agents/skills/compact");
@@ -1194,7 +1194,7 @@ async fn shared_skill_colliding_with_builtin_keeps_file_delivery() {
 
 #[tokio::test]
 async fn claude_skills_follow_native_availability_and_dollar_selection_keeps_arguments() {
-    use zeron_proto::{
+    use arbor_proto::{
         HarnessId,
         invocation::{Invocation, harness_prompt},
     };
@@ -1439,7 +1439,7 @@ async fn a_typed_fork_settles_before_a_message_waiting_on_it_splits_the_turn() {
 
 #[tokio::test]
 async fn send_now_over_a_held_turn_end_never_settles_the_replacement() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls("A");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -1507,7 +1507,7 @@ async fn send_now_over_a_held_turn_end_never_settles_the_replacement() {
 
 #[tokio::test]
 async fn a_quick_unconfirmed_replacement_after_a_stop_still_completes() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls("A");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -1564,7 +1564,7 @@ async fn a_quick_unconfirmed_replacement_after_a_stop_still_completes() {
 
 #[tokio::test]
 async fn a_stopped_turns_delayed_duplicate_result_is_dropped() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, _steer, _token) = controls("A");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -1612,7 +1612,7 @@ async fn a_stopped_turns_delayed_duplicate_result_is_dropped() {
 
 #[tokio::test]
 async fn a_stop_the_cli_never_reports_settles_its_typed_fork() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls("A");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -1694,7 +1694,7 @@ async fn a_cancelled_queued_message_releases_the_turn_end_immediately() {
 
 #[tokio::test]
 async fn a_changed_model_and_effort_apply_to_the_live_process() {
-    use zeron_proto::ReasoningLevel;
+    use arbor_proto::ReasoningLevel;
     assert!(harness().reconfigures_in_place(&request("a"), &{
         let mut next = request("b");
         next.model = Some("claude-haiku-4-5".into());
@@ -1786,7 +1786,7 @@ fn done_result(events: &[AgentEvent]) -> Option<String> {
 
 #[tokio::test]
 async fn access_modes_decide_what_is_asked() {
-    use zeron_proto::AccessMode;
+    use arbor_proto::AccessMode;
 
     let (controls, _steer, asked) = approving(&[]);
     let events = run_to_end(&harness(), request("scenario:approvals"), controls).await;
@@ -1844,7 +1844,7 @@ async fn access_modes_decide_what_is_asked() {
 
 #[tokio::test]
 async fn plan_and_access_modes_switch_on_the_live_process() {
-    use zeron_proto::AccessMode;
+    use arbor_proto::AccessMode;
 
     let (controls, steer, asked) = approving(&["Approve plan"]);
     let mut launch = request("scenario:mode-switch");
@@ -1963,7 +1963,7 @@ async fn an_unreplayed_steer_releases_the_turn_end() {
 
 #[tokio::test]
 async fn background_shells_are_listed_read_and_stopped() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, _steer, _token) = controls("A");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -2007,7 +2007,7 @@ async fn background_shells_are_listed_read_and_stopped() {
 
 #[tokio::test]
 async fn a_stopped_turn_keeps_the_process_and_its_background_work() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls("A");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -2321,7 +2321,7 @@ async fn processes_the_cli_started_end_with_the_run() {
     let pidfile = dir.path().join("grandchild.pid");
     let mut req = request("scenario:grandchild");
     req.env.insert(
-        "HELM_ADE_TEST_PIDFILE".into(),
+        "ARBOR_TEST_PIDFILE".into(),
         pidfile.to_string_lossy().into_owned(),
     );
     let (controls, _steer, _token) = controls("A");
@@ -2534,18 +2534,18 @@ async fn a_warm_start_launched_otherwise_is_never_used() {
     type Change = fn(&mut RunRequest);
     let changes: [(&str, Change); 9] = [
         ("model", |r| r.model = Some("claude-other".into())),
-        ("effort", |r| r.reasoning = Some(zeron_proto::ReasoningLevel::High)),
+        ("effort", |r| r.reasoning = Some(arbor_proto::ReasoningLevel::High)),
         ("context window", |r| {
             r.model_options.insert("contextWindow".into(), "200k".into());
         }),
         ("fast", |r| {
             r.model_options.insert("fastMode".into(), true.into());
         }),
-        ("access", |r| r.access = zeron_proto::AccessMode::ReadOnly),
+        ("access", |r| r.access = arbor_proto::AccessMode::ReadOnly),
         ("plan", |r| r.plan = true),
         ("folder", |r| r.cwd = std::env::temp_dir().to_string_lossy().into_owned()),
         ("mcp", |r| {
-            r.extra_mcp.push(zeron_proto::McpServer {
+            r.extra_mcp.push(arbor_proto::McpServer {
                 name: "plugin".into(),
                 command: "/bin/true".into(),
                 ..Default::default()

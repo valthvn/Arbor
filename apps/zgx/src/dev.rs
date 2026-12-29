@@ -1,15 +1,15 @@
 use std::ffi::OsString;
 
 pub const SWITCHES: &[&str] = &[
-    "HELM_ADE_ZGX_DEV_PLUGINS",
-    "HELM_ADE_ZGX_DEV_GITHUB",
-    "HELM_ADE_ZGX_DEV_SERVICE",
-    "HELM_ADE_ZGX_REVIEW",
-    "HELM_ADE_ZGX_TEMPLATE_REVIEW",
+    "ARBOR_ZGX_DEV_PLUGINS",
+    "ARBOR_ZGX_DEV_GITHUB",
+    "ARBOR_ZGX_DEV_SERVICE",
+    "ARBOR_ZGX_REVIEW",
+    "ARBOR_ZGX_TEMPLATE_REVIEW",
     "ZGX_INSPECT_SOCKET",
 ];
 
-pub const SMOKE_SWITCHES: &[&str] = &["HELM_ADE_ZGX_UI", "HELM_ADE_ZGX_NO_BROWSER"];
+pub const SMOKE_SWITCHES: &[&str] = &["ARBOR_ZGX_UI", "ARBOR_ZGX_NO_BROWSER"];
 
 pub const ON: bool = cfg!(debug_assertions);
 

@@ -1,7 +1,7 @@
 use std::{future::Future, pin::Pin, task::Poll};
 
 use serde_json::{Map, Value as Json};
-use zeron_proto::invocation::{Invocation, SkillCommand};
+use arbor_proto::invocation::{Invocation, SkillCommand};
 use zgx_script::{ScriptHost, Value};
 
 use crate::engine;
@@ -237,7 +237,7 @@ mod tests {
 
     #[test]
     fn a_picked_skill_reaches_claude_code_as_its_slash_command() {
-        use zeron_proto::{
+        use arbor_proto::{
             HarnessId,
             invocation::{harness_prompt, invocation_links},
         };
@@ -279,7 +279,7 @@ mod tests {
             assert!(commands + skills > 0, "{harness} listed nothing");
             for r in &rows {
                 let back = decode(&r.link);
-                assert_eq!(zeron_proto::invocation::invocation_links(&r.link).len(), 1, "the engine doesn't read {}", r.link);
+                assert_eq!(arbor_proto::invocation::invocation_links(&r.link).len(), 1, "the engine doesn't read {}", r.link);
                 assert_eq!(back["name"], json!(r.name), "{}", r.link);
                 assert_eq!(back["kind"], json!(r.kind));
             }

@@ -7,12 +7,12 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 
-use zeron_doc::{
+use arbor_doc::{
     MessageRole, MessageStatus, SessionCommandPayload, SessionCommandStatus, SessionMessageEntry,
 };
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SteeringMode,
 };
@@ -147,10 +147,10 @@ async fn run_defers_until_attachment_bytes_land_then_executes_rewritten() {
     )
     .expect("engine core assembles");
 
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     client
         .call(
-            zeron_rpc::methods::MUTATE,
+            arbor_rpc::methods::MUTATE,
             serde_json::json!({ "op": "createChat", "chatId": CHAT, "deviceId": core.device_id }),
         )
         .await
@@ -185,7 +185,7 @@ async fn run_defers_until_attachment_bytes_land_then_executes_rewritten() {
 
     client
         .call(
-            zeron_rpc::methods::UPLOAD_CHUNK,
+            arbor_rpc::methods::UPLOAD_CHUNK,
             serde_json::json!({
                 "uploadId": "att-1", "seq": 0, "data": BASE64.encode(b"png-bytes"),
             }),
@@ -194,7 +194,7 @@ async fn run_defers_until_attachment_bytes_land_then_executes_rewritten() {
         .expect("upload chunk");
     client
         .call(
-            zeron_rpc::methods::UPLOAD_COMMIT,
+            arbor_rpc::methods::UPLOAD_COMMIT,
             serde_json::json!({ "uploadId": "att-1", "fileName": "photo one.png" }),
         )
         .await
@@ -211,7 +211,7 @@ async fn run_defers_until_attachment_bytes_land_then_executes_rewritten() {
         .find(|e| e.role == MessageRole::User)
         .and_then(|e| {
             e.parts.iter().find_map(|p| match p {
-                zeron_doc::MessagePart::Text { text, .. } => Some(text.clone()),
+                arbor_doc::MessagePart::Text { text, .. } => Some(text.clone()),
                 _ => None,
             })
         })
@@ -239,10 +239,10 @@ async fn run_with_a_non_image_file_defers_executes_and_reads_back() {
         HarnessId::Mock,
     )
     .expect("engine core assembles");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     client
         .call(
-            zeron_rpc::methods::MUTATE,
+            arbor_rpc::methods::MUTATE,
             serde_json::json!({ "op": "createChat", "chatId": CHAT, "deviceId": core.device_id }),
         )
         .await
@@ -263,14 +263,14 @@ async fn run_with_a_non_image_file_defers_executes_and_reads_back() {
 
     client
         .call(
-            zeron_rpc::methods::UPLOAD_CHUNK,
+            arbor_rpc::methods::UPLOAD_CHUNK,
             serde_json::json!({ "uploadId": "att-2", "seq": 0, "data": BASE64.encode(b"# notes") }),
         )
         .await
         .expect("upload chunk");
     client
         .call(
-            zeron_rpc::methods::UPLOAD_COMMIT,
+            arbor_rpc::methods::UPLOAD_COMMIT,
             serde_json::json!({ "uploadId": "att-2", "fileName": "notes.md" }),
         )
         .await
@@ -286,7 +286,7 @@ async fn run_with_a_non_image_file_defers_executes_and_reads_back() {
         .find(|e| e.role == MessageRole::User)
         .and_then(|e| {
             e.parts.iter().find_map(|p| match p {
-                zeron_doc::MessagePart::Text { text, .. } => Some(text.clone()),
+                arbor_doc::MessagePart::Text { text, .. } => Some(text.clone()),
                 _ => None,
             })
         })
@@ -300,7 +300,7 @@ async fn run_with_a_non_image_file_defers_executes_and_reads_back() {
 
     let chunk = client
         .call(
-            zeron_rpc::methods::READ_ATTACHMENT_CHUNK,
+            arbor_rpc::methods::READ_ATTACHMENT_CHUNK,
             serde_json::json!({ "path": committed, "offset": 0 }),
         )
         .await
@@ -323,10 +323,10 @@ async fn queued_row_waits_for_attachment_bytes_then_sends_resolved_paths() {
     )
     .expect("engine core assembles");
 
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     client
         .call(
-            zeron_rpc::methods::MUTATE,
+            arbor_rpc::methods::MUTATE,
             serde_json::json!({ "op": "createChat", "chatId": CHAT, "deviceId": core.device_id }),
         )
         .await
@@ -357,7 +357,7 @@ async fn queued_row_waits_for_attachment_bytes_then_sends_resolved_paths() {
 
     client
         .call(
-            zeron_rpc::methods::UPLOAD_CHUNK,
+            arbor_rpc::methods::UPLOAD_CHUNK,
             serde_json::json!({
                 "uploadId": "att-q1", "seq": 0, "data": BASE64.encode(b"png-bytes"),
             }),
@@ -366,7 +366,7 @@ async fn queued_row_waits_for_attachment_bytes_then_sends_resolved_paths() {
         .expect("upload chunk");
     client
         .call(
-            zeron_rpc::methods::UPLOAD_COMMIT,
+            arbor_rpc::methods::UPLOAD_COMMIT,
             serde_json::json!({ "uploadId": "att-q1", "fileName": "queued shot.png" }),
         )
         .await
@@ -383,7 +383,7 @@ async fn queued_row_waits_for_attachment_bytes_then_sends_resolved_paths() {
         .find(|e| e.role == MessageRole::User)
         .and_then(|e| {
             e.parts.iter().find_map(|p| match p {
-                zeron_doc::MessagePart::Text { text, .. } => Some(text.clone()),
+                arbor_doc::MessagePart::Text { text, .. } => Some(text.clone()),
                 _ => None,
             })
         })

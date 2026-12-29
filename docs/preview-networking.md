@@ -73,7 +73,7 @@ subprotocol and close handshake, allowing Vite HMR through the same URL.
 
 ## Validation
 
-`cargo test --locked -p zeron-preview` covers real process/cwd isolation, non-HTTP
+`cargo test --locked -p arbor-preview` covers real process/cwd isolation, non-HTTP
 exclusion, live disappearance, persistent aliases, port changes, concurrent
 streams, slow readers, cancellation, large bodies, streaming HTTP headers and
 redirects, and WebSocket traffic.

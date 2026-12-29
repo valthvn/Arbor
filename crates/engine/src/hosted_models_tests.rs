@@ -302,7 +302,7 @@ fn a_real_published_list_is_valid() {
     let list = validate(include_bytes!("hosted_models.json")).unwrap();
     let claude = &list.harnesses["claude-code"];
     assert!(!claude.models.is_empty());
-    let builtin = zeron_harness::claude::catalog::static_models();
+    let builtin = arbor_harness::claude::catalog::static_models();
     let models = apply(builtin.clone(), claude, Some("2.1.354"), Source::BuiltIn);
     for model in &builtin {
         assert!(models.iter().any(|m| m.id == model.id), "{}", model.id);

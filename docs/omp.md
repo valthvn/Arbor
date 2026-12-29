@@ -59,9 +59,9 @@ because OMP hides discoverable extension tools from the model until searched.
 Validation:
 
 ```sh
-cargo test -p zeron-harness --features native-fixture --test omp_rpc
-cargo test -p zeron-engine --test misc omp_
-cargo test -p zeron-harness --test omp_live -- --ignored --nocapture
+cargo test -p arbor-harness --features native-fixture --test omp_rpc
+cargo test -p arbor-engine --test misc omp_
+cargo test -p arbor-harness --test omp_live -- --ignored --nocapture
 ```
 
 The ignored OMP tests require an installed CLI. They use an isolated home and

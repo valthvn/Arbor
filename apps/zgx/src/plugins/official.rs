@@ -21,9 +21,9 @@ pub struct Official {
 }
 
 pub const OFFICIAL: &[Official] =
-    &[Official { id: "zeron-v2", name: "Helm v2", description: "The single-page layout from before Helm v3." }];
+    &[Official { id: "zeron-v2", name: "Arbor v2", description: "The single-page layout from before Arbor v3." }];
 
-pub const DEFAULT_NAME: &str = "Helm v3";
+pub const DEFAULT_NAME: &str = "Arbor v3";
 pub const DEFAULT_DESCRIPTION: &str = "The default interface. Tasks can sit side by side.";
 
 pub fn find(id: &str) -> Option<Official> {
@@ -47,7 +47,7 @@ pub fn manifest(o: &Official, id: &str) -> serde_json::Value {
         "id": id,
         "name": o.name,
         "description": o.description,
-        "author": "Helm",
+        "author": "Arbor",
         "version": live::ZERON_VERSION,
         "zeron_version": live::ZERON_VERSION,
         MARK: o.id,
@@ -145,7 +145,7 @@ pub fn install(ui: &Path, templates: &Path) -> Vec<String> {
     for o in OFFICIAL {
         match install_one(ui, templates, o) {
             Ok(id) => ids.push(id),
-            Err(error) => eprintln!("zeron-zgx: the {} template wasn't installed: {error}", o.name),
+            Err(error) => eprintln!("arbor-desktop: the {} template wasn't installed: {error}", o.name),
         }
     }
     ids
@@ -265,7 +265,7 @@ mod tests {
                 (rel, live::hash(text.as_bytes()))
             })
             .collect();
-        if std::env::var_os("HELM_ADE_V2_BLESS").is_some() {
+        if std::env::var_os("ARBOR_V2_BLESS").is_some() {
             let mut json = serde_json::to_vec_pretty(&now).unwrap();
             json.push(b'\n');
             std::fs::write(&base_path, json).unwrap();
@@ -275,9 +275,9 @@ mod tests {
         let gone: Vec<&String> = base.keys().filter(|rel| !now.contains_key(*rel)).collect();
         assert!(
             moved.is_empty() && gone.is_empty(),
-            "The default's {moved:?} changed since Helm v2 was last brought in step with it (and {gone:?} left v2). \
+            "The default's {moved:?} changed since Arbor v2 was last brought in step with it (and {gone:?} left v2). \
              v2 keeps its own copy of each (ui/templates/zeron-v2/). Bring your change over to v2's copy if it \
-             applies to the single-page layout, then record it: HELM_ADE_V2_BLESS=1 cargo test --bin zeron-zgx zeron_v2_is_in_step"
+             applies to the single-page layout, then record it: ARBOR_V2_BLESS=1 cargo test --bin arbor-desktop zeron_v2_is_in_step"
         );
     }
 
@@ -296,7 +296,7 @@ mod tests {
                 "screens/shell/page.luau",
                 "screens/shell/view.luau",
             ],
-            "Helm v2's files"
+            "Arbor v2's files"
         );
         for rel in &files {
             let v2 = std::fs::read_to_string(source(&ui(), &V2).join(rel)).unwrap();
@@ -327,7 +327,7 @@ mod tests {
         want.sort();
         assert_eq!(held, want, "its interface, its .base.json and its manifest: nothing else");
         let m = read_json(&at.join(MANIFEST));
-        assert_eq!((m["name"].as_str(), m["author"].as_str(), m[MARK].as_str()), (Some("Helm v2"), Some("Helm"), Some("zeron-v2")));
+        assert_eq!((m["name"].as_str(), m["author"].as_str(), m[MARK].as_str()), (Some("Arbor v2"), Some("Arbor"), Some("zeron-v2")));
         assert_eq!(m["zeron_version"], live::ZERON_VERSION);
         let stamp = live::template_stamp(&at);
         assert_eq!(install(&ui(), &t), ids);
@@ -382,9 +382,9 @@ mod tests {
         let listed = live::installed(&t);
         assert!(listed.iter().find(|i| i.id == "zeron-v2").unwrap().official.is_none());
         std::fs::remove_file(t.join("zeron-v2/.imported.json")).unwrap();
-        write(&t, ".helm-ade/zeron-template.json", r#"{"name":"Helm v3","author":"Helm"}"#);
+        write(&t, ".arbor/zeron-template.json", r#"{"name":"Arbor v3","author":"Arbor"}"#);
         let listed = live::installed(&t);
-        assert_eq!(listed.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), [live::BUILTIN, "zeron-v2", "my-v2"], "the default, Helm's, then the rest");
+        assert_eq!(listed.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), [live::BUILTIN, "zeron-v2", "my-v2"], "the default, Arbor's, then the rest");
         assert_eq!(listed[1].official, Some(V2));
     }
 }

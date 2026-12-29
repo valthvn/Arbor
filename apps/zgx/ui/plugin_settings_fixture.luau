@@ -99,7 +99,7 @@ local function publish()
 					id = "parallax-scenes",
 					name = "Parallax scenes",
 					version = "1.0.0",
-					description = "Helm's member-card scenes behind a new chat, each layer moving with the pointer.",
+					description = "Arbor's member-card scenes behind a new chat, each layer moving with the pointer.",
 					author = { kind = "zeron" },
 					status = "on",
 					permissions = { "ui.change" },
@@ -154,7 +154,7 @@ local function publish()
 		table.insert(list, {
 			plugin = "parallax-scenes",
 			name = "Parallax scenes",
-			description = "Helm's member-card scenes behind a new chat. Use it as the wallpaper here; Helm's effect is drawn over the scene.",
+			description = "Arbor's member-card scenes behind a new chat. Use it as the wallpaper here; Arbor's effect is drawn over the scene.",
 			settings = SCENES_SETTINGS,
 			values = scene_values,
 			status = {},
@@ -260,7 +260,7 @@ ui.command {
 }
 ui.command {
 	id = "snapper_on",
-	title = "Helm's own Snapper is on",
+	title = "Arbor's own Snapper is on",
 	run = function()
 		model.snapper = true
 		publish()
@@ -292,7 +292,7 @@ ui.command {
 }
 ui.command {
 	id = "grant_capture",
-	title = "Screen Recording granted in System Settings (Helm hasn't looked yet)",
+	title = "Screen Recording granted in System Settings (Arbor hasn't looked yet)",
 	run = function()
 		granted.capture = true
 	end,

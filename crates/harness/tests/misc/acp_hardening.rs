@@ -7,10 +7,10 @@ use futures::StreamExt;
 use futures::stream::BoxStream;
 use tokio::sync::{mpsc, oneshot};
 
-use zeron_harness::{
+use arbor_harness::{
     AcpHarness, CancellationToken, Harness, HarnessError, RunControls, SteerMessage, TurnControl,
 };
-use zeron_proto::{AgentEvent, DoneStatus, RunRequest};
+use arbor_proto::{AgentEvent, DoneStatus, RunRequest};
 
 fn fixture_path() -> PathBuf {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -56,7 +56,7 @@ struct Run {
     steer: mpsc::Sender<SteerMessage>,
     turn: TurnControl,
     _interrupt: CancellationToken,
-    _answers: mpsc::UnboundedReceiver<oneshot::Sender<Vec<zeron_proto::UserInputAnswer>>>,
+    _answers: mpsc::UnboundedReceiver<oneshot::Sender<Vec<arbor_proto::UserInputAnswer>>>,
 }
 
 impl Run {

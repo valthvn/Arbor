@@ -124,7 +124,7 @@ impl Host {
                 json!({
                     "clientInfo": {
                         "name": "zeron",
-                        "title": "Helm",
+                        "title": "Arbor",
                         "version": env!("CARGO_PKG_VERSION"),
                     },
                     "capabilities": {
@@ -138,7 +138,7 @@ impl Host {
             .map_err(|failure| failed("initialize", &failure))?;
         if result["schema"]["version"].as_u64() != Some(SCHEMA_VERSION) {
             return Err(HarnessError::Protocol(
-                "Muse speaks an unsupported protocol version; update Helm or Muse Code".into(),
+                "Muse speaks an unsupported protocol version; update Arbor or Muse Code".into(),
             ));
         }
         self.granted = result["grantedCapabilities"]

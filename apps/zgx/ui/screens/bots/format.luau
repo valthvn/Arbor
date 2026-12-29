@@ -109,7 +109,7 @@ function M.preview(bot: bots.Bot): string
 	end
 	local words = if type(bot.preview) == "string" and string.find(bot.preview, "%S") then bot.preview else bot.mission
 	local flat = string.gsub(words, "%s+", " ")
-	if string.sub(flat, 1, #"[Helm routine]") == "[Helm routine]" then
+	if string.sub(flat, 1, #"[Arbor routine]") == "[Arbor routine]" then
 		return locale.s("bots.preview.routine")
 	end
 	for suffix, key in {

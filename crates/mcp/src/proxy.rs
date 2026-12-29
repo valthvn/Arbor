@@ -42,13 +42,13 @@ struct Endpoint {
 }
 
 fn read_token_from_env() -> anyhow::Result<String> {
-    if let Ok(path) = std::env::var(zeron_proto::McpServer::TOKEN_FILE_ENV)
+    if let Ok(path) = std::env::var(arbor_proto::McpServer::TOKEN_FILE_ENV)
         && !path.trim().is_empty()
     {
         let raw = std::fs::read_to_string(path.trim()).map_err(|err| {
             anyhow::anyhow!(
                 "could not read {} ({path}): {err}",
-                zeron_proto::McpServer::TOKEN_FILE_ENV
+                arbor_proto::McpServer::TOKEN_FILE_ENV
             )
         })?;
         let token = raw.trim().to_owned();
@@ -56,14 +56,14 @@ fn read_token_from_env() -> anyhow::Result<String> {
             return Ok(token);
         }
     }
-    std::env::var(zeron_proto::McpServer::TOKEN_ENV)
-        .map_err(|_| anyhow::anyhow!("{} is not set", zeron_proto::McpServer::TOKEN_ENV))
+    std::env::var(arbor_proto::McpServer::TOKEN_ENV)
+        .map_err(|_| anyhow::anyhow!("{} is not set", arbor_proto::McpServer::TOKEN_ENV))
 }
 
 impl Endpoint {
     fn from_env() -> anyhow::Result<Self> {
-        let url = std::env::var(zeron_proto::McpServer::URL_ENV)
-            .map_err(|_| anyhow::anyhow!("{} is not set", zeron_proto::McpServer::URL_ENV))?;
+        let url = std::env::var(arbor_proto::McpServer::URL_ENV)
+            .map_err(|_| anyhow::anyhow!("{} is not set", arbor_proto::McpServer::URL_ENV))?;
         let token = read_token_from_env()?;
         Self::parse(&url, token)
     }
@@ -966,15 +966,15 @@ fn forward_request_with_deadline(
     if !answered {
         let why = if endpoint.should_listen_for_changes() {
             match result {
-                Ok(401) => "the legacy Helm MCP server is no longer active for this run (it has been replaced by the `helm-ade` CLI) — use `helm-ade tool list`, `helm-ade tool call <name> --stdin`, and `helm-ade mcp call <server> <tool> --stdin` in your shell instead".to_owned(),
-                Ok(status) => format!("the Helm engine answered HTTP {status}; if you are calling legacy Helm MCP tools, use the `helm-ade` CLI in your shell instead (`helm-ade tool list`, `helm-ade tool call <name> --stdin`)"),
-                Err(err) => format!("the legacy Helm MCP server is no longer active ({err}) — use the `helm-ade` CLI in your shell instead (`helm-ade tool list`, `helm-ade tool call <name> --stdin`, `helm-ade mcp call <server> <tool> --stdin`)"),
+                Ok(401) => "the legacy Arbor MCP server is no longer active for this run (it has been replaced by the `arbor` CLI) — use `arbor tool list`, `arbor tool call <name> --stdin`, and `arbor mcp call <server> <tool> --stdin` in your shell instead".to_owned(),
+                Ok(status) => format!("the Arbor engine answered HTTP {status}; if you are calling legacy Arbor MCP tools, use the `arbor` CLI in your shell instead (`arbor tool list`, `arbor tool call <name> --stdin`)"),
+                Err(err) => format!("the legacy Arbor MCP server is no longer active ({err}) — use the `arbor` CLI in your shell instead (`arbor tool list`, `arbor tool call <name> --stdin`, `arbor mcp call <server> <tool> --stdin`)"),
             }
         } else {
             match result {
-                Ok(401) => "the Helm engine no longer knows this agent's run (it restarted?)".to_owned(),
-                Ok(status) => format!("the Helm engine answered HTTP {status}"),
-                Err(err) => format!("the Helm engine can't be reached: {err}"),
+                Ok(401) => "the Arbor engine no longer knows this agent's run (it restarted?)".to_owned(),
+                Ok(status) => format!("the Arbor engine answered HTTP {status}"),
+                Err(err) => format!("the Arbor engine can't be reached: {err}"),
             }
         };
         write_line(out, &failure(id, why));
@@ -990,7 +990,7 @@ fn listen_for_changes(endpoint: Endpoint, out: Out) {
         "params": {
             "_meta": {
                 "io.modelcontextprotocol/protocolVersion": LISTEN_VERSION,
-                "io.modelcontextprotocol/clientInfo": { "name": "zeron-mcp-proxy", "version": env!("CARGO_PKG_VERSION") },
+                "io.modelcontextprotocol/clientInfo": { "name": "arbor-mcp-proxy", "version": env!("CARGO_PKG_VERSION") },
                 "io.modelcontextprotocol/clientCapabilities": {},
             },
             "notifications": { "toolsListChanged": true },

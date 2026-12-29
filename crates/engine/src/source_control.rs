@@ -12,8 +12,8 @@ use chrono::{DateTime, Utc};
 use serde::Deserialize;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 
-use zeron_plugin_guard::commands::GhProcessGroup;
-use zeron_proto::{
+use arbor_plugin_guard::commands::GhProcessGroup;
+use arbor_proto::{
     ChangeRequestListItem, ChangeRequestMergeability, ChangeRequestReviewDecision,
     ChangeRequestState, ChangeRequestSummary,
 };
@@ -397,7 +397,7 @@ impl GitHubCli {
         &self,
         url: &str,
         refresh: bool,
-    ) -> Result<zeron_proto::ChangeRequestDetail, ChangeRequestError> {
+    ) -> Result<arbor_proto::ChangeRequestDetail, ChangeRequestError> {
         serde_json::from_value(self.detail_request(url, false, refresh, None, None).await?)
             .map_err(|_| ChangeRequestError::Decode)
     }
@@ -417,7 +417,7 @@ impl GitHubCli {
     ) -> Result<serde_json::Value, ChangeRequestError> {
         let url = validated_pull_request_url(url)?;
         for oid in [head, base].into_iter().flatten() {
-            if !zeron_proto::change_request_assessment::valid_head_oid(oid) {
+            if !arbor_proto::change_request_assessment::valid_head_oid(oid) {
                 return Err(ChangeRequestError::Decode);
             }
         }
@@ -443,7 +443,7 @@ impl GitHubCli {
         &self,
         url: &str,
         body: &str,
-    ) -> Result<zeron_proto::ChangeRequestComment, ChangeRequestError> {
+    ) -> Result<arbor_proto::ChangeRequestComment, ChangeRequestError> {
         let url = validated_pull_request_url(url)?;
         if body.trim().is_empty() || body.len() > 60_000 {
             return Err(ChangeRequestError::Decode);
@@ -497,7 +497,7 @@ impl GitHubCli {
         url: &str,
         line: &ReviewLine,
         body: &str,
-    ) -> Result<zeron_proto::ChangeRequestComment, ChangeRequestError> {
+    ) -> Result<arbor_proto::ChangeRequestComment, ChangeRequestError> {
         let url = validated_pull_request_url(url)?;
         if !line.valid() || !valid_comment_body(body) {
             return Err(ChangeRequestError::Decode);
@@ -540,7 +540,7 @@ impl GitHubCli {
         url: &str,
         thread: &str,
         body: &str,
-    ) -> Result<zeron_proto::ChangeRequestComment, ChangeRequestError> {
+    ) -> Result<arbor_proto::ChangeRequestComment, ChangeRequestError> {
         let url = validated_pull_request_url(url)?;
         if !valid_node_id(thread) || !valid_comment_body(body) {
             return Err(ChangeRequestError::Decode);
@@ -554,12 +554,12 @@ impl GitHubCli {
         self.evict_detail(&url).await;
         let value = value?;
         let c = &value["data"]["addPullRequestReviewThreadReply"]["comment"];
-        Ok(zeron_proto::ChangeRequestComment {
+        Ok(arbor_proto::ChangeRequestComment {
             id: c["id"].as_str().unwrap_or_default().into(),
             url: c["url"].as_str().unwrap_or_default().into(),
             viewer_did_author: true,
             body: c["body"].as_str().ok_or(ChangeRequestError::Decode)?.into(),
-            author: zeron_proto::ChangeRequestActor { login: c["author"]["login"].as_str().unwrap_or_default().into() },
+            author: arbor_proto::ChangeRequestActor { login: c["author"]["login"].as_str().unwrap_or_default().into() },
             created_at: c["createdAt"].as_str().unwrap_or_default().into(),
             ..Default::default()
         })
@@ -673,14 +673,14 @@ impl GitHubCli {
                 serde_json::from_slice(&output.stdout).map_err(|_| ChangeRequestError::Decode)?;
             let checks_reported = value.get("statusCheckRollup").is_some();
             remove_nulls(&mut value);
-            let mut detail: zeron_proto::ChangeRequestDetail =
+            let mut detail: arbor_proto::ChangeRequestDetail =
                 serde_json::from_value(value).map_err(|_| ChangeRequestError::Decode)?;
             if checks_reported {
-                detail.ci = zeron_proto::change_request_assessment::ChangeRequestCi::from_checks(
+                detail.ci = arbor_proto::change_request_assessment::ChangeRequestCi::from_checks(
                     &detail.status_check_rollup,
                 );
             }
-            if zeron_proto::change_request_assessment::valid_head_oid(&detail.head_ref_oid)
+            if arbor_proto::change_request_assessment::valid_head_oid(&detail.head_ref_oid)
                 && let Ok(metadata) = self.fetch_pr_metadata(&detail.url, &url).await
             {
                 detail.viewer_login = metadata.viewer_login.clone();
@@ -872,11 +872,11 @@ impl GitHubCli {
     pub async fn list_page(
         &self,
         repository: &str,
-        filter: zeron_proto::ChangeRequestFilter,
+        filter: arbor_proto::ChangeRequestFilter,
         after: Option<&str>,
         refresh: bool,
         cached: bool,
-    ) -> Result<zeron_proto::ChangeRequestPage, ChangeRequestError> {
+    ) -> Result<arbor_proto::ChangeRequestPage, ChangeRequestError> {
         if !valid_pr_repository(repository) {
             return Err(ChangeRequestError::UnsupportedRepository);
         }
@@ -908,10 +908,10 @@ impl GitHubCli {
     async fn fetch_list_page(
         &self,
         repository: &str,
-        filter: zeron_proto::ChangeRequestFilter,
+        filter: arbor_proto::ChangeRequestFilter,
         after: Option<&str>,
         refresh: bool,
-    ) -> Result<zeron_proto::ChangeRequestPage, ChangeRequestError> {
+    ) -> Result<arbor_proto::ChangeRequestPage, ChangeRequestError> {
         let repository = repository.to_ascii_lowercase();
         let key = format!("list:{repository}:{filter:?}:{}", after.unwrap_or_default());
         let github = self.clone();
@@ -930,9 +930,9 @@ impl GitHubCli {
     async fn fetch_filtered_page(
         &self,
         repository: &str,
-        filter: zeron_proto::ChangeRequestFilter,
+        filter: arbor_proto::ChangeRequestFilter,
         after: Option<&str>,
-    ) -> Result<zeron_proto::ChangeRequestPage, ChangeRequestError> {
+    ) -> Result<arbor_proto::ChangeRequestPage, ChangeRequestError> {
         let (page, canonical) = self.fetch_scoped_search(repository, filter, after).await?;
         if after.is_none()
             && page.items.is_empty()
@@ -950,16 +950,16 @@ impl GitHubCli {
     async fn fetch_scoped_search(
         &self,
         repository: &str,
-        filter: zeron_proto::ChangeRequestFilter,
+        filter: arbor_proto::ChangeRequestFilter,
         after: Option<&str>,
-    ) -> Result<(zeron_proto::ChangeRequestPage, Option<String>), ChangeRequestError> {
+    ) -> Result<(arbor_proto::ChangeRequestPage, Option<String>), ChangeRequestError> {
         let (owner, name) = repository
             .split_once('/')
             .ok_or(ChangeRequestError::UnsupportedRepository)?;
         let qualifier = match filter {
-            zeron_proto::ChangeRequestFilter::All => "",
-            zeron_proto::ChangeRequestFilter::Authored => "author:@me ",
-            zeron_proto::ChangeRequestFilter::Reviewing => "review-requested:@me ",
+            arbor_proto::ChangeRequestFilter::All => "",
+            arbor_proto::ChangeRequestFilter::Authored => "author:@me ",
+            arbor_proto::ChangeRequestFilter::Reviewing => "review-requested:@me ",
         };
         let request = ProcessRequest {
             args: vec![
@@ -1015,10 +1015,10 @@ impl GitHubCli {
                 item.viewer_did_author = None;
                 item.viewer_review_requested = None;
             }
-            if filter == zeron_proto::ChangeRequestFilter::Authored {
+            if filter == arbor_proto::ChangeRequestFilter::Authored {
                 item.viewer_did_author = Some(true);
             }
-            if filter == zeron_proto::ChangeRequestFilter::Reviewing {
+            if filter == arbor_proto::ChangeRequestFilter::Reviewing {
                 item.viewer_review_requested = Some(true);
             }
         }
@@ -1036,7 +1036,7 @@ impl GitHubCli {
             .and_then(|info| info.end_cursor)
             .filter(|cursor| valid_page_cursor(cursor));
         Ok((
-            zeron_proto::ChangeRequestPage {
+            arbor_proto::ChangeRequestPage {
                 items,
                 next_cursor,
                 total_count: response.data.search.issue_count,
@@ -1081,7 +1081,7 @@ impl GitHubCli {
         serde_json::from_slice(&output.stdout).map_err(|_| ChangeRequestError::Decode)
     }
 
-    async fn signals_for(&self, source: &CheckoutSourceContext, url: &str) -> Option<zeron_proto::ChangeRequestSignals> {
+    async fn signals_for(&self, source: &CheckoutSourceContext, url: &str) -> Option<arbor_proto::ChangeRequestSignals> {
         let request = ProcessRequest {
             program: "gh".into(),
             args: vec![
@@ -1196,7 +1196,7 @@ impl ChangeRequestProvider for GitHubCli {
                 candidates,
             )?;
             if let Some(summary) = found.as_mut()
-                && summary.state == zeron_proto::ChangeRequestState::Open
+                && summary.state == arbor_proto::ChangeRequestState::Open
             {
                 summary.signals = self.signals_for(source, &summary.url).await;
             }
@@ -1523,7 +1523,7 @@ struct GhPullRequest {
 #[serde(rename_all = "camelCase")]
 struct GhSearchPullRequest {
     #[serde(default)]
-    author: Option<zeron_proto::ChangeRequestActor>,
+    author: Option<arbor_proto::ChangeRequestActor>,
     #[serde(flatten)]
     metadata: GhPrMetadata,
     number: u64,
@@ -1559,7 +1559,7 @@ struct GhPrMetadata {
 }
 
 impl GhPrMetadata {
-    fn checks(&self) -> Option<Vec<zeron_proto::ChangeRequestCheck>> {
+    fn checks(&self) -> Option<Vec<arbor_proto::ChangeRequestCheck>> {
         match self.status_check_rollup.as_ref()? {
             None => Some(Vec::new()),
             Some(rollup) => rollup.contexts.nodes.as_ref().map(|nodes| {
@@ -1569,7 +1569,7 @@ impl GhPrMetadata {
                     .map(|node| {
                         let text =
                             |field: &str| node[field].as_str().unwrap_or_default().to_owned();
-                        zeron_proto::ChangeRequestCheck {
+                        arbor_proto::ChangeRequestCheck {
                             name: text("name"),
                             context: text("context"),
                             status: text("status"),
@@ -1588,11 +1588,11 @@ impl GhPrMetadata {
         self,
     ) -> (
         String,
-        zeron_proto::change_request_assessment::ChangeRequestCi,
+        arbor_proto::change_request_assessment::ChangeRequestCi,
         Option<bool>,
         Option<bool>,
     ) {
-        use zeron_proto::change_request_assessment::{ChangeRequestCi, CiState};
+        use arbor_proto::change_request_assessment::{ChangeRequestCi, CiState};
         let ci = match self.status_check_rollup {
             None => ChangeRequestCi::default(),
             Some(None) => ChangeRequestCi {
@@ -1638,7 +1638,7 @@ impl GhPrMetadata {
                     )
                     .any(|count| {
                         count.count > 0
-                            && zeron_proto::change_request_assessment::check_failed(&count.state)
+                            && arbor_proto::change_request_assessment::check_failed(&count.state)
                     })
                 {
                     state = CiState::Failed;
@@ -1878,8 +1878,8 @@ fn select_pull_request(
         .transpose()
 }
 
-pub(crate) fn signals_from(value: &serde_json::Value, viewer: Option<&str>) -> zeron_proto::ChangeRequestSignals {
-    use zeron_proto::ChangeRequestReviewDecision as Decision;
+pub(crate) fn signals_from(value: &serde_json::Value, viewer: Option<&str>) -> arbor_proto::ChangeRequestSignals {
+    use arbor_proto::ChangeRequestReviewDecision as Decision;
     let review_decision = match value["reviewDecision"].as_str().unwrap_or_default() {
         "APPROVED" => Decision::Approved,
         "CHANGES_REQUESTED" => Decision::ChangesRequested,
@@ -1891,18 +1891,18 @@ pub(crate) fn signals_from(value: &serde_json::Value, viewer: Option<&str>) -> z
             r["login"].as_str().is_some_and(|l| l.eq_ignore_ascii_case(login))
         })
     });
-    let checks: Vec<zeron_proto::ChangeRequestCheck> = value["statusCheckRollup"]
+    let checks: Vec<arbor_proto::ChangeRequestCheck> = value["statusCheckRollup"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|c| serde_json::from_value(c.clone()).ok())
         .collect();
     let ci = if value["statusCheckRollup"].is_array() {
-        zeron_proto::change_request_assessment::ChangeRequestCi::from_checks(&checks).state
+        arbor_proto::change_request_assessment::ChangeRequestCi::from_checks(&checks).state
     } else {
-        zeron_proto::change_request_assessment::CiState::Unknown
+        arbor_proto::change_request_assessment::CiState::Unknown
     };
-    zeron_proto::ChangeRequestSignals { review_decision, review_requested_of_viewer, ci }
+    arbor_proto::ChangeRequestSignals { review_decision, review_requested_of_viewer, ci }
 }
 
 fn to_summary(
@@ -2020,13 +2020,13 @@ pub fn valid_node_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 200 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'=')
 }
 
-fn rest_comment(value: &serde_json::Value) -> Result<zeron_proto::ChangeRequestComment, ChangeRequestError> {
-    Ok(zeron_proto::ChangeRequestComment {
+fn rest_comment(value: &serde_json::Value) -> Result<arbor_proto::ChangeRequestComment, ChangeRequestError> {
+    Ok(arbor_proto::ChangeRequestComment {
         id: value["node_id"].as_str().unwrap_or_default().into(),
         url: value["html_url"].as_str().unwrap_or_default().into(),
         viewer_did_author: true,
         body: value["body"].as_str().ok_or(ChangeRequestError::Decode)?.into(),
-        author: zeron_proto::ChangeRequestActor {
+        author: arbor_proto::ChangeRequestActor {
             login: value["user"]["login"].as_str().unwrap_or_default().into(),
         },
         created_at: value["created_at"].as_str().unwrap_or_default().into(),
@@ -2137,7 +2137,7 @@ impl ProcessRunner for SystemProcessRunner {
     async fn run(&self, request: ProcessRequest) -> Result<ProcessOutput, ProcessRunError> {
         let mut command = tokio::process::Command::new(&request.program);
         if request.program == "gh" {
-            zeron_harness::compose_login_shell_path(&mut command);
+            arbor_harness::compose_login_shell_path(&mut command);
         }
         #[cfg(windows)]
         {
@@ -2339,8 +2339,8 @@ mod tests {
 
     #[test]
     fn an_open_pull_request_s_review_and_checks_are_read_from_gh() {
-        use zeron_proto::ChangeRequestReviewDecision as Decision;
-        use zeron_proto::change_request_assessment::CiState;
+        use arbor_proto::ChangeRequestReviewDecision as Decision;
+        use arbor_proto::change_request_assessment::CiState;
         let value = serde_json::json!({
             "reviewDecision": "CHANGES_REQUESTED",
             "reviewRequests": [ { "__typename": "User", "login": "Ada" }, { "__typename": "Team", "name": "core" } ],
@@ -2416,8 +2416,8 @@ mod tests {
     #[tokio::test]
     async fn pull_request_workflow_crosses_engine_transport_and_github() {
         use serde_json::json;
-        use zeron_proto::{ChangeRequestComment, ChangeRequestDetail, ChangeRequestPage};
-        use zeron_rpc::{RpcError, capability_errors, methods};
+        use arbor_proto::{ChangeRequestComment, ChangeRequestDetail, ChangeRequestPage};
+        use arbor_rpc::{RpcError, capability_errors, methods};
 
         let dir = tempfile::tempdir().unwrap();
         let checkout = dir.path().join("checkout");
@@ -2430,7 +2430,7 @@ mod tests {
         let core = crate::EngineCore::assemble(
             &dir.path().join("engine"),
             Arc::new(crate::HarnessRegistry::new()),
-            zeron_proto::HarnessId::Mock,
+            arbor_proto::HarnessId::Mock,
         )
         .unwrap();
         core.workspace
@@ -2520,7 +2520,7 @@ mod tests {
             .ok()
             .unwrap()
             .with_github(github);
-        let client = zeron_rpc::memory_client(Arc::new(rpc));
+        let client = arbor_rpc::memory_client(Arc::new(rpc));
         let repository: Option<String> = client
             .call_as(
                 methods::GET_CHANGE_REQUEST_REPOSITORY,
@@ -2618,7 +2618,7 @@ mod tests {
             assert_eq!(loaded.head_ref_oid, head);
             assert_eq!(
                 loaded.ci.state,
-                zeron_proto::change_request_assessment::CiState::Failed
+                arbor_proto::change_request_assessment::CiState::Failed
             );
             assert_eq!(loaded.ci.total_count, 1);
             assert_eq!(
@@ -2667,7 +2667,7 @@ mod tests {
         );
         assert_eq!(
             loaded.ci.state,
-            zeron_proto::change_request_assessment::CiState::Unknown,
+            arbor_proto::change_request_assessment::CiState::Unknown,
             "a changed head invalidates the old checks"
         );
         assert!(loaded.status_check_rollup.is_empty());
@@ -3125,7 +3125,7 @@ mod tests {
 
     #[tokio::test]
     async fn board_metadata_is_batched_and_only_attests_to_the_current_head() {
-        use zeron_proto::change_request_assessment::{CiState, Facts, MissingInformation};
+        use arbor_proto::change_request_assessment::{CiState, Facts, MissingInformation};
         let head = "a".repeat(40);
         let nodes = (1..=50).map(|number| {
             let mut node = search_pull_request("acme/zeron", number, "A PR", "OPEN", "MERGEABLE",
@@ -3156,7 +3156,7 @@ mod tests {
         let page = github
             .list_page(
                 "acme/zeron",
-                zeron_proto::ChangeRequestFilter::All,
+                arbor_proto::ChangeRequestFilter::All,
                 None,
                 false,
                 false,
@@ -3213,7 +3213,7 @@ mod tests {
         github
             .list_page(
                 repository,
-                zeron_proto::ChangeRequestFilter::Authored,
+                arbor_proto::ChangeRequestFilter::Authored,
                 None,
                 refresh,
                 false,
@@ -3347,7 +3347,7 @@ mod tests {
             command_success(page(vec![item(2)], None)),
         ]);
         let github = GitHubCli::with_runner(runner.clone());
-        let filter = zeron_proto::ChangeRequestFilter::All;
+        let filter = arbor_proto::ChangeRequestFilter::All;
         let first = github
             .list_page("acme/zeron", filter, None, false, false)
             .await
@@ -3400,7 +3400,7 @@ mod tests {
             page("refreshed"),
         ]);
         let github = GitHubCli::with_runner(runner.clone()).with_store(dir.path());
-        let filter = zeron_proto::ChangeRequestFilter::All;
+        let filter = arbor_proto::ChangeRequestFilter::All;
         let first = github
             .list_page("acme/zeron", filter, None, false, true)
             .await
@@ -3494,7 +3494,7 @@ mod tests {
 
     #[tokio::test]
     async fn pr_filters_are_scoped_cached_and_never_prefetched() {
-        use zeron_proto::ChangeRequestFilter::{All, Authored, Reviewing};
+        use arbor_proto::ChangeRequestFilter::{All, Authored, Reviewing};
         let runner = FakeProcessRunner::with_responses(
             (0..3).map(|_| command_success(search_response(vec![]))),
         );
@@ -4038,7 +4038,7 @@ printf '%s\n' '[{"number":90,"title":"Host-resolved pull request","url":"https:/
         );
         let custom_root = temp.path().join("other disk/worktrees");
         repos
-            .set_worktree_settings(zeron_proto::WorktreeSettings {
+            .set_worktree_settings(arbor_proto::WorktreeSettings {
                 use_custom_directory: true,
                 custom_directory: Some(custom_root.to_string_lossy().into_owned()),
             })
@@ -4070,7 +4070,7 @@ printf '%s\n' '[{"number":90,"title":"Host-resolved pull request","url":"https:/
             .await
             .unwrap();
         repos
-            .set_worktree_settings(zeron_proto::WorktreeSettings::default())
+            .set_worktree_settings(arbor_proto::WorktreeSettings::default())
             .await
             .unwrap();
         let default_worktree = repos.create_worktree(&checkout, "HEAD").await.unwrap();
@@ -4560,8 +4560,8 @@ printf '%s\n' '[{"number":90,"title":"Host-resolved pull request","url":"https:/
         let github = GitHubCli::with_runner(runner.clone());
         let summary = github.find_for_branch(&source).await.unwrap().unwrap();
         let signals = summary.signals.expect("signals");
-        assert_eq!(signals.review_decision, zeron_proto::ChangeRequestReviewDecision::ReviewRequired);
-        assert_eq!(signals.ci, zeron_proto::change_request_assessment::CiState::Failed);
+        assert_eq!(signals.review_decision, arbor_proto::ChangeRequestReviewDecision::ReviewRequired);
+        assert_eq!(signals.ci, arbor_proto::change_request_assessment::CiState::Failed);
         if std::env::var_os("GH_TOKEN").is_none() && std::env::var_os("GITHUB_TOKEN").is_none() {
             assert_eq!(signals.review_requested_of_viewer, Some(true), "requested of the signed-in account");
         }

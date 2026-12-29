@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::{Arc, Barrier};
 
-use zeron_engine::{
+use arbor_engine::{
     Engine, EngineConfig, EngineCore, EngineProfile, HarnessId, default_registry,
 };
 

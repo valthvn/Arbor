@@ -4,9 +4,9 @@ use serde_json::{Value, json};
 use super::{Protocol, Server};
 use crate::HarnessError;
 
-pub const CREDENTIALS_ENV: &str = "HELM_ADE_OPENCODE_CREDENTIALS";
+pub const CREDENTIALS_ENV: &str = "ARBOR_OPENCODE_CREDENTIALS";
 
-pub const LABEL: &str = "Helm Cloud";
+pub const LABEL: &str = "Arbor Cloud";
 
 #[derive(Debug, Clone, PartialEq, Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -329,7 +329,7 @@ mod tests {
             ("OPENAI_API_KEY".to_string(), "unrelated".to_string()),
         ]);
         let mut server = harness
-            .server_with_env(None, None, &[], &env, zeron_proto::AccessMode::FullAccess)
+            .server_with_env(None, None, &[], &env, arbor_proto::AccessMode::FullAccess)
             .await
             .unwrap();
         server.shutdown(std::time::Duration::ZERO).await;
@@ -364,12 +364,12 @@ mod tests {
         let logins = json!([{"integrationID": "openai", "value": {"type": "oauth", "refresh": "",
             "access": "discovery", "expires": 5}}]);
         crate::catalog_env::set(
-            zeron_proto::HarnessId::Opencode,
+            arbor_proto::HarnessId::Opencode,
             std::collections::BTreeMap::from([(CREDENTIALS_ENV.to_string(), logins.to_string())]),
         );
         let mut server = harness.server(None, None).await.unwrap();
         server.shutdown(std::time::Duration::ZERO).await;
-        crate::catalog_env::set(zeron_proto::HarnessId::Opencode, Default::default());
+        crate::catalog_env::set(arbor_proto::HarnessId::Opencode, Default::default());
         let calls = calls.lock().unwrap();
         let post = calls
             .iter()
@@ -389,7 +389,7 @@ mod tests {
         ]);
         let env = std::collections::BTreeMap::from([(CREDENTIALS_ENV.to_string(), logins.to_string())]);
         let mut server = harness
-            .server_with_env(None, None, &[], &env, zeron_proto::AccessMode::FullAccess)
+            .server_with_env(None, None, &[], &env, arbor_proto::AccessMode::FullAccess)
             .await
             .unwrap();
         server.shutdown(std::time::Duration::ZERO).await;

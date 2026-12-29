@@ -5,18 +5,18 @@ use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 
-use zeron_doc::{
+use arbor_doc::{
     MessagePart, MessageRole, MessageStatus, SessionCommandPayload, SessionDoc, SessionMessageEntry,
 };
-use zeron_engine::{
+use arbor_engine::{
     EngineCore, HarnessRegistry, RunJournal,
 };
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SessionStatus, SteeringMode,
 };
-use zeron_store::DocsStore;
+use arbor_store::DocsStore;
 
 const CHAT: &str = "chat-recovery";
 const DEVICE: &str = "dev-recovery";

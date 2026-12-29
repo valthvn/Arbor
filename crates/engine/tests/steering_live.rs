@@ -1,10 +1,10 @@
 use std::{sync::Arc, time::Duration};
-use zeron_doc::{MessageRole, SessionCommandPayload};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{
+use arbor_doc::{MessageRole, SessionCommandPayload};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{
     AcpHarness, ClaudeHarness, CodexHarness, CursorHarness, Harness, OpencodeHarness,
 };
-use zeron_proto::{ChatConfig, RunRequest, SessionStatus};
+use arbor_proto::{ChatConfig, RunRequest, SessionStatus};
 
 async fn wait(core: &EngineCore, mut predicate: impl FnMut() -> bool, what: &str) {
     if tokio::time::timeout(Duration::from_secs(180), async {
@@ -30,9 +30,9 @@ async fn wait(core: &EngineCore, mut predicate: impl FnMut() -> bool, what: &str
 #[tokio::test]
 #[ignore = "uses real model quota; select harness and inexpensive model explicitly"]
 async fn rapid_steers_preserve_children_context_and_held_queue() {
-    let name = std::env::var("HELM_ADE_TEST_HARNESS").expect("select harness");
-    let model = std::env::var("HELM_ADE_TEST_MODEL").ok();
-    let burst: usize = std::env::var("HELM_ADE_TEST_BURST")
+    let name = std::env::var("ARBOR_TEST_HARNESS").expect("select harness");
+    let model = std::env::var("ARBOR_TEST_MODEL").ok();
+    let burst: usize = std::env::var("ARBOR_TEST_BURST")
         .ok()
         .map(|s| s.parse().unwrap())
         .unwrap_or(3);
@@ -45,7 +45,7 @@ async fn rapid_steers_preserve_children_context_and_held_queue() {
         "grok" => Arc::new(AcpHarness::grok()),
         "devin" => Arc::new(AcpHarness::devin()),
         "hermes" => Arc::new(AcpHarness::hermes()),
-        "pi" => Arc::new(zeron_harness::PiHarness::new()),
+        "pi" => Arc::new(arbor_harness::PiHarness::new()),
         "antigravity" => Arc::new(AcpHarness::antigravity()),
         _ => panic!("unknown harness"),
     };
@@ -201,8 +201,8 @@ async fn rapid_steers_preserve_children_context_and_held_queue() {
             .filter(|event| {
                 matches!(
                     event.event,
-                    zeron_proto::AgentEvent::Done {
-                        status: zeron_proto::DoneStatus::Completed,
+                    arbor_proto::AgentEvent::Done {
+                        status: arbor_proto::DoneStatus::Completed,
                         ..
                     }
                 )

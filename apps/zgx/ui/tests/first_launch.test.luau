@@ -133,7 +133,7 @@ test("an empty project is made from its name", function()
 	expect(app:has('"This name is taken"')).to_be(false)
 	app:key("Enter")
 	app:frames(60)
-	expect(did(app)).to_be("create:mac:/home/ada/Helm/taken2:true")
+	expect(did(app)).to_be("create:mac:/home/ada/Arbor/taken2:true")
 	expect(app:error()).to_be_nil()
 end)
 

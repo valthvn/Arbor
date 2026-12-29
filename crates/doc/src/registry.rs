@@ -4,7 +4,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use zeron_proto::{Chat, ChatConfig, Device, MAX_SIDEBAR_PINS, Session, SidebarPreferences, Space};
+use arbor_proto::{Chat, ChatConfig, Device, MAX_SIDEBAR_PINS, Session, SidebarPreferences, Space};
 
 use crate::schema::DocError;
 use crate::workspace::{DeletedSpace, WorkspaceState};
@@ -742,13 +742,13 @@ impl RegistryDoc {
         Ok(self.write_look_field(space_id, "name", opt_str(name)))
     }
 
-    pub fn set_space_icon(&mut self, space_id: &str, icon: Option<&zeron_proto::SpaceIcon>) -> Result<bool, DocError> {
+    pub fn set_space_icon(&mut self, space_id: &str, icon: Option<&arbor_proto::SpaceIcon>) -> Result<bool, DocError> {
         let value = icon.map_or(Value::Null, |icon| json!(icon));
         Ok(self.write_look_field(space_id, "icon", value))
     }
 
     /// Written on this copy of the project alone: a level given on one device says nothing of another.
-    pub fn set_space_access(&mut self, space_id: &str, access: Option<zeron_proto::AccessMode>) -> Result<bool, DocError> {
+    pub fn set_space_access(&mut self, space_id: &str, access: Option<arbor_proto::AccessMode>) -> Result<bool, DocError> {
         if !self.row_exists(KIND_SPACES, space_id) {
             return Ok(false);
         }
@@ -850,7 +850,7 @@ impl RegistryDoc {
                 chat.room_gen.map(|g| json!(g)).unwrap_or(Value::Null),
             ),
             ("parentChatId", opt_str(chat.parent_chat_id.as_deref())),
-            ("childKind", opt_str(chat.child_kind.map(zeron_proto::ChildKind::as_str))),
+            ("childKind", opt_str(chat.child_kind.map(arbor_proto::ChildKind::as_str))),
         ]);
         self.write(KIND_CHATS, &chat.id.clone(), OpKind::Upsert, set);
         Ok(())
@@ -1041,7 +1041,7 @@ impl RegistryDoc {
     pub fn set_chat_source_context(
         &mut self,
         chat_id: &str,
-        context: &zeron_proto::ConversationSourceContext,
+        context: &arbor_proto::ConversationSourceContext,
     ) -> Result<bool, DocError> {
         if !self.row_exists(KIND_CHATS, chat_id) {
             return Ok(false);
@@ -1235,7 +1235,7 @@ impl RegistryDoc {
             .filter(|(id, _)| !known.contains(id))
             .collect();
         for (id, _) in &removed {
-            self.change_sidebar_pin(&zeron_proto::SidebarPinChange::Unpin {
+            self.change_sidebar_pin(&arbor_proto::SidebarPinChange::Unpin {
                 session_id: id.clone(),
             })?;
         }
@@ -1350,7 +1350,7 @@ impl RegistryDoc {
                     ("parentChatId", opt_str(chat.parent_chat_id.as_deref())),
                     ("lastSeenAt", opt_ms(chat.last_seen_at)),
                     ("parentChatId", opt_str(chat.parent_chat_id.as_deref())),
-                    ("childKind", opt_str(chat.child_kind.map(zeron_proto::ChildKind::as_str))),
+                    ("childKind", opt_str(chat.child_kind.map(arbor_proto::ChildKind::as_str))),
                 ]),
             );
         }
@@ -1400,7 +1400,7 @@ fn cut_str(s: &str, max: usize) -> String {
 pub const SYNCED_TASK_COMMAND_BYTES: usize = 512;
 pub const SYNCED_TASK_DESCRIPTION_BYTES: usize = 256;
 
-fn synced_background_tasks(tasks: &[zeron_proto::BackgroundTask]) -> Vec<zeron_proto::BackgroundTask> {
+fn synced_background_tasks(tasks: &[arbor_proto::BackgroundTask]) -> Vec<arbor_proto::BackgroundTask> {
     tasks
         .iter()
         .map(|task| {
@@ -1417,7 +1417,7 @@ fn synced_background_tasks(tasks: &[zeron_proto::BackgroundTask]) -> Vec<zeron_p
 
 pub const SYNCED_WAITING_LABEL_BYTES: usize = SYNCED_TASK_COMMAND_BYTES;
 
-fn synced_waiting(waiting: &zeron_proto::SessionWaiting) -> zeron_proto::SessionWaiting {
+fn synced_waiting(waiting: &arbor_proto::SessionWaiting) -> arbor_proto::SessionWaiting {
     let mut waiting = waiting.clone();
     for on in &mut waiting.on {
         on.label = cut_str(&on.label, SYNCED_WAITING_LABEL_BYTES);

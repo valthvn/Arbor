@@ -1,12 +1,12 @@
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use zeron_doc::SessionCommandPayload;
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{
+use arbor_doc::SessionCommandPayload;
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{
     AcpHarness, ClaudeHarness, CodexHarness, CursorHarness, Harness, OpencodeHarness, PiHarness,
 };
-use zeron_proto::{
+use arbor_proto::{
     AgentEvent, ChatConfig, HarnessId, ReasoningLevel, RunRequest, SessionStatus,
 };
 
@@ -64,7 +64,7 @@ fn engine(dir: &std::path::Path, name: &str) -> EngineCore {
 
 impl Suite {
     fn new() -> Self {
-        let name = std::env::var("HELM_ADE_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
+        let name = std::env::var("ARBOR_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
         let (id, _, sleep_base) = harness(&name);
         let dir = tempfile::tempdir().unwrap();
         let cwd = dir.path().to_str().unwrap().to_owned();
@@ -76,8 +76,8 @@ impl Suite {
             core,
             id,
             name,
-            model: std::env::var("HELM_ADE_TEST_MODEL").ok(),
-            other_model: std::env::var("HELM_ADE_TEST_OTHER_MODEL").ok(),
+            model: std::env::var("ARBOR_TEST_MODEL").ok(),
+            other_model: std::env::var("ARBOR_TEST_OTHER_MODEL").ok(),
             cwd,
             dir,
             sleep_base,
@@ -410,7 +410,7 @@ impl Chat<'_> {
                 matches!(
                     e,
                     AgentEvent::Done {
-                        status: zeron_proto::DoneStatus::Errored,
+                        status: arbor_proto::DoneStatus::Errored,
                         ..
                     }
                 )
@@ -470,7 +470,7 @@ fn descendants(root: u32) -> Vec<u32> {
     out
 }
 
-fn answer_all(questions: &[zeron_proto::UserInputQuestion]) -> Vec<zeron_proto::UserInputAnswer> {
+fn answer_all(questions: &[arbor_proto::UserInputQuestion]) -> Vec<arbor_proto::UserInputAnswer> {
     questions
         .iter()
         .map(|q| {
@@ -484,7 +484,7 @@ fn answer_all(questions: &[zeron_proto::UserInputQuestion]) -> Vec<zeron_proto::
                     && !o.contains("deny")
                     && !o.contains("reject")
             });
-            zeron_proto::UserInputAnswer {
+            arbor_proto::UserInputAnswer {
                 question_id: q.id.clone(),
                 labels: allow.or(q.options.first()).cloned().into_iter().collect(),
             }
@@ -716,7 +716,7 @@ async fn scenario(suite: &Suite, name: &str, round: usize) -> Vec<String> {
                     if !suite
                         .core
                         .sessions
-                        .respond_input(&chat.id, &request_id, answers, zeron_proto::AnsweredBy::Person)
+                        .respond_input(&chat.id, &request_id, answers, arbor_proto::AnsweredBy::Person)
                         .unwrap()
                     {
                         chat.errors
@@ -919,7 +919,7 @@ async fn scenario(suite: &Suite, name: &str, round: usize) -> Vec<String> {
                         &chat.id,
                         &request_id,
                         answer_all(&questions),
-                        zeron_proto::AnsweredBy::Person,
+                        arbor_proto::AnsweredBy::Person,
                     );
                     answered.insert(request_id);
                 }
@@ -971,11 +971,11 @@ async fn adapter_chaos() {
     }
     let suite = Suite::new();
     suite.kill_probes();
-    let rounds: usize = std::env::var("HELM_ADE_CHAOS_ROUNDS")
+    let rounds: usize = std::env::var("ARBOR_CHAOS_ROUNDS")
         .ok()
         .and_then(|r| r.parse().ok())
         .unwrap_or(1);
-    let only = std::env::var("HELM_ADE_CHAOS_ONLY").ok();
+    let only = std::env::var("ARBOR_CHAOS_ONLY").ok();
     let mut failures = Vec::new();
     let mut runs = 0;
     for round in 0..rounds {
@@ -1041,7 +1041,7 @@ fn completed_of(core: &EngineCore) -> usize {
                     matches!(
                         e.event,
                         AgentEvent::Done {
-                            status: zeron_proto::DoneStatus::Completed,
+                            status: arbor_proto::DoneStatus::Completed,
                             ..
                         }
                     )
@@ -1079,7 +1079,7 @@ fn resumed_to_end(core: &EngineCore) -> bool {
                         matches!(
                             e.event,
                             AgentEvent::Done {
-                                status: zeron_proto::DoneStatus::Completed,
+                                status: arbor_proto::DoneStatus::Completed,
                                 ..
                             }
                         )
@@ -1106,7 +1106,7 @@ fn restart_request(name: &str, cwd: &str, prompt: &str) -> RunRequest {
         mcp: None,
         prompt: prompt.into(),
         harness: Some(harness(name).0),
-        model: std::env::var("HELM_ADE_TEST_MODEL").ok(),
+        model: std::env::var("ARBOR_TEST_MODEL").ok(),
         reasoning: None,
         model_options: Default::default(),
         cwd: cwd.into(),
@@ -1180,7 +1180,7 @@ async fn restart_durability() {
             .with_test_writer()
             .try_init();
     }
-    let name = std::env::var("HELM_ADE_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
+    let name = std::env::var("ARBOR_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
     let (id, _, base) = harness(&name);
     let dir = tempfile::tempdir().unwrap();
     let cwd = dir.path().to_str().unwrap().to_owned();
@@ -1198,7 +1198,7 @@ async fn restart_durability() {
             RESTART_CHAT,
             &ChatConfig {
                 harness: id,
-                model: std::env::var("HELM_ADE_TEST_MODEL").ok(),
+                model: std::env::var("ARBOR_TEST_MODEL").ok(),
                 reasoning: None,
                 unrecognized_reasoning: None,
                 model_options: Default::default(),
@@ -1217,7 +1217,7 @@ async fn restart_durability() {
     .await;
     println!("{name}: opening turn done");
 
-    if std::env::var_os("HELM_ADE_RESTART_ONLY_FORCE_KILL").is_none() {
+    if std::env::var_os("ARBOR_RESTART_ONLY_FORCE_KILL").is_none() {
         let marker = format!("zr{}=1", base + 7);
         send_to(
             &core,
@@ -1266,11 +1266,11 @@ async fn restart_durability() {
     let crash_marker = format!("zr{}=1", base + 8);
     let mut child = tokio::process::Command::new(std::env::current_exe().unwrap())
         .args(["crash_phase", "--exact", "--ignored", "--nocapture"])
-        .env("HELM_ADE_CRASH_DIR", dir.path())
-        .env("HELM_ADE_CRASH_PROMPT", format!(
+        .env("ARBOR_CRASH_DIR", dir.path())
+        .env("ARBOR_CRASH_PROMPT", format!(
             "Please run this shell command in the foreground and wait for it to finish: python3 -c 'import time; {crash_marker}; time.sleep(30)'"
         ))
-        .env("HELM_ADE_CRASH_MARKER", &crash_marker)
+        .env("ARBOR_CRASH_MARKER", &crash_marker)
         .process_group(0)
         .stdout(std::process::Stdio::piped())
         .kill_on_drop(true)
@@ -1342,18 +1342,18 @@ async fn crash_phase() {
             .with_test_writer()
             .try_init();
     }
-    let Some(dir) = std::env::var_os("HELM_ADE_CRASH_DIR") else {
+    let Some(dir) = std::env::var_os("ARBOR_CRASH_DIR") else {
         return;
     };
-    let name = std::env::var("HELM_ADE_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
+    let name = std::env::var("ARBOR_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
     let dir = std::path::PathBuf::from(dir);
     let core = engine(&dir, &name);
     let cwd = dir.to_str().unwrap().to_owned();
     send_to(
         &core,
-        restart_request(&name, &cwd, &std::env::var("HELM_ADE_CRASH_PROMPT").unwrap()),
+        restart_request(&name, &cwd, &std::env::var("ARBOR_CRASH_PROMPT").unwrap()),
     );
-    let marker = std::env::var("HELM_ADE_CRASH_MARKER").unwrap();
+    let marker = std::env::var("ARBOR_CRASH_MARKER").unwrap();
     wait_for(240, "the command to start", || probe_alive(&marker)).await;
     println!("CRASH-READY");
     tokio::time::sleep(Duration::from_secs(600)).await;

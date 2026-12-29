@@ -1335,7 +1335,7 @@ local function grouped(c: CardProps, kind: () -> string): Node
 	end)()
 end
 
--- An agent Helm runs without vouching for it yet.
+-- An agent Arbor runs without vouching for it yet.
 local function experimental(): Node
 	return Badge { locale.t("ds.provider_card.experimental"), size = "sm" }
 end

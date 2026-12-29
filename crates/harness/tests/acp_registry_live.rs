@@ -2,14 +2,14 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
-use zeron_harness::acp_registry as reg;
-use zeron_proto::RegistryAgent;
+use arbor_harness::acp_registry as reg;
+use arbor_proto::RegistryAgent;
 
 #[tokio::test]
 #[ignore = "downloads agents from the live ACP registry"]
 async fn live_registry_agents_install_and_answer_initialize() {
     let root = tempfile::tempdir().unwrap();
-    unsafe { std::env::set_var("HELM_ADE_AGENTS_DIR", root.path()) };
+    unsafe { std::env::set_var("ARBOR_AGENTS_DIR", root.path()) };
     let (bytes, etag) = reg::fetch_index(reg::INDEX_URL, None).await.expect("the index");
     let entries = reg::parse_index(&bytes.expect("a body")).expect("a usable index");
     eprintln!("{} agents listed (etag {etag:?})", entries.len());
@@ -18,7 +18,7 @@ async fn live_registry_agents_install_and_answer_initialize() {
         let (again, _) = reg::fetch_index(reg::INDEX_URL, Some(etag)).await.unwrap();
         assert!(again.is_none(), "a 304 for an unchanged index");
     }
-    let wanted = std::env::var("HELM_ADE_LIVE_ACP_AGENTS").unwrap_or_else(|_| "poolside,glm-acp-agent".into());
+    let wanted = std::env::var("ARBOR_LIVE_ACP_AGENTS").unwrap_or_else(|_| "poolside,glm-acp-agent".into());
     for id in wanted.split(',').map(str::trim).filter(|s| !s.is_empty()) {
         let entry = entries.iter().find(|e| e.id == id).unwrap_or_else(|| panic!("{id} isn't listed"));
         eprintln!("{id}: {:?}, {:?}", reg::choose(entry).map(|c| c.kind()), reg::readiness(entry));
@@ -106,11 +106,11 @@ async fn live_registry_sign_ins_report_their_page() {
         std::fs::set_permissions(&browser, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     unsafe {
-        std::env::set_var("HELM_ADE_AGENTS_DIR", root.path().join("agents"));
+        std::env::set_var("ARBOR_AGENTS_DIR", root.path().join("agents"));
     }
     let (bytes, _) = reg::fetch_index(reg::INDEX_URL, None).await.unwrap();
     let entries = reg::parse_index(&bytes.unwrap()).unwrap();
-    let wanted = std::env::var("HELM_ADE_LIVE_ACP_SIGNIN").unwrap_or_else(|_| "factory-droid".into());
+    let wanted = std::env::var("ARBOR_LIVE_ACP_SIGNIN").unwrap_or_else(|_| "factory-droid".into());
     for id in wanted.split(',').map(str::trim).filter(|s| !s.is_empty()) {
         let entry = entries.iter().find(|e| e.id == id).unwrap();
         reg::install(entry, None).await.unwrap();
@@ -118,11 +118,11 @@ async fn live_registry_sign_ins_report_their_page() {
         let _ = std::fs::remove_file(&opened);
         let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
         let log = seen.clone();
-        let harness = zeron_harness::AcpHarness::registry(agent, &entry.name);
-        let options = zeron_harness::acp::SignInOptions {
+        let harness = arbor_harness::AcpHarness::registry(agent, &entry.name);
+        let options = arbor_harness::acp::SignInOptions {
             browser: Some(browser.clone()),
             method: None,
-            env: vec![("HOME".into(), home.clone().into()), ("HELM_ADE_LOGIN_URL_FILE".into(), opened.clone().into())],
+            env: vec![("HOME".into(), home.clone().into()), ("ARBOR_LOGIN_URL_FILE".into(), opened.clone().into())],
             url_filter: None,
         };
         let outcome = tokio::time::timeout(

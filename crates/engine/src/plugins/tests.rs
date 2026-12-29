@@ -113,7 +113,7 @@ async fn plugins_new_plugin_scaffolds_signs_and_is_on() {
         serde_json::json!({ "id": "zeron", "name": "Z" }),
     )
     .await;
-    assert_eq!(reserved.unwrap_err(), "Helm already uses that name");
+    assert_eq!(reserved.unwrap_err(), "Arbor already uses that name");
     assert!(
         call(
             &f.plugins,
@@ -478,7 +478,7 @@ async fn plugins_list_is_sorted_and_reports_broken() {
     };
     assert_eq!(by_id("bad")["status"], "broken");
     assert!(by_id("bad")["error"].as_str().unwrap().contains("native"));
-    assert_eq!(by_id("app")["error"], "Helm already uses that name");
+    assert_eq!(by_id("app")["error"], "Arbor already uses that name");
     #[cfg(unix)]
     assert_eq!(by_id("linky")["error"], files::LINK_ERROR);
     assert!(
@@ -591,7 +591,7 @@ async fn allowed_plugin(f: &Fixture, id: &str, extra: serde_json::Value) -> serd
 async fn plugins_tools_through_the_broker_over_rpc() {
     struct Service(Plugins);
     #[async_trait::async_trait]
-    impl zeron_rpc::RpcService for Service {
+    impl arbor_rpc::RpcService for Service {
         async fn handle(
             &self,
             method: &str,
@@ -612,7 +612,7 @@ async fn plugins_tools_through_the_broker_over_rpc() {
     )
     .await;
     assert_eq!(on["status"], "on");
-    let client = Arc::new(zeron_rpc::memory_client(Arc::new(Service(
+    let client = Arc::new(arbor_rpc::memory_client(Arc::new(Service(
         f.plugins.clone(),
     ))));
     let tools = client
@@ -637,7 +637,7 @@ async fn plugins_tools_through_the_broker_over_rpc() {
         )
         .await
         .unwrap_err();
-    assert!(closed.to_string().starts_with("Open Helm on "), "{closed}");
+    assert!(closed.to_string().starts_with("Open Arbor on "), "{closed}");
     assert!(closed.to_string().ends_with(" to use count_words"));
     let unknown = client
         .call(
@@ -859,7 +859,7 @@ async fn plugins_zeron_s_own_are_allowed_what_they_ask_turn_off_and_never_go() {
         .unwrap();
     let list = call(&f.plugins, methods::LIST_PLUGINS, serde_json::json!({})).await.unwrap();
     let all = list["plugins"].as_array().unwrap();
-    let theirs = all.iter().find(|p| p["id"] == "github" && p["builtin"] == true).expect("Helm's");
+    let theirs = all.iter().find(|p| p["id"] == "github" && p["builtin"] == true).expect("Arbor's");
     assert_eq!(theirs["author"]["kind"], "zeron");
     assert_eq!(theirs["status"], "on");
     assert_eq!(theirs["allowed"], serde_json::json!(["github", "ui.add"]));
@@ -1150,22 +1150,22 @@ async fn theme_methods_write_this_device_s_files_and_tell_the_window() {
         Ok(RpcReply::Stream(stream)) => stream,
         _ => panic!("stream"),
     };
-    let nord = zeron_theme::builtin_registry().families.iter().flat_map(|fam| &fam.variants).find(|v| v.id == "nord").unwrap();
-    let dark = zeron_theme::catalog::Palette::of(nord).to_json(None);
+    let nord = arbor_theme::builtin_registry().families.iter().flat_map(|fam| &fam.variants).find(|v| v.id == "nord").unwrap();
+    let dark = arbor_theme::catalog::Palette::of(nord).to_json(None);
     let made = call(&f.plugins, methods::CREATE_THEME, serde_json::json!({ "name": "Ink", "dark": dark })).await.unwrap();
     assert_eq!(made["id"], "custom-ink");
     assert_eq!(told.next().await.unwrap(), serde_json::json!({ "changed": true }));
-    assert!(zeron_theme::CustomThemeLibrary::load(&f.data).unwrap().entry("custom-ink").is_some(), "in the data dir");
+    assert!(arbor_theme::CustomThemeLibrary::load(&f.data).unwrap().entry("custom-ink").is_some(), "in the data dir");
     call(&f.plugins, methods::USE_THEME, serde_json::json!({ "id": "custom-ink" })).await.unwrap();
     assert_eq!(told.next().await.unwrap(), serde_json::json!({ "changed": true }));
-    assert_eq!(zeron_theme::catalog::chosen(&f.data).dark.as_deref(), Some("custom-ink-dark"));
+    assert_eq!(arbor_theme::catalog::chosen(&f.data).dark.as_deref(), Some("custom-ink-dark"));
     let listed = call(&f.plugins, methods::LIST_THEMES, serde_json::json!({})).await.unwrap();
     assert_eq!(listed["wearing"]["dark"]["theme"], "custom-ink");
     let refused = call(&f.plugins, methods::DELETE_THEME, serde_json::json!({ "id": "gruvbox" })).await.unwrap_err();
     assert!(refused.contains("built in"), "{refused}");
     call(&f.plugins, methods::DELETE_THEME, serde_json::json!({ "id": "custom-ink" })).await.unwrap();
     assert_eq!(told.next().await.unwrap(), serde_json::json!({ "changed": true }));
-    assert!(zeron_theme::catalog::chosen(&f.data).is_empty());
+    assert!(arbor_theme::catalog::chosen(&f.data).is_empty());
 }
 
 #[tokio::test]
@@ -1476,7 +1476,7 @@ fn repo_builtins_snapshot() -> &'static RepoBuiltinsSnapshot {
 fn write_packaged_desktop_resources(resource_root: &Path, manifest_engine_version: Option<&str>) {
     let ui = resource_root.join("ui");
     std::fs::create_dir_all(&ui).unwrap();
-    for file in zeron_update::REQUIRED_UI_FILES {
+    for file in arbor_update::REQUIRED_UI_FILES {
         std::fs::write(ui.join(file), "return {}").unwrap();
     }
     let snapshot = repo_builtins_snapshot();
@@ -1501,10 +1501,10 @@ fn write_packaged_desktop_resources(resource_root: &Path, manifest_engine_versio
     }
     if let Some(ver) = manifest_engine_version {
         std::fs::write(
-            resource_root.join(zeron_update::PACKAGE_MANIFEST_FILE),
+            resource_root.join(arbor_update::PACKAGE_MANIFEST_FILE),
             serde_json::json!({
                 "engine_version": ver,
-                "ui": zeron_update::REQUIRED_UI_FILES,
+                "ui": arbor_update::REQUIRED_UI_FILES,
                 "builtins": builtins_map,
                 "builtins_sha256": builtins_sha256_map,
             })
@@ -1640,10 +1640,10 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     // Valid Windows stable and beta layouts
     let win_install = root.join("win");
     std::fs::create_dir_all(win_install.join("beta/0.3.23/engine")).unwrap();
-    std::fs::write(win_install.join("helm-ade.exe"), "").unwrap();
-    std::fs::write(win_install.join("zeron-update.json"), "{}").unwrap();
+    std::fs::write(win_install.join("arbor.exe"), "").unwrap();
+    std::fs::write(win_install.join("arbor-update.json"), "{}").unwrap();
     write_packaged_desktop_resources(&win_install.join("beta/0.3.23"), Some("0.3.23"));
-    let win_exe = win_install.join("beta/0.3.23/engine/helm-ade.exe");
+    let win_exe = win_install.join("beta/0.3.23/engine/arbor.exe");
     std::fs::write(&win_exe, "").unwrap();
     assert_eq!(
         super::bundled_builtin_dir_for(&win_exe, "windows", "0.3.23"),
@@ -1655,7 +1655,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     // a different beta engine version is REJECTED.
     std::fs::create_dir_all(win_install.join("beta/0.3.23-beta.4/engine")).unwrap();
     write_packaged_desktop_resources(&win_install.join("beta/0.3.23-beta.4"), Some("0.3.23-beta.4"));
-    let win_beta_exe = win_install.join("beta/0.3.23-beta.4/engine/helm-ade.exe");
+    let win_beta_exe = win_install.join("beta/0.3.23-beta.4/engine/arbor.exe");
     std::fs::write(&win_beta_exe, "").unwrap();
     assert_eq!(
         super::bundled_builtin_dir_for(&win_beta_exe, "windows", "0.3.23-beta.4"),
@@ -1674,7 +1674,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     // Beta UI folder shipping an earlier beta engine matches that exact engine version only.
     std::fs::create_dir_all(win_install.join("beta/0.3.23-beta.5/engine")).unwrap();
     write_packaged_desktop_resources(&win_install.join("beta/0.3.23-beta.5"), Some("0.3.23-beta.3"));
-    let win_mixed_beta_exe = win_install.join("beta/0.3.23-beta.5/engine/helm-ade.exe");
+    let win_mixed_beta_exe = win_install.join("beta/0.3.23-beta.5/engine/arbor.exe");
     std::fs::write(&win_mixed_beta_exe, "").unwrap();
     assert_eq!(
         super::bundled_builtin_dir_for(&win_mixed_beta_exe, "windows", "0.3.23-beta.3"),
@@ -1705,7 +1705,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     let standalone_win = root.join("standalone-win");
     std::fs::create_dir_all(standalone_win.join("bin")).unwrap();
     write_packaged_desktop_resources(&standalone_win, Some("0.3.23"));
-    let standalone_win_exe = standalone_win.join("bin/helm-ade.exe");
+    let standalone_win_exe = standalone_win.join("bin/arbor.exe");
     std::fs::write(&standalone_win_exe, "").unwrap();
     assert_eq!(
         super::bundled_builtin_dir_for(&standalone_win_exe, "windows", "0.3.23"),
@@ -1713,10 +1713,10 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     );
 
     // Valid macOS .app bundle
-    let mac_bundle = root.join("Helm.app");
+    let mac_bundle = root.join("Arbor.app");
     std::fs::create_dir_all(mac_bundle.join("Contents/MacOS")).unwrap();
-    std::fs::write(mac_bundle.join("Contents/MacOS/helm-ade"), "").unwrap();
-    let mac_exe = mac_bundle.join("Contents/MacOS/Helm Engine");
+    std::fs::write(mac_bundle.join("Contents/MacOS/arbor"), "").unwrap();
+    let mac_exe = mac_bundle.join("Contents/MacOS/Arbor Engine");
     std::fs::write(&mac_exe, "").unwrap();
     std::fs::write(
         mac_bundle.join("Contents/Info.plist"),
@@ -1732,8 +1732,8 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     // macOS beta bundle matches exact engine version only (not another beta of the same core version).
     let mac_beta = root.join("ZeronBeta.app");
     std::fs::create_dir_all(mac_beta.join("Contents/MacOS")).unwrap();
-    std::fs::write(mac_beta.join("Contents/MacOS/helm-ade"), "").unwrap();
-    let mac_beta_exe = mac_beta.join("Contents/MacOS/Helm Engine");
+    std::fs::write(mac_beta.join("Contents/MacOS/arbor"), "").unwrap();
+    let mac_beta_exe = mac_beta.join("Contents/MacOS/Arbor Engine");
     std::fs::write(&mac_beta_exe, "").unwrap();
     std::fs::write(
         mac_beta.join("Contents/Info.plist"),
@@ -1751,9 +1751,9 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     // Valid Linux desktop package with package-manifest.json vs version mismatch vs unversioned
     let linux_pkg = root.join("linux-pkg");
     std::fs::create_dir_all(&linux_pkg).unwrap();
-    std::fs::write(linux_pkg.join("helm-ade"), "").unwrap();
-    std::fs::write(linux_pkg.join("helm-ade.desktop"), "").unwrap();
-    let linux_exe = linux_pkg.join("helm-ade-engine");
+    std::fs::write(linux_pkg.join("arbor"), "").unwrap();
+    std::fs::write(linux_pkg.join("arbor.desktop"), "").unwrap();
+    let linux_exe = linux_pkg.join("arbor-engine");
     std::fs::write(&linux_exe, "").unwrap();
     write_packaged_desktop_resources(&linux_pkg, Some("0.3.23"));
     assert_eq!(
@@ -1765,9 +1765,9 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     assert_eq!(super::bundled_builtin_dir_for(&linux_exe, "linux", "0.3.23-beta.1"), None);
     let linux_beta = root.join("linux-beta");
     std::fs::create_dir_all(&linux_beta).unwrap();
-    std::fs::write(linux_beta.join("helm-ade"), "").unwrap();
-    std::fs::write(linux_beta.join("helm-ade.desktop"), "").unwrap();
-    let linux_beta_exe = linux_beta.join("helm-ade-engine");
+    std::fs::write(linux_beta.join("arbor"), "").unwrap();
+    std::fs::write(linux_beta.join("arbor.desktop"), "").unwrap();
+    let linux_beta_exe = linux_beta.join("arbor-engine");
     std::fs::write(&linux_beta_exe, "").unwrap();
     write_packaged_desktop_resources(&linux_beta, Some("0.3.23-beta.4"));
     assert_eq!(
@@ -1777,15 +1777,15 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     assert_eq!(super::bundled_builtin_dir_for(&linux_beta_exe, "linux", "0.3.23-beta.1"), None);
     assert_eq!(super::bundled_builtin_dir_for(&linux_beta_exe, "linux", "0.3.23"), None);
     // Unversioned Linux folder without package-manifest.json is REJECTED.
-    std::fs::remove_file(linux_pkg.join(zeron_update::PACKAGE_MANIFEST_FILE)).unwrap();
+    std::fs::remove_file(linux_pkg.join(arbor_update::PACKAGE_MANIFEST_FILE)).unwrap();
     assert_eq!(super::bundled_builtin_dir_for(&linux_exe, "linux", "0.3.23"), None);
     // Versioned Linux folder without package-manifest.json is detected as a bundled install
     // location (so restart can report integrity failure) but fails strict package verification.
     let linux_ver = root.join("0.3.23");
     std::fs::create_dir_all(&linux_ver).unwrap();
-    std::fs::write(linux_ver.join("helm-ade"), "").unwrap();
-    std::fs::write(linux_ver.join("helm-ade.desktop"), "").unwrap();
-    let linux_ver_exe = linux_ver.join("helm-ade-engine");
+    std::fs::write(linux_ver.join("arbor"), "").unwrap();
+    std::fs::write(linux_ver.join("arbor.desktop"), "").unwrap();
+    let linux_ver_exe = linux_ver.join("arbor-engine");
     std::fs::write(&linux_ver_exe, "").unwrap();
     write_packaged_desktop_resources(&linux_ver, None);
     assert!(super::detect_bundled_install_for(&linux_ver_exe, "linux", "0.3.23").is_some());
@@ -1796,7 +1796,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     std::fs::create_dir_all(linux_standalone.join("plugins-builtin/git")).unwrap();
     std::fs::write(linux_standalone.join("plugins-builtin/git/zeron-plugin.json"), r#"{"id":"git"}"#).unwrap();
     std::fs::write(linux_standalone.join("plugins-builtin/git/init.luau"), "return {}").unwrap();
-    let linux_standalone_exe = linux_standalone.join("helm-ade-engine");
+    let linux_standalone_exe = linux_standalone.join("arbor-engine");
     std::fs::write(&linux_standalone_exe, "").unwrap();
     assert_eq!(
         super::bundled_builtin_dir_for(&linux_standalone_exe, "linux", "0.3.23"),
@@ -1808,13 +1808,13 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     {
         let linked_pkg = root.join("linux-linked");
         std::fs::create_dir_all(&linked_pkg).unwrap();
-        std::fs::write(linked_pkg.join("helm-ade"), "").unwrap();
-        std::fs::write(linked_pkg.join("helm-ade.desktop"), "").unwrap();
-        let linked_exe = linked_pkg.join("helm-ade-engine");
+        std::fs::write(linked_pkg.join("arbor"), "").unwrap();
+        std::fs::write(linked_pkg.join("arbor.desktop"), "").unwrap();
+        let linked_exe = linked_pkg.join("arbor-engine");
         std::fs::write(&linked_exe, "").unwrap();
         let ui = linked_pkg.join("ui");
         std::fs::create_dir_all(&ui).unwrap();
-        for file in zeron_update::REQUIRED_UI_FILES {
+        for file in arbor_update::REQUIRED_UI_FILES {
             std::fs::write(ui.join(file), "return {}").unwrap();
         }
         std::os::unix::fs::symlink(
@@ -1944,7 +1944,7 @@ async fn plugins_unavailable_user_root_recomputes_key_revocation_and_clears_snap
 #[tokio::test]
 async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots() {
     let f = fixture();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     // Helper to build a platform-valid desktop package root for the current OS.
     let make_host_package = |label: &str, engine_ver: &str| -> PathBuf {
@@ -1952,7 +1952,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
             "macos" => {
                 let app = f.data.join(format!("{label}.app"));
                 std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-                std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
+                std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
                 std::fs::write(
                     app.join("Contents/Info.plist"),
                     format!(
@@ -1968,18 +1968,18 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
                 let install = f.data.join(label);
                 let res = install.join("beta").join(engine_ver);
                 std::fs::create_dir_all(res.join("engine")).unwrap();
-                std::fs::write(install.join("helm-ade.exe"), "").unwrap();
-                std::fs::write(install.join("zeron-update.json"), "{}").unwrap();
-                std::fs::write(res.join("engine/helm-ade.exe"), "").unwrap();
+                std::fs::write(install.join("arbor.exe"), "").unwrap();
+                std::fs::write(install.join("arbor-update.json"), "{}").unwrap();
+                std::fs::write(res.join("engine/arbor.exe"), "").unwrap();
                 write_packaged_desktop_resources(&res, Some(engine_ver));
                 res
             }
             _ => {
                 let res = f.data.join(label);
                 std::fs::create_dir_all(&res).unwrap();
-                std::fs::write(res.join("helm-ade"), "").unwrap();
-                std::fs::write(res.join("helm-ade.desktop"), "").unwrap();
-                std::fs::write(res.join("helm-ade-engine"), "").unwrap();
+                std::fs::write(res.join("arbor"), "").unwrap();
+                std::fs::write(res.join("arbor.desktop"), "").unwrap();
+                std::fs::write(res.join("arbor-engine"), "").unwrap();
                 write_packaged_desktop_resources(&res, Some(engine_ver));
                 res
             }
@@ -2038,7 +2038,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
     );
 
     // 4. Corrupt package-manifest.json beside plugins-builtin fails closed.
-    std::fs::write(pkg.join(zeron_update::PACKAGE_MANIFEST_FILE), "{not valid json").unwrap();
+    std::fs::write(pkg.join(arbor_update::PACKAGE_MANIFEST_FILE), "{not valid json").unwrap();
     let err = call(&f.plugins, methods::SET_BUILTIN_PLUGINS, serde_json::json!({ "dir": builtins }))
         .await
         .unwrap_err();
@@ -2073,7 +2073,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
     );
     let mac_own = f.data.join("Own.app");
     std::fs::create_dir_all(mac_own.join("Contents/MacOS")).unwrap();
-    std::fs::write(mac_own.join("Contents/MacOS/helm-ade"), "").unwrap();
+    std::fs::write(mac_own.join("Contents/MacOS/arbor"), "").unwrap();
     std::fs::write(
         mac_own.join("Contents/Info.plist"),
         format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
@@ -2108,7 +2108,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
     .unwrap();
     assert_eq!(
         own_res.packaged.as_ref().map(|p| p.allowlist.len()),
-        Some(zeron_update::REQUIRED_BUILTIN_PLUGINS.len()),
+        Some(arbor_update::REQUIRED_BUILTIN_PLUGINS.len()),
     );
     let own_install = super::BundledInstallSpec {
         resource_root: mac_own.join("Contents/Resources"),
@@ -2122,7 +2122,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
     //    (even if `bundled_package` was None due to damage at startup!) and refuses re-pinning mutated files.
     let mac_forged = f.data.join("Forged.app");
     std::fs::create_dir_all(mac_forged.join("Contents/MacOS")).unwrap();
-    std::fs::write(mac_forged.join("Contents/MacOS/helm-ade"), "").unwrap();
+    std::fs::write(mac_forged.join("Contents/MacOS/arbor"), "").unwrap();
     std::fs::write(
         mac_forged.join("Contents/Info.plist"),
         format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
@@ -2295,13 +2295,13 @@ async fn plugins_temporarily_missing_user_root_marks_unready_and_preserves_grant
 #[tokio::test]
 async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
     let f = fixture();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     let pkg = match std::env::consts::OS {
         "macos" => {
             let app = f.data.join("Recheck.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
                 format!(
@@ -2317,18 +2317,18 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
             let install = f.data.join("RecheckWin");
             let res = install.join("beta").join(cur);
             std::fs::create_dir_all(res.join("engine")).unwrap();
-            std::fs::write(install.join("helm-ade.exe"), "").unwrap();
-            std::fs::write(install.join("zeron-update.json"), "{}").unwrap();
-            std::fs::write(res.join("engine/helm-ade.exe"), "").unwrap();
+            std::fs::write(install.join("arbor.exe"), "").unwrap();
+            std::fs::write(install.join("arbor-update.json"), "{}").unwrap();
+            std::fs::write(res.join("engine/arbor.exe"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
         _ => {
             let res = f.data.join("recheck-linux");
             std::fs::create_dir_all(&res).unwrap();
-            std::fs::write(res.join("helm-ade"), "").unwrap();
-            std::fs::write(res.join("helm-ade.desktop"), "").unwrap();
-            std::fs::write(res.join("helm-ade-engine"), "").unwrap();
+            std::fs::write(res.join("arbor"), "").unwrap();
+            std::fs::write(res.join("arbor.desktop"), "").unwrap();
+            std::fs::write(res.join("arbor-engine"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
@@ -2353,7 +2353,7 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
     );
     assert!(
         tampered["plugins"].as_array().unwrap().is_empty(),
-        "tampered packaged built-ins must NOT be trusted as Author::Helm: {tampered}"
+        "tampered packaged built-ins must NOT be trusted as Author::Arbor: {tampered}"
     );
 
     // Removing the unlisted file lets the original verified root recover cleanly.
@@ -2367,7 +2367,7 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
     // 2. Editing an existing built-in file in place (same filename, same directory identity)
     //    fails SHA-256 verification on rescan AND signals builtin_integrity_failed.
     let orig_init = std::fs::read(builtins.join("git/init.luau")).unwrap();
-    let orig_manifest = std::fs::read(pkg.join(zeron_update::PACKAGE_MANIFEST_FILE)).unwrap();
+    let orig_manifest = std::fs::read(pkg.join(arbor_update::PACKAGE_MANIFEST_FILE)).unwrap();
     std::fs::write(builtins.join("git/init.luau"), "return 'in-place-edit'").unwrap();
     f.plugins.rescan().await;
     let edited = call(&f.plugins, methods::LIST_PLUGINS, serde_json::json!({})).await.unwrap();
@@ -2375,7 +2375,7 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
     assert_eq!(edited["roots"]["builtin_integrity_failed"], true);
     assert!(
         edited["plugins"].as_array().unwrap().is_empty(),
-        "in-place script edit must revoke Author::Helm grants: {edited}"
+        "in-place script edit must revoke Author::Arbor grants: {edited}"
     );
     // Even updating package-manifest.json to match the edited file cannot bypass pinned digests,
     // nor can re-calling SetBuiltinPlugins re-pin the mutated folder.
@@ -2383,7 +2383,7 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
     mf["builtins_sha256"]["git"]["init.luau"] =
         serde_json::json!(super::signing::sha256_hex(b"return 'in-place-edit'"));
     std::fs::write(
-        pkg.join(zeron_update::PACKAGE_MANIFEST_FILE),
+        pkg.join(arbor_update::PACKAGE_MANIFEST_FILE),
         mf.to_string(),
     )
     .unwrap();
@@ -2400,7 +2400,7 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
 
     // Restoring original bytes recovers cleanly.
     std::fs::write(builtins.join("git/init.luau"), &orig_init).unwrap();
-    std::fs::write(pkg.join(zeron_update::PACKAGE_MANIFEST_FILE), &orig_manifest).unwrap();
+    std::fs::write(pkg.join(arbor_update::PACKAGE_MANIFEST_FILE), &orig_manifest).unwrap();
     f.plugins.rescan().await;
     let restored = call(&f.plugins, methods::LIST_PLUGINS, serde_json::json!({})).await.unwrap();
     assert_eq!(restored["roots"]["builtin"], true);
@@ -2419,7 +2419,7 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
         assert_eq!(linked["roots"]["builtin_integrity_failed"], true);
         assert!(
             linked["plugins"].as_array().unwrap().is_empty(),
-            "symlinked plugins-builtin must NOT emit Author::Helm entries: {linked}"
+            "symlinked plugins-builtin must NOT emit Author::Arbor entries: {linked}"
         );
     }
 }
@@ -2568,7 +2568,7 @@ async fn plugins_update_state_while_user_root_missing_does_not_recreate_user_roo
 #[tokio::test]
 async fn plugins_failed_builtin_integrity_keeps_reserved_user_ids_broken() {
     let f = fixture();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     // First authorize a user plugin under `<data>/plugins/git` with `tools` permission
     // BEFORE registering built-ins (simulating a pre-existing authorized squatting folder).
@@ -2608,7 +2608,7 @@ async fn plugins_failed_builtin_integrity_keeps_reserved_user_ids_broken() {
         "macos" => {
             let app = f.data.join("Reserved.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
                 format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
@@ -2622,18 +2622,18 @@ async fn plugins_failed_builtin_integrity_keeps_reserved_user_ids_broken() {
             let install = f.data.join("ReservedWin");
             let res = install.join("beta").join(cur);
             std::fs::create_dir_all(res.join("engine")).unwrap();
-            std::fs::write(install.join("helm-ade.exe"), "").unwrap();
-            std::fs::write(install.join("zeron-update.json"), "{}").unwrap();
-            std::fs::write(res.join("engine/helm-ade.exe"), "").unwrap();
+            std::fs::write(install.join("arbor.exe"), "").unwrap();
+            std::fs::write(install.join("arbor-update.json"), "{}").unwrap();
+            std::fs::write(res.join("engine/arbor.exe"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
         _ => {
             let res = f.data.join("reserved-linux");
             std::fs::create_dir_all(&res).unwrap();
-            std::fs::write(res.join("helm-ade"), "").unwrap();
-            std::fs::write(res.join("helm-ade.desktop"), "").unwrap();
-            std::fs::write(res.join("helm-ade-engine"), "").unwrap();
+            std::fs::write(res.join("arbor"), "").unwrap();
+            std::fs::write(res.join("arbor.desktop"), "").unwrap();
+            std::fs::write(res.join("arbor-engine"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
@@ -2675,15 +2675,15 @@ async fn plugins_failed_builtin_integrity_keeps_reserved_user_ids_broken() {
 async fn plugins_restarted_engine_with_damaged_package_publishes_integrity_failure_and_keeps_pin() {
     let dir = tempfile::tempdir().unwrap();
     let data = dir.path().join("data");
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     // Build a damaged desktop package BEFORE constructing `Plugins` (simulating restart).
     let (pkg, exe_path, os_name) = match std::env::consts::OS {
         "macos" => {
             let app = dir.path().join("Damaged.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
-            let exe = app.join("Contents/MacOS/Helm Engine");
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
+            let exe = app.join("Contents/MacOS/Arbor Engine");
             std::fs::write(&exe, "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
@@ -2698,9 +2698,9 @@ async fn plugins_restarted_engine_with_damaged_package_publishes_integrity_failu
             let install = dir.path().join("DamagedWin");
             let res = install.join("beta").join(cur);
             std::fs::create_dir_all(res.join("engine")).unwrap();
-            std::fs::write(install.join("helm-ade.exe"), "").unwrap();
-            std::fs::write(install.join("zeron-update.json"), "{}").unwrap();
-            let exe = res.join("engine/helm-ade.exe");
+            std::fs::write(install.join("arbor.exe"), "").unwrap();
+            std::fs::write(install.join("arbor-update.json"), "{}").unwrap();
+            let exe = res.join("engine/arbor.exe");
             std::fs::write(&exe, "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             (res, exe, "windows")
@@ -2708,16 +2708,16 @@ async fn plugins_restarted_engine_with_damaged_package_publishes_integrity_failu
         _ => {
             let res = dir.path().join("damaged-linux");
             std::fs::create_dir_all(&res).unwrap();
-            std::fs::write(res.join("helm-ade"), "").unwrap();
-            std::fs::write(res.join("helm-ade.desktop"), "").unwrap();
-            let exe = res.join("helm-ade-engine");
+            std::fs::write(res.join("arbor"), "").unwrap();
+            std::fs::write(res.join("arbor.desktop"), "").unwrap();
+            let exe = res.join("arbor-engine");
             std::fs::write(&exe, "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             (res, exe, "linux")
         }
     };
     let orig_init = std::fs::read(pkg.join("plugins-builtin/git/init.luau")).unwrap();
-    let orig_manifest = std::fs::read(pkg.join(zeron_update::PACKAGE_MANIFEST_FILE)).unwrap();
+    let orig_manifest = std::fs::read(pkg.join(arbor_update::PACKAGE_MANIFEST_FILE)).unwrap();
 
     // Verify startup discovery still recognizes packaged installs (never standalone)
     // when `package-manifest.json` has a wrong `engine_version` on Windows & Linux,
@@ -2726,16 +2726,16 @@ async fn plugins_restarted_engine_with_damaged_package_publishes_integrity_failu
         let win_mixed = dir.path().join("MixedWin");
         let win_beta_dir = win_mixed.join("beta/9.9.9-beta.1");
         std::fs::create_dir_all(win_beta_dir.join("engine")).unwrap();
-        std::fs::write(win_mixed.join("helm-ade.exe"), "").unwrap();
-        std::fs::write(win_mixed.join("zeron-update.json"), "{}").unwrap();
-        let win_exe = win_beta_dir.join("engine/helm-ade.exe");
+        std::fs::write(win_mixed.join("arbor.exe"), "").unwrap();
+        std::fs::write(win_mixed.join("arbor-update.json"), "{}").unwrap();
+        let win_exe = win_beta_dir.join("engine/arbor.exe");
         std::fs::write(&win_exe, "").unwrap();
         write_packaged_desktop_resources(&win_beta_dir, Some("0.0.1-wrong"));
         assert!(
             super::detect_bundled_install_for(&win_exe, "windows", cur).is_some(),
             "Windows install with wrong manifest engine_version must still be detected as packaged"
         );
-        std::fs::remove_file(win_beta_dir.join(zeron_update::PACKAGE_MANIFEST_FILE)).unwrap();
+        std::fs::remove_file(win_beta_dir.join(arbor_update::PACKAGE_MANIFEST_FILE)).unwrap();
         assert!(
             super::detect_bundled_install_for(&win_exe, "windows", cur).is_some(),
             "Windows mixed-version beta install missing manifest must still be detected as packaged"
@@ -2743,9 +2743,9 @@ async fn plugins_restarted_engine_with_damaged_package_publishes_integrity_failu
 
         let lin_wrong = dir.path().join("wrong-linux");
         std::fs::create_dir_all(&lin_wrong).unwrap();
-        std::fs::write(lin_wrong.join("helm-ade"), "").unwrap();
-        std::fs::write(lin_wrong.join("helm-ade.desktop"), "").unwrap();
-        let lin_exe = lin_wrong.join("helm-ade-engine");
+        std::fs::write(lin_wrong.join("arbor"), "").unwrap();
+        std::fs::write(lin_wrong.join("arbor.desktop"), "").unwrap();
+        let lin_exe = lin_wrong.join("arbor-engine");
         std::fs::write(&lin_exe, "").unwrap();
         write_packaged_desktop_resources(&lin_wrong, Some("0.0.1-wrong"));
         assert!(
@@ -2811,7 +2811,7 @@ async fn plugins_restarted_engine_with_damaged_package_publishes_integrity_failu
     swapped_manifest["builtins_sha256"]["git"]["init.luau"] =
         serde_json::json!(super::signing::sha256_hex(swapped_init));
     std::fs::write(
-        pkg.join(zeron_update::PACKAGE_MANIFEST_FILE),
+        pkg.join(arbor_update::PACKAGE_MANIFEST_FILE),
         swapped_manifest.to_string(),
     )
     .unwrap();
@@ -2834,23 +2834,23 @@ async fn plugins_cold_start_damaged_manifest_reserves_embedded_ids_and_ignores_u
     let dir = tempfile::tempdir().unwrap();
     let data = dir.path().join("data");
     std::fs::create_dir_all(data.join("plugins")).unwrap();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     // Linux install whose manifest fails verification (`builtins_sha256` is empty)
     // and names an unauthenticated ID `"unverified-manifest-id"` alongside the
     // real embedded built-in IDs.
     let pkg = dir.path().join("extra-linux");
     std::fs::create_dir_all(&pkg).unwrap();
-    std::fs::write(pkg.join("helm-ade"), "").unwrap();
-    std::fs::write(pkg.join("helm-ade.desktop"), "").unwrap();
-    let exe = pkg.join("helm-ade-engine");
+    std::fs::write(pkg.join("arbor"), "").unwrap();
+    std::fs::write(pkg.join("arbor.desktop"), "").unwrap();
+    let exe = pkg.join("arbor-engine");
     std::fs::write(&exe, "").unwrap();
     write_packaged_desktop_resources(&pkg, Some(cur));
     std::fs::write(
-        pkg.join(zeron_update::PACKAGE_MANIFEST_FILE),
+        pkg.join(arbor_update::PACKAGE_MANIFEST_FILE),
         serde_json::json!({
             "engine_version": cur,
-            "ui": zeron_update::REQUIRED_UI_FILES,
+            "ui": arbor_update::REQUIRED_UI_FILES,
             "builtins": {
                 "git": ["init.luau", "zeron-plugin.json"],
                 "github": ["init.luau", "zeron-plugin.json"],
@@ -2918,7 +2918,7 @@ async fn plugins_cold_start_damaged_manifest_reserves_embedded_ids_and_ignores_u
     // Removing the damaged manifest completely and scanning a second time must
     // still reserve every embedded built-in ID while keeping the unrelated user
     // plugin runnable.
-    std::fs::remove_file(pkg.join(zeron_update::PACKAGE_MANIFEST_FILE)).unwrap();
+    std::fs::remove_file(pkg.join(arbor_update::PACKAGE_MANIFEST_FILE)).unwrap();
     let second = call(&plugins, methods::LIST_PLUGINS, serde_json::json!({})).await.unwrap();
     assert_eq!(second["roots"]["builtin_integrity_failed"], true);
     let git_squat2 = second["plugins"]
@@ -2950,12 +2950,12 @@ async fn plugins_cold_start_damaged_manifest_reserves_embedded_ids_and_ignores_u
 #[tokio::test]
 async fn plugins_standalone_rejected_set_builtin_publishes_corrective_integrity_failure() {
     let f = fixture();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
     let pkg = match std::env::consts::OS {
         "macos" => {
             let app = f.data.join("StandaloneCorrective.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
                 format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
@@ -2969,18 +2969,18 @@ async fn plugins_standalone_rejected_set_builtin_publishes_corrective_integrity_
             let install = f.data.join("StandaloneWin");
             let res = install.join("beta").join(cur);
             std::fs::create_dir_all(res.join("engine")).unwrap();
-            std::fs::write(install.join("helm-ade.exe"), "").unwrap();
-            std::fs::write(install.join("zeron-update.json"), "{}").unwrap();
-            std::fs::write(res.join("engine/helm-ade.exe"), "").unwrap();
+            std::fs::write(install.join("arbor.exe"), "").unwrap();
+            std::fs::write(install.join("arbor-update.json"), "{}").unwrap();
+            std::fs::write(res.join("engine/arbor.exe"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
         _ => {
             let res = f.data.join("standalone-linux");
             std::fs::create_dir_all(&res).unwrap();
-            std::fs::write(res.join("helm-ade"), "").unwrap();
-            std::fs::write(res.join("helm-ade.desktop"), "").unwrap();
-            std::fs::write(res.join("helm-ade-engine"), "").unwrap();
+            std::fs::write(res.join("arbor"), "").unwrap();
+            std::fs::write(res.join("arbor.desktop"), "").unwrap();
+            std::fs::write(res.join("arbor-engine"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
@@ -2996,7 +2996,7 @@ async fn plugins_standalone_rejected_set_builtin_publishes_corrective_integrity_
     // Damage ONLY package-manifest.json (outside the watched `plugins-builtin/` directory),
     // then re-send SetBuiltinPlugins for the same root: must fail AND immediately publish a
     // corrective `builtin_integrity_failed = true` frame to subscribers.
-    std::fs::write(pkg.join(zeron_update::PACKAGE_MANIFEST_FILE), "{broken").unwrap();
+    std::fs::write(pkg.join(arbor_update::PACKAGE_MANIFEST_FILE), "{broken").unwrap();
     assert!(
         call(&f.plugins, methods::SET_BUILTIN_PLUGINS, serde_json::json!({ "dir": builtins }))
             .await
@@ -3021,15 +3021,15 @@ async fn plugins_standalone_rejected_set_builtin_publishes_corrective_integrity_
 #[tokio::test]
 async fn plugins_legacy_linux_package_not_misclassified_as_damaged_zgx_package() {
     let dir = tempfile::tempdir().unwrap();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
-    // 1. Healthy legacy (non-zgx) Linux package: has `zeron`, `zeron-engine`, and
+    // 1. Healthy legacy (non-zgx) Linux package: has `zeron`, `arbor-engine`, and
     //    `zeron.desktop`, with NO `zgx-package`, `ui/`, `plugins-builtin/`, or manifest.
     let legacy_pkg = dir.path().join("legacy-linux");
     std::fs::create_dir_all(&legacy_pkg).unwrap();
-    std::fs::write(legacy_pkg.join("helm-ade"), "").unwrap();
-    std::fs::write(legacy_pkg.join("helm-ade.desktop"), "").unwrap();
-    let legacy_exe = legacy_pkg.join("helm-ade-engine");
+    std::fs::write(legacy_pkg.join("arbor"), "").unwrap();
+    std::fs::write(legacy_pkg.join("arbor.desktop"), "").unwrap();
+    let legacy_exe = legacy_pkg.join("arbor-engine");
     std::fs::write(&legacy_exe, "").unwrap();
     assert!(
         super::detect_bundled_install_for(&legacy_exe, "linux", cur).is_none(),
@@ -3069,10 +3069,10 @@ async fn plugins_legacy_linux_package_not_misclassified_as_damaged_zgx_package()
     //    as a damaged packaged install.
     let damaged_zgx = dir.path().join("damaged-zgx-linux");
     std::fs::create_dir_all(&damaged_zgx).unwrap();
-    std::fs::write(damaged_zgx.join("helm-ade"), "").unwrap();
-    std::fs::write(damaged_zgx.join("helm-ade.desktop"), "").unwrap();
+    std::fs::write(damaged_zgx.join("arbor"), "").unwrap();
+    std::fs::write(damaged_zgx.join("arbor.desktop"), "").unwrap();
     std::fs::write(damaged_zgx.join("zgx-package"), format!("{cur}\n")).unwrap();
-    let zgx_exe = damaged_zgx.join("helm-ade-engine");
+    let zgx_exe = damaged_zgx.join("arbor-engine");
     std::fs::write(&zgx_exe, "").unwrap();
     assert!(super::detect_bundled_install_for(&zgx_exe, "linux", cur).is_some());
 
@@ -3100,14 +3100,14 @@ async fn plugins_legacy_linux_package_not_misclassified_as_damaged_zgx_package()
     //    (not fall back to non-packaged mode).
     let missing_desktop = dir.path().join("missing-desktop-zgx-linux");
     std::fs::create_dir_all(&missing_desktop).unwrap();
-    std::fs::write(missing_desktop.join("helm-ade"), "").unwrap();
+    std::fs::write(missing_desktop.join("arbor"), "").unwrap();
     std::fs::write(missing_desktop.join("zgx-package"), format!("{cur}\n")).unwrap();
-    let missing_desktop_exe = missing_desktop.join("helm-ade-engine");
+    let missing_desktop_exe = missing_desktop.join("arbor-engine");
     std::fs::write(&missing_desktop_exe, "").unwrap();
     write_packaged_desktop_resources(&missing_desktop, Some(cur));
     assert!(
         super::detect_bundled_install_for(&missing_desktop_exe, "linux", cur).is_some(),
-        "explicit zgx-package marker must detect packaged Linux install even when helm-ade.desktop is removed"
+        "explicit zgx-package marker must detect packaged Linux install even when arbor.desktop is removed"
     );
 
     let md_data = dir.path().join("md-data");
@@ -3125,7 +3125,7 @@ async fn plugins_legacy_linux_package_not_misclassified_as_damaged_zgx_package()
         .unwrap();
     assert_eq!(
         md_list["roots"]["builtin_integrity_failed"], true,
-        "missing helm-ade.desktop in zgx-package install must report builtin_integrity_failed: {md_list}"
+        "missing arbor.desktop in zgx-package install must report builtin_integrity_failed: {md_list}"
     );
     let md_squat = md_list["plugins"]
         .as_array()
@@ -3139,12 +3139,12 @@ async fn plugins_legacy_linux_package_not_misclassified_as_damaged_zgx_package()
 #[tokio::test]
 async fn plugins_packaged_builtin_dotfile_policy_matches_packaging_and_inspection() {
     let f = fixture();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
     let pkg = match std::env::consts::OS {
         "macos" => {
             let app = f.data.join("Dotfile.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
                 format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
@@ -3158,18 +3158,18 @@ async fn plugins_packaged_builtin_dotfile_policy_matches_packaging_and_inspectio
             let install = f.data.join("DotfileWin");
             let res = install.join("beta").join(cur);
             std::fs::create_dir_all(res.join("engine")).unwrap();
-            std::fs::write(install.join("helm-ade.exe"), "").unwrap();
-            std::fs::write(install.join("zeron-update.json"), "{}").unwrap();
-            std::fs::write(res.join("engine/helm-ade.exe"), "").unwrap();
+            std::fs::write(install.join("arbor.exe"), "").unwrap();
+            std::fs::write(install.join("arbor-update.json"), "{}").unwrap();
+            std::fs::write(res.join("engine/arbor.exe"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
         _ => {
             let res = f.data.join("dotfile-linux");
             std::fs::create_dir_all(&res).unwrap();
-            std::fs::write(res.join("helm-ade"), "").unwrap();
-            std::fs::write(res.join("helm-ade.desktop"), "").unwrap();
-            std::fs::write(res.join("helm-ade-engine"), "").unwrap();
+            std::fs::write(res.join("arbor"), "").unwrap();
+            std::fs::write(res.join("arbor.desktop"), "").unwrap();
+            std::fs::write(res.join("arbor-engine"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
@@ -3178,7 +3178,7 @@ async fn plugins_packaged_builtin_dotfile_policy_matches_packaging_and_inspectio
 
     // Clean packaged built-ins (with dotfiles excluded by packaging) pass both
     // package verification and engine scan cleanly.
-    assert!(zeron_update::packaged_resources_complete(&pkg));
+    assert!(arbor_update::packaged_resources_complete(&pkg));
     call(&f.plugins, methods::SET_BUILTIN_PLUGINS, serde_json::json!({ "dir": builtins }))
         .await
         .unwrap();
@@ -3191,7 +3191,7 @@ async fn plugins_packaged_builtin_dotfile_policy_matches_packaging_and_inspectio
     let nested_dot = builtins.join("git/sub/.editorconfig");
     std::fs::create_dir_all(nested_dot.parent().unwrap()).unwrap();
     std::fs::write(&nested_dot, "root = true\n").unwrap();
-    assert!(!zeron_update::packaged_resources_complete(&pkg));
+    assert!(!arbor_update::packaged_resources_complete(&pkg));
     f.plugins.rescan().await;
     let bad_list = call(&f.plugins, methods::LIST_PLUGINS, serde_json::json!({})).await.unwrap();
     assert_eq!(bad_list["roots"]["builtin_integrity_failed"], true);
@@ -3205,12 +3205,12 @@ async fn plugins_transient_child_read_error_does_not_trigger_builtin_integrity_f
     }
     use std::os::unix::fs::PermissionsExt as _;
     let f = fixture();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
     let pkg = match std::env::consts::OS {
         "macos" => {
             let app = f.data.join("Transient.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
                 format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
@@ -3223,9 +3223,9 @@ async fn plugins_transient_child_read_error_does_not_trigger_builtin_integrity_f
         _ => {
             let res = f.data.join("transient-linux");
             std::fs::create_dir_all(&res).unwrap();
-            std::fs::write(res.join("helm-ade"), "").unwrap();
-            std::fs::write(res.join("helm-ade.desktop"), "").unwrap();
-            std::fs::write(res.join("helm-ade-engine"), "").unwrap();
+            std::fs::write(res.join("arbor"), "").unwrap();
+            std::fs::write(res.join("arbor.desktop"), "").unwrap();
+            std::fs::write(res.join("arbor-engine"), "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             res
         }
@@ -3296,12 +3296,12 @@ async fn plugins_transient_macos_info_plist_read_error_preserves_cached_builtins
     let dir = tempfile::tempdir().unwrap();
     let data = dir.path().join("data");
     std::fs::create_dir_all(data.join("plugins")).unwrap();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     let app = dir.path().join("PlistTransient.app");
     std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-    std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
-    let exe = app.join("Contents/MacOS/Helm Engine");
+    std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
+    let exe = app.join("Contents/MacOS/Arbor Engine");
     std::fs::write(&exe, "").unwrap();
     let plist = app.join("Contents/Info.plist");
     std::fs::write(
@@ -3429,15 +3429,15 @@ async fn plugins_unreadable_state_json_is_not_overwritten_by_builtin_migration_a
     let data = dir.path().join("data");
     let plugins_dir = data.join("plugins");
     std::fs::create_dir_all(&plugins_dir).unwrap();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     // Create a healthy packaged install matching the host Unix OS.
     let exe = match std::env::consts::OS {
         "macos" => {
             let app = dir.path().join("StateGuard.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
-            let exe = app.join("Contents/MacOS/Helm Engine");
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
+            let exe = app.join("Contents/MacOS/Arbor Engine");
             std::fs::write(&exe, "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
@@ -3450,10 +3450,10 @@ async fn plugins_unreadable_state_json_is_not_overwritten_by_builtin_migration_a
         _ => {
             let pkg = dir.path().join("state-guard-linux");
             std::fs::create_dir_all(&pkg).unwrap();
-            std::fs::write(pkg.join("helm-ade"), "").unwrap();
-            std::fs::write(pkg.join("helm-ade.desktop"), "").unwrap();
+            std::fs::write(pkg.join("arbor"), "").unwrap();
+            std::fs::write(pkg.join("arbor.desktop"), "").unwrap();
             std::fs::write(pkg.join("zgx-package"), format!("{cur}\n")).unwrap();
-            let exe = pkg.join("helm-ade-engine");
+            let exe = pkg.join("arbor-engine");
             std::fs::write(&exe, "").unwrap();
             write_packaged_desktop_resources(&pkg, Some(cur));
             exe
@@ -3703,14 +3703,14 @@ async fn plugins_corrupt_state_json_is_preserved_and_withholds_runnable_plugins(
     let data = dir.path().join("data");
     let plugins_dir = data.join("plugins");
     std::fs::create_dir_all(&plugins_dir).unwrap();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
 
     let exe = match std::env::consts::OS {
         "macos" => {
             let app = dir.path().join("CorruptState.app");
             std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-            std::fs::write(app.join("Contents/MacOS/helm-ade"), "").unwrap();
-            let exe = app.join("Contents/MacOS/Helm Engine");
+            std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
+            let exe = app.join("Contents/MacOS/Arbor Engine");
             std::fs::write(&exe, "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
@@ -3724,9 +3724,9 @@ async fn plugins_corrupt_state_json_is_preserved_and_withholds_runnable_plugins(
             let install = dir.path().join("CorruptWin");
             let res = install.join("beta").join(cur);
             std::fs::create_dir_all(res.join("engine")).unwrap();
-            std::fs::write(install.join("helm-ade.exe"), "").unwrap();
-            std::fs::write(install.join("zeron-update.json"), "{}").unwrap();
-            let exe = res.join("engine/helm-ade.exe");
+            std::fs::write(install.join("arbor.exe"), "").unwrap();
+            std::fs::write(install.join("arbor-update.json"), "{}").unwrap();
+            let exe = res.join("engine/arbor.exe");
             std::fs::write(&exe, "").unwrap();
             write_packaged_desktop_resources(&res, Some(cur));
             exe
@@ -3734,10 +3734,10 @@ async fn plugins_corrupt_state_json_is_preserved_and_withholds_runnable_plugins(
         _ => {
             let pkg = dir.path().join("corrupt-state-linux");
             std::fs::create_dir_all(&pkg).unwrap();
-            std::fs::write(pkg.join("helm-ade"), "").unwrap();
-            std::fs::write(pkg.join("helm-ade.desktop"), "").unwrap();
+            std::fs::write(pkg.join("arbor"), "").unwrap();
+            std::fs::write(pkg.join("arbor.desktop"), "").unwrap();
             std::fs::write(pkg.join("zgx-package"), format!("{cur}\n")).unwrap();
-            let exe = pkg.join("helm-ade-engine");
+            let exe = pkg.join("arbor-engine");
             std::fs::write(&exe, "").unwrap();
             write_packaged_desktop_resources(&pkg, Some(cur));
             exe
@@ -7378,12 +7378,12 @@ async fn plugins_forged_manifest_rejected_on_fresh_restart_against_embedded_dige
     );
 
     let dir = tempfile::tempdir().unwrap();
-    let cur = zeron_update::current_version();
+    let cur = arbor_update::current_version();
     let pkg = dir.path().join("linux-pkg");
     std::fs::create_dir_all(&pkg).unwrap();
-    std::fs::write(pkg.join("helm-ade"), "").unwrap();
-    std::fs::write(pkg.join("helm-ade.desktop"), "").unwrap();
-    let exe = pkg.join("helm-ade-engine");
+    std::fs::write(pkg.join("arbor"), "").unwrap();
+    std::fs::write(pkg.join("arbor.desktop"), "").unwrap();
+    let exe = pkg.join("arbor-engine");
     std::fs::write(&exe, "").unwrap();
     write_packaged_desktop_resources(&pkg, Some(cur));
 
@@ -7405,7 +7405,7 @@ async fn plugins_forged_manifest_rejected_on_fresh_restart_against_embedded_dige
     //    Even with zero prior runtime pin, the embedded engine digest MUST
     //    reject the forged manifest and fail closed!
     let orig_init = std::fs::read(pkg.join("plugins-builtin/git/init.luau")).unwrap();
-    let orig_manifest = std::fs::read(pkg.join(zeron_update::PACKAGE_MANIFEST_FILE)).unwrap();
+    let orig_manifest = std::fs::read(pkg.join(arbor_update::PACKAGE_MANIFEST_FILE)).unwrap();
 
     let forged_init = b"return 'forged-builtin'";
     std::fs::write(pkg.join("plugins-builtin/git/init.luau"), forged_init).unwrap();
@@ -7413,7 +7413,7 @@ async fn plugins_forged_manifest_rejected_on_fresh_restart_against_embedded_dige
     forged_manifest["builtins_sha256"]["git"]["init.luau"] =
         serde_json::json!(super::signing::sha256_hex(forged_init));
     std::fs::write(
-        pkg.join(zeron_update::PACKAGE_MANIFEST_FILE),
+        pkg.join(arbor_update::PACKAGE_MANIFEST_FILE),
         forged_manifest.to_string(),
     )
     .unwrap();
@@ -7431,7 +7431,7 @@ async fn plugins_forged_manifest_rejected_on_fresh_restart_against_embedded_dige
     );
     assert!(
         forged_list["plugins"].as_array().unwrap().is_empty(),
-        "forged built-in plugin must never be auto-trusted as Author::Helm: {forged_list}"
+        "forged built-in plugin must never be auto-trusted as Author::Arbor: {forged_list}"
     );
     assert!(
         call(
@@ -7460,7 +7460,7 @@ async fn plugins_forged_manifest_rejected_on_fresh_restart_against_embedded_dige
         "zeron-plugin.json": super::signing::sha256_hex(rogue_manifest),
     });
     std::fs::write(
-        pkg.join(zeron_update::PACKAGE_MANIFEST_FILE),
+        pkg.join(arbor_update::PACKAGE_MANIFEST_FILE),
         rogue_pkg_manifest.to_string(),
     )
     .unwrap();
@@ -7658,7 +7658,7 @@ fn plugins_dev_builtin_registration_aligns_release_checkout_opt_in_and_keeps_pac
         resource_root: dir.path().join("pkg"),
         builtins_dir: dir.path().join("pkg/plugins-builtin"),
         os: "linux".into(),
-        engine_version: zeron_update::current_version().into(),
+        engine_version: arbor_update::current_version().into(),
     };
 
     // 1. Release unpackaged engine WITHOUT opt-in refuses `dev: true`.
@@ -7670,7 +7670,7 @@ fn plugins_dev_builtin_registration_aligns_release_checkout_opt_in_and_keeps_pac
             true,
             allow_default_release,
             "linux",
-            zeron_update::current_version(),
+            arbor_update::current_version(),
             None,
             None,
             None,
@@ -7687,7 +7687,7 @@ fn plugins_dev_builtin_registration_aligns_release_checkout_opt_in_and_keeps_pac
         true,
         allow_release_dev,
         "linux",
-        zeron_update::current_version(),
+        arbor_update::current_version(),
         None,
         None,
         None,
@@ -7714,7 +7714,7 @@ fn plugins_dev_builtin_registration_aligns_release_checkout_opt_in_and_keeps_pac
             true,
             true,
             "linux",
-            zeron_update::current_version(),
+            arbor_update::current_version(),
             Some(&fake_bundled),
             None,
             None,

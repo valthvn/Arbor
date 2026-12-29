@@ -287,7 +287,7 @@ pub fn install(host: &ScriptHost) {
         if let Some(page) = page.filter(|p| openable(p))
             && let Err(error) = crate::auth::open_sign_in(&page)
         {
-            eprintln!("zeron-zgx: agents: the browser didn't open: {error}");
+            eprintln!("arbor-desktop: agents: the browser didn't open: {error}");
         }
     });
     let a = agents.clone();
@@ -396,7 +396,7 @@ pub(crate) fn glyph(id: &str) -> Option<String> {
     }
 }
 
-fn harness_id(id: &str) -> Option<zeron_proto::HarnessId> {
+fn harness_id(id: &str) -> Option<arbor_proto::HarnessId> {
     serde_json::from_value(json!(id)).ok()
 }
 
@@ -409,8 +409,8 @@ struct Group {
     key: Option<String>,
 }
 
-fn provider_groups(harness: zeron_proto::HarnessId, accounts: &[Json]) -> Vec<Group> {
-    use zeron_proto::providers::{
+fn provider_groups(harness: arbor_proto::HarnessId, accounts: &[Json]) -> Vec<Group> {
+    use arbor_proto::providers::{
         account_group_label, api_key_option, api_key_options, login_option, login_options,
     };
     let mut order: Vec<String> = Vec::new();
@@ -433,7 +433,7 @@ fn provider_groups(harness: zeron_proto::HarnessId, accounts: &[Json]) -> Vec<Gr
         .map(|provider| {
             let rows: Vec<usize> = (0..accounts.len()).filter(|&i| providers[i] == provider).collect();
             let login = login_option(harness, &provider)
-                .or_else(|| (harness == zeron_proto::HarnessId::ClaudeCode).then(|| login_options(harness)[0]))
+                .or_else(|| (harness == arbor_proto::HarnessId::ClaudeCode).then(|| login_options(harness)[0]))
                 .map(|o| o.label.to_owned());
             let key = api_key_option(harness, &provider).map(|o| o.label.to_owned());
             Group { name: account_group_label(harness, &provider), login, key, rows, provider }
@@ -443,7 +443,7 @@ fn provider_groups(harness: zeron_proto::HarnessId, accounts: &[Json]) -> Vec<Gr
 }
 
 fn logins_value() -> Value {
-    use zeron_proto::providers::{groups_by_provider, PROVIDERS};
+    use arbor_proto::providers::{groups_by_provider, PROVIDERS};
     let by = PROVIDERS.iter().filter(|(h, _, _)| groups_by_provider(*h)).filter_map(|(harness, _, _)| {
         let id = serde_json::to_value(harness).ok()?.as_str()?.to_owned();
         let groups: Vec<(String, Value)> = provider_groups(*harness, &[])
@@ -570,9 +570,9 @@ impl Agents {
                     Some(login) if login.failed => "failed",
                     _ => "idle",
                 };
-                let groups = harness_id(id).filter(|h| *h == zeron_proto::HarnessId::ClaudeCode || zeron_proto::providers::groups_by_provider(*h)).map(|harness| {
+                let groups = harness_id(id).filter(|h| *h == arbor_proto::HarnessId::ClaudeCode || arbor_proto::providers::groups_by_provider(*h)).map(|harness| {
                     let list = accounts.get(id).map(Vec::as_slice).unwrap_or_default();
-                    let read_only = !zeron_proto::providers::switches_accounts(harness);
+                    let read_only = !arbor_proto::providers::switches_accounts(harness);
                     let groups: Vec<Value> = provider_groups(harness, list)
                         .into_iter()
                         .map(|g| {
@@ -701,7 +701,7 @@ impl Agents {
     fn spawn_call(&self, method: &'static str, params: Json) {
         engine::get().spawn(async move {
             if let Err(error) = engine::get().call(method, params).await {
-                eprintln!("zeron-zgx: agents: {method} failed: {error}");
+                eprintln!("arbor-desktop: agents: {method} failed: {error}");
             }
         });
     }
@@ -770,7 +770,7 @@ impl Agents {
                 );
                 self.publish();
             }
-            Err(error) => eprintln!("zeron-zgx: agents: {id} didn't say whether it's signed in: {error}"),
+            Err(error) => eprintln!("arbor-desktop: agents: {id} didn't say whether it's signed in: {error}"),
         }
     }
 
@@ -783,7 +783,7 @@ impl Agents {
                 Ok(Value::Nil)
             }
             Err(error) => {
-                eprintln!("zeron-zgx: agents: {id}'s key wasn't kept: {error}");
+                eprintln!("arbor-desktop: agents: {id}'s key wasn't kept: {error}");
                 Err(fail(&error))
             }
         }
@@ -806,7 +806,7 @@ impl Agents {
                 Ok(Value::Nil)
             }
             Err(error) => {
-                eprintln!("zeron-zgx: agents: {id} didn't sign out: {error}");
+                eprintln!("arbor-desktop: agents: {id} didn't sign out: {error}");
                 Err(fail(&error))
             }
         }
@@ -819,7 +819,7 @@ impl Agents {
             Ok(snapshot) => {
                 self.keep_device_if_current(HERE.into(), generation, &snapshot);
             }
-            Err(error) => eprintln!("zeron-zgx: agents: accounts unavailable: {error}"),
+            Err(error) => eprintln!("arbor-desktop: agents: accounts unavailable: {error}"),
         }
     }
 
@@ -1145,7 +1145,7 @@ impl Agents {
                 .call("ActivateAgentAccount", params)
                 .await
                 .map_err(|error| {
-                    eprintln!("zeron-zgx: agents: ActivateAgentAccount failed: {error}");
+                    eprintln!("arbor-desktop: agents: ActivateAgentAccount failed: {error}");
                     fail(&error)
                 })
         })
@@ -1243,7 +1243,7 @@ impl Agents {
                 Ok(Value::Nil)
             }
             Err(error) => {
-                eprintln!("zeron-zgx: agents: {id}'s code didn't finish the sign-in: {error}");
+                eprintln!("arbor-desktop: agents: {id}'s code didn't finish the sign-in: {error}");
                 self.note(&id, generation, Some(&error));
                 if !is_retryable_paste_error(&error) {
                     self.settle(&id, generation, true);
@@ -1280,7 +1280,7 @@ impl Agents {
         let start = match engine::get().call("StartAgentLogin", params).await {
             Ok(start) => start,
             Err(error) => {
-                eprintln!("zeron-zgx: agents: {id}'s sign-in didn't start: {error}");
+                eprintln!("arbor-desktop: agents: {id}'s sign-in didn't start: {error}");
                 self.settle(&id, generation, true);
                 return Err(fail(&error));
             }
@@ -1300,7 +1300,7 @@ impl Agents {
             if let Some(url) = page
                 && let Err(error) = crate::auth::open_sign_in(url)
             {
-                eprintln!("zeron-zgx: agents: the browser didn't open: {error}");
+                eprintln!("arbor-desktop: agents: the browser didn't open: {error}");
             }
             if let Some(login) = self.logins.borrow_mut().get_mut(&id)
                 && login.generation == generation
@@ -1319,7 +1319,7 @@ impl Agents {
                 && opened.as_deref() != Some(url)
             {
                 if let Err(error) = crate::auth::open_sign_in(url) {
-                    eprintln!("zeron-zgx: agents: the browser didn't open: {error}");
+                    eprintln!("arbor-desktop: agents: the browser didn't open: {error}");
                 }
                 opened = Some(url.to_string());
                 if let Some(login) = this.logins.borrow_mut().get_mut(&open_id)
@@ -1345,7 +1345,7 @@ impl Agents {
             let poll = match engine::get().call("PollAgentLogin", json!({ "loginId": login_id })).await {
                 Ok(poll) => poll,
                 Err(error) => {
-                    eprintln!("zeron-zgx: agents: lost {id}'s sign-in: {error}");
+                    eprintln!("arbor-desktop: agents: lost {id}'s sign-in: {error}");
                     self.settle(&id, generation, true);
                     return Err(fail(&error));
                 }
@@ -1365,7 +1365,7 @@ impl Agents {
                 }
                 Some("error") => {
                     eprintln!(
-                        "zeron-zgx: agents: {id}'s sign-in failed: {}",
+                        "arbor-desktop: agents: {id}'s sign-in failed: {}",
                         poll["message"].as_str().unwrap_or("no reason given")
                     );
                     if id.starts_with("acp.") {
@@ -1451,7 +1451,7 @@ impl Agents {
             }
             Ok(_) => Ok(Value::Nil),
             Err(error) => {
-                eprintln!("zeron-zgx: agents: {id} couldn't be turned {}: {error}", if enabled { "on" } else { "off" });
+                eprintln!("arbor-desktop: agents: {id} couldn't be turned {}: {error}", if enabled { "on" } else { "off" });
                 self.publish();
                 Err(fail(&error))
             }
@@ -1515,7 +1515,7 @@ impl Agents {
                 Ok(Value::Nil)
             }
             Err(error) => {
-                eprintln!("zeron-zgx: agents: {method} failed: {error}");
+                eprintln!("arbor-desktop: agents: {method} failed: {error}");
                 Err(if fail(&error) == "offline" { "offline".into() } else { error })
             }
         }
@@ -1549,7 +1549,7 @@ impl Agents {
         let (state, why) = match &reply {
             Ok(outcome) => reset_state(outcome["outcome"].as_str()),
             Err(error) => {
-                eprintln!("zeron-zgx: agents: the reset wasn't used: {error}");
+                eprintln!("arbor-desktop: agents: the reset wasn't used: {error}");
                 ("failed", Some(reset_failure(error)))
             }
         };
@@ -1605,7 +1605,7 @@ impl Agents {
                 Ok(Value::Nil)
             }
             Err(error) => {
-                eprintln!("zeron-zgx: agents: {id} didn't install: {error}");
+                eprintln!("arbor-desktop: agents: {id} didn't install: {error}");
                 self.publish();
                 Err(fail(&error))
             }
@@ -1877,10 +1877,10 @@ fn device_accounts_value(accounts: &[Json]) -> Value {
     let mut by: BTreeMap<&str, Vec<Value>> = BTreeMap::new();
     for account in accounts {
         let Some(harness) = account["harness"].as_str() else { continue };
-        let Ok(id) = serde_json::from_value::<zeron_proto::HarnessId>(account["harness"].clone()) else {
+        let Ok(id) = serde_json::from_value::<arbor_proto::HarnessId>(account["harness"].clone()) else {
             continue;
         };
-        if !zeron_proto::providers::signs_in(id) {
+        if !arbor_proto::providers::signs_in(id) {
             continue;
         }
         let windows: Vec<Value> = account["usageWindows"]
@@ -1903,9 +1903,9 @@ fn device_accounts_value(accounts: &[Json]) -> Value {
             ("can_switch", Value::Bool(can_switch(account))),
             ("windows", Value::List(windows.into())),
         ];
-        if let Some(provider) = account["provider"].as_str().filter(|_| zeron_proto::providers::groups_by_provider(id)) {
+        if let Some(provider) = account["provider"].as_str().filter(|_| arbor_proto::providers::groups_by_provider(id)) {
             fields.push(("provider", Value::from(provider)));
-            fields.push(("group", Value::from(zeron_proto::providers::account_group_label(id, provider).as_str())));
+            fields.push(("group", Value::from(arbor_proto::providers::account_group_label(id, provider).as_str())));
         }
         if let Some(error) = account["usageError"].as_str() {
             fields.push(("error", Value::from(error)));
@@ -1917,7 +1917,7 @@ fn device_accounts_value(accounts: &[Json]) -> Value {
 
 fn can_switch(account: &Json) -> bool {
     account["switchable"].as_bool().unwrap_or(false)
-        && account["harness"].as_str().and_then(harness_id).is_some_and(zeron_proto::providers::switches_accounts)
+        && account["harness"].as_str().and_then(harness_id).is_some_and(arbor_proto::providers::switches_accounts)
 }
 
 fn account_name(account: &Json) -> &str {
@@ -2206,7 +2206,7 @@ mod tests {
         assert!(!is_retryable_paste_error("This sign-in attempt expired — start again."));
         assert!(!is_retryable_paste_error("This sign-in attempt already completed — start again."));
         assert!(!is_retryable_paste_error("Antigravity reported a successful sign-in, but saved no Google login."));
-        assert!(!is_retryable_paste_error("Antigravity saved a Google login Helm can't read."));
+        assert!(!is_retryable_paste_error("Antigravity saved a Google login Arbor can't read."));
         assert!(!is_retryable_paste_error("Sign-in cancelled."));
         assert!(!is_retryable_paste_error("protocol error: Antigravity sign-in failed: invalid_grant"));
         assert!(!is_retryable_paste_error("protocol error: Antigravity sign-in did not complete within 60s"));

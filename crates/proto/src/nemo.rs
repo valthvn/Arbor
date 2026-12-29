@@ -7,8 +7,8 @@ use crate::{HarnessId, ReasoningLevel};
 pub const CHAT_PREFIX: &str = "nemo-";
 pub const CHAT_TITLE: &str = "Nemo";
 
-/// Set by the engine on Nemo's runs: the agent is started with Helm's tools and none of its own.
-pub const ORCHESTRATOR_ENV: &str = "HELM_ADE_ORCHESTRATOR";
+/// Set by the engine on Nemo's runs: the agent is started with Arbor's tools and none of its own.
+pub const ORCHESTRATOR_ENV: &str = "ARBOR_ORCHESTRATOR";
 
 pub fn is_nemo_chat(chat_id: &str) -> bool {
     chat_id.starts_with(CHAT_PREFIX)
@@ -37,7 +37,7 @@ pub struct Brain {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BrainSettings {
-    /// What the person chose; none leaves it to Helm.
+    /// What the person chose; none leaves it to Arbor.
     pub chosen: Option<Brain>,
     /// What the next conversation runs on; none when no agent that can be Nemo's brain is ready.
     pub next: Option<Brain>,

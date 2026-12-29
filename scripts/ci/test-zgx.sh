@@ -12,10 +12,10 @@ case "${1:-}" in
     cd "$root/apps/zgx"
     # Alone, each of these takes seconds and about 550 MB; together in one process they reach 13.7 GB: one process each.
     heavy=()
-    names="$(cargo test --locked --bin zeron-zgx -- --list | sed -n 's/^\(transcript_paint_tests::.*\): test$/\1/p')"
+    names="$(cargo test --locked --bin arbor-desktop -- --list | sed -n 's/^\(transcript_paint_tests::.*\): test$/\1/p')"
     while IFS= read -r name; do heavy+=("$name"); done <<<"$names"
     [ -n "$names" ] || { echo "::error::no transcript_paint_tests found"; exit 1; }
-    guarded=("$root/scripts/ci/guarded.sh" 25 zeron_zgx- cargo test --locked --bin zeron-zgx -- --exact)
+    guarded=("$root/scripts/ci/guarded.sh" 25 arbor_desktop- cargo test --locked --bin arbor-desktop -- --exact)
     status=0
     "${guarded[@]}" ${skips[@]+"${skips[@]}"} $(printf -- '--skip %s ' "${heavy[@]}") || status=$?
     for name in "${heavy[@]}"; do

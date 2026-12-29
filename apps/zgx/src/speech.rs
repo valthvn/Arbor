@@ -1,4 +1,4 @@
-//! Nemo's voice (zeron_voice::speaking) for the interface: `speech.call` downloads it and says an answer as it is written.
+//! Nemo's voice (arbor_voice::speaking) for the interface: `speech.call` downloads it and says an answer as it is written.
 
 use std::{
     cell::RefCell,
@@ -9,7 +9,7 @@ use std::{
 };
 
 use serde_json::{Value as Json, json};
-use zeron_voice::{
+use arbor_voice::{
     cloud::{self, Guest},
     speaking::{self, Cast, Language, Sentences, Sound, Speaker, State, Voice, catalogue},
 };
@@ -77,7 +77,7 @@ impl Service {
     fn models(&self) -> Result<PathBuf, String> {
         self.models
             .clone()
-            .ok_or_else(|| "Helm's data folder isn't known".into())
+            .ok_or_else(|| "Arbor's data folder isn't known".into())
     }
 
     /// The voices that speak, as things are set.
@@ -258,7 +258,7 @@ impl Service {
         Ok(())
     }
 
-    /// Nemo's first words to someone who has just set Helm up, in the interface's language.
+    /// Nemo's first words to someone who has just set Arbor up, in the interface's language.
     fn greet(&mut self, args: &Json) -> Result<(), String> {
         self.stop();
         let interface = if args["language"] == "fr" { Language::French } else { Language::English };
@@ -359,7 +359,7 @@ fn known(args: &Json) -> Result<&'static Voice, String> {
     catalogue().voice(id).ok_or_else(|| "No such voice".into())
 }
 
-/// `what`: zeron_proto::nemo::Asking. Always one thing, that a yes or a no answers.
+/// `what`: arbor_proto::nemo::Asking. Always one thing, that a yes or a no answers.
 fn question(what: &str, title: &str, language: Language) -> Option<String> {
     let french = match what {
         "keep" => format!("Je garde le travail de « {title} » ? Oui ou non ?"),
@@ -553,7 +553,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) -> Rc<Speech> {
 mod tests {
     use super::*;
     use std::sync::Mutex;
-    use zeron_voice::speaking::{Output, Synth};
+    use arbor_voice::speaking::{Output, Synth};
 
     struct Words(Arc<Mutex<Vec<String>>>);
     impl Synth for Words {

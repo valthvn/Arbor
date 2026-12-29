@@ -8,7 +8,7 @@ pub fn configure(command: &mut Command) {
     for key in INHERITED_SESSION_MARKERS {
         command.env_remove(key);
     }
-    command.env("CLAUDE_CODE_ENTRYPOINT", "helm-ade");
+    command.env("CLAUDE_CODE_ENTRYPOINT", "arbor");
 }
 
 const INHERITED_SESSION_MARKERS: [&str; 11] = [
@@ -158,7 +158,7 @@ mod tests {
                 .get_envs()
                 .find(|(key, _)| *key == "CLAUDE_CODE_ENTRYPOINT")
                 .and_then(|(_, value)| value),
-            Some(std::ffi::OsStr::new("helm-ade"))
+            Some(std::ffi::OsStr::new("arbor"))
         );
         for kept in [
             "CLAUDE_CONFIG_DIR",

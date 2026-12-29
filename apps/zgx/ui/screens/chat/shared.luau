@@ -1186,7 +1186,7 @@ local function agent_of(id: string): any
 	return nil
 end
 
--- The agents Helm supports are offered whether they are here or not; another only once it is.
+-- The agents Arbor supports are offered whether they are here or not; another only once it is.
 local function missing(): { any }
 	local out = {}
 	for _, a in agents.vouched_first(agents.now:get().list) do

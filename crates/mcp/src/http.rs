@@ -23,7 +23,7 @@ use crate::pool::ExternalMcpPool;
 use crate::tools::Tools;
 use crate::zeron::Origin;
 
-pub const CLI_HEADER: &str = "x-zeron-cli";
+pub const CLI_HEADER: &str = "x-arbor-cli";
 
 pub const MODERN_VERSIONS: [&str; 1] = ["2026-07-28"];
 pub const LEGACY_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -262,7 +262,7 @@ impl Drop for TokenDirGuard {
     }
 }
 
-const TOKEN_DIR_PREFIX: &str = "zeron-mcp-grants-";
+const TOKEN_DIR_PREFIX: &str = "arbor-mcp-grants-";
 
 #[cfg(unix)]
 fn c_path(path: &std::path::Path) -> Option<std::ffi::CString> {
@@ -892,7 +892,7 @@ impl Grant {
                 "parent run grant is revoked",
             ));
         }
-        let token = zeron_rpc::ipc_auth::generate_token()?;
+        let token = arbor_rpc::ipc_auth::generate_token()?;
         let child = Arc::new(GrantState {
             id: NEXT_GRANT_ID.fetch_add(1, Ordering::Relaxed),
             run_grant_id: self.state.run_grant_id,
@@ -1000,7 +1000,7 @@ impl Grant {
         if self.state.scope != GrantScope::Run {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
-                "external server gateway grants cannot be written to HELM_ADE_RUN_FILE",
+                "external server gateway grants cannot be written to ARBOR_RUN_FILE",
             ));
         }
         let mut slot = lock(&self.run_file);
@@ -1237,7 +1237,7 @@ impl McpHttpServer {
         if origin
             .chat_id
             .as_deref()
-            .is_some_and(zeron_proto::bots::is_bot_chat)
+            .is_some_and(arbor_proto::bots::is_bot_chat)
         {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
@@ -1248,7 +1248,7 @@ impl McpHttpServer {
     }
 
     fn mint_grant(&self, origin: Origin, scope: GrantScope) -> std::io::Result<Grant> {
-        let token = zeron_rpc::ipc_auth::generate_token()?;
+        let token = arbor_rpc::ipc_auth::generate_token()?;
         let id = NEXT_GRANT_ID.fetch_add(1, Ordering::Relaxed);
         let run_dispatch_gate = Arc::new(Mutex::new(false));
         let state = Arc::new(GrantState {
@@ -2032,7 +2032,7 @@ async fn handle_external(
         .origin
         .chat_id
         .as_deref()
-        .is_some_and(zeron_proto::bots::is_bot_chat)
+        .is_some_and(arbor_proto::bots::is_bot_chat)
     {
         return refusal(
             StatusCode::FORBIDDEN,
@@ -2155,7 +2155,7 @@ async fn handle_pool(
         .origin
         .chat_id
         .as_deref()
-        .is_some_and(zeron_proto::bots::is_bot_chat)
+        .is_some_and(arbor_proto::bots::is_bot_chat)
     {
         return refusal(
             StatusCode::FORBIDDEN,
@@ -2251,7 +2251,7 @@ async fn handle_pool(
                 return json_response(
                     StatusCode::FORBIDDEN,
                     &json!({
-                        "error": "external MCP tools cannot be invoked through Helm's pooled endpoint in restricted access mode; use the directly attached approval-gated MCP server tool"
+                        "error": "external MCP tools cannot be invoked through Arbor's pooled endpoint in restricted access mode; use the directly attached approval-gated MCP server tool"
                     }),
                 );
             }
@@ -2392,7 +2392,7 @@ async fn handle(
         if grant.scope != GrantScope::Run {
             return refusal(
                 StatusCode::FORBIDDEN,
-                "external server gateway capability cannot access Helm pool endpoints",
+                "external server gateway capability cannot access Arbor pool endpoints",
             );
         }
         let path = request.uri().path().to_owned();
@@ -2438,7 +2438,7 @@ async fn handle(
     if grant.scope != GrantScope::Run {
         return refusal(
             StatusCode::FORBIDDEN,
-            "external server gateway capability cannot access Helm MCP endpoint",
+            "external server gateway capability cannot access Arbor MCP endpoint",
         );
     }
     let body = match collect_body_bounded_for_grant(&grant, request.into_body()).await {

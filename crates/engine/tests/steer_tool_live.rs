@@ -2,12 +2,12 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use zeron_doc::{MessagePart, MessageRole, SessionCommandPayload, SessionMessageEntry};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{
+use arbor_doc::{MessagePart, MessageRole, SessionCommandPayload, SessionMessageEntry};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{
     AcpHarness, ClaudeHarness, CodexHarness, CursorHarness, Harness, OpencodeHarness,
 };
-use zeron_proto::{ChatConfig, McpServer, RunRequest, SessionStatus};
+use arbor_proto::{ChatConfig, McpServer, RunRequest, SessionStatus};
 
 const CHAT: &str = "steer-tool";
 
@@ -45,7 +45,7 @@ fn harness(name: &str) -> Arc<dyn Harness> {
         "grok" => Arc::new(AcpHarness::grok()),
         "devin" => Arc::new(AcpHarness::devin()),
         "hermes" => Arc::new(AcpHarness::hermes()),
-        "pi" => Arc::new(zeron_harness::PiHarness::new()),
+        "pi" => Arc::new(arbor_harness::PiHarness::new()),
         "antigravity" => Arc::new(AcpHarness::antigravity()),
         _ => panic!("unknown harness {name}"),
     }
@@ -80,8 +80,8 @@ fn dump(entries: &[SessionMessageEntry]) -> String {
 #[tokio::test]
 #[ignore = "uses real model quota; select the harness explicitly"]
 async fn steering_never_aborts_a_running_tool() {
-    let name = std::env::var("HELM_ADE_TEST_HARNESS").expect("select harness");
-    let model = std::env::var("HELM_ADE_TEST_MODEL").ok();
+    let name = std::env::var("ARBOR_TEST_HARNESS").expect("select harness");
+    let model = std::env::var("ARBOR_TEST_MODEL").ok();
     let harness = harness(&name);
     let id = harness.id();
     let dir = tempfile::tempdir().unwrap();

@@ -35,7 +35,7 @@ fn path(data_dir: &Path) -> PathBuf {
 }
 
 pub fn load(data_dir: &Path) -> BackgroundSettings {
-    zeron_harness::bounded_file::read(&path(data_dir), 64 * 1024)
+    arbor_harness::bounded_file::read(&path(data_dir), 64 * 1024)
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .unwrap_or_default()
@@ -59,7 +59,7 @@ pub fn pending(sessions: &crate::sessions::SessionsEngine) -> usize {
     sessions.chats_with_work().len()
 }
 
-/// Scheduled Bots keep the engine alive only when the person kept Helm running after quitting.
+/// Scheduled Bots keep the engine alive only when the person kept Arbor running after quitting.
 pub fn kept_alive(pending: usize, keep_running_after_quit: bool, has_enabled_routine: bool) -> usize {
     if keep_running_after_quit && has_enabled_routine { pending.max(1) } else { pending }
 }

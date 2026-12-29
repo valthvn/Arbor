@@ -1,12 +1,12 @@
 [package]
-name = "zeron-rpc"
+name = "arbor-rpc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-zeron-proto.workspace = true
+arbor-proto.workspace = true
 tokio.workspace = true
 tokio-tungstenite.workspace = true
 futures.workspace = true
@@ -18,7 +18,7 @@ tracing.workspace = true
 getrandom = "0.4"
 
 [dev-dependencies]
-zeron-doc.workspace = true
+arbor-doc.workspace = true
 tempfile.workspace = true
 uuid.workspace = true
 

@@ -5,11 +5,11 @@ pub mod links;
 
 use std::sync::Mutex;
 
-const DISABLE_ENV: &str = "HELM_ADE_DISABLE_NOTIFICATIONS";
+const DISABLE_ENV: &str = "ARBOR_DISABLE_NOTIFICATIONS";
 
 pub const AGENT_UPDATES_TARGET: &str = "__zeron_agent_updates__";
 
-pub const LINK_PREFIX: &str = "helm-ade://notification/";
+pub const LINK_PREFIX: &str = "arbor://notification/";
 
 pub fn link(target: &str) -> String {
     format!("{LINK_PREFIX}{target}")
@@ -149,7 +149,7 @@ mod macos {
         })
     }
 
-    const DEFAULT_BUNDLE_ID: &str = "io.github.valthvn.helm-ade";
+    const DEFAULT_BUNDLE_ID: &str = "io.github.valthvn.arbor";
 
     pub(super) static APP_BUNDLE_ID: OnceLock<String> = OnceLock::new();
 
@@ -360,7 +360,7 @@ fn post_impl(title: &str, body: &str, target: Option<&str>) {
     std::thread::spawn(move || {
         let send = || {
             let mut command = std::process::Command::new("notify-send");
-            command.arg("--app-name=Helm");
+            command.arg("--app-name=Arbor");
             command
         };
         if let Some(target) = target {
@@ -470,7 +470,7 @@ mod linux {
     }
 }
 
-/// The click opens the app by its `helm-ade://` link, which the installer registers.
+/// The click opens the app by its `arbor://` link, which the installer registers.
 #[cfg(any(windows, test))]
 fn toast_xml(title: &str, body: &str, target: Option<&str>) -> String {
     // XML allows no control characters, not even escaped.
@@ -510,8 +510,8 @@ mod toast {
     use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
     use windows::core::{HSTRING, h};
 
-    /// Registered by `dist/windows/helm-ade.iss`.
-    const SENDER: &HSTRING = h!("io.github.valthvn.helm-ade");
+    /// Registered by `dist/windows/arbor.iss`.
+    const SENDER: &HSTRING = h!("io.github.valthvn.arbor");
 
     pub(super) fn show(xml: &str, target: Option<&str>) -> windows::core::Result<()> {
         let document = XmlDocument::new()?;
@@ -525,9 +525,9 @@ mod toast {
     }
 
     #[test]
-    #[ignore = "needs Helm installed"]
+    #[ignore = "needs Arbor installed"]
     fn windows_takes_a_notification() {
-        show(&super::toast_xml("Helm & co", "<done>\u{7}\nin \"api\"", Some("chat-1")), Some("chat-1")).unwrap();
+        show(&super::toast_xml("Arbor & co", "<done>\u{7}\nin \"api\"", Some("chat-1")), Some("chat-1")).unwrap();
     }
 }
 
@@ -543,7 +543,7 @@ mod tests {
         assert_eq!(
             toast_xml("a & b", "<done>\u{7} \"now\"", Some("chat-1")),
             concat!(
-                r#"<toast activationType="protocol" launch="helm-ade://notification/chat-1">"#,
+                r#"<toast activationType="protocol" launch="arbor://notification/chat-1">"#,
                 r#"<visual><binding template="ToastGeneric"><text>a &amp; b</text>"#,
                 r#"<text>&lt;done&gt; &quot;now&quot;</text></binding></visual></toast>"#
             )
@@ -563,26 +563,26 @@ mod tests {
 
     #[test]
     fn links_round_trip_their_target() {
-        assert_eq!(link("chat-1"), "helm-ade://notification/chat-1");
+        assert_eq!(link("chat-1"), "arbor://notification/chat-1");
         assert_eq!(link_target(&link("chat-1")), Some("chat-1"));
         assert_eq!(link_target(LINK_PREFIX), None);
-        assert_eq!(link_target("helm-ade://chat/x"), None);
+        assert_eq!(link_target("arbor://chat/x"), None);
     }
 
     #[test]
     fn reads_the_bundle_id_from_an_app_plist() {
-        let dir = std::env::temp_dir().join(format!("zeron-notify-{}", std::process::id()));
-        let contents = dir.join("Helm Dev.app").join("Contents");
+        let dir = std::env::temp_dir().join(format!("arbor-notify-{}", std::process::id()));
+        let contents = dir.join("Arbor Dev.app").join("Contents");
         std::fs::create_dir_all(&contents).unwrap();
         std::fs::write(
             contents.join("Info.plist"),
-            "<dict>\n<key>CFBundleName</key>\n<string>Helm Dev</string>\n\
-             <key>CFBundleIdentifier</key>\n    <string>io.github.valthvn.helm-ade.dev</string>\n</dict>",
+            "<dict>\n<key>CFBundleName</key>\n<string>Arbor Dev</string>\n\
+             <key>CFBundleIdentifier</key>\n    <string>io.github.valthvn.arbor.dev</string>\n</dict>",
         )
         .unwrap();
         assert_eq!(
-            bundle_id_of(&dir.join("Helm Dev.app")).as_deref(),
-            Some("io.github.valthvn.helm-ade.dev")
+            bundle_id_of(&dir.join("Arbor Dev.app")).as_deref(),
+            Some("io.github.valthvn.arbor.dev")
         );
         assert_eq!(bundle_id_of(&dir.join("Missing.app")), None);
         let _ = std::fs::remove_dir_all(dir);

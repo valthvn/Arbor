@@ -6,9 +6,9 @@ use futures::StreamExt;
 use futures::stream::BoxStream;
 use tokio::sync::{Mutex, mpsc};
 
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SessionStatus, SteeringMode,
 };
@@ -21,8 +21,8 @@ fn init_env() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
         unsafe {
-            std::env::set_var("HELM_ADE_TURN_QUIESCE_MS", QUIESCE_MS.to_string());
-            std::env::set_var("HELM_ADE_SELF_TURN_QUIESCE_MS", SELF_QUIESCE_MS.to_string());
+            std::env::set_var("ARBOR_TURN_QUIESCE_MS", QUIESCE_MS.to_string());
+            std::env::set_var("ARBOR_SELF_TURN_QUIESCE_MS", SELF_QUIESCE_MS.to_string());
         }
     });
 }

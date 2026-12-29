@@ -1,6 +1,6 @@
-# Contributing to Helm
+# Contributing to Arbor
 
-Thanks for helping build Helm. This guide covers how to set up, what a good
+Thanks for helping build Arbor. This guide covers how to set up, what a good
 pull request looks like, and the handful of rules that keep a local-first,
 multi-device app working across versions.
 
@@ -38,10 +38,10 @@ Ghostty for the panel's terminals in `apps/zgx`; cached in
 ### Running the desktop app (`apps/zgx`)
 
 The shipping desktop app lives in [`apps/zgx`](apps/zgx/README.md) (its own
-Cargo workspace) and talks to `helm-ade-engine` built from the root workspace:
+Cargo workspace) and talks to `arbor-engine` built from the root workspace:
 
 ```sh
-cargo build -p zeron --bin helm-ade-engine
+cargo build -p arbor --bin arbor-engine
 cd apps/zgx
 cargo run --release              # onboarding / main window
 cargo run --release -- main      # straight to the main window
@@ -49,10 +49,10 @@ cargo run --release -- gallery   # design-system workbench (light + dark)
 ```
 
 Edits under `apps/zgx/ui/` hot-reload in place without rebuilding Rust.
-Dev builds default to the staging engine (`~/.helm-ade-staging`, port `27971`) and
+Dev builds default to the staging engine (`~/.arbor-staging`, port `27971`) and
 refuse the production data dir and port so they never touch your installed
-Helm. Override with `HELM_ADE_ZGX_ENGINE_PORT`, `HELM_ADE_ZGX_ENGINE_DATA`, and
-`HELM_ADE_ZGX_ENGINE_HOME` for a throwaway engine (see
+Arbor. Override with `ARBOR_ZGX_ENGINE_PORT`, `ARBOR_ZGX_ENGINE_DATA`, and
+`ARBOR_ZGX_ENGINE_HOME` for a throwaway engine (see
 [`apps/zgx/README.md`](apps/zgx/README.md)).
 
 ### Running the engine or headless CLI (`apps/zeron`)
@@ -61,21 +61,21 @@ An installed daemon holds the default data directory and IPC port. Give a
 standalone engine or headless CLI run its own so the two never share state:
 
 ```sh
-HELM_ADE_DATA_DIR=~/.zeron-dev HELM_ADE_IPC_PORT=27700 cargo run -p zeron --bin helm-ade-engine
+ARBOR_DATA_DIR=~/.arbor-dev ARBOR_IPC_PORT=27700 cargo run -p arbor --bin arbor-engine
 # Or via the CLI binary (`apps/zeron` opens no window; use `apps/zgx` for desktop):
-HELM_ADE_DATA_DIR=~/.zeron-dev HELM_ADE_IPC_PORT=27700 cargo run -p zeron -- headless
+ARBOR_DATA_DIR=~/.arbor-dev ARBOR_IPC_PORT=27700 cargo run -p arbor -- headless
 ```
 
 Useful knobs for exercising the UI without a real agent or account:
 
 | Variable | Effect |
 | --- | --- |
-| `HELM_ADE_ZGX_MOCK=1` | Offers the engine's mock agent in `apps/zgx`'s model picker |
-| `HELM_ADE_HARNESS=mock` | Offers the mock harness on the engine, streaming canned turns |
-| `HELM_ADE_MOCK_SUBAGENT=1` | Mock turns spawn subagents |
-| `HELM_ADE_MOCK_THINKING=1` | Mock turns include markdown-heavy thinking |
-| `HELM_ADE_MOCK_TODO=1` | Mock turns work through an 8-item checklist (pair with `HELM_ADE_MOCK_DELAY_MS=900` to watch the todo panel) |
-| `HELM_ADE_MOCK_BACKGROUND=1` | Mock turns leave three background processes running (printing output, stoppable from the composer's background tray) |
+| `ARBOR_ZGX_MOCK=1` | Offers the engine's mock agent in `apps/zgx`'s model picker |
+| `ARBOR_HARNESS=mock` | Offers the mock harness on the engine, streaming canned turns |
+| `ARBOR_MOCK_SUBAGENT=1` | Mock turns spawn subagents |
+| `ARBOR_MOCK_THINKING=1` | Mock turns include markdown-heavy thinking |
+| `ARBOR_MOCK_TODO=1` | Mock turns work through an 8-item checklist (pair with `ARBOR_MOCK_DELAY_MS=900` to watch the todo panel) |
+| `ARBOR_MOCK_BACKGROUND=1` | Mock turns leave three background processes running (printing output, stoppable from the composer's background tray) |
 
 ## Tests
 
@@ -120,7 +120,7 @@ cargo test --locked -p zeron-preview
 
 ### Compatibility across versions
 
-Helm runs on several devices at once, and they update independently. A UI may
+Arbor runs on several devices at once, and they update independently. A UI may
 talk to an older local daemon, and a chat may be hosted on a remote device
 running an older engine. So:
 
@@ -206,5 +206,5 @@ running an older engine. So:
 
 ## License
 
-Helm is [MIT licensed](LICENSE). By contributing, you agree that your
+Arbor is [MIT licensed](LICENSE). By contributing, you agree that your
 contributions are licensed under the same terms.

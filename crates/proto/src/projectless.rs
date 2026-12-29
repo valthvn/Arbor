@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 
-pub const SCRATCH_ROOT: &str = "~/.helm-ade/scratch";
+pub const SCRATCH_ROOT: &str = "~/.arbor/scratch";
 
 pub fn scratch_cwd(chat_id: &str, created_at: DateTime<Utc>) -> String {
     let id: Vec<char> = chat_id
@@ -44,31 +44,31 @@ mod tests {
     fn scratch_cwd_names_the_folder_by_date_and_id_tail() {
         assert_eq!(
             scratch_cwd("9f1c2a3b-4d5e-4f60-8a7b-1c2d3e4f5a6b", at("2026-10-11")),
-            "~/.helm-ade/scratch/2026-10-11-3e4f5a6b"
+            "~/.arbor/scratch/2026-10-11-3e4f5a6b"
         );
         assert_eq!(
             scratch_cwd("Ab-1", at("2026-01-02")),
-            "~/.helm-ade/scratch/2026-01-02-ab1"
+            "~/.arbor/scratch/2026-01-02-ab1"
         );
         assert_eq!(
             scratch_cwd("--", at("2026-01-02")),
-            "~/.helm-ade/scratch/2026-01-02"
+            "~/.arbor/scratch/2026-01-02"
         );
     }
 
     #[test]
     fn projectless_cwds() {
-        for cwd in ["~", "~/", "", "~/.helm-ade/scratch/2026-10-11-3e4f5a6b"] {
+        for cwd in ["~", "~/", "", "~/.arbor/scratch/2026-10-11-3e4f5a6b"] {
             assert!(is_projectless_cwd(Some(cwd)), "{cwd}");
         }
         assert!(is_projectless_cwd(None));
         for cwd in [
             "/home/w/dev/zeron",
             "~/dev/zeron",
-            "~/.helm-ade/scratch",
-            "~/.helm-ade/scratch/",
-            "~/.helm-ade/scratch/a/b",
-            "~/.helm-ade/worktrees/x",
+            "~/.arbor/scratch",
+            "~/.arbor/scratch/",
+            "~/.arbor/scratch/a/b",
+            "~/.arbor/worktrees/x",
         ] {
             assert!(!is_projectless_cwd(Some(cwd)), "{cwd}");
         }

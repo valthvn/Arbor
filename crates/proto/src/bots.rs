@@ -7,9 +7,9 @@ use crate::{AccessMode, HarnessId, ReasoningLevel};
 
 pub const BOT_CHAT_PREFIX: &str = "bot-";
 /// Marks a run as belonging to a Bot's own conversation.
-pub const BOT_ENV: &str = "HELM_ADE_BOT";
+pub const BOT_ENV: &str = "ARBOR_BOT";
 pub const MIN_EVERY_MINUTES: u32 = 5;
-/// What a Bot runs with, unless it only tells ([`Bot::access`]). It is Helm's to set, not the conversation's.
+/// What a Bot runs with, unless it only tells ([`Bot::access`]). It is Arbor's to set, not the conversation's.
 pub const BOT_ACCESS: AccessMode = AccessMode::Supervised;
 
 pub fn chat_id_for_bot(bot_id: &str) -> String {

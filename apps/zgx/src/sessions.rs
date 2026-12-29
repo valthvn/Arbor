@@ -6,7 +6,7 @@ use std::{
 };
 
 use serde_json::{Value as Json, json};
-use zeron_proto::{ChatIndicator, SeenMarks, Session, SleepState};
+use arbor_proto::{ChatIndicator, SeenMarks, Session, SleepState};
 use zgx_desktop::WindowContext;
 use zgx_script::{ScriptHost, Shared, Value};
 
@@ -88,7 +88,7 @@ struct Row {
 #[derive(PartialEq)]
 struct RowWith {
     status: Option<&'static str>,
-    waiting: Option<Vec<zeron_proto::WaitingOn>>,
+    waiting: Option<Vec<arbor_proto::WaitingOn>>,
     since: Option<i64>,
     working_since: Option<i64>,
     sleep: Option<(bool, i64)>,
@@ -104,7 +104,7 @@ fn finished_turn(session: Option<&Session>, at: chrono::DateTime<chrono::Utc>) -
     let Some(s) = session else {
         return (None, false);
     };
-    let fresh = at.signed_duration_since(s.updated_at).num_milliseconds() <= zeron_proto::view::SESSION_STALE_MS;
+    let fresh = at.signed_duration_since(s.updated_at).num_milliseconds() <= arbor_proto::view::SESSION_STALE_MS;
     (s.last_completed_turn.clone(), fresh)
 }
 
@@ -256,9 +256,9 @@ impl LiveRows {
 fn turn(updated: chrono::DateTime<chrono::Utc>) -> i64 {
     let stale = |at: i64| {
         chrono::DateTime::from_timestamp(at, 0).unwrap_or_default().signed_duration_since(updated).num_milliseconds()
-            > zeron_proto::view::SESSION_STALE_MS
+            > arbor_proto::view::SESSION_STALE_MS
     };
-    let mut at = updated.timestamp() + zeron_proto::view::SESSION_STALE_MS / 1000 - 1;
+    let mut at = updated.timestamp() + arbor_proto::view::SESSION_STALE_MS / 1000 - 1;
     for _ in 0..4 {
         if stale(at) {
             break;
@@ -290,7 +290,7 @@ enum Place {
 
 fn place_of(chat: &Json) -> Place {
     let id = chat["id"].as_str().unwrap_or_default();
-    let hidden = zeron_proto::nemo::is_lead_chat(id) || !chat["parentChatId"].is_null();
+    let hidden = arbor_proto::nemo::is_lead_chat(id) || !chat["parentChatId"].is_null();
     if chat["archived"].as_bool().unwrap_or(false) {
         return if hidden { Place::Hidden } else { Place::Gone };
     }
@@ -526,7 +526,7 @@ fn top_row(
     let status = status_of(marks, session, at);
     let with = RowWith {
         status,
-        waiting: (status == Some("waiting")).then(|| zeron_proto::view::waiting(session, at).map(|w| w.on.clone())).flatten(),
+        waiting: (status == Some("waiting")).then(|| arbor_proto::view::waiting(session, at).map(|w| w.on.clone())).flatten(),
         since: (status == Some("waiting"))
             .then(|| session.and_then(|s| s.waiting.as_ref().map(|w| w.since).or(s.started_at)))
             .flatten()
@@ -536,7 +536,7 @@ fn top_row(
             .and_then(|s| s.started_at)
             .map(|since| since.timestamp()),
         sleep: sleep_of(c, marks, at),
-        running_subagents: zeron_proto::view::running_subagents(session, at),
+        running_subagents: arbor_proto::view::running_subagents(session, at),
         side_chats,
         working_side_chats,
         known_project: project.is_some(),
@@ -854,7 +854,7 @@ enum Slot {
 const SHOWN_AT_ONCE: usize = 8;
 
 fn nemo_works(live: &Json) -> bool {
-    let nemo = |s: &&Json| s["chatId"].as_str().is_some_and(zeron_proto::nemo::is_nemo_chat);
+    let nemo = |s: &&Json| s["chatId"].as_str().is_some_and(arbor_proto::nemo::is_nemo_chat);
     live.as_array().into_iter().flatten().filter(nemo).any(|s| s["status"] == "working")
 }
 
@@ -1062,7 +1062,7 @@ impl Sessions {
     }
 
     fn live_moved(&self, touched: &[&str]) {
-        if touched.iter().any(|chat| zeron_proto::nemo::is_nemo_chat(chat)) {
+        if touched.iter().any(|chat| arbor_proto::nemo::is_nemo_chat(chat)) {
             self.tell_nemo_works();
         }
         let live = self.live.borrow();
@@ -1422,7 +1422,7 @@ impl Sessions {
                     .call("Mutate", json!({ "op": "changeSidebarPin", "change": change }))
                     .await
                 {
-                    eprintln!("zeron-zgx: sessions: a sidebar change didn't take: {error}");
+                    eprintln!("arbor-desktop: sessions: a sidebar change didn't take: {error}");
                 }
             }
             me.sending.set(false);
@@ -1495,8 +1495,8 @@ fn project_name<'a>(name: Option<&'a str>, path: &'a str) -> &'a str {
 
 #[derive(PartialEq, Debug)]
 struct Live {
-    indicator: zeron_proto::view::Indicator,
-    waiting: Option<Vec<zeron_proto::WaitingOn>>,
+    indicator: arbor_proto::view::Indicator,
+    waiting: Option<Vec<arbor_proto::WaitingOn>>,
     subagents: u32,
     blocked: bool,
     outcome: Option<String>,
@@ -1511,9 +1511,9 @@ fn live_states(value: &Json, now: i64) -> HashMap<String, Live> {
 
 fn live_of(s: &Session, at: chrono::DateTime<chrono::Utc>) -> Live {
     Live {
-        indicator: zeron_proto::view::effective_indicator(Some(s), at),
-        waiting: zeron_proto::view::waiting(Some(s), at).map(|w| w.on.clone()),
-        subagents: zeron_proto::view::running_subagents(Some(s), at),
+        indicator: arbor_proto::view::effective_indicator(Some(s), at),
+        waiting: arbor_proto::view::waiting(Some(s), at).map(|w| w.on.clone()),
+        subagents: arbor_proto::view::running_subagents(Some(s), at),
         blocked: s.blocked_on_wait,
         outcome: s.last_turn_outcome.as_ref().and_then(|o| serde_json::to_string(o).ok()),
         last_completed_turn: s.last_completed_turn.clone(),
@@ -1559,9 +1559,9 @@ fn live_sessions(value: &Json, now: chrono::DateTime<chrono::Utc>) -> HashMap<St
 }
 
 fn says(s: &Session, now: chrono::DateTime<chrono::Utc>) -> u8 {
-    if zeron_proto::view::effective_indicator(Some(s), now) != zeron_proto::view::Indicator::None {
+    if arbor_proto::view::effective_indicator(Some(s), now) != arbor_proto::view::Indicator::None {
         2
-    } else if zeron_proto::view::waiting(Some(s), now).is_some() {
+    } else if arbor_proto::view::waiting(Some(s), now).is_some() {
         1
     } else {
         0
@@ -1595,7 +1595,7 @@ fn status_of(
     if session.is_some_and(Session::paused_for_quota) {
         return Some("limited");
     }
-    match zeron_proto::view::display_status_from(marks, session, now) {
+    match arbor_proto::view::display_status_from(marks, session, now) {
         ChatIndicator::Working => Some("working"),
         ChatIndicator::Waiting => Some("waiting"),
         ChatIndicator::AwaitingInput => Some("input"),
@@ -1610,7 +1610,7 @@ fn sleep_of(chat: &Json, marks: SeenMarks, now: chrono::DateTime<chrono::Utc>) -
     if chat["sleep"].is_null() {
         return None;
     }
-    let sleep = zeron_proto::ChatSleep::deserialize(&chat["sleep"]).ok()?;
+    let sleep = arbor_proto::ChatSleep::deserialize(&chat["sleep"]).ok()?;
     match sleep.state(marks.last_seen_at, now) {
         SleepState::Awake => None,
         SleepState::Asleep { until } => Some((true, until.timestamp())),
@@ -1618,7 +1618,7 @@ fn sleep_of(chat: &Json, marks: SeenMarks, now: chrono::DateTime<chrono::Utc>) -
     }
 }
 
-fn waiting_value(on: &[zeron_proto::WaitingOn]) -> Value {
+fn waiting_value(on: &[arbor_proto::WaitingOn]) -> Value {
     Value::List(on.iter().map(|w| {
         let opt = |v: Option<&str>| v.map_or(Value::Nil, Value::from);
         Value::record([
@@ -1626,8 +1626,8 @@ fn waiting_value(on: &[zeron_proto::WaitingOn]) -> Value {
             (
                 "kind",
                 Value::from(match w.kind {
-                    zeron_proto::WaitingKind::Agent => "agent",
-                    zeron_proto::WaitingKind::SubagentChat => "chat",
+                    arbor_proto::WaitingKind::Agent => "agent",
+                    arbor_proto::WaitingKind::SubagentChat => "chat",
                     _ => "process",
                 }),
             ),
@@ -1786,7 +1786,7 @@ fn changes(from: &Places, to: &Places) -> Vec<Json> {
 }
 
 fn local_locator(device: &str) -> String {
-    zeron_notify::links::workspace_locator_of("Local", &format!("device:{device}"))
+    arbor_notify::links::workspace_locator_of("Local", &format!("device:{device}"))
 }
 
 pub(crate) async fn current_locator() -> Option<String> {
@@ -1794,7 +1794,7 @@ pub(crate) async fn current_locator() -> Option<String> {
     Some(local_locator(info["deviceId"].as_str()?))
 }
 
-use zeron_notify::links::conversation_link;
+use arbor_notify::links::conversation_link;
 
 pub(crate) fn new_id() -> String {
     use std::hash::{BuildHasher, Hasher};
@@ -1909,7 +1909,7 @@ mod tests {
     #[test]
     fn conversation_links_match_production() {
         assert_eq!(super::local_locator("d9"), "e2ee91fa9d910190");
-        assert_eq!(super::conversation_link("c 1/x", "abc"), "helm-ade://open/chat/c%201%2Fx?workspace=abc");
+        assert_eq!(super::conversation_link("c 1/x", "abc"), "arbor://open/chat/c%201%2Fx?workspace=abc");
     }
 
     use super::*;

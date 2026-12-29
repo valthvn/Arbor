@@ -5,7 +5,7 @@ use std::time::Duration;
 use futures::{StreamExt, stream};
 use sha2::{Digest, Sha256};
 
-use zeron_proto::{
+use arbor_proto::{
     DriveEntry, FileSearchMatch, FolderEntry, FolderListing, GitHistoryCommit,
     GitHistoryComparison, GitHistoryPage, GitHistoryRef, GitHistoryRefKind, HomeFolderMatch,
     HomeFolderSearchResult, Repo, RepoRef, Worktree,
@@ -73,7 +73,7 @@ pub(crate) fn expand_home(cwd: &str) -> Result<String, &'static str> {
 }
 
 pub(crate) fn resolve_chat_cwd(cwd: &str, scratch_root: &Path) -> Result<String, String> {
-    if !zeron_proto::projectless::is_scratch_cwd(cwd) {
+    if !arbor_proto::projectless::is_scratch_cwd(cwd) {
         return expand_home(cwd).map_err(str::to_string);
     }
     let name = cwd.trim().rsplit('/').next().unwrap_or_default();
@@ -143,8 +143,8 @@ impl Repos {
         Self::with_worktree_preferences(
             data_dir,
             device_id,
-            home_dir().join(".helm-ade").join("worktrees"),
-            std::env::var_os("HELM_ADE_WORKTREES_DIR")
+            home_dir().join(".arbor").join("worktrees"),
+            std::env::var_os("ARBOR_WORKTREES_DIR")
                 .filter(|s| !s.is_empty())
                 .map(PathBuf::from),
         )
@@ -171,7 +171,7 @@ impl Repos {
                 ),
                 http: reqwest::Client::builder()
                     .timeout(GITHUB_AVATAR_TIMEOUT)
-                    .user_agent("Helm-Git-History")
+                    .user_agent("Arbor-Git-History")
                     .build()
                     .unwrap_or_else(|_| reqwest::Client::new()),
                 github_avatars: std::sync::Mutex::new(HashMap::new()),
@@ -182,14 +182,14 @@ impl Repos {
         }
     }
 
-    pub fn worktree_settings(&self) -> zeron_proto::WorktreeSettingsStatus {
+    pub fn worktree_settings(&self) -> arbor_proto::WorktreeSettingsStatus {
         self.inner.worktrees.status()
     }
 
     pub async fn set_worktree_settings(
         &self,
-        settings: zeron_proto::WorktreeSettings,
-    ) -> Result<zeron_proto::WorktreeSettingsStatus, EngineError> {
+        settings: arbor_proto::WorktreeSettings,
+    ) -> Result<arbor_proto::WorktreeSettingsStatus, EngineError> {
         self.inner.worktrees.set(settings).await
     }
 
@@ -608,7 +608,7 @@ impl Repos {
         let mut commit = Vec::new();
         // Git knows no one yet on a computer where it was never used.
         if self.git(&["var", "GIT_COMMITTER_IDENT"], Some(path)).await.is_err() {
-            commit.extend(["-c", "user.name=Helm", "-c", "user.email=helm@localhost"]);
+            commit.extend(["-c", "user.name=Arbor", "-c", "user.email=helm@localhost"]);
         }
         commit.extend(["-c", "commit.gpgsign=false", "commit", "--no-verify", "--allow-empty", "-m", "Start"]);
         self.git(&commit, Some(path)).await?;
@@ -1611,7 +1611,7 @@ async fn disposable_worker<T: Send + 'static>(
 fn list_folders_blocking(target: &Path) -> Result<FolderListing, EngineError> {
     let read = std::fs::read_dir(target).map_err(|e| match e.kind() {
         std::io::ErrorKind::PermissionDenied => {
-            EngineError::Other("Helm doesn't have access to this folder on the device.".into())
+            EngineError::Other("Arbor doesn't have access to this folder on the device.".into())
         }
         _ => EngineError::Other(format!("could not read that folder: {e}")),
     })?;

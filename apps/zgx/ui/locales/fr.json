@@ -663,7 +663,7 @@
       "disconnect": "Déconnecter",
       "copy_code": "Copier le code GitHub {code}",
       "enter_code": "Entre ce code sur GitHub",
-      "approve": "Autorise Helm là-bas. Cette page avance toute seule.",
+      "approve": "Autorise Arbor là-bas. Cette page avance toute seule.",
       "open_github": "Ouvrir GitHub",
       "repositories": "{n, plural, one {1 dépôt} other {# dépôts}}",
       "no_repositories": "Aucun dépôt choisi pour l’instant",
@@ -815,7 +815,7 @@
       "exit_code": "Code de sortie {code}",
       "loading_all_lines": "Chargement des {n} lignes…",
       "whole_offline": "L’appareil qui a lancé cette commande est hors ligne. Réessaie quand il sera revenu.",
-      "whole_update": "Mets Helm à jour sur l’appareil qui a lancé cette commande pour voir toute sa sortie.",
+      "whole_update": "Mets Arbor à jour sur l’appareil qui a lancé cette commande pour voir toute sa sortie.",
       "whole_unavailable": "Le reste de cette sortie n’a pas été gardé.",
       "whole_running": "Cette commande n’est pas encore finie.",
       "whole_failed": "Impossible de charger le reste de cette sortie. Réessaie.",
@@ -1101,7 +1101,7 @@
       "install": "Installer",
       "manual": "Installe {name} toi-même pour l’utiliser.",
       "unavailable": "Impossible de chercher des agents sur {where}",
-      "unavailable_hint": "Les agents déjà prêts continuent de marcher. Helm regardera de nouveau dès que possible.",
+      "unavailable_hint": "Les agents déjà prêts continuent de marcher. Arbor regardera de nouveau dès que possible.",
       "sign_in": "Se connecter à {name}",
       "sign_in_hint": "Ouvre ton navigateur pour te connecter.",
       "banked_now_soon": "Une remise à zéro relance tout de suite les limites de 5 heures et de la semaine.",
@@ -1111,7 +1111,7 @@
         "mismatch": "Codex a répondu pour un autre compte. Rien n’a été utilisé.",
         "signed_out": "Codex n’a pas pu confirmer cette connexion. Reconnecte-toi d’abord.",
         "missing": "Ce compte n’est plus enregistré sur son appareil.",
-        "offline": "Helm n’arrive pas à joindre l’appareil de ce compte.",
+        "offline": "Arbor n’arrive pas à joindre l’appareil de ce compte.",
         "failed": "Codex n’a pas confirmé. Réessayer n’en utilisera pas deux."
       },
       "reset_nothing": "Aucune limite n’en avait besoin : la remise à zéro reste en réserve.",
@@ -1123,7 +1123,7 @@
       "resets_label": "Remises à zéro en réserve",
       "reset_option": "{title} · expire {expires}",
       "reset_option_soonest": "{title} · expire {expires} (la plus proche)",
-      "resets_unlisted": "Helm n’a pas pu en faire la liste. Ferme ceci et réessaie dans un moment.",
+      "resets_unlisted": "Arbor n’a pas pu en faire la liste. Ferme ceci et réessaie dans un moment.",
       "use_reset_confirm": "Remettre à zéro",
       "open_terminal": "Ouvrir un terminal",
       "open_page": "Rouvrir la page",
@@ -1141,7 +1141,7 @@
       "save_key": "Enregistrer",
       "add_named_account": "Ajouter un compte {name}",
       "add_api_key": "Ajouter une clé API",
-      "key_offline": "Le moteur de Helm ne répond pas. Réessaie dans un moment.",
+      "key_offline": "Le moteur d’Arbor ne répond pas. Réessaie dans un moment.",
       "key_failed": "La clé n’a pas pu être ajoutée. Réessaie.",
       "key_title": "Ajouter une clé API",
       "key_provider": "Fournisseur",
@@ -1294,7 +1294,7 @@
         "label": "Langue",
         "terms": "langue traduction français anglais chinois language locale translation chinese english french 中文 简体 语言",
         "system": "Suit la langue de ton ordinateur.",
-        "chosen": "La barre de menus change à la prochaine ouverture de Helm."
+        "chosen": "La barre de menus change à la prochaine ouverture d’Arbor."
       },
       "title": "Général",
       "terms": "préférences comportement tâche tâches composer preferences conversations behavior task tasks",
@@ -1331,7 +1331,7 @@
       },
       "open_links": {
         "label": "Ouvrir les liens dans",
-        "terms": "lien web navigateur onglet panneau web link url browser tab panel helm external"
+        "terms": "lien web navigateur onglet panneau web link url browser tab panel arbor external"
       },
       "thread_naming": {
         "label": "Nom des tâches",
@@ -1345,22 +1345,22 @@
       "worktrees": {
         "label": "Autre emplacement pour les worktrees",
         "terms": "dossier répertoire chemin branches folder directory path checkout branches",
-        "env": "Fixé par HELM_ADE_WORKTREES_DIR : {path}",
+        "env": "Fixé par ARBOR_WORKTREES_DIR : {path}",
         "in": "Les nouveaux worktrees vont dans {path}.",
-        "in_zeron": "Les nouveaux worktrees vont dans le dossier de Helm.",
+        "in_zeron": "Les nouveaux worktrees vont dans le dossier d’Arbor.",
         "folder": "Dossier",
         "folder_hint": "Appuie sur Entrée pour l’utiliser.",
         "folder_name": "Dossier des worktrees"
       },
       "commit_credit": {
-        "label": "Mentionner Helm dans les commits",
+        "label": "Mentionner Arbor dans les commits",
         "terms": "co-auteur attribution message co-author coauthor attribution bot commit message",
-        "on": "Les commits des agents ajoutent Helm comme co-auteur"
+        "on": "Les commits des agents ajoutent Arbor comme co-auteur"
       },
       "keep_running": {
-        "label": "Laisser Helm tourner après avoir quitté",
+        "label": "Laisser Arbor tourner après avoir quitté",
         "on": "Les tâches continuent.",
-        "off": "Quand tu quittes, Helm s’arrête dès que ses tâches sont finies.",
+        "off": "Quand tu quittes, Arbor s’arrête dès que ses tâches sont finies.",
         "terms": "arrière-plan quitter fermer moteur mémoire batterie background quit close engine agents running stop memory battery"
       },
       "open_panel": {
@@ -1370,8 +1370,8 @@
       }
     },
     "engine": {
-      "outdated": "Mets Helm à jour sur cet ordinateur pour changer ceci.",
-      "offline": "Helm ne tourne pas sur cet ordinateur.",
+      "outdated": "Mets Arbor à jour sur cet ordinateur pour changer ceci.",
+      "offline": "Arbor ne tourne pas sur cet ordinateur.",
       "couldnt_save": "Impossible d’enregistrer"
     },
     "prefs": {
@@ -1391,7 +1391,7 @@
     "appearance": {
       "title": "Apparence",
       "terms": "thème look couleurs theme look colors",
-      "description": "L’allure de Helm sur cet ordinateur.",
+      "description": "L’allure d’Arbor sur cet ordinateur.",
       "motion": "Animations",
       "fonts": "Polices et mise en page",
       "new_chat": "Nouvelle tâche",
@@ -1487,7 +1487,7 @@
         "choose_title": "Choisir une image de fond",
         "images": "Images",
         "unsupported": "Impossible d’afficher cette image. Choisis un PNG ou un JPEG.",
-        "couldnt_keep": "Helm n’a pas pu garder cette image. Réessaie.",
+        "couldnt_keep": "Arbor n’a pas pu garder cette image. Réessaie.",
         "image": {
           "label": "Image",
           "terms": "fond image photo choisir remplacer background picture photo choose replace remove adjust zoom",
@@ -1551,7 +1551,7 @@
       "background_only": {
         "label": "Seulement en arrière-plan",
         "terms": "premier plan focus unfocused",
-        "description": "Aucune tant que tu es dans Helm."
+        "description": "Aucune tant que tu es dans Arbor."
       },
       "sounds": {
         "label": "Sons des tâches",
@@ -1623,7 +1623,7 @@
       "row_terms": "raccourci touches shortcut keybinding hotkey keys",
       "description": "Les touches de ce que tu fais le plus.",
       "empty_title": "Aucun raccourci pour l’instant",
-      "empty_body": "Les raccourcis de Helm s’affichent ici à mesure qu’ils arrivent.",
+      "empty_body": "Les raccourcis d’Arbor s’affichent ici à mesure qu’ils arrivent.",
       "reset": "Rétablir",
       "reset_label": "Rétablir {name} sur {keys}",
       "restore": "Tout rétablir",
@@ -1643,7 +1643,7 @@
       "description": "À préparer une fois, une autorisation à la fois. L’enregistrement de l’écran capture la fenêtre ; l’accessibilité y ajoute, si tu veux, le texte hors de l’écran.",
       "capture_section": "Capture",
       "permissions": "Autorisations",
-      "permissions_description": "macOS les demande pour l’application qui a ouvert Helm : Helm lui-même ou, depuis un terminal ou un éditeur, cette application. Accorde-les dans Réglages Système → Confidentialité et sécurité, puis quitte-la et rouvre-la une fois.",
+      "permissions_description": "macOS les demande pour l’application qui a ouvert Arbor : Arbor lui-même ou, depuis un terminal ou un éditeur, cette application. Accorde-les dans Réglages Système → Confidentialité et sécurité, puis quitte-la et rouvre-la une fois.",
       "ready": "Prêt",
       "required": "Nécessaire",
       "set_up": "Préparer",
@@ -1651,7 +1651,7 @@
       "press_now": "Appuie sur un raccourci…",
       "change_shortcut": "Changer le raccourci, actuellement {keys}",
       "open_system_settings": "Ouvrir Réglages Système",
-      "changed": "Tu as changé une autorisation ? Vérifie de nouveau une fois revenu dans Helm.",
+      "changed": "Tu as changé une autorisation ? Vérifie de nouveau une fois revenu dans Arbor.",
       "check_again": "Vérifier de nouveau",
       "enabled": {
         "label": "Prendre des Appshots",
@@ -1682,7 +1682,7 @@
       "capture": {
         "label": "Capture de la fenêtre",
         "terms": "autorisation enregistrement écran screen recording permission",
-        "description": "L’enregistrement de l’écran permet à Helm de capturer la fenêtre du premier plan. macOS peut demander un redémarrage.",
+        "description": "L’enregistrement de l’écran permet à Arbor de capturer la fenêtre du premier plan. macOS peut demander un redémarrage.",
         "allow": "Autoriser la capture"
       },
       "text": {
@@ -1731,7 +1731,7 @@
       },
       "this_mac": "cet ordinateur",
       "couldnt_update": "Impossible de mettre {name} à jour",
-      "cant_reach": "Helm n’arrive pas à joindre {device}.",
+      "cant_reach": "Arbor n’arrive pas à joindre {device}.",
       "try_later": "Réessaie dans un moment.",
       "policy": {
         "notify": "Prévenir",
@@ -1760,9 +1760,9 @@
         "no_match_title": "Rien ne s’appelle « {q} »",
         "no_match_body": "Essaie le nom de son éditeur, ou ce qu’il fait.",
         "clear": "Effacer la recherche",
-        "offline": "Helm n’arrive pas à joindre le registre : voici la liste d’avant.",
+        "offline": "Arbor n’arrive pas à joindre le registre : voici la liste d’avant.",
         "unavailable": "Impossible de lister le registre sur {device}",
-        "unavailable_hint": "Helm n’arrive pas à le joindre. Réessaie dans un moment.",
+        "unavailable_hint": "Arbor n’arrive pas à le joindre. Réessaie dans un moment.",
         "try_again": "Réessayer",
         "gone_title": "Cet agent n’est pas dans le registre",
         "gone_body": "Il en est peut-être sorti. Reviens en arrière pour voir ce qu’il contient.",
@@ -1799,7 +1799,7 @@
         "added_body": "Il est dans tes fournisseurs sur {device}, activé.",
         "open_providers": "Ouvrir les fournisseurs",
         "failed_title": "Impossible d’ajouter {name}",
-        "failed_offline": "Helm n’arrive pas à joindre {device}. Rien n’a changé.",
+        "failed_offline": "Arbor n’arrive pas à joindre {device}. Rien n’a changé.",
         "failed_body": "{reason}. Rien n’a changé sur {device}.",
         "on_device": "Sur {device}",
         "installed": "Version {version}, la dernière du registre.",
@@ -1837,9 +1837,9 @@
       },
       "couldnt_switch": "Impossible de changer de compte",
       "zeron_mcp_only": {
-        "label": "Seulement les serveurs MCP de Helm",
+        "label": "Seulement les serveurs MCP d’Arbor",
         "description": "Masque les serveurs MCP et connecteurs propres à {name}, pour qu’il utilise ceux de Réglages → MCP sans doublon ni tokens en plus.",
-        "unavailable": "{name} ne sait pas masquer ses propres serveurs MCP : il les garde à côté de ceux de Helm.",
+        "unavailable": "{name} ne sait pas masquer ses propres serveurs MCP : il les garde à côté de ceux d’Arbor.",
         "terms": "serveurs connecteurs doublons masquer mcp servers connectors built-in duplicates tokens chatgpt apps claude.ai own hide"
       }
     },
@@ -1882,7 +1882,7 @@
       "remove_none": "Il n’a aucune tâche.",
       "remove_running": "{n, plural, one {L’une d’elles est en cours et sera d’abord arrêtée.} other {# d’entre elles sont en cours et seront d’abord arrêtées.}}",
       "remove_running_only": "Elle est en cours et sera d’abord arrêtée.",
-      "remove_keeps_folder": "Le dossier {path} reste sur {device} avec tous ses fichiers. Helm l’oublie, c’est tout.",
+      "remove_keeps_folder": "Le dossier {path} reste sur {device} avec tous ses fichiers. Arbor l’oublie, c’est tout.",
       "remove_confirm": "Retirer le projet",
       "couldnt_remove": "Impossible de retirer le projet",
       "couldnt_rename": "Impossible de le renommer",
@@ -1907,7 +1907,7 @@
       "links_section": "Liens",
       "version": {
         "label": "Version",
-        "terms": "version moteur helm-ade engine version build about",
+        "terms": "version moteur arbor engine version build about",
         "description": "Le moteur sur cet ordinateur."
       },
       "updates": {
@@ -1924,7 +1924,7 @@
         "terms": "accueil page github home page"
       },
       "zeron": {
-        "description": "Helm est dérivé de Zeron, par Wing et ses contributeurs. Licence MIT.",
+        "description": "Arbor est dérivé de Zeron, par Wing et ses contributeurs. Licence MIT.",
         "label": "Basé sur Zeron",
         "terms": "zeron dérivé licence crédits fork credits licence license"
       },
@@ -1943,38 +1943,38 @@
         "checking": "Recherche de mises à jour…",
         "checking_line": "On demande la dernière version.",
         "updating": "Mise à jour du moteur…",
-        "updating_line": "Téléchargement et mise en place de Helm {version}.",
-        "updated": "Passé à Helm {version}",
+        "updating_line": "Téléchargement et mise en place d’Arbor {version}.",
+        "updated": "Passé à Arbor {version}",
         "updated_running": "Le moteur tourne avec la nouvelle version.",
         "updated_starting": "Le moteur redémarre avec elle.",
-        "unmanaged": "À mettre à jour depuis l’application Helm",
-        "unmanaged_line": "Le moteur de cet ordinateur est venu avec l’application Helm, qui le met à jour : ouvre Helm et choisis Chercher les mises à jour.",
+        "unmanaged": "À mettre à jour depuis l’application Arbor",
+        "unmanaged_line": "Le moteur de cet ordinateur est venu avec l’application Arbor, qui le met à jour : ouvre Arbor et choisis Chercher les mises à jour.",
         "check_again": "Vérifier de nouveau",
         "couldnt_check": "Impossible de chercher les mises à jour",
         "offline_line": "Cet ordinateur semble hors ligne.",
         "couldnt_update": "Impossible de mettre à jour",
         "failed_line": "Un problème est survenu. Réessaie dans un moment.",
         "not_connected": "Non relié au moteur",
-        "not_connected_line": "La version de Helm s’affiche dès que le moteur tourne.",
+        "not_connected_line": "La version d’Arbor s’affiche dès que le moteur tourne.",
         "check": "Chercher les mises à jour",
-        "available": "Helm {version} est disponible",
+        "available": "Arbor {version} est disponible",
         "you_have": "Tu as la {version}.",
         "update_engine": "Mettre le moteur à jour",
         "unreachable_line": "Le moteur n’a pas pu joindre la liste des versions.",
-        "up_to_date": "Helm est à jour",
+        "up_to_date": "Arbor est à jour",
         "newest_checked": "{version} est la dernière · vérifié {ago}",
-        "downloading": "Téléchargement de Helm {version}…",
+        "downloading": "Téléchargement d’Arbor {version}…",
         "downloading_line": "Tu peux continuer à travailler.",
-        "ready": "Helm {version} est prêt",
-        "ready_line": "Redémarre pour terminer. Sinon, il s’installera quand tu quitteras Helm.",
+        "ready": "Arbor {version} est prêt",
+        "ready_line": "Redémarre pour terminer. Sinon, il s’installera quand tu quitteras Arbor.",
         "restart": "Redémarrer pour mettre à jour",
-        "download_failed": "Impossible de télécharger Helm {version}",
-        "held": "Helm {version} ne peut pas encore être installé",
-        "available_stable": "Helm {version} (Stable) est disponible",
+        "download_failed": "Impossible de télécharger Arbor {version}",
+        "held": "Arbor {version} ne peut pas encore être installé",
+        "available_stable": "Arbor {version} (Stable) est disponible",
         "update": "Mettre à jour",
         "newest": "{version} est la dernière que l’on connaît."
       },
-      "description": "De quel Helm il s’agit, et comment le garder à jour.",
+      "description": "De quel Arbor il s’agit, et comment le garder à jour.",
       "app": {
         "label": "Cette application",
         "built": "Pas encore empaquetée · construite {built}",
@@ -1985,16 +1985,16 @@
         "label": "Recevoir les versions bêta",
         "terms": "bêta essai canal stable avant-première beta early test channel stable preview next",
         "on": "Tu reçois les versions bêta. Désactive ceci pour revenir à Stable.",
-        "off": "Essaie le prochain Helm en avance. Demande macOS {version} ou plus récent.",
-        "off_any": "Essaie le prochain Helm en avance."
+        "off": "Essaie le prochain Arbor en avance. Demande macOS {version} ou plus récent.",
+        "off_any": "Essaie le prochain Arbor en avance."
       },
-      "updates_self_description": "Helm se met à jour tout seul : une nouvelle version se télécharge en arrière-plan et s’installe au redémarrage.",
+      "updates_self_description": "Arbor se met à jour tout seul : une nouvelle version se télécharge en arrière-plan et s’installe au redémarrage.",
       "version_info": {
         "label": "Versions",
         "description": "Pour signaler un bug : les versions ci-dessus.",
         "copied": "Versions copiées"
       },
-      "updates_description": "Les mises à jour vont au moteur de cet ordinateur, comme celles de l’application Helm. Cette application n’est pas encore empaquetée : elle n’est pas mise à jour ici."
+      "updates_description": "Les mises à jour vont au moteur de cet ordinateur, comme celles de l’application Arbor. Cette application n’est pas encore empaquetée : elle n’est pas mise à jour ici."
     },
     "archived": {
       "title": "Archivées",
@@ -2239,7 +2239,7 @@
         "title": "Tes mots",
         "description": "Les noms que Lead et la dictée doivent écrire à ta façon : un projet, un outil, une personne. Les mots techniques courants, comme GitHub, sont déjà connus.",
         "label": "Des mots, un par ligne",
-        "placeholder": "Helm\nZeron = zéro rond",
+        "placeholder": "Arbor\nZeron = zéro rond",
         "hint": "Après un signe égal, ce qui est écrit à la place quand c’est mal entendu."
       },
       "description_away": "Parle dans la zone de saisie. {name} écoute, sur ses propres ordinateurs : ce que tu dis quitte le tien.",
@@ -2342,7 +2342,7 @@
         "timed_out": "La connexion a pris trop de temps. Réessaie quand tu es prêt.",
         "browser": "Impossible d’ouvrir ton navigateur.",
         "port": "Une autre connexion utilise encore le port de redirection. Termine-la ou annule-la, puis réessaie.",
-        "offline": "Impossible de joindre Helm. Vérifie ta connexion et réessaie.",
+        "offline": "Impossible de joindre Arbor. Vérifie ta connexion et réessaie.",
         "detail": "Impossible de se connecter : {detail}"
       },
       "form": {
@@ -2514,7 +2514,7 @@
         "new_section": "Nouvelle section",
         "path": "Chemin",
         "no_folder": "Elle n’a pas encore de dossier",
-        "zeron_link": "Lien de la tâche Helm",
+        "zeron_link": "Lien de la tâche Arbor",
         "link_not_ready": "Le lien de la tâche n’est pas encore prêt",
         "codex_link": "Lien de la tâche Codex",
         "harness_session_id": "Identifiant chez l’agent",
@@ -2583,9 +2583,9 @@
             "too_large": "Cette image est trop lourde.",
             "open": "Impossible d’ouvrir cette image. Choisis un PNG ou un JPEG.",
             "save": "Impossible d’enregistrer le projet. Réessaie.",
-            "save_outdated": "Helm doit être mis à jour sur cet ordinateur pour enregistrer les icônes. Mets-le à jour, puis réessaie.",
+            "save_outdated": "Arbor doit être mis à jour sur cet ordinateur pour enregistrer les icônes. Mets-le à jour, puis réessaie.",
             "save_gone": "Ce projet a été retiré sur un autre appareil.",
-            "save_offline": "Helm ne répond pas sur cet ordinateur. Réessaie dans un moment.",
+            "save_offline": "Arbor ne répond pas sur cet ordinateur. Réessaie dans un moment.",
             "unavailable": "Les images ne sont pas encore disponibles comme icônes pour ton compte. Choisis un emoji ou une couleur."
           }
         }
@@ -2663,7 +2663,7 @@
         "shell_settings": "Réglages",
         "shell_find": "Rechercher",
         "shell_close": "Fermer",
-        "shell_reload": "Recharger Helm",
+        "shell_reload": "Recharger Arbor",
         "shell_reload_interface": "Recharger l’interface",
         "shell_dictate": "Maintenir pour dicter",
         "shell_talk_to_nemo": "Maintenir pour parler à Lead",
@@ -2711,11 +2711,11 @@
       "frosted_glass": "Verre givré",
       "search": "Rechercher des tâches, des commandes et des fichiers…",
       "app": "Application",
-      "reload_zeron": "Recharger Helm",
+      "reload_zeron": "Recharger Arbor",
       "reload_interface": "Recharger l’interface",
       "commands": "Commandes",
       "run": "Lancer",
-      "default_interface": "Utiliser Helm v3"
+      "default_interface": "Utiliser Arbor v3"
     },
     "add_project": {
       "something_went_wrong": "Un problème est survenu",
@@ -2764,11 +2764,11 @@
       "failed_named": "Impossible de mettre {name} à jour",
       "installing": "Installation…",
       "manual": "à faire à la main",
-      "not_applied": "Helm n’a pas été mis à jour",
+      "not_applied": "Arbor n’a pas été mis à jour",
       "not_applied_body": "Il a redémarré avec la même version. Tu peux réessayer avec le bouton de mise à jour.",
       "offline": "Hors ligne",
       "plan_agents": "Les agents attendent la fin de ce qui tourne",
-      "plan_here": "Télécharge Helm pour cet appareil, puis te demande de redémarrer",
+      "plan_here": "Télécharge Arbor pour cet appareil, puis te demande de redémarrer",
       "preparing": "Préparation…",
       "ready": "{version} est prête. Redémarre pour terminer",
       "restart": "Redémarrer",
@@ -2806,7 +2806,7 @@
         "custom": "Choisir…",
         "custom_title": "En veille jusqu’à",
         "failed": "Impossible de mettre cette tâche en veille",
-        "needs_update": "Helm doit être mis à jour sur l’appareil de cette tâche pour la mettre en veille.",
+        "needs_update": "Arbor doit être mis à jour sur l’appareil de cette tâche pour la mettre en veille.",
         "until_when": "{day} {date} à {time}"
       },
       "stop_waiting": "Ne plus attendre",
@@ -2886,7 +2886,7 @@
   "onboarding": {
     "skip_for_now": "Passer pour l’instant",
     "welcome": {
-      "title": "Bienvenue\ndans Helm",
+      "title": "Bienvenue\ndans Arbor",
       "language": "Langue",
       "lines": {
         "nemo": "Dis à Lead ce que tu veux construire, il met des agents de code au travail.",
@@ -2899,7 +2899,7 @@
       "title_install": "Installe un agent",
       "title": "Tes agents",
       "looking": "Recherche d’agents de code sur cet ordinateur…",
-      "unavailable": "Helm fait tourner les agents de code que tu utilises déjà.",
+      "unavailable": "Arbor fait tourner les agents de code que tu utilises déjà.",
       "none": "Il n’y en a pas encore sur cet ordinateur. Installes-en un pour continuer.",
       "found": "{n, plural, one {# agent trouvé sur cet ordinateur. Connecte-toi à ceux que tu veux utiliser.} other {# agents trouvés sur cet ordinateur. Connecte-toi à ceux que tu veux utiliser.}}",
       "this_mac": "cet ordinateur"
@@ -2942,7 +2942,7 @@
       },
       "fresh": {
         "label": "Partir de rien",
-        "description": "Un dossier vide, créé dans Helm, dans ton dossier personnel.",
+        "description": "Un dossier vide, créé dans Arbor, dans ton dossier personnel.",
         "name": "Nom du projet",
         "make": "Créer",
         "taken": "Ce nom est déjà pris"
@@ -2961,7 +2961,7 @@
       "missing_body": "Elle a peut-être été archivée, ou se trouve sur un appareil qui n’est pas encore synchronisé.",
       "new_chat": "Nouvelle tâche",
       "offline_title": "Impossible de charger cette tâche pour le moment",
-      "offline_body": "Helm l’affichera dès qu’il pourra de nouveau joindre tes agents."
+      "offline_body": "Arbor l’affichera dès qu’il pourra de nouveau joindre tes agents."
     },
     "home": {
       "title": "Ajoute un projet pour commencer",
@@ -2990,14 +2990,14 @@
       "couldnt_create": "Impossible de créer la tâche annexe."
     },
     "zeron_commands": {
-      "model": "Helm : choisir l’agent, le modèle et l’effort ; ajoute quelques lettres pour chercher",
-      "new": "Helm : lancer une nouvelle tâche",
-      "resume": "Helm : chercher et ouvrir des tâches",
-      "settings": "Helm : ouvrir les réglages",
-      "files": "Helm : ouvrir les fichiers du projet",
-      "terminal": "Helm : ouvrir un terminal",
-      "rename": "Helm : renommer cette tâche",
-      "stop": "Helm : arrêter le travail en cours"
+      "model": "Arbor : choisir l’agent, le modèle et l’effort ; ajoute quelques lettres pour chercher",
+      "new": "Arbor : lancer une nouvelle tâche",
+      "resume": "Arbor : chercher et ouvrir des tâches",
+      "settings": "Arbor : ouvrir les réglages",
+      "files": "Arbor : ouvrir les fichiers du projet",
+      "terminal": "Arbor : ouvrir un terminal",
+      "rename": "Arbor : renommer cette tâche",
+      "stop": "Arbor : arrêter le travail en cours"
     },
     "find": {
       "no_results": "Aucun résultat",
@@ -3160,7 +3160,7 @@
       "brain": "Cerveau de Lead",
       "brain_on": "Cerveau : {model}",
       "brain_hint": "Ce avec quoi Lead réfléchit. Un changement s’applique à la prochaine conversation ; tes tâches gardent leurs propres agents.",
-      "auto": "Choisi par Helm",
+      "auto": "Choisi par Arbor",
       "auto_hint": "Un modèle rapide, sur l’abonnement où il reste le plus",
       "brain_next": "La prochaine conversation de Lead l’utilisera",
       "fresh": "Nouvelle conversation",
@@ -3207,7 +3207,7 @@
       "label": "Cette tâche n’a plus de quota",
       "title": "{name} n’a plus de quota",
       "back_at": "Rien n’est perdu. Son quota revient à {at}.",
-      "back_unknown": "Rien n’est perdu. Helm ne sait pas quand son quota revient.",
+      "back_unknown": "Rien n’est perdu. Arbor ne sait pas quand son quota revient.",
       "waits": "Elle reprend toute seule à {at}.",
       "elsewhere": "Continuer avec {name} (il reste {percent} %)",
       "elsewhere_unknown": "Continuer avec {name} (quota inconnu)",
@@ -3291,8 +3291,8 @@
     },
     "terminal": {
       "no_session": "Cet onglet n’a pas de tâche où tourner.",
-      "offline": "Helm ne peut pas joindre l’appareil de cette tâche en ce moment.",
-      "update": "Mets Helm à jour pour utiliser les terminaux ici.",
+      "offline": "Arbor ne peut pas joindre l’appareil de cette tâche en ce moment.",
+      "update": "Mets Arbor à jour pour utiliser les terminaux ici.",
       "failed": "Le terminal ne s’est pas ouvert",
       "label": "Terminal"
     },
@@ -3472,7 +3472,7 @@
     },
     "unreadable": {
       "title": "Impossible de lire ces fichiers",
-      "body": "Helm n’a pas pu lister ce dossier."
+      "body": "Arbor n’a pas pu lister ce dossier."
     },
     "none": {
       "title": "Aucun fichier ici",
@@ -3483,13 +3483,13 @@
       "body": "Enregistre de nouveau le fichier une fois corrigé, et ils reviennent ici tels quels."
     },
     "workspace": {
-      "offline": "Helm ne peut pas joindre l’appareil de cette tâche en ce moment.",
-      "unreadable_text": "Ce n’est pas du texte que Helm sait lire.",
+      "offline": "Arbor ne peut pas joindre l’appareil de cette tâche en ce moment.",
+      "unreadable_text": "Ce n’est pas du texte qu’Arbor sait lire.",
       "not_remade": "Impossible de recréer {name}",
       "not_saved": "Impossible d’enregistrer {name}",
       "not_read_yet": "Il n’a pas encore été lu sur le disque.",
       "cant_save_here": "{name} ne peut pas être enregistré ici",
-      "read_only": "Helm peut afficher ce fichier, mais pas y écrire.",
+      "read_only": "Arbor peut afficher ce fichier, mais pas y écrire.",
       "not_moved": "Impossible de déplacer {name}",
       "changed": "Il a changé entre-temps. Réessaie.",
       "cant_rename": "Les fichiers ne peuvent pas être renommés ici",
@@ -3504,11 +3504,11 @@
   "engine": {
     "update": {
       "restart": "Redémarrer pour mettre à jour",
-      "out_of_date": "Le moteur de Helm n’est plus à jour",
-      "restart_tip": "Helm s’est mis à jour en arrière-plan. Redémarrer son moteur arrête ce qui y tourne.",
+      "out_of_date": "Le moteur d’Arbor n’est plus à jour",
+      "restart_tip": "Arbor s’est mis à jour en arrière-plan. Redémarrer son moteur arrête ce qui y tourne.",
       "theirs_tip": "Il a été lancé en dehors de cette application : redémarre-le là-bas pour le mettre à jour.",
       "short": "Moteur pas à jour",
-      "old": "Ce Helm a besoin d’un moteur plus récent",
+      "old": "Ce Arbor a besoin d’un moteur plus récent",
       "old_tip": "Son moteur est plus ancien que ce qu’il faut à cette version. Ouvre À propos et mises à jour pour revenir à Stable.",
       "short_old": "Il faut un moteur plus récent"
     },
@@ -3544,8 +3544,8 @@
         "page_area": "la zone de page",
         "chat_page": "la page d’une tâche",
         "new_chat_page": "la page de nouvelle tâche",
-        "zeron": "une partie de Helm",
-        "zeron_parts": "des parties de Helm"
+        "zeron": "une partie d’Arbor",
+        "zeron_parts": "des parties d’Arbor"
       },
       "list": "{rest} et {last}",
       "list_sep": ", ",
@@ -3553,7 +3553,7 @@
       "programs": "des programmes",
       "permission": {
         "ui_add": {
-          "title": "Ajouter des éléments à l’interface de Helm"
+          "title": "Ajouter des éléments à l’interface d’Arbor"
         },
         "ui_change": {
           "title": "Changer l’affichage de certains endroits : {places}",
@@ -3561,7 +3561,7 @@
         },
         "ui_replace": {
           "title": "Remplacer {places} par sa propre version",
-          "detail": "Son code tourne comme une partie de Helm : il peut faire tout ce que tu peux faire."
+          "detail": "Son code tourne comme une partie d’Arbor : il peut faire tout ce que tu peux faire."
         },
         "profile_read": {
           "title": "Voir ton nom, ton nom d’utilisateur et ta photo"
@@ -3681,7 +3681,7 @@
         }
       },
       "author": {
-        "zeron": "par Helm",
+        "zeron": "par Arbor",
         "you": "par toi",
         "unknown": "Auteur inconnu"
       },
@@ -3723,19 +3723,19 @@
       "any_site": "N’importe quel site internet",
       "near_host": "{host} : cet ordinateur ou ton réseau",
       "details": {
-        "changes": "Parties de Helm qu’il change",
+        "changes": "Parties d’Arbor qu’il change",
         "replaces": "Écrans qu’il remplace",
         "changes_since": "Change aussi, depuis ton accord"
       }
     },
     "page": {
       "title": "Plugins",
-      "description": "Ce que les plugins ajoutent à Helm sur chacun de tes ordinateurs, et les outils qu’ils donnent à tes agents.",
+      "description": "Ce que les plugins ajoutent à Arbor sur chacun de tes ordinateurs, et les outils qu’ils donnent à tes agents.",
       "search": "Rechercher des plugins",
       "tabs": "Plugins",
       "installed": "Installés",
       "yours": "Les tiens",
-      "package_filter": "Plugin Helm",
+      "package_filter": "Plugin Arbor",
       "install_title": "Installer le plugin",
       "installed_toast": "{name} installé",
       "installed_toast_version": "{name} {version} installé",
@@ -3746,7 +3746,7 @@
       "settings_of": "Réglages de {name}",
       "review": "Examiner",
       "show_folder": "Afficher le dossier",
-      "builtin": "{name} fait partie de Helm",
+      "builtin": "{name} fait partie d’Arbor",
       "remove_named": "Retirer {name}",
       "update": "Mettre à jour",
       "updating": "Mise à jour…",
@@ -3755,19 +3755,19 @@
       "none_body": "Demande à un agent d’en faire un.",
       "show_plugins_folder": "Afficher le dossier des plugins",
       "remove_title": "Retirer ce plugin ?",
-      "remove_body": "Il s’arrête aussitôt partout dans Helm. Son dossier va dans les éléments retirés du dossier des plugins, au cas où tu voudrais le reprendre.",
+      "remove_body": "Il s’arrête aussitôt partout dans Arbor. Son dossier va dans les éléments retirés du dossier des plugins, au cas où tu voudrais le reprendre.",
       "new_title": "Nouveau plugin",
       "new_body": "Un dossier à toi, signé à ton nom. Demande à un agent de le remplir, ou modifie init.luau toi-même.",
       "make_it": "Le créer",
       "name": "Nom",
       "name_placeholder": "Mon plugin",
       "install_dialog_title": "Installer un plugin",
-      "install_dialog_body": "Colle le lien d’un fichier .zeron-plugin, d’une version GitHub ou d’un dépôt, ou choisis un fichier. Helm vérifie qui l’a signé, et tu autorises ce qu’il demande avant qu’il tourne.",
+      "install_dialog_body": "Colle le lien d’un fichier .zeron-plugin, d’une version GitHub ou d’un dépôt, ou choisis un fichier. Arbor vérifie qui l’a signé, et tu autorises ce qu’il demande avant qu’il tourne.",
       "install": "Installer",
       "link": "Lien",
       "choose_file": "Choisir un fichier",
       "offline_title": "Les plugins ne sont pas disponibles en ce moment",
-      "offline_body": "Ceux que tu as autorisés reviennent dès que Helm tourne de nouveau.",
+      "offline_body": "Ceux que tu as autorisés reviennent dès qu’Arbor tourne de nouveau.",
       "couldnt_switch": "Impossible d’activer ou de désactiver {name}",
       "couldnt_remove": "Impossible de retirer le plugin",
       "install_link": "Installer depuis un lien",
@@ -3777,7 +3777,7 @@
       "made_by_you": "Fait par toi",
       "unknown_author": "Auteur inconnu",
       "tampered_why": "Il a changé après ton accord : il ne tournera donc pas. Retire-le, ou réinstalle-le depuis sa source.",
-      "unknown_why": "Helm ne peut pas dire qui l’a fait. Ne l’autorise que si tu fais confiance à sa source.",
+      "unknown_why": "Arbor ne peut pas dire qui l’a fait. Ne l’autorise que si tu fais confiance à sa source.",
       "nothing": "Rien à autoriser",
       "asks_nothing": "Il ne demande rien de plus que de tourner dans son propre espace.",
       "allow_title": "Autoriser {name} ?",
@@ -3787,10 +3787,10 @@
       "mine": "C’est le mien…",
       "not_now": "Pas maintenant",
       "allow": "Autoriser",
-      "unverified_why": "Helm ne peut pas confirmer qui l’a fait. Ne l’autorise que si tu fais confiance à sa source.",
-      "unverified_why_from": "Helm ne peut pas confirmer qui l’a fait. Ne l’autorise que si tu fais confiance à sa source : {where}.",
+      "unverified_why": "Arbor ne peut pas confirmer qui l’a fait. Ne l’autorise que si tu fais confiance à sa source.",
+      "unverified_why_from": "Arbor ne peut pas confirmer qui l’a fait. Ne l’autorise que si tu fais confiance à sa source : {where}.",
       "grew": "Nouveau depuis ton accord :",
-      "mine_confirm": "Signer {name} comme le tien ? Seulement si tu l’as écrit toi-même : Helm le considérera désormais comme à toi, sur cet ordinateur.",
+      "mine_confirm": "Signer {name} comme le tien ? Seulement si tu l’as écrit toi-même : Arbor le considérera désormais comme à toi, sur cet ordinateur.",
       "mine_cancel": "Annuler",
       "mine_sign": "Signer comme le mien",
       "details": "Détails",
@@ -3802,7 +3802,7 @@
     "permissions": {
       "screen_recording": {
         "title": "Enregistrement de l’écran",
-        "description": "Permet à {name} de capturer la fenêtre au premier plan. macOS peut te demander de rouvrir Helm une fois.",
+        "description": "Permet à {name} de capturer la fenêtre au premier plan. macOS peut te demander de rouvrir Arbor une fois.",
         "grant": "Autoriser l’enregistrement de l’écran"
       },
       "accessibility": {
@@ -3810,7 +3810,7 @@
         "description": "Permet à {name} de lire le texte des fenêtres des autres applications.",
         "grant": "Autoriser l’accessibilité"
       },
-      "note": "macOS les demande pour l’application qui a ouvert Helm : Helm lui-même, ou le terminal ou l’éditeur d’où il a été lancé. Accorde-les dans Réglages Système → Confidentialité et sécurité, puis quitte cette application et rouvre-la une fois."
+      "note": "macOS les demande pour l’application qui a ouvert Arbor : Arbor lui-même, ou le terminal ou l’éditeur d’où il a été lancé. Accorde-les dans Réglages Système → Confidentialité et sécurité, puis quitte cette application et rouvre-la une fois."
     },
     "settings": {
       "granted": "Accordé",
@@ -3842,7 +3842,7 @@
       "review": "Examiner",
       "template_waiting_body": "Un gabarit de quelqu’un d’autre.",
       "failed": "{name} ne fonctionne plus",
-      "failed_body": "Helm continue sans lui jusqu’à sa mise à jour ou sa correction.",
+      "failed_body": "Arbor continue sans lui jusqu’à sa mise à jour ou sa correction.",
       "show_folder": "Afficher le dossier",
       "template_failed": "{name}, dans ton gabarit, a une erreur",
       "template_failed_body": "Cette partie affiche l’interface par défaut jusqu’à ce qu’elle soit corrigée et enregistrée.",
@@ -3850,21 +3850,21 @@
       "template_broken_body": "L’interface par défaut s’affiche jusqu’à ce que le gabarit soit corrigé et enregistré."
     },
     "failure": {
-      "not_a_package": "Ce fichier n’est pas un plugin Helm.",
+      "not_a_package": "Ce fichier n’est pas un plugin Arbor.",
       "unsigned": "Il n’est pas signé : impossible de savoir qui l’a fait.",
       "tampered": "Ses fichiers ont changé après sa signature. Redemande-le à son auteur.",
       "bad_signature": "Sa signature n’est pas valable. Redemande-le à son auteur.",
       "too_big": "Il est trop gros pour un plugin.",
-      "bad_file": "Il contient un fichier que Helm refuse d’écrire.",
+      "bad_file": "Il contient un fichier qu’Arbor refuse d’écrire.",
       "git_missing": "Installer depuis un dépôt demande git, qui n’est pas installé ici. Installe git puis réessaie, ou installe depuis un fichier .zeron-plugin ou une version GitHub.",
       "git_timeout": "Le dépôt a mis trop de temps à répondre. Réessaie dans un moment.",
       "repo_unreadable": "Impossible de lire ce dépôt. Vérifie qu’il est public et que la branche est la bonne.",
       "ref_not_found": "Cette branche ou ce tag est introuvable.",
       "no_manifest": "Il n’y a pas de zeron-plugin.json à cet endroit.",
-      "rate_limited": "GitHub refuse pour l’instant les demandes de cet appareil. Réessaie plus tard, ou connecte-toi avec l’outil en ligne de commande de GitHub (gh auth login) pour que Helm demande en ton nom.",
+      "rate_limited": "GitHub refuse pour l’instant les demandes de cet appareil. Réessaie plus tard, ou connecte-toi avec l’outil en ligne de commande de GitHub (gh auth login) pour qu’Arbor demande en ton nom.",
       "github_unreachable": "Impossible de joindre GitHub. Vérifie ta connexion et réessaie.",
       "release_not_found": "Cette version est introuvable.",
-      "no_package": "Cette version n’a aucun fichier que Helm peut installer.",
+      "no_package": "Cette version n’a aucun fichier qu’Arbor peut installer.",
       "download_failed": "Impossible de le télécharger. Vérifie ta connexion et réessaie.",
       "not_a_link": "Ce lien n’est ni un plugin ni un dépôt git.",
       "https_only": "Les plugins viennent de liens https.",
@@ -3880,13 +3880,13 @@
   "templates": {
     "page": {
       "title": "Gabarits",
-      "description": "Des interfaces entières pour Helm. Ce qu’un gabarit laisse de côté vient de l’interface par défaut.",
+      "description": "Des interfaces entières pour Arbor. Ce qu’un gabarit laisse de côté vient de l’interface par défaut.",
       "search": "Rechercher des gabarits",
       "tabs": "Gabarits",
       "installed": "Installés",
       "yours": "Les tiens",
       "author": {
-        "zeron": "par Helm",
+        "zeron": "par Arbor",
         "you": "par toi",
         "unknown": "par un auteur inconnu",
         "named": "par {name}"
@@ -3894,11 +3894,11 @@
       "about": {
         "broken": "Ne peut pas tourner, l’interface par défaut s’affiche donc : {error}",
         "errors": "Certaines parties affichent l’interface par défaut : {error}",
-        "out_of_date": "Fait pour Helm {version}. Helm a été mis à jour depuis.",
-        "out_of_date_unversioned": "Fait pour un Helm plus ancien. Helm a été mis à jour depuis.",
+        "out_of_date": "Fait pour Arbor {version}. Arbor a été mis à jour depuis.",
+        "out_of_date_unversioned": "Fait pour un Arbor plus ancien. Arbor a été mis à jour depuis.",
         "no_description": "Aucune description."
       },
-      "package_filter": "Gabarit Helm",
+      "package_filter": "Gabarit Arbor",
       "export_title": "Exporter le gabarit",
       "couldnt_export": "Impossible d’exporter {name}",
       "exported": "{name} exporté",
@@ -3921,7 +3921,7 @@
       "none_body": "Demande à un agent d’en faire un, ou pars d’une copie de celui par défaut.",
       "show_templates_folder": "Afficher le dossier des gabarits",
       "delete_title": "Supprimer ce gabarit ?",
-      "delete_body": "Il est mis de côté dans le dossier des gabarits, tu peux donc le reprendre. S’il est utilisé, Helm passe à l’interface par défaut.",
+      "delete_body": "Il est mis de côté dans le dossier des gabarits, tu peux donc le reprendre. S’il est utilisé, Arbor passe à l’interface par défaut.",
       "couldnt_delete": "Impossible de supprimer le gabarit",
       "new_title": "Nouveau gabarit",
       "new_body": "Une copie de l’interface par défaut, que tu peux changer. Demande à un agent de la changer, ou modifie ses fichiers toi-même.",
@@ -3932,7 +3932,7 @@
       "install_more": "Installer",
       "install_title": "Installer le gabarit",
       "install_dialog_title": "Installer un gabarit",
-      "install_dialog_body": "Colle le lien d’un fichier .zeron-template, d’une version GitHub ou d’un dépôt, ou choisis un fichier. Helm vérifie qui l’a signé, et tu l’autorises avant qu’il soit utilisé.",
+      "install_dialog_body": "Colle le lien d’un fichier .zeron-template, d’une version GitHub ou d’un dépôt, ou choisis un fichier. Arbor vérifie qui l’a signé, et tu l’autorises avant qu’il soit utilisé.",
       "link": "Lien",
       "install": "Installer",
       "choose_file": "Choisir un fichier",
@@ -3954,23 +3954,23 @@
       "install_title": "Installer {name} ?",
       "keep_title": "Garder {name} ?",
       "keep_trust": "Ne le garde que si tu fais confiance à ce qui l’a fait",
-      "keep_body": "Un agent a créé, changé ou activé ce gabarit, ou il n’a pas été gardé depuis son dernier changement. Tant que tu ne le gardes pas, c’est un aperçu. Gardé, il tourne avec tout ce que Helm peut faire.",
+      "keep_body": "Un agent a créé, changé ou activé ce gabarit, ou il n’a pas été gardé depuis son dernier changement. Tant que tu ne le gardes pas, c’est un aperçu. Gardé, il tourne avec tout ce qu’Arbor peut faire.",
       "keep_files": "{n, plural, one {# fichier à lui, tel qu’il est} other {# fichiers à lui, tels qu’ils sont}} maintenant",
-      "keep_files_detail": "S’ils changent de nouveau, Helm redemande.",
+      "keep_files_detail": "S’ils changent de nouveau, Arbor redemande.",
       "keep": "Garder",
       "trust": "Ne l’installe que si tu fais confiance à {whom}",
-      "trust_body": "Un gabarit tourne comme une partie de Helm : il remplace l’interface de Helm et peut faire tout ce que Helm peut faire, avec tes tâches, tes fichiers, tes comptes et tes agents.",
-      "unknown_body": "Helm ne peut pas dire à qui est la clé qui l’a signé. Ne l’installe que si tu fais confiance à sa source.",
+      "trust_body": "Un gabarit tourne comme une partie d’Arbor : il remplace l’interface d’Arbor et peut faire tout ce qu’Arbor peut faire, avec tes tâches, tes fichiers, tes comptes et tes agents.",
+      "unknown_body": "Arbor ne peut pas dire à qui est la clé qui l’a signé. Ne l’installe que si tu fais confiance à sa source.",
       "signature": "Sa signature est valable",
       "signature_detail": "Rien n’y a changé depuis sa signature, par la clé {key}.",
       "files": "{n, plural, one {# fichier} other {# fichiers}}",
-      "files_made_for": "{n, plural, one {# fichier} other {# fichiers}} · fait pour Helm {version}",
+      "files_made_for": "{n, plural, one {# fichier} other {# fichiers}} · fait pour Arbor {version}",
       "left_out": "{n, plural, one {# fichier laissé} other {# fichiers laissés}} de côté",
-      "left_out_detail": "Les gabarits ne peuvent pas remplacer ceux-ci, Helm garde donc ses versions : {files}",
+      "left_out_detail": "Les gabarits ne peuvent pas remplacer ceux-ci, Arbor garde donc ses versions : {files}",
       "not_now": "Pas maintenant",
       "install": "Installer",
-      "unverified_body": "Helm ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source.",
-      "unverified_body_from": "Helm ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source : {where}."
+      "unverified_body": "Arbor ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source.",
+      "unverified_body_from": "Arbor ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source : {where}."
     }
   },
   "theme": {

@@ -1,6 +1,6 @@
-# Writing a Helm plugin
+# Writing a Arbor plugin
 
-A plugin is a folder: `zeron-plugin.json` (its manifest), `init.luau` (its code) and `zeron.luau` (Helm's helpers, the SDK). It runs in Helm's window in a sandbox of its own, with only what its manifest asks for and the person allowed. Agents make plugins through Helm's MCP tools. This guide is the whole reference: read it once, then use the loop at the end.
+A plugin is a folder: `zeron-plugin.json` (its manifest), `init.luau` (its code) and `zeron.luau` (Arbor's helpers, the SDK). It runs in Arbor's window in a sandbox of its own, with only what its manifest asks for and the person allowed. Agents make plugins through Arbor's MCP tools. This guide is the whole reference: read it once, then use the loop at the end.
 
 ## Manifest
 
@@ -19,19 +19,19 @@ A plugin is a folder: `zeron-plugin.json` (its manifest), `init.luau` (its code)
 ```
 
 - `id`: 2 to 40 lowercase letters, digits and dashes. `templates`, `zeron` and `app` are taken.
-- `icon`: an SVG in your plugin's folder (`"icon.svg"`, 32 KB at most). Helm draws it tinted in the text's colour on a neutral tile where your plugin is listed (Settings → Plugins, and your plugin's settings page), so draw it in one colour (`currentColor`) on a square viewBox. Without one, your plugin gets its initial on a coloured tile. GitHub's is the GitHub mark.
-- `permissions`: only what you use. The person allows them once, in Helm. Asking for more later asks them again.
+- `icon`: an SVG in your plugin's folder (`"icon.svg"`, 32 KB at most). Arbor draws it tinted in the text's colour on a neutral tile where your plugin is listed (Settings → Plugins, and your plugin's settings page), so draw it in one colour (`currentColor`) on a square viewBox. Without one, your plugin gets its initial on a coloured tile. GitHub's is the GitHub mark.
+- `permissions`: only what you use. The person allows them once, in Arbor. Asking for more later asks them again.
 - `ui.change`: the selectors you replace, each written exactly as in `zeron.place { at = … }`. Needs `"ui.change"`.
-- `ui.replace`: whole screens you replace (`"@app/screens/…"`; never `@app/screens/plugins` or `@app/screens/shell/settings`). Needs `"ui.replace"`. A screen replacement runs as Helm's own code; prefer `ui.change`.
+- `ui.replace`: whole screens you replace (`"@app/screens/…"`; never `@app/screens/plugins` or `@app/screens/shell/settings`). Needs `"ui.replace"`. A screen replacement runs as Arbor's own code; prefer `ui.change`.
 - `tools`: tools agents can call, each `{ "name", "description", "input" }`. `name` is `^[a-z][a-z0-9_]{0,40}$` without `__`, and `input` is a JSON Schema. Needs `"tools"`.
 - `settings`: what the person can set for your plugin (see [Settings](#settings)). Needs no permission.
 - `commands`: the programs it runs as you (`["gh", "git"]`), each by its name as it's found on the PATH, never a path. Needs `"commands"`, and the person sees each name when allowing it (see [Programs and a database](#programs-and-a-database)).
-- `service`: its headless half (`"service.luau"`), which Helm's engine runs on each device that allowed the plugin. Needs `"service"` (see [Services](#services)).
+- `service`: its headless half (`"service.luau"`), which Arbor's engine runs on each device that allowed the plugin. Needs `"service"` (see [Services](#services)).
 - `network`: `{ "hosts": ["api.example.com", "*.example.org", "localhost:8080"] }`, the hosts its requests may reach, from its window and its service alike (see [Reaching the network](#reaching-the-network)). Without it, `network` reaches any public address and never this device, your network or a cloud's metadata address. With it, only those hosts; a private one (`localhost`, `10.…`, `nas.local`) is reachable only when it's named exactly, and the consent sheet says so. `Authorization` and `Cookie` headers go only to hosts named here. Needs `"network"`.
-- `mcp`: `{ "command": "./bin/server", "args": ["--quiet"], "env": { "LOG": "off" } }`, a program of its own that Helm starts as an MCP server beside your agents on this device, named `plugin-<id>`. `command` is required: `./…` is a file in your plugin's folder, anything else runs as named. `args` is a list of text, `env` names and text values. Needs `"native"`.
-- `settings_description`: a line under your settings page's title, in place of Helm's own. Plain text, 200 characters at most; line breaks and runs of spaces become one space.
-- `author`: your name, as text. Optional. It's kept in the manifest (and signed with it), but Helm never shows it as who made the plugin: that comes from the signature (see [Who made it](#who-made-it)).
-- `signature`: Helm writes it when it signs the plugin; never write it yourself. `{ "key", "files", "sig" }`: `key` is the signer's public key (ed25519, base64url), `files` each file's path and its SHA-256 (hex), and `sig` the signature over the manifest with `key` and `files` in it. `files` covers every file in the folder except the manifest and anything whose name starts with a dot. Changing any file, or the manifest, breaks the signature until it's signed again.
+- `mcp`: `{ "command": "./bin/server", "args": ["--quiet"], "env": { "LOG": "off" } }`, a program of its own that Arbor starts as an MCP server beside your agents on this device, named `plugin-<id>`. `command` is required: `./…` is a file in your plugin's folder, anything else runs as named. `args` is a list of text, `env` names and text values. Needs `"native"`.
+- `settings_description`: a line under your settings page's title, in place of Arbor's own. Plain text, 200 characters at most; line breaks and runs of spaces become one space.
+- `author`: your name, as text. Optional. It's kept in the manifest (and signed with it), but Arbor never shows it as who made the plugin: that comes from the signature (see [Who made it](#who-made-it)).
+- `signature`: Arbor writes it when it signs the plugin; never write it yourself. `{ "key", "files", "sig" }`: `key` is the signer's public key (ed25519, base64url), `files` each file's path and its SHA-256 (hex), and `sig` the signature over the manifest with `key` and `files` in it. `files` covers every file in the folder except the manifest and anything whose name starts with a dot. Changing any file, or the manifest, breaks the signature until it's signed again.
 
 Your own plugins are signed as yours, and re-signed and reloaded each time you save.
 
@@ -39,7 +39,7 @@ Your own plugins are signed as yours, and re-signed and reloaded each time you s
 
 | permission | lets the plugin |
 |---|---|
-| `ui.add` | place nodes before or after Helm's elements (`zeron.place`), add menu items |
+| `ui.add` | place nodes before or after Arbor's elements (`zeron.place`), add menu items |
 | `ui.change` | replace the elements listed in `ui.change` |
 | `ui.replace` | replace the screens listed in `ui.replace` |
 | `sessions.read` | read sessions' title, status, project, device, times, branch, worktree |
@@ -51,10 +51,10 @@ Your own plugins are signed as yours, and re-signed and reloaded each time you s
 | `pages.add` | add pages of its own to the sidebar |
 | `navigate` | open chats and pages (`zeron.open`) |
 | `links.open` | open http(s) links (`zeron.open_url`), where you open links (Settings → Links) |
-| `notifications` | send you notifications (`zeron.notify`), as Helm's own: Settings → Notifications decides whether they show, a few a minute at most |
+| `notifications` | send you notifications (`zeron.notify`), as Arbor's own: Settings → Notifications decides whether they show, a few a minute at most |
 | `compose` | put text in the message box, after what's there or in place of its words (`zeron.compose`), or a review comment on it (`zeron.compose_comment`); you still send it |
 | `draft` | read the message box's draft as you type it (`zeron.draft`), or any chat's (`zeron.draft_of`), and take it whole, put it back, swap it or let it go (`zeron.take_draft`, `put_draft`, `swap_draft`, `drop_draft`). See [The composer's draft](#the-composers-draft) |
-| `github`, `github.write` | read (and write) GitHub through Helm's engine (older calls; prefer `commands` with `gh`) |
+| `github`, `github.write` | read (and write) GitHub through Arbor's engine (older calls; prefer `commands` with `gh`) |
 | `network` | the internet: `ui.fetch`, and remote images (`ui.image { src = "https://…" }`). See [Reaching the network](#reaching-the-network) |
 | `clipboard`, `files`, `web`, `windows` | zgx's clipboard, file dialogs, web views, windows |
 | `tools` | tools for agents (the manifest's `tools`) |
@@ -110,9 +110,9 @@ end }
 - `#a >> .b`: a `.b` inside `#a`. `role:button "Send"`: by role and name.
 - **One node per match.** `.session-row` matches every row, so your node is built once per row. Each copy reads its own row's context.
 - What fails in your node draws nothing there. It's reported once, as your plugin's, and the rest goes on.
-- **A replacement sees what's provided above the replaced element, not the element's own `provide`.** Helm puts each element's context on its parent for this reason (see the table). To place inside an element that provides something, place by a part inside it (`.session-title`, not `.session-row`).
+- **A replacement sees what's provided above the replaced element, not the element's own `provide`.** Arbor puts each element's context on its parent for this reason (see the table). To place inside an element that provides something, place by a part inside it (`.session-title`, not `.session-row`).
 
-`describe_elements` (MCP) lists every named element in the window running now: its selector, where it is, what it provides, whether it's present, and whether it's **stable**. Stable names are kept across Helm's updates and by every template. Place by stable names where you can.
+`describe_elements` (MCP) lists every named element in the window running now: its selector, where it is, what it provides, whether it's present, and whether it's **stable**. Stable names are kept across Arbor's updates and by every template. Place by stable names where you can.
 
 | stable selector | where | provides |
 |---|---|---|
@@ -122,7 +122,7 @@ end }
 | `#session-header` | a chat's header (title: `#page-title`) | |
 | `.message` | a message (`.message-user`, `.message-assistant`) | `message` |
 | `#chat-composer` | the message box | |
-| `#new-chat-background` | behind a new chat, under Helm's effect: replace it (`ui.change`) to offer a wallpaper (see below) | `pointer` |
+| `#new-chat-background` | behind a new chat, under Arbor's effect: replace it (`ui.change`) to offer a wallpaper (see below) | `pointer` |
 | `.file-row`, `.file-tab` | a file's row in the tree, its tab | `file` |
 | `.panel-tab` | a tab of the side panel | `panel` |
 | `.md-code` (+ `.lang-<language>`) | a reply's fenced code block | `code` = `{ lang, source }` |
@@ -133,7 +133,7 @@ Everything in the window also has `profile`, `appearance` and `route`. A chat's 
 
 ### Slots: places a plugin offers other plugins
 
-A selector reaches Helm's elements, never another plugin's. A plugin that wants others to add to what it draws offers a **slot**: `zeron.slot(name, props?)` is a column (styled by `props`) holding what each plugin adds there, named under the offering plugin's id. A raw `ui.slot(name)` must be `<your id>.…` too: any other name, or one starting with `zeron`, fails the plugin as it loads, and its row says why. Put a `provide` above it for what they read there: plain data, or a state of it (never a function).
+A selector reaches Arbor's elements, never another plugin's. A plugin that wants others to add to what it draws offers a **slot**: `zeron.slot(name, props?)` is a column (styled by `props`) holding what each plugin adds there, named under the offering plugin's id. A raw `ui.slot(name)` must be `<your id>.…` too: any other name, or one starting with `zeron`, fails the plugin as it loads, and its row says why. Put a `provide` above it for what they read there: plain data, or a state of it (never a function).
 
 ```lua
 -- Git's Changes head: its branch, for whoever adds a button beside it.
@@ -148,11 +148,11 @@ zeron.place { at = "slot:git.branch", after = function(): Node
 end }
 ```
 
-`before` and `after` both add to a slot, in plugin order; a slot can't be replaced. Helm offers slots of its own under `zeron.`, a name no plugin can take: `slot:zeron.panel.branch`, the end of the panel home's branch row (`panel_branch`: `{ session, device, cwd, branch }`), where the Git plugin says what the branch adds over its base. Helm's Git plugin offers `slot:git.branch` (in its Changes head, `git_branch`: `{ session, device, cwd, branch, upstream, remote, remote_url, pushed, ahead, behind, base, base_ahead, head }`), and in History, each giving `git_commit` (`{ sha, subject, author, email, at, parents, refs, remote_url, session }`): `slot:git.commit` (after a row's refs), `slot:git.commit.face` (over the author's face; `git_face` is its size) and `slot:git.commit.head` (an opened commit's head). The GitHub plugin puts its pull request in the first, and in History the author's picture, the pull request a commit came in by, and View on GitHub.
+`before` and `after` both add to a slot, in plugin order; a slot can't be replaced. Arbor offers slots of its own under `zeron.`, a name no plugin can take: `slot:zeron.panel.branch`, the end of the panel home's branch row (`panel_branch`: `{ session, device, cwd, branch }`), where the Git plugin says what the branch adds over its base. Arbor's Git plugin offers `slot:git.branch` (in its Changes head, `git_branch`: `{ session, device, cwd, branch, upstream, remote, remote_url, pushed, ahead, behind, base, base_ahead, head }`), and in History, each giving `git_commit` (`{ sha, subject, author, email, at, parents, refs, remote_url, session }`): `slot:git.commit` (after a row's refs), `slot:git.commit.face` (over the author's face; `git_face` is its size) and `slot:git.commit.head` (an opened commit's head). The GitHub plugin puts its pull request in the first, and in History the author's picture, the pull request a commit came in by, and View on GitHub.
 
 ### Menus a plugin offers
 
-Selectors and slots place nodes; a menu's items are data with a function to run, and a function never crosses from one plugin to another. So a plugin offers a menu by name, and other plugins add items to it the way they add to Helm's own menus:
+Selectors and slots place nodes; a menu's items are data with a function to run, and a function never crosses from one plugin to another. So a plugin offers a menu by name, and other plugins add items to it the way they add to Arbor's own menus:
 
 ```lua
 -- Git: a History row's menu, its own items then what others added.
@@ -168,7 +168,7 @@ end, row }
 zeron.menu { kind = "git.commit", id = "view", label = zeron.s("view"), run = function(c) zeron.open_url(…c.sha…) end }
 ```
 
-The menu's name is the offering plugin's id and a name (`git.commit`), so only Git offers it. Helm keeps every plugin's items, tells each plugin only those for its own menus, and runs a chosen one in the plugin that added it, with the context the offering plugin gave (plain data). A plugin runs items only in its own menus.
+The menu's name is the offering plugin's id and a name (`git.commit`), so only Git offers it. Arbor keeps every plugin's items, tells each plugin only those for its own menus, and runs a chosen one in the plugin that added it, with the context the offering plugin gave (plain data). A plugin runs items only in its own menus.
 
 ## Context
 
@@ -207,7 +207,7 @@ A plugin can offer a new chat's wallpaper. Replace `#new-chat-background` (list 
 "settings": [ { "kind": "wallpaper", "section": "Wallpaper" }, … ]
 ```
 
-Helm draws that row on your settings page: "Use as wallpaper", and while it's on, Helm's effect (dither, ASCII, halftone, scanlines) to draw over your wallpaper. Only the person turns it on, there. While it's on, a new chat opens on what you build at `#new-chat-background` and Settings → Appearance says the wallpaper is from your plugin, with a way to your page; choosing None or Image there takes it back. One plugin's wallpaper at a time: turning yours on replaces another's. Turned off or removed, Helm goes back to Appearance's choice. Helm fades what you draw from the top and lays the effect over it, so draw it plain: fill the box (`absolute`, every edge 0) and keep your pictures in your plugin's folder. The row has no value of yours. Helm's own Parallax scenes plugin (`plugins-builtin/parallax-scenes`) is this whole.
+Arbor draws that row on your settings page: "Use as wallpaper", and while it's on, Arbor's effect (dither, ASCII, halftone, scanlines) to draw over your wallpaper. Only the person turns it on, there. While it's on, a new chat opens on what you build at `#new-chat-background` and Settings → Appearance says the wallpaper is from your plugin, with a way to your page; choosing None or Image there takes it back. One plugin's wallpaper at a time: turning yours on replaces another's. Turned off or removed, Arbor goes back to Appearance's choice. Arbor fades what you draw from the top and lays the effect over it, so draw it plain: fill the box (`absolute`, every edge 0) and keep your pictures in your plugin's folder. The row has no value of yours. Arbor's own Parallax scenes plugin (`plugins-builtin/parallax-scenes`) is this whole.
 
 ## Doing things
 
@@ -218,8 +218,8 @@ Helm draws that row on your settings page: "Use as wallpaper", and while it's on
 | `zeron.compose_comment { file, line, note, to?, side?, snippet?, key?, session? }` | a review comment on a file or a diff, as a chip on a chat's draft (below) | `compose` |
 | `zeron.composed()` | in a build: your comments still on a draft, by `key`: `{ session, hovered }` | `compose` |
 | `zeron.draft()` | in a build: the message box's draft, `{ session?, text, attachments = { { kind, name } } }` (below) | `draft` |
-| `zeron.take_draft(key)`, `zeron.put_draft(key)`, `zeron.swap_draft(key)`, `zeron.drop_draft(key)` | the draft taken whole and kept by Helm under your key; put back; traded with what the key keeps; let go (below) | `draft` |
-| `zeron.drafts()` | in a build: what Helm keeps for you, by key: `{ session?, text, attachments, at }` | `draft` |
+| `zeron.take_draft(key)`, `zeron.put_draft(key)`, `zeron.swap_draft(key)`, `zeron.drop_draft(key)` | the draft taken whole and kept by Arbor under your key; put back; traded with what the key keeps; let go (below) | `draft` |
+| `zeron.drafts()` | in a build: what Arbor keeps for you, by key: `{ session?, text, attachments, at }` | `draft` |
 | `zeron.draft_of(session)` | a promise of chat `session`'s draft as it is now, as `zeron.draft()` says it (`""`: a new chat's) | `draft` |
 | `zeron.toast(text)` | a short note at the window's foot | (always) |
 | `zeron.need("panel").open_tab { kind, title, icon?, data? }` | a tab of yours in the chat's panel; asked again, the one there is brought forward (found by `data.key` when you give one, else by its title) | `panel.tabs` |
@@ -236,16 +236,16 @@ Helm draws that row on your settings page: "Use as wallpaper", and while it's on
 | `zeron.github.watch_pr(session_id)` | in a build: a function reading that session's PR `{ number, title, url, state, base, head }` | `github` |
 | `zeron.github.pr(url)`, `zeron.github.diff(url)` | promises of a PR's details or diff | `github` |
 | `zeron.github.at(session?, project?)` | the same calls, asked on the device that session's or project's checkout is on; also `.line_comment(url, { path, line, side, commit }, body)`, `.reply(url, thread, body)`, `.resolve(url, thread, resolved)`, `.comment(url, body)` | `github`, writes `github.write` |
-| `zeron.github.repository(project)`, `zeron.github.list(project, repository, { filter, after, refresh, cached })` | a project's repository (`owner/name`; its folder stays Helm's) and its open PRs a page at a time | `github` |
-| `zeron.notify { title, body?, session? }` | a notification, as Helm's own: under Settings → Notifications, a few a minute; a click opens `session`. A promise of `"posted"`, `"off"`, `"held"`, `"paced"` or `"unavailable"` | `notifications` |
+| `zeron.github.repository(project)`, `zeron.github.list(project, repository, { filter, after, refresh, cached })` | a project's repository (`owner/name`; its folder stays Arbor's) and its open PRs a page at a time | `github` |
+| `zeron.notify { title, body?, session? }` | a notification, as Arbor's own: under Settings → Notifications, a few a minute; a click opens `session`. A promise of `"posted"`, `"off"`, `"held"`, `"paced"` or `"unavailable"` | `notifications` |
 | `zeron.open_url(url)` | an http(s) link, where you open links (Settings → Links) | `links.open` |
 | `zeron.sessions()`, `zeron.projects()` | your sessions and projects by id, as they change | `sessions.read` |
 
-**Cost.** Helm times each build of your nodes. Past 1 ms a build (a row's badge) or 8 ms of builds in one frame, your row in Settings → Plugins says so ("Slow: 4.2 ms per row"), and `plugin_status` gives the numbers. Do the work outside the build (in `zeron.every`, or once per id), and read what changes in reactive functions.
+**Cost.** Arbor times each build of your nodes. Past 1 ms a build (a row's badge) or 8 ms of builds in one frame, your row in Settings → Plugins says so ("Slow: 4.2 ms per row"), and `plugin_status` gives the numbers. Do the work outside the build (in `zeron.every`, or once per id), and read what changes in reactive functions.
 
-**Commands and shortcuts.** zgx's own `ui.command { id, title, menu, key, run }` works in a plugin. It shows in Helm's menu bar as `<plugin>/<id>`, with `key` as its shortcut (`"cmd+shift+t"`). A shortcut Helm (or an earlier plugin) already has stays theirs: yours shows without it, and your row in Settings → Plugins says so.
+**Commands and shortcuts.** zgx's own `ui.command { id, title, menu, key, run }` works in a plugin. It shows in Arbor's menu bar as `<plugin>/<id>`, with `key` as its shortcut (`"cmd+shift+t"`). A shortcut Arbor (or an earlier plugin) already has stays theirs: yours shows without it, and your row in Settings → Plugins says so.
 
-A shortcut needs a modifier: `"k"`, `"enter"`, `"f5"` or Shift alone on a character (`"shift+k"`) would take that key from every field, page and terminal. Written so, the plugin fails as it loads, and its row says why. A key alone that a state or function gives is dropped: the command stays in the menu bar without it, and the row says so. For letters while your own view has focus, use `on_key` on your element, or `panel_key` in the panel. A command's `id` can't start with `zeron`, those names being Helm's own.
+A shortcut needs a modifier: `"k"`, `"enter"`, `"f5"` or Shift alone on a character (`"shift+k"`) would take that key from every field, page and terminal. Written so, the plugin fails as it loads, and its row says why. A key alone that a state or function gives is dropped: the command stays in the menu bar without it, and the row says so. For letters while your own view has focus, use `on_key` on your element, or `panel_key` in the panel. A command's `id` can't start with `zeron`, those names being Arbor's own.
 
 **Tools for agents.** List each in the manifest's `tools` (and ask `"tools"`), then:
 
@@ -259,11 +259,11 @@ zeron.tool { name = "count_words", run = function(args, call)
 end }
 ```
 
-`run` returns the answer, or `error()` fails the call. It runs as a task, so it can await (`ui.fetch`). `call.chat` is the chat that called. Tools run while Helm is open on this device; a plugin with a [service](#services) can answer them there instead, with no window open.
+`run` returns the answer, or `error()` fails the call. It runs as a task, so it can await (`ui.fetch`). `call.chat` is the chat that called. Tools run while Arbor is open on this device; a plugin with a [service](#services) can answer them there instead, with no window open.
 
 ### Review comments on the composer
 
-`zeron.compose_comment` leaves a review comment on a file or a diff on a chat's draft (`session`; without one, the draft shown), as the files pane leaves its own: a chip in the composer naming the file and lines (`graph.rs:10–12`), its note under it. Nothing goes until the person sends. Then, after their words, every comment goes in Helm's review comments block, as production's composer writes it (crates/ui `comments.rs`), so the agent reads each as its file, its lines, its side and its note, with the code under it:
+`zeron.compose_comment` leaves a review comment on a file or a diff on a chat's draft (`session`; without one, the draft shown), as the files pane leaves its own: a chip in the composer naming the file and lines (`graph.rs:10–12`), its note under it. Nothing goes until the person sends. Then, after their words, every comment goes in Arbor's review comments block, as production's composer writes it (crates/ui `comments.rs`), so the agent reads each as its file, its lines, its side and its note, with the code under it:
 
 ~~~
 Comments on the diff (each cites the file and line it belongs to; L = line number in the original file, R = in the changed file):
@@ -277,18 +277,18 @@ Comments on the diff (each cites the file and line it belongs to; L = line numbe
 
 `file` is the project's path; `line` (and a range's last, `to`) the line numbers; `side` `"L"` for the original file's lines (a line taken out), `"R"` for the changed file's; `snippet` the code (at most 40 lines go); `note` what the person said. Without a `side`, it's a comment on a file (`- src/app.rs:12: …`, under "Review comments").
 
-Give each a `key` of your own: `zeron.composed()` lists yours still on a draft by it (taken off or sent, gone), and says which one's chip is under the pointer (`hovered`), so the lines it was left on can keep a mark and light up as its chip is pointed at. Helm's Git plugin does all of this in its Changes (`plugins-builtin/git/changes.luau`): the diff's + (or a drag from it over lines) opens `ds/comment`'s composer under them, using `ds/git_changes`'s `on_comment`, `ranges` and `marks`.
+Give each a `key` of your own: `zeron.composed()` lists yours still on a draft by it (taken off or sent, gone), and says which one's chip is under the pointer (`hovered`), so the lines it was left on can keep a mark and light up as its chip is pointed at. Arbor's Git plugin does all of this in its Changes (`plugins-builtin/git/changes.luau`): the diff's + (or a drag from it over lines) opens `ds/comment`'s composer under them, using `ds/git_changes`'s `on_comment`, `ranges` and `marks`.
 
 ### The composer's draft
 
 With `draft`, a plugin reads what you're typing and can set it aside and bring it back: a stash for a prompt written in the wrong chat, a counter of its length, a bar that says what it carries.
 
 - **`zeron.draft()`**, read in a build or an effect, is the draft shown as it changes: `session` (the chat it's for; nil on a new chat), `text` (the words as typed) and `attachments`, each chip's `kind` (`"file"`, `"image"`, `"chat"`, `"comment"`, …) and `name`. A file's path is never in it.
-- **`zeron.take_draft(key)`** takes the draft shown whole (its words, its chips, the passages quoted in it) and clears the composer. Helm keeps it, under your `key` (1 to 64 characters), so your plugin never holds a file's path. An empty draft isn't taken; taking under a key that's kept replaces what it kept. Up to 16 at once.
+- **`zeron.take_draft(key)`** takes the draft shown whole (its words, its chips, the passages quoted in it) and clears the composer. Arbor keeps it, under your `key` (1 to 64 characters), so your plugin never holds a file's path. An empty draft isn't taken; taking under a key that's kept replaces what it kept. Up to 16 at once.
 - **`zeron.put_draft(key)`** puts what `key` kept back on the draft shown, in whichever chat is open, and lets it go. Onto an empty composer it's as it was taken; onto words already there, its words follow after a blank line and its chips after theirs.
 - **`zeron.swap_draft(key)`** trades the draft shown with what `key` keeps. Either may be empty, so one call sets the draft aside (nothing kept), brings it back (an empty composer), or swaps the two.
 - **`zeron.drop_draft(key)`** lets what `key` kept go.
-- **`zeron.drafts()`**, read in a build, is what Helm keeps for you, by key: `{ session?, text, attachments, at }` (`at` as `os.time()`). Drafts are kept while Helm runs, as chats' own drafts are.
+- **`zeron.drafts()`**, read in a build, is what Arbor keeps for you, by key: `{ session?, text, attachments, at }` (`at` as `os.time()`). Drafts are kept while Arbor runs, as chats' own drafts are.
 - **`zeron.draft_of(session)`** reads another chat's draft once, shown or not: a promise of `{ session?, text, attachments }`, as `zeron.draft()` says it (`""` for a new chat's, with no session).
 
 With `compose` too, a plugin can change the words in place: **`zeron.compose(text, { replace = true })`** puts `text` in place of the draft's words, leaving its chips where they are, and `session` names another chat's draft. A rewrite or a snippet that expands is a read and a replace:
@@ -340,8 +340,8 @@ end)
 
 - Each runs as you, on this device, with your login shell's PATH and your sign-ins (gh's GitHub login, git's credentials). The consent sheet names the programs and says so. Most programs can run others or write any file, so the sheet says a plugin that names one (git, gh, a shell, an interpreter, or anything not known to be harmless) can do anything you can, and asks every time.
 - No shell: `args` reach the program exactly as given, so nothing in them is expanded or split. `stdin` is written to it; `cwd` (an absolute folder) is where it runs.
-- `env` sets harmless variables over yours: `LANG`, `LC_…`, `TZ`, `TERM`, `NO_COLOR`, `FORCE_COLOR`, `COLUMNS`, `CI`, git's identity (`GIT_AUTHOR_…`, `GIT_COMMITTER_…`), `GIT_TERMINAL_PROMPT`, `GIT_OPTIONAL_LOCKS`, `GIT_INDEX_FILE` (a `.index` file in a repository's git folder), gh's quiet switches (`GH_PROMPT_DISABLED`, …, `GH_REPO`), and your own `HELM_ADE_PLUGIN_…` names. Nothing that changes what runs or what loads into it (`PATH`, `GIT_SSH_COMMAND`, `BASH_ENV`, `NODE_OPTIONS`, `PYTHON…`, `DYLD_…`, …).
-- git runs as git's own commands only (no aliases, no `git-<x>` from the PATH), with `-c` only for how it prints (`core.quotepath`, `color.…`, `core.pager=cat`, `user.name`, …), never `--upload-pack`, `--exec`, `--output`, `--template` or `--config`, `-C` inside the run's `cwd`, and `git config` read only. Every run has a repository's own fsmonitor turned off, no `ext::` transport, no pager, editor or prompt. Hooks run only where git would run yours and Helm knows the checkout: a commit, merge, pull, push, rebase or branch switch from a service, in one of this device's chats' or projects' folders. Reading, anything elsewhere, and runs from a window run none. gh runs its own commands only: never `alias`, `extension`, `codespace`, `auth` except `auth status` (without the token), or `config` except reading.
+- `env` sets harmless variables over yours: `LANG`, `LC_…`, `TZ`, `TERM`, `NO_COLOR`, `FORCE_COLOR`, `COLUMNS`, `CI`, git's identity (`GIT_AUTHOR_…`, `GIT_COMMITTER_…`), `GIT_TERMINAL_PROMPT`, `GIT_OPTIONAL_LOCKS`, `GIT_INDEX_FILE` (a `.index` file in a repository's git folder), gh's quiet switches (`GH_PROMPT_DISABLED`, …, `GH_REPO`), and your own `ARBOR_PLUGIN_…` names. Nothing that changes what runs or what loads into it (`PATH`, `GIT_SSH_COMMAND`, `BASH_ENV`, `NODE_OPTIONS`, `PYTHON…`, `DYLD_…`, …).
+- git runs as git's own commands only (no aliases, no `git-<x>` from the PATH), with `-c` only for how it prints (`core.quotepath`, `color.…`, `core.pager=cat`, `user.name`, …), never `--upload-pack`, `--exec`, `--output`, `--template` or `--config`, `-C` inside the run's `cwd`, and `git config` read only. Every run has a repository's own fsmonitor turned off, no `ext::` transport, no pager, editor or prompt. Hooks run only where git would run yours and Arbor knows the checkout: a commit, merge, pull, push, rebase or branch switch from a service, in one of this device's chats' or projects' folders. Reading, anything elsewhere, and runs from a window run none. gh runs its own commands only: never `alias`, `extension`, `codespace`, `auth` except `auth status` (without the token), or `config` except reading.
 - A run waits `timeout` seconds at most (60 unless you say, 300 at most), then is stopped (`status` -1). What it prints is kept up to 16 MB.
 - Only the programs you named run; anything else is refused.
 
@@ -357,11 +357,11 @@ end)
 
 Parameters are always bound (`?`), never put into the SQL. `exec` with no parameters runs a script of several statements (a schema). Each call is a promise.
 
-Helm's GitHub plugin is built this way: it asks GitHub's own API through `gh` (GraphQL and REST), keeps what it read in its database so a pull request opens at once, and polls each repository once a minute for the sidebar's badges.
+Arbor's GitHub plugin is built this way: it asks GitHub's own API through `gh` (GraphQL and REST), keeps what it read in its database so a pull request opens at once, and polls each repository once a minute for the sidebar's badges.
 
 ## Services
 
-A service is your plugin's headless half: `service.luau`, run by Helm's engine on each device, with no window open. Your windows call it on this device or on another of yours, and agents' tools can be answered by it. It's how a plugin does real work where the work is: a Git plugin runs `git` on the device a chat's checkout is on, whether that's your laptop or a devbox.
+A service is your plugin's headless half: `service.luau`, run by Arbor's engine on each device, with no window open. Your windows call it on this device or on another of yours, and agents' tools can be answered by it. It's how a plugin does real work where the work is: a Git plugin runs `git` on the device a chat's checkout is on, whether that's your laptop or a devbox.
 
 ```json
 "service": "service.luau",
@@ -383,7 +383,7 @@ end, { safe = true })
 
 ```lua
 -- init.luau: on the device the session's checkout is on (nil: this one)
-helm-ade.service(session.device):call("status", { cwd = session.cwd }):after(function(s)
+arbor.service(session.device):call("status", { cwd = session.cwd }):after(function(s)
 	zeron.toast(if s.clean then "Clean" else "Changes")
 end, function(err)
 	zeron.toast(zeron.reason(err))       -- "offline", "not_approved", …
@@ -396,10 +396,10 @@ end)
 
 | call | what | needs |
 |---|---|---|
-| `zeron.serve(method, fn, { safe? })` | answer `helm-ade.service(…):call(method, args)`: `fn(args, call)` returns the answer, `error()` fails it. `call.from` is the calling device (`{ id, name }`). `safe = true`: running it twice does no harm (see below) | |
+| `zeron.serve(method, fn, { safe? })` | answer `arbor.service(…):call(method, args)`: `fn(args, call)` returns the answer, `error()` fails it. `call.from` is the calling device (`{ id, name }`). `safe = true`: running it twice does no harm (see below) | |
 | `zeron.tool { name, run }` | answer an agent's tool (one the manifest's `tools` lists), with no window open | `tools` |
-| `zeron.every(seconds, fn)` | now and then (30 s at least), even while nothing calls it: Helm starts the service to run it. Register timers at the top level, in the same order each time | |
-| `zeron.on_stop(fn)` | told before it stops (idle, an update, Helm quitting) | |
+| `zeron.every(seconds, fn)` | now and then (30 s at least), even while nothing calls it: Arbor starts the service to run it. Register timers at the top level, in the same order each time | |
+| `zeron.on_stop(fn)` | told before it stops (idle, an update, Arbor quitting) | |
 | `zeron.emit(event, data)` | to your windows: those on this device, and those watching from another (`:on`). 64 KB at most | |
 | `zeron.watch(folders, fn, { quiet? })` | changes under whole paths on this device, each all the way down: `fn(changed)` once a burst has been quiet `quiet` ms (250), `changed` by folder: its changed paths (relative, `/`-separated), or `true` when anything may have (as it starts, too many, events lost). Reads aren't changes. Returns a stop function; it lasts while the service runs. Pair it with `emit` to tell windows, instead of their polling | `files.read` |
 | `zeron.run(program, args, { cwd, stdin, timeout, env })` | a promise of `{ status, stdout, stderr }`, as the window's | `commands` |
@@ -414,12 +414,12 @@ Handlers, tools, timers and `:after` callbacks each run as a task, so `:await()`
 
 **In your windows:**
 
-- `helm-ade.service(device?)`: the service on `device` (an id: a session's or project's `device`), or on this device without one.
+- `arbor.service(device?)`: the service on `device` (an id: a session's or project's `device`), or on this device without one.
 - `:call(method, args, { timeout })`: a promise of what the method returned. 30 seconds unless you say, 300 at most.
 - `:on(event, fn)`: `fn(data, event)` for each `zeron.emit` it makes. For another device, its events reach this one while a window here is open. Returns a function that stops listening.
 - `zeron.reason(err)`: why a call failed, as a word.
 
-**Failed calls are yours to handle.** Helm never retries a call for you, and says why it failed:
+**Failed calls are yours to handle.** Arbor never retries a call for you, and says why it failed:
 
 | reason | the device that was called… |
 |---|---|
@@ -429,15 +429,15 @@ Handlers, tools, timers and `:after` callbacks each run as a task, so `:await()`
 | `no_service`, `not_loaded` | has a version with no service, or one whose service.luau failed to load (the message says why) |
 | `unknown_method`, `failed` | doesn't serve that method, or your handler failed (`error()`, or a refused program); the message is yours |
 | `interrupted` | stopped during the call, and the method isn't `safe` |
-| `old_engine` | runs a Helm from before services |
+| `old_engine` | runs a Arbor from before services |
 
 The one exception: when the service stops during a call (it ran out of memory, or crashed), a method marked `safe = true` runs once more on a fresh start. Mark only what can run twice: reading, not posting.
 
 **When it runs.** A service starts on its first call, tool call or timer, and stops after 5 minutes with nothing to do. An update loads the new version beside the old one, which answers until the new one has loaded and finishes the calls it has. Each call or resumed task has 2 seconds of work before it fails (await between parts: waiting costs nothing), and the service has 64 MB. `plugin_status` shows the service on this device: running or not, what it serves, its last log lines (`print`) and why it didn't load.
 
-A service has `zeron.on(event, fn, opts)` and the agent calls of [Your agents](#your-agents-usage-accounts-and-models) too: register listeners at the top level, in the same order each time (they're known by their place, as timers are), and Helm starts the service to tell it, with no window open.
+A service has `zeron.on(event, fn, opts)` and the agent calls of [Your agents](#your-agents-usage-accounts-and-models) too: register listeners at the top level, in the same order each time (they're known by their place, as timers are), and Arbor starts the service to tell it, with no window open.
 
-Helm's Git plugin (`plugins-builtin/git`) is built this way: its service does every piece of git work on the device a chat's checkout is on (status, what changed through an index of its own via `GIT_INDEX_FILE`, diffs, staging, commits, pushes, branches, history), and its window says each refusal in its own words. `plugins-dev/checkout-status` is the small version, whole: a session row's menu asks the service on that session's device for the checkout's branch and changes, and agents get the same through a tool.
+Arbor's Git plugin (`plugins-builtin/git`) is built this way: its service does every piece of git work on the device a chat's checkout is on (status, what changed through an index of its own via `GIT_INDEX_FILE`, diffs, staging, commits, pushes, branches, history), and its window says each refusal in its own words. `plugins-dev/checkout-status` is the small version, whole: a session row's menu asks the service on that session's device for the checkout's branch and changes, and agents get the same through a tool.
 
 ## Your agents: usage, accounts and models
 
@@ -445,7 +445,7 @@ A plugin can watch how much of your agents' plans you've used, switch which save
 
 | call | what | needs |
 |---|---|---|
-| `zeron.usage { provider?, device? }` | each account's usage, as Helm last read it: `{ { provider, account, active, plan?, fetched_at?, error?, windows = { { label, used, remaining, resets_at? } } } }` (percent; `resets_at` in ms) | `usage.read` |
+| `zeron.usage { provider?, device? }` | each account's usage, as Arbor last read it: `{ { provider, account, active, plan?, fetched_at?, error?, windows = { { label, used, remaining, resets_at? } } } }` (percent; `resets_at` in ms) | `usage.read` |
 | `zeron.usage_refresh { device? }` | read usage again now: once every 5 minutes per plugin (`paced` otherwise) | `usage.read` |
 | `zeron.accounts { provider?, device? }` | the saved accounts: `{ { provider, account, active, switchable, email?, name?, organization?, plan? } }` | `accounts.read` |
 | `zeron.switch_account { provider, account, when_idle?, device? }` | make a saved account the active one: a promise of `{ status = "switched" }`, or `"waiting"` with `when_idle` | `accounts.switch` |
@@ -459,7 +459,7 @@ A plugin can watch how much of your agents' plans you've used, switch which save
 
 `provider` and `harness` are a harness's id (`"claude-code"`, `"codex"`, …); `account` is an account's id from `zeron.accounts` or `zeron.usage`.
 
-**What it never gets.** No sign-in, token or password; it can't add or remove an account, or read another plugin's grants. A read never makes Helm ask a provider again (that can spend a saved login's one-time refresh); only `usage_refresh` does, paced.
+**What it never gets.** No sign-in, token or password; it can't add or remove an account, or read another plugin's grants. A read never makes Arbor ask a provider again (that can spend a saved login's one-time refresh); only `usage_refresh` does, paced.
 
 **Switching.** A switch happens at once, chats running or not; pass `when_idle = true` to switch once that provider's chats on that device have finished (within 30 minutes). Switching to the account that's active already is refused (`already`). Each change says which plugin made it: in its event (`by = { plugin, name }`), and in `plugin_status` (`agents.actions`).
 
@@ -467,7 +467,7 @@ A plugin can watch how much of your agents' plans you've used, switch which save
 
 ### Events
 
-They're told as Helm learns of a change, never by polling: when Settings, the composer's usage ring or a plugin reads accounts, a provider reports usage, a chat's status or config changes, or a catalog is listed. A window hears them while it's open; a service's `zeron.on` hears them with no window open.
+They're told as Arbor learns of a change, never by polling: when Settings, the composer's usage ring or a plugin reads accounts, a provider reports usage, a chat's status or config changes, or a catalog is listed. A window hears them while it's open; a service's `zeron.on` hears them with no window open.
 
 | event | data | needs |
 |---|---|---|
@@ -489,7 +489,7 @@ They're told as Helm learns of a change, never by polling: when Settings, the co
 - **Narrowing.** `opts.provider`, `opts.account`, `opts.window` and `opts.chat` let only matching events through. A threshold watches the active account unless `opts.account` names one.
 - **A threshold starts from what it sees.** The first reading only learns which side of the line each window is on, so read `zeron.usage()` as you start to act on how things stand now.
 - **Only what you were allowed.** A field your plugin wasn't allowed is left out, never blanked: `email` is there with `accounts.read`, `chat` with `sessions.read`, a turn's `provider` with `models.read`.
-- **A handler can't hold Helm up.** Events are told after the change, never before it. A listener that fails (or takes past its time) stays on and hears the next event; your row in Settings → Plugins and `plugin_status` (`agents.notices`) say the latest failure and how many in a row.
+- **A handler can't hold Arbor up.** Events are told after the change, never before it. A listener that fails (or takes past its time) stays on and hears the next event; your row in Settings → Plugins and `plugin_status` (`agents.notices`) say the latest failure and how many in a row.
 - **A loop is stopped.** A plugin told of its own change (`by` is it) that answers with another change, and so on 16 times in a row, has that next change refused (`loop`), and your row says so. A message counts as a change: a turn your message set off is told with your `by`, so sending again on its `turn.finished` is counted. What you heard last decides: answering anyone else's change starts the count over. How often you change things never counts, only your changes setting off your own.
 
 ```lua
@@ -508,7 +508,7 @@ end, { below = 10, provider = "claude-code" })
 
 ### Pinning chats to accounts
 
-Switching moves everything on the device to another account at once. Pinning moves one chat: `zeron.pin_account` makes a chat run on a saved account of its own while the active account stays as it is, so your other chats and your own terminals keep running on it. Helm holds the pins and delivers the credential; **which account a chat gets is the plugin's to decide.**
+Switching moves everything on the device to another account at once. Pinning moves one chat: `zeron.pin_account` makes a chat run on a saved account of its own while the active account stays as it is, so your other chats and your own terminals keep running on it. Arbor holds the pins and delivers the credential; **which account a chat gets is the plugin's to decide.**
 
 - **A pin lasts the chat's life.** From its next run, until a plugin (or the same one) takes it back. Resume and prompt caching assume stable credentials, so a pin changes only when you or a plugin change it. A chat parked on the old account is replaced, and resumed, before its next turn.
 - **What can be pinned.** Each row of `zeron.accounts` says `pinnable` and `mechanism`: Claude Code logins (`"env"`: the saved login's token goes to that chat's process alone) and Muse's kept accounts (`"root"`). Other providers say `pinnable = false` for now, and an API key never can (it bills per token). A pinned Claude Code chat can't use features that need the account's profile (Remote Control). Rows also say `signed_out`; `zeron.usage` rows say `limited_until` while a full window hasn't reset.
@@ -559,7 +559,7 @@ end)
 
 ## Settings
 
-Declare settings in the manifest; Helm draws their page. While your plugin is on, it has a page of its own in Settings, under "Plugins", titled with its name and built from Helm's own rows, so it looks native in every theme and template. You never draw it, and no plugin can draw into it. Settings search finds each one.
+Declare settings in the manifest; Arbor draws their page. While your plugin is on, it has a page of its own in Settings, under "Plugins", titled with its name and built from Arbor's own rows, so it looks native in every theme and template. You never draw it, and no plugin can draw into it. Settings search finds each one.
 
 ```json
 "settings": [
@@ -580,7 +580,7 @@ Each setting has an `id` (letters, digits, `- _ .`), a `kind`, a `label`, and op
 | `number` | a number, kept within `min` and `max` | `min`, `max`, `step`, `unit` |
 | `shortcut` | `"ctrl+alt+space"` (with `ctrl`, `alt` or `cmd` held), or `""` | |
 | `folder` | the absolute path of a folder the person chose, or `""` | |
-| `wallpaper` | none of yours: Helm's "Use as wallpaper" row, for a plugin that replaces `#new-chat-background` ([above](#a-new-chats-background)) | |
+| `wallpaper` | none of yours: Arbor's "Use as wallpaper" row, for a plugin that replaces `#new-chat-background` ([above](#a-new-chats-background)) | |
 
 Read them in your code (no permission):
 
@@ -592,14 +592,14 @@ zeron.on_setting(function(id, value, was)     -- each change the person makes
 end)
 ```
 
-**Status.** Your plugin can say how a setting stands, and Helm draws it beside the control: a short badge in a fixed tone (`neutral`, `success`, `warning`, `danger`) and words in the description's place. Plain text only; it goes when your plugin is off.
+**Status.** Your plugin can say how a setting stands, and Arbor draws it beside the control: a short badge in a fixed tone (`neutral`, `success`, `warning`, `danger`) and words in the description's place. Plain text only; it goes when your plugin is off.
 
 ```lua
 zeron.set_status("shortcut", { badge = "Set up", tone = "warning", text = "Another app has these keys. Choose others." })
 zeron.set_status("shortcut", nil)   -- cleared
 ```
 
-**Permission rows** (`{ "kind": "permission", "permission": "screen-recording" | "accessibility" }`) are for Helm's own plugins only; anyone else's is left out. Helm supplies the row's words, whether it's granted, the button to grant it and Check again.
+**Permission rows** (`{ "kind": "permission", "permission": "screen-recording" | "accessibility" }`) are for Arbor's own plugins only; anyone else's is left out. Arbor supplies the row's words, whether it's granted, the button to grant it and Check again.
 
 - Only the person sets them, on that page; your plugin reads them.
 - A setting never set reads its `default`, so changing a default in an update reaches everyone who left it alone. A value that no longer fits (an option you dropped) reads the default again.
@@ -607,7 +607,7 @@ zeron.set_status("shortcut", nil)   -- cleared
 
 ## Translations
 
-Helm speaks the language chosen in Settings → General → Language (English or 简体中文 today, or System: your computer's own). A plugin can too: its words go in `locales/`, beside `zeron-plugin.json`, a file per language, with `en.json` the source:
+Arbor speaks the language chosen in Settings → General → Language (English or 简体中文 today, or System: your computer's own). A plugin can too: its words go in `locales/`, beside `zeron-plugin.json`, a file per language, with `en.json` the source:
 
 ```
 my-plugin/
@@ -628,16 +628,16 @@ zeron.toast(zeron.s("timer.done"))
 - **Keys** are nested in the file and dotted in code (`timer.start`). Messages are ICU MessageFormat: `{name}`, `{n, plural, one {# item} other {# items}}` (and `=0 {…}`), `{x, select, a {…} other {…}}`. Plurals follow English's rules (`one` for 1, else `other`); a language with one form (Chinese) writes `other` alone.
 - **`zeron.t(key, args)`** is for text (a child, `ui.text`, a label): it follows the language, and the arguments if they're states or functions. **`zeron.s(key, args)`** is the text now, for what takes only a string (a tooltip, a toast, a menu item's label). Read in a function, it follows as well.
 - **Falling back:** a language the plugin has no file for, or a key that file lacks, shows the plugin's English (`zh-Hans`, then `zh`, then `en`), and a key English lacks shows the key itself. A plugin without `locales/` loses nothing: plain strings work as they always have.
-- **Helm's own words** in what the plugin uses (the design system's buttons, menus and states) follow the language by themselves.
-- Language files are part of the plugin: signed and shipped with it like any other file, up to 1 MB together. Helm reads them as the plugin loads, so after editing one, save `init.luau` (or turn the plugin off and on) to see it.
-- `ui.t` is Helm's own catalog, not the plugin's: use `zeron.t` for the plugin's words.
+- **Arbor's own words** in what the plugin uses (the design system's buttons, menus and states) follow the language by themselves.
+- Language files are part of the plugin: signed and shipped with it like any other file, up to 1 MB together. Arbor reads them as the plugin loads, so after editing one, save `init.luau` (or turn the plugin off and on) to see it.
+- `ui.t` is Arbor's own catalog, not the plugin's: use `zeron.t` for the plugin's words.
 
 `plugins-dev/session-words` is a working example: session-status's word in a chat's header, in English and Chinese.
 
 ## The loop
 
 1. **`create_plugin { id, name, description, permissions }`** makes the folder and signs it as yours. Its reply gives the folder, its files and a link to this guide.
-2. **Edit `init.luau`** (and the manifest, for permissions). Helm re-signs and reloads it on every save. If the manifest asks for something new, the person allows it in Helm.
+2. **Edit `init.luau`** (and the manifest, for permissions). Arbor re-signs and reloads it on every save. If the manifest asks for something new, the person allows it in Arbor.
 3. **`plugin_status { id, snapshot = true }`** answers without a person:
    - its status (on, off, pending review, tampered, broken, and why) and what it was allowed;
    - each place it made: its selector, how many elements it matched and their boxes;
@@ -655,13 +655,13 @@ A plugin travels as its folder, signed. The person installs it with Settings →
   - a link to a `.zeron-plugin` file;
   - a GitHub release (`…/releases/latest`, `…/releases/tag/<tag>`), from its `.zeron-plugin` asset;
   - a git repository: `owner/repo`, its GitHub page, `…/tree/<branch>/<folder>`, or any https git URL.
-- **`update_plugin { id? }`** only checks. It looks where a plugin installed from someone else came from (its file, link, release or repository) and reports any newer version: its version and the permissions it adds or removes (`added`, `removed`). Without `id`, it checks every one. It never installs anything: the person installs an update in Helm, with Update on the plugin in Settings → Plugins. Tell them what you found. (`check = true` is still accepted and changes nothing.)
+- **`update_plugin { id? }`** only checks. It looks where a plugin installed from someone else came from (its file, link, release or repository) and reports any newer version: its version and the permissions it adds or removes (`added`, `removed`). Without `id`, it checks every one. It never installs anything: the person installs an update in Arbor, with Update on the plugin in Settings → Plugins. Tell them what you found. (`check = true` is still accepted and changes nothing.)
 
-Helm checks the signature over every file before anything is written, so an unsigned or changed plugin is refused.
+Arbor checks the signature over every file before anything is written, so an unsigned or changed plugin is refused.
 
-When installing or updating fails, the error reads `"<reason>: <words>"`, for example `rate_limited: GitHub is turning away requests…`. The reason is a stable word (`git_missing`, `repo_unreadable`, `rate_limited`, `release_not_found`, `no_package`, `download_failed`, `tampered`, `other_signer`, `not_newer`, …); Helm's window says each one in the person's language. `rate_limited` means GitHub answered 403 or 429: wait, or sign in with `gh auth login` (Helm looks up releases as you when `gh` is signed in, or `GITHUB_TOKEN`/`GH_TOKEN` is set). `git_missing` means installing from a repository needs git on that device; a release or a `.zeron-plugin` file doesn't.
-- **Signed with this device's key, installed from Helm's window:** what it does inside its sandbox is allowed at once. Anything outside it (`commands`, `native`, `service`, `devices`, `ui.replace`, `accounts.switch`, `models.set`, `messages.send`) waits for the person. Installed by an agent, it waits.
-- **Signed by anyone else:** it waits until the person allows it in Helm. The reply says `waiting`; you can't allow it for them.
+When installing or updating fails, the error reads `"<reason>: <words>"`, for example `rate_limited: GitHub is turning away requests…`. The reason is a stable word (`git_missing`, `repo_unreadable`, `rate_limited`, `release_not_found`, `no_package`, `download_failed`, `tampered`, `other_signer`, `not_newer`, …); Arbor's window says each one in the person's language. `rate_limited` means GitHub answered 403 or 429: wait, or sign in with `gh auth login` (Arbor looks up releases as you when `gh` is signed in, or `GITHUB_TOKEN`/`GH_TOKEN` is set). `git_missing` means installing from a repository needs git on that device; a release or a `.zeron-plugin` file doesn't.
+- **Signed with this device's key, installed from Arbor's window:** what it does inside its sandbox is allowed at once. Anything outside it (`commands`, `native`, `service`, `devices`, `ui.replace`, `accounts.switch`, `models.set`, `messages.send`) waits for the person. Installed by an agent, it waits.
+- **Signed by anyone else:** it waits until the person allows it in Arbor. The reply says `waiting`; you can't allow it for them.
 - **An update:** it must be signed by the same key as the installed version, or it is refused. Your own loads at once, unless it asks for something new: then it waits for the person to allow just that. Someone else's always waits for the person to allow it again.
 - **Removing a plugin** (Settings) takes away its folder, what it stored, its pages and its placements.
 
@@ -669,20 +669,20 @@ When installing or updating fails, the error reads `"<reason>: <words>"`, for ex
 
 To share a plugin, save it as one signed `.zeron-plugin` file:
 
-- **`export_plugin { id }`** (MCP), or **`helm-ade plugin export <id> [--to <path>]`** on the command line. Your own plugin is signed again first, so the file holds what's in its folder now. The reply gives the file's `path` and its size (`bytes`).
-- Without `--to`, it's saved in Helm's data folder, as `plugin-exports/<id>-<version>.zeron-plugin` (an earlier one of the same name is replaced). `--to` is a folder to save it in, or a file whose name ends in `.zeron-plugin`. The tool takes `to` too, but an agent's export always goes to `plugin-exports`: leave `to` out and read `path`.
+- **`export_plugin { id }`** (MCP), or **`arbor plugin export <id> [--to <path>]`** on the command line. Your own plugin is signed again first, so the file holds what's in its folder now. The reply gives the file's `path` and its size (`bytes`).
+- Without `--to`, it's saved in Arbor's data folder, as `plugin-exports/<id>-<version>.zeron-plugin` (an earlier one of the same name is replaced). `--to` is a folder to save it in, or a file whose name ends in `.zeron-plugin`. The tool takes `to` too, but an agent's export always goes to `plugin-exports`: leave `to` out and read `path`.
 
-Then attach that file to a GitHub release, or send it. People install it from the file, or from the release's link. You can also commit the plugin's folder, with its signed `zeron-plugin.json`, to a repository: Helm re-signs your own plugins as you save them, so what you commit is already signed. The package format (`zeron-plugin:v1`) is the same signed package templates use: the manifest, plus every file as base64.
+Then attach that file to a GitHub release, or send it. People install it from the file, or from the release's link. You can also commit the plugin's folder, with its signed `zeron-plugin.json`, to a repository: Arbor re-signs your own plugins as you save them, so what you commit is already signed. The package format (`zeron-plugin:v1`) is the same signed package templates use: the manifest, plus every file as base64.
 
 ### Who made it
 
-Helm says who made a plugin from its signature, never from its manifest. Each computer makes a signing key of its own and keeps it. Helm has no accounts and asks no server, so it only recognises what this computer's key signed: everyone else's plugins show as Unverified, and where they came from.
+Arbor says who made a plugin from its signature, never from its manifest. Each computer makes a signing key of its own and keeps it. Arbor has no accounts and asks no server, so it only recognises what this computer's key signed: everyone else's plugins show as Unverified, and where they came from.
 
 When this computer's key is revoked (the engine's `PluginSigningKey { revoke }`, never open to agents), a new one replaces it. What the old key signed stops being yours, and your own plugins' powers outside their sandbox wait to be allowed again.
 
 | what people see | it means |
 |---|---|
-| by Helm | one of Helm's own, shipped in the app |
+| by Arbor | one of Arbor's own, shipped in the app |
 | by you, Made by you | signed with this device's key |
 | Unverified, Unknown author | it's unsigned, or signed with a key that isn't this computer's |
 | Changed since you allowed it | its files changed after you allowed it, in a way its author's signature doesn't vouch for (edited on disk, or an unverified plugin replaced). It doesn't run, and it can't be allowed as it is: its sheet offers Remove, or Reinstall (fetched again from where it came from, then asked again) |
@@ -693,8 +693,8 @@ A plugin you wrote that shows as Unverified here (one you copied in unsigned, sa
 
 - A plugin you install runs with the access you grant it, and nothing more. It runs in its own sandbox, and each call it makes is checked against what you allowed.
 - What you grant, it has. A plugin with `commands`, `native` or `service` runs programs as you, so it can do anything you can. Grant those only to a plugin you trust.
-- Only you allow a plugin, in Helm's window. An agent can make and install plugins, but never allow one for you.
-- Code already running as you on your computer (for example an agent with a shell) is trusted the same as you. Helm doesn't try to confine it.
+- Only you allow a plugin, in Arbor's window. An agent can make and install plugins, but never allow one for you.
+- Code already running as you on your computer (for example an agent with a shell) is trusted the same as you. Arbor doesn't try to confine it.
 
 ## Three examples
 
@@ -782,9 +782,9 @@ zeron.place {
 }
 ```
 
-## Helm's components
+## Arbor's components
 
-Helm lends your plugin its design system: the same components Helm's own screens are built from, from whichever template is active, so your plugin looks native in every theme and template. It needs no permission. Require the modules you use from `@ds/…` (not `@app/…`, which plugins can't reach):
+Arbor lends your plugin its design system: the same components Arbor's own screens are built from, from whichever template is active, so your plugin looks native in every theme and template. It needs no permission. Require the modules you use from `@ds/…` (not `@app/…`, which plugins can't reach):
 
 ```lua
 local Button = require("@ds/button")
@@ -804,16 +804,16 @@ zeron.tab("my-review", function(tab: any): Node
 end)
 ```
 
-- **Use them before drawing your own.** Text (`@ds/text`), buttons and icon buttons, fields, selects, tabs, badges, callouts, empty states, settings cards and rows, markdown, comments and threads (`@ds/comment`, `@ds/inline_block`), and the git pieces (`@ds/git`, `@ds/git_changes`). They hold the theme's spacing, corners, focus rings and motion, which is what makes a plugin look like part of Helm rather than beside it. `ui/ds/*.luau` is their source, each with its usage at the top, and the gallery (`zeron-zgx gallery`) shows each one.
-- **In your plugin's own VM.** The modules load in your sandbox, with state of their own; nothing is shared with Helm's copy or another plugin's. They lend no authority: what they do is limited by your permissions, as your own code is. Set a markdown link's destination with `require("@ds/links").opener = function(url) zeron.open_url(url) return true end` (`links.open`).
-- **Require a module, not `@ds` itself.** `@ds` loads every component Helm has; `@ds/button` loads one.
+- **Use them before drawing your own.** Text (`@ds/text`), buttons and icon buttons, fields, selects, tabs, badges, callouts, empty states, settings cards and rows, markdown, comments and threads (`@ds/comment`, `@ds/inline_block`), and the git pieces (`@ds/git`, `@ds/git_changes`). They hold the theme's spacing, corners, focus rings and motion, which is what makes a plugin look like part of Arbor rather than beside it. `ui/ds/*.luau` is their source, each with its usage at the top, and the gallery (`arbor-desktop gallery`) shows each one.
+- **In your plugin's own VM.** The modules load in your sandbox, with state of their own; nothing is shared with Arbor's copy or another plugin's. They lend no authority: what they do is limited by your permissions, as your own code is. Set a markdown link's destination with `require("@ds/links").opener = function(url) zeron.open_url(url) return true end` (`links.open`).
+- **Require a module, not `@ds` itself.** `@ds` loads every component Arbor has; `@ds/button` loads one.
 - **A tab or a page fills its room.** What `zeron.tab` and `zeron.page` build is given the room the panel or page has: `h_full` on it, then scroll inside (`ui.scroll`) or keep to the height and scroll in parts.
 
 - **Faces take a picture from anywhere you can reach.** A person (`{ id, name, src }`) shows `src` over their gradient, which shows until it arrives or if it never does; `src` may be a remote address with `network`.
-- **The lightbox works in a plugin.** Put one `require("@ds/lightbox").Host()` in what you build (a tab's, a page's); a markdown picture then opens whole over the window on a click, as a chat's does. (Helm tells your plugin the window's size for it, as `ui.shared("zeron.window")`, since `ui.window` isn't a plugin's.)
+- **The lightbox works in a plugin.** Put one `require("@ds/lightbox").Host()` in what you build (a tab's, a page's); a markdown picture then opens whole over the window on a click, as a chat's does. (Arbor tells your plugin the window's size for it, as `ui.shared("zeron.window")`, since `ui.window` isn't a plugin's.)
 
-Helm's GitHub plugin (`plugins-builtin/github`) is built this way throughout, with nothing of Helm's made for it: its pull request viewer and board are the gallery's review design on `@ds/git`, its sidebar badge is `@ds/badge`'s, people's faces are their GitHub pictures (loaded with `network`), and everything it knows comes from GitHub through `gh` (`commands`), kept in its database. Its words are in `locales/en.json` (`zeron.t`, `zeron.s`), so it follows the language like the rest of Helm.
+Arbor's GitHub plugin (`plugins-builtin/github`) is built this way throughout, with nothing of Arbor's made for it: its pull request viewer and board are the gallery's review design on `@ds/git`, its sidebar badge is `@ds/badge`'s, people's faces are their GitHub pictures (loaded with `network`), and everything it knows comes from GitHub through `gh` (`commands`), kept in its database. Its words are in `locales/en.json` (`zeron.t`, `zeron.s`), so it follows the language like the rest of Arbor.
 
 ## Style
 
-Prefer Helm's components (above). Where you draw your own, use Helm's tokens, never raw values: colours (`$text.primary`, `$text.secondary`, `$accent`, `$border`), spacing (`$space.1`…`$space.8`), radii (`$radius.sm`…`$radius.xl`) and type (`$font.size.xs`…`$font.size.lg`). Your nodes then follow the person's theme and accent. Inside something rounded, a corner is the outer radius less the inset.
+Prefer Arbor's components (above). Where you draw your own, use Arbor's tokens, never raw values: colours (`$text.primary`, `$text.secondary`, `$accent`, `$border`), spacing (`$space.1`…`$space.8`), radii (`$radius.sm`…`$radius.xl`) and type (`$font.size.xs`…`$font.size.lg`). Your nodes then follow the person's theme and accent. Inside something rounded, a corner is the outer radius less the inset.

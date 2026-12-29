@@ -1,12 +1,12 @@
 # Zeron MCP server
 
 `zeron mcp` serves the Model Context Protocol on stdin/stdout and proxies every
-tool into the running engine's localhost IPC (`ws://127.0.0.1:$HELM_ADE_IPC_PORT`,
+tool into the running engine's localhost IPC (`ws://127.0.0.1:$ARBOR_IPC_PORT`,
 default 27654) — the same `zeron_rpc` surface the headed app
 dials. It is a subcommand of the one `zeron` binary: no Node runtime, no extra
 install, a few MB resident.
 
-Crate: `crates/mcp` (`zeron-mcp`). The protocol layer is hand-rolled
+Crate: `crates/mcp` (`arbor-mcp`). The protocol layer is hand-rolled
 (`initialize`, `ping`, `tools/list`, `tools/call`; newline-delimited JSON-RPC
 2.0) — the repo already owns JSON-RPC framing for the Codex and ACP drivers and
 the stdio tool-server subset is tiny, so no SDK dependency was taken.
@@ -18,13 +18,13 @@ originating chat in the environment:
 
 | Variable                | Meaning                                                  |
 | ----------------------- | -------------------------------------------------------- |
-| `HELM_ADE_IPC_PORT`        | Engine to proxy (default 27654).                         |
-| `HELM_ADE_IPC_TOKEN_FILE`  | The engine's IPC bearer file (see below).                |
-| `HELM_ADE_CHAT_ID`         | The chat whose agent spawned this server.                |
-| `HELM_ADE_DEVICE_ID`       | That chat's host device.                                 |
-| `HELM_ADE_SIDE_CHATS_ONLY` | `1`: the agent has no subagent tools of its own (below). |
+| `ARBOR_IPC_PORT`        | Engine to proxy (default 27654).                         |
+| `ARBOR_IPC_TOKEN_FILE`  | The engine's IPC bearer file (see below).                |
+| `ARBOR_CHAT_ID`         | The chat whose agent spawned this server.                |
+| `ARBOR_DEVICE_ID`       | That chat's host device.                                 |
+| `ARBOR_SIDE_CHATS_ONLY` | `1`: the agent has no subagent tools of its own (below). |
 
-`HELM_ADE_SIDE_CHATS_ONLY=1`: the host device turned the provider's native
+`ARBOR_SIDE_CHATS_ONLY=1`: the host device turned the provider's native
 subagents off (Settings → Providers), so `initialize` tells the agent to
 delegate with `create_chats`. Never set for a chat that has a parent, nor
 for one whose host doesn't know its parent yet.
@@ -41,16 +41,16 @@ constant time) and is refused with `401` otherwise; the browser `Origin`
 rejection (`403`) still applies on top. In-process (in-memory) transports are
 unaffected.
 
-Clients resolve the token at every dial — `$HELM_ADE_IPC_TOKEN`, then the file
-named by `$HELM_ADE_IPC_TOKEN_FILE`, then `{HELM_ADE_DATA_DIR or ~/.helm-ade}/ipc-token`
+Clients resolve the token at every dial — `$ARBOR_IPC_TOKEN`, then the file
+named by `$ARBOR_IPC_TOKEN_FILE`, then `{ARBOR_DATA_DIR or ~/.arbor}/ipc-token`
 (`zeron_rpc::connect_ipc`) — so they follow the rotation across engine
 restarts. The engine hands injected servers the file PATH
-(`HELM_ADE_IPC_TOKEN_FILE`), never the token itself: Claude receives this env on
+(`ARBOR_IPC_TOKEN_FILE`), never the token itself: Claude receives this env on
 its command line (`--mcp-config <inline json>`), which other local users can
 read with `ps`. A client run against a different data dir (e.g. a viewport on
-a daemon's port) sets `HELM_ADE_IPC_TOKEN_FILE` to the daemon's file.
+a daemon's port) sets `ARBOR_IPC_TOKEN_FILE` to the daemon's file.
 
-When `HELM_ADE_CHAT_ID` is set, every `send_message` is prefixed with a
+When `ARBOR_CHAT_ID` is set, every `send_message` is prefixed with a
 `[Message from Zeron chat <title> (<id8>) …]` line so the receiving agent and the
 human reading that transcript can tell an agent-to-agent message from a typed
 one, and the server refuses to message its own chat. The transcript renders
@@ -79,7 +79,7 @@ Delegation is one level deep: a chat that has a parent creates no chats at all,
 and a new chat's parent (the origin, or an explicit `parent`) must be top-level.
 Standalone sessions have no parent.
 
-For children, `parent` (id, prefix, or title) overrides the origin (`HELM_ADE_CHAT_ID`).
+For children, `parent` (id, prefix, or title) overrides the origin (`ARBOR_CHAT_ID`).
 `list_chats { parent }` returns children, and chat summaries carry `parentChatId`.
 Rows from older engines read as parentless; a dangling parent id is tolerated.
 
@@ -194,13 +194,13 @@ between turns are labeled **Send next** in the composer.
 The opt-in `steering_live` engine test checks a rapid burst, foreground and
 background process survival, retained context, exactly-once effects, and ordered
 normal queue delivery. For Claude, Cursor and Codex it additionally requires the
-burst to finish within the original turn. Set `HELM_ADE_TEST_BURST=6` to reproduce a
-six-message burst; select an inexpensive model with `HELM_ADE_TEST_MODEL` and the
-harness with `HELM_ADE_TEST_HARNESS`. Codex is checked for child survival during
+burst to finish within the original turn. Set `ARBOR_TEST_BURST=6` to reproduce a
+six-message burst; select an inexpensive model with `ARBOR_TEST_MODEL` and the
+harness with `ARBOR_TEST_HARNESS`. Codex is checked for child survival during
 the active tool: its runtime cleans up background jobs on normal tool completion
 even without steering. Other providers also check a job that outlives that tool.
 
-For conversational redirection, run `cargo run -p zeron-harness --example
+For conversational redirection, run `cargo run -p arbor-harness --example
 cursor_steering_probe -- gemini-3-flash`. It sends six bare digits during streamed
 prose and requires only the latest requested answer. Counting turn completions
 alone cannot distinguish real steering from serial responses inside one run.
@@ -214,7 +214,7 @@ done (this was the one bug the first live run found).
 
 ### Visual replies
 
-`show_visual` is listed only when `HELM_ADE_CHAT_ID` is set: it shows an
+`show_visual` is listed only when `ARBOR_CHAT_ID` is set: it shows an
 interactive visual (chart, table, dashboard, diagram, simulation, 3D view)
 inline in the calling chat, above the agent's final reply. A visual is a Luau
 script, not a web page. The script builds its data and state once and returns a
@@ -223,7 +223,7 @@ text, stats, tables, charts, tabs, toggles, sliders, buttons, links, 2D
 canvases, 3D scenes, and GPU shaders). Controls call the script's handlers, and Zeron renders
 the view again.
 
-`crates/visual` (`zeron-visual`) is the runtime. Scripts run in a Luau sandbox
+`crates/visual` (`arbor-visual`) is the runtime. Scripts run in a Luau sandbox
 with only the `string`, `table`, `math`, `utf8` and `bit32` libraries (no I/O,
 network, or `require`), a 64 MB memory cap, and a time budget per call (250 ms
 for setup, renders and handlers, 60 ms per canvas or scene frame), so a runaway
@@ -234,7 +234,7 @@ are theme tokens (`text`, `muted`, `faint`, `accent`, `on-accent`, `success`,
 `warning`, `danger`, `border`, `chart1`…`chart6`), text sizes are steps on the
 transcript's type scale, the font is always the interface font, and layout nodes
 have no fill, border, shadow, padding, or font props; using one is an error that
-names the rule. 3D scenes render on the GPU (`zeron-visual-gpu`: physically
+names the rule. 3D scenes render on the GPU (`arbor-visual-gpu`: physically
 based materials, shadows, glass with dispersion, glTF models, textures,
 environment maps, sprites and bloom), with the runtime's software rasterizer
 (`raster.rs`) as the fallback where there's no GPU: Zeron frames an orbit
@@ -427,7 +427,7 @@ both the MCP transport and engine support concurrent chat runs.
 
 By default, Zeron runs **CLI-first** (`RunRequest.mcp = None`) instead of injecting 58 `mcp__zeron__*` tool schemas (~45 KB / ~12,000+ tokens) and per-chat MCP connections into every agent:
 
-- **Run-scoped stateless CLI (`HELM_ADE_RUN_FILE`)**: every agent run receives `HELM_ADE_RUN_FILE` pointing to a `0600` JSON file (`{"url":"http://127.0.0.1:<port>/mcp","token":"<run-token>"}`) inside a private `0700` per-engine directory (revoked and unlinked when the run's `Grant` drops; the env var name intentionally omits `KEY`/`SECRET`/`TOKEN` so Codex's default shell env policy preserves it), plus `{data_dir}/bin` on `PATH` so `zeron` resolves to the running engine binary. Fast-path std-only subcommands (`crates/mcp/src/cli.rs`) short-circuit before clap/tokio/engine setup (~2–3 ms startup, zero persistent child processes):
+- **Run-scoped stateless CLI (`ARBOR_RUN_FILE`)**: every agent run receives `ARBOR_RUN_FILE` pointing to a `0600` JSON file (`{"url":"http://127.0.0.1:<port>/mcp","token":"<run-token>"}`) inside a private `0700` per-engine directory (revoked and unlinked when the run's `Grant` drops; the env var name intentionally omits `KEY`/`SECRET`/`TOKEN` so Codex's default shell env policy preserves it), plus `{data_dir}/bin` on `PATH` so `zeron` resolves to the running engine binary. Fast-path std-only subcommands (`crates/mcp/src/cli.rs`) short-circuit before clap/tokio/engine setup (~2–3 ms startup, zero persistent child processes):
   - `zeron tool list [--search <query>] [--json]`
   - `zeron tool schema <name> [--json]` (includes full `show_visual` Luau guide)
   - `zeron tool call <name> [<json_args>] [--stdin] [--json]`
@@ -445,8 +445,8 @@ By default, Zeron runs **CLI-first** (`RunRequest.mcp = None`) instead of inject
   - Legacy SSE (`GET` stream + same-origin `event: endpoint` POST) and lazily spawned local stdio child processes reaped by a deadline-driven, zero-idle-CPU reaper.
   - Paginated `tools/list` (following `nextCursor` across all pages) cached in `Arc` with TTL and invalidated on `notifications/tools/list_changed` or server edits/auth changes.
 - **Legacy escape hatches**:
-  - `HELM_ADE_LEGACY_MCP=1` restores full 58-tool `RunRequest.mcp` injection for Zeron's own tools.
-  - `HELM_ADE_DIRECT_MCP=1` restores direct per-server stamping of managed external MCP servers into `RunRequest.extra_mcp`.
+  - `ARBOR_LEGACY_MCP=1` restores full 58-tool `RunRequest.mcp` injection for Zeron's own tools.
+  - `ARBOR_DIRECT_MCP=1` restores direct per-server stamping of managed external MCP servers into `RunRequest.extra_mcp`.
 
 ## Smoke recipe
 
@@ -454,16 +454,16 @@ By default, Zeron runs **CLI-first** (`RunRequest.mcp = None`) instead of inject
 BIN=target/debug/zeron
 { echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}'
   echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_chats","arguments":{"limit":5}}}'
-  sleep 5; } | HELM_ADE_IPC_PORT=27655 HELM_ADE_DATA_DIR=/path/to/that/engine/data $BIN mcp
+  sleep 5; } | ARBOR_IPC_PORT=27655 ARBOR_DATA_DIR=/path/to/that/engine/data $BIN mcp
 ```
 
 `create_chat` with `"prompt": "Reply with exactly the word pong", "wait": true`
 against a live daemon returns the assistant's `pong` in a few seconds; archive
-the chat afterwards with `archive_chat`. Unit tests (`cargo test -p zeron-mcp`)
+the chat afterwards with `archive_chat`. Unit tests (`cargo test -p arbor-mcp`)
 drive the whole tool set against an in-memory stub `RpcService`.
 
 An isolated stdio instance is available with
-`cargo run -p zeron-engine --example mcp_standalone_smoke`. It provides a temporary
+`cargo run -p arbor-engine --example mcp_standalone_smoke`. It provides a temporary
 project, an origin coordinator and a scripted `codex` adapter (`smoke-1`) returning
 `pong`. Discover its ids with the list tools, create `kind: "chat"` with a prompt
 and `wait: true`, then check `read_chat`, `send_message` and a mixed batch. The

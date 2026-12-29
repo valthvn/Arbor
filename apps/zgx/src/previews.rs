@@ -1,7 +1,7 @@
 use serde_json::{Value as Json, json};
 use std::{cell::RefCell, rc::Rc};
 use zgx_script::{ScriptHost, Shared, Value};
-use zeron_preview_label::{process_label, shown_command};
+use arbor_preview_label::{process_label, shown_command};
 
 use crate::engine::{
     self,
@@ -259,13 +259,13 @@ mod tests {
             |a: &[&str]| process_label(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>());
         assert_eq!(
             label(&[
-                "/w/target/debug/deps/zeron_engine-0123456789abcdef",
+                "/w/target/debug/deps/arbor_engine-0123456789abcdef",
                 "--test-threads",
                 "4"
             ]),
-            "cargo test zeron_engine"
+            "cargo test arbor_engine"
         );
-        assert_eq!(label(&["/usr/bin/helm-ade-engine", "serve"]), "helm-ade-engine");
+        assert_eq!(label(&["/usr/bin/arbor-engine", "serve"]), "arbor-engine");
         assert_eq!(label(&["node", "/w/server.js"]), "node server.js");
         assert_eq!(
             label(&["node", "/w/node_modules/.bin/vite", "--port", "5173"]),

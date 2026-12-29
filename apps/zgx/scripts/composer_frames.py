@@ -42,8 +42,8 @@ def run(binary, output, damage_check):
         env.pop("WAYLAND_DISPLAY", None)
         env.pop("ZGX_DAMAGE_CHECK", None)
         env.update(DISPLAY=display, XDG_CONFIG_HOME=str(output / "config"),
-                   XDG_DATA_HOME=str(output / "data"), HELM_ADE_ZGX_ENGINE_SPAWN="0",
-                   HELM_ADE_ZGX_ENGINE_PORT="27963", HELM_ADE_ZGX_ENGINE_DATA=str(output / "engine"))
+                   XDG_DATA_HOME=str(output / "data"), ARBOR_ZGX_ENGINE_SPAWN="0",
+                   ARBOR_ZGX_ENGINE_PORT="27963", ARBOR_ZGX_ENGINE_DATA=str(output / "engine"))
         if damage_check:
             env["ZGX_DAMAGE_CHECK"] = "1"
         app = launch([str(binary), "fixture=composer_transition_preview.luau", "--inspect"],

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
-use zeron_rpc::RpcError;
+use arbor_rpc::RpcError;
 
 pub const TTL: Duration = Duration::from_secs(10 * 60);
 const MAX: usize = 32;
@@ -26,7 +26,7 @@ pub struct Reviews {
 
 pub fn needed(what: &str) -> RpcError {
     RpcError::Failed(format!(
-        "review: {what} needs Helm's own consent window (open it there and decide again)"
+        "review: {what} needs Arbor's own consent window (open it there and decide again)"
     ))
 }
 
@@ -44,7 +44,7 @@ impl Reviews {
             };
             self.open.remove(&oldest);
         }
-        let token = zeron_rpc::ipc_auth::generate_token()
+        let token = arbor_rpc::ipc_auth::generate_token()
             .map_err(|e| RpcError::Failed(format!("Couldn't open a review: {e}")))?;
         self.open.insert(
             token.clone(),

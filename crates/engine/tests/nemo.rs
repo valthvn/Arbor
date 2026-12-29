@@ -12,19 +12,19 @@ use futures::stream::BoxStream;
 use serde_json::{Value, json};
 use tokio::sync::{mpsc, watch};
 
-use zeron_doc::{MessagePart, MessageRole, MessageStatus, SessionCommandPayload};
-use zeron_engine::delegation::Timing;
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_mcp::{Origin, Tools, Zeron};
-use zeron_proto::bots::Outcome;
-use zeron_proto::delegation::wake_notice;
-use zeron_proto::nemo::{Approval, Asking};
-use zeron_proto::{
+use arbor_doc::{MessagePart, MessageRole, MessageStatus, SessionCommandPayload};
+use arbor_engine::delegation::Timing;
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_mcp::{Origin, Tools, Zeron};
+use arbor_proto::bots::Outcome;
+use arbor_proto::delegation::wake_notice;
+use arbor_proto::nemo::{Approval, Asking};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest, SessionStatus, SteeringMode,
     UserInputQuestion, WakeKind,
 };
-use zeron_rpc::{RpcService, methods};
+use arbor_rpc::{RpcService, methods};
 
 const BRAIN: HarnessId = HarnessId::ClaudeCode;
 const WORKER: HarnessId = HarnessId::Codex;
@@ -57,9 +57,9 @@ impl Stage {
     }
 
     async fn tool(&self, chat: &str, name: &str, args: Value) -> Result<Value, String> {
-        let engine = zeron_rpc::agent_service(self.engine.get().unwrap().clone(), chat.to_owned());
+        let engine = arbor_rpc::agent_service(self.engine.get().unwrap().clone(), chat.to_owned());
         let origin = Origin { chat_id: Some(chat.to_owned()), ..Default::default() };
-        Tools::new(Arc::new(Zeron::with_client(zeron_rpc::memory_client(engine), origin)))
+        Tools::new(Arc::new(Zeron::with_client(arbor_rpc::memory_client(engine), origin)))
             .call(name, args)
             .await
     }
@@ -76,7 +76,7 @@ async fn play(id: HarnessId, stage: &Stage, request: &RunRequest, controls: &mut
     let prompt = request.prompt.as_str();
     if request.orchestrates() {
         stage.nemo.lock().unwrap().push(request.clone());
-        let chat = request.env[zeron_proto::ORIGIN_ENV].trim_start_matches("chat:").to_owned();
+        let chat = request.env[arbor_proto::ORIGIN_ENV].trim_start_matches("chat:").to_owned();
         let Some((tool, args)) = prompt.strip_prefix("use ").and_then(|p| p.split_once(' ')) else {
             return Ok("aye".into());
         };
@@ -137,8 +137,8 @@ impl Harness for Scripted {
     fn reasoning_levels(&self) -> &[ReasoningLevel] {
         &[]
     }
-    fn access_modes(&self) -> Vec<zeron_proto::AccessMode> {
-        vec![zeron_proto::AccessMode::Supervised, zeron_proto::AccessMode::FullAccess]
+    fn access_modes(&self) -> Vec<arbor_proto::AccessMode> {
+        vec![arbor_proto::AccessMode::Supervised, arbor_proto::AccessMode::FullAccess]
     }
 
     async fn models(&self) -> Result<Vec<Model>, HarnessError> {
@@ -222,7 +222,7 @@ struct Ship {
     dir: tempfile::TempDir,
     stage: Arc<Stage>,
     core: EngineCore,
-    client: zeron_rpc::RpcClient,
+    client: arbor_rpc::RpcClient,
     nemo: String,
 }
 
@@ -248,7 +248,7 @@ impl Ship {
 
     async fn board(dir: tempfile::TempDir, stage: Arc<Stage>, core: EngineCore) -> Self {
         let _ = stage.engine.set(core.rpc_service());
-        let client = zeron_rpc::memory_client(core.rpc_service());
+        let client = arbor_rpc::memory_client(core.rpc_service());
         let mut ship = Self { dir, stage, core, client, nemo: String::new() };
         ship.brain(BRAIN).await;
         ship.nemo = ship.open(false).await;
@@ -362,7 +362,7 @@ impl Ship {
         self.core.nemo.watch_approvals().borrow().clone()
     }
 
-    async fn answer(&self, id: &str, allow: bool) -> Result<Value, zeron_rpc::RpcError> {
+    async fn answer(&self, id: &str, allow: bool) -> Result<Value, arbor_rpc::RpcError> {
         self.client.call(methods::ANSWER_NEMO, json!({ "id": id, "allow": allow })).await
     }
 
@@ -384,7 +384,7 @@ impl Ship {
         self.working(prompt).await;
     }
 
-    /// What Helm told Nemo of its tasks.
+    /// What Arbor told Nemo of its tasks.
     fn told(&self) -> Vec<(WakeKind, Vec<String>, String)> {
         self.texts(&self.nemo, MessageRole::User)
             .iter()
@@ -451,7 +451,7 @@ async fn nemo_starts_a_task_with_less_access_when_asked_to() {
         .await;
     assert_eq!(careful["access"], "supervised");
     let row = ship.core.workspace.chat(careful["task"].as_str().unwrap()).unwrap().unwrap();
-    assert_eq!(row.config.unwrap().access, zeron_proto::AccessMode::Supervised);
+    assert_eq!(row.config.unwrap().access, arbor_proto::AccessMode::Supervised);
 
     let refused = ship
         .say(r#"use start_task {"project":"site","title":"x","prompt":"y","agent":"codex","access":"auto"}"#)
@@ -679,7 +679,7 @@ async fn nemo_has_no_way_to_touch_code_whatever_it_calls() {
         let said = ship.say(&format!("use {tool} {{\"command\":\"touch x\",\"tool\":\"run_command\"}}")).await;
         assert_eq!(said, format!("refused: unknown tool: {tool}"));
     }
-    let engine = zeron_rpc::memory_client(zeron_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()));
+    let engine = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()));
     for (method, params) in [
         (methods::RUN_COMMAND, json!({ "command": "touch x" })),
         (methods::ANSWER_NEMO, json!({ "id": "x", "allow": true })),
@@ -849,7 +849,7 @@ async fn nemo_creates_lists_and_looks_after_bots_with_routines() {
         .unwrap()
         .1
         .clone();
-    assert!(prompt.contains("Message from Helm chat Nemo"), "the Bot can tell it came through Nemo: {prompt}");
+    assert!(prompt.contains("Message from Arbor chat Nemo"), "the Bot can tell it came through Nemo: {prompt}");
 
     ship.until("the Bot message ends", |s| {
         s.core
@@ -1107,17 +1107,17 @@ async fn a_frequent_routine_waits_for_the_person() {
         .into_iter()
         .find(|routine| routine.id == half_hour)
         .unwrap();
-    assert_eq!(half_hour.when, zeron_proto::bots::When::Every { minutes: 30 });
+    assert_eq!(half_hour.when, arbor_proto::bots::When::Every { minutes: 30 });
 
     let often = ship
         .core
         .bots
         .list_routines(Some(&bot_id))
         .into_iter()
-        .find(|routine| routine.when == zeron_proto::bots::When::Every { minutes: 10 })
+        .find(|routine| routine.when == arbor_proto::bots::When::Every { minutes: 10 })
         .unwrap();
     ship.core.bots.set_routine_enabled(&often.id, false, chrono::Utc::now()).unwrap();
-    let nemo = zeron_rpc::memory_client(zeron_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()));
+    let nemo = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()));
     nemo.call(methods::SET_ROUTINE_ENABLED, json!({ "routineId": often.id, "enabled": true })).await.unwrap();
     assert_eq!(ship.asked().pop().unwrap().what, Asking::FrequentRoutine);
     assert!(!ship.core.bots.list_routines(Some(&bot_id)).iter().any(|r| r.id == often.id && r.enabled));
@@ -1225,7 +1225,7 @@ async fn a_tasks_agent_cannot_manage_bots_or_routines() {
         .await;
     let bot_id = created["id"].as_str().unwrap();
     let routine_id = created["routines"][0]["id"].as_str().unwrap();
-    let task = zeron_rpc::memory_client(zeron_rpc::agent_service(
+    let task = arbor_rpc::memory_client(arbor_rpc::agent_service(
         ship.core.rpc_service(),
         "task-1".into(),
     ));
@@ -1277,8 +1277,8 @@ async fn the_conversation_survives_a_restart() {
 }
 
 /// What Nemo's agent could send the engine itself, past its tools.
-fn raw(ship: &Ship) -> zeron_rpc::RpcClient {
-    zeron_rpc::memory_client(zeron_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()))
+fn raw(ship: &Ship) -> arbor_rpc::RpcClient {
+    arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()))
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1430,7 +1430,7 @@ async fn a_paused_task_goes_on_by_itself_only_once_told_to_wait() {
         params.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         ship.client.call(methods::CONTINUE_TASK, params)
     };
-    let itself = zeron_rpc::memory_client(zeron_rpc::agent_service(ship.core.rpc_service(), "mine".into()));
+    let itself = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), "mine".into()));
     assert!(itself.call(methods::CONTINUE_TASK, json!({ "chatId": "mine", "when": "now" })).await.is_err());
 
     let soon = || chrono::Utc::now() + chrono::Duration::milliseconds(500);
@@ -1470,7 +1470,7 @@ async fn what_nemo_remembers_opens_the_next_conversation_and_stays_the_persons()
     let files = ship.client.call(methods::NEMO_MEMORY, json!({})).await.unwrap();
     let preferences = Path::new(files[0]["folder"].as_str().unwrap()).join(files[0]["file"].as_str().unwrap());
     std::fs::write(&preferences, "- Prefers light themes\n").unwrap();
-    let task = zeron_rpc::memory_client(zeron_rpc::agent_service(ship.core.rpc_service(), "mine".into()));
+    let task = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), "mine".into()));
     for method in [methods::NEMO_MEMORY, methods::REMEMBER, methods::DELETE_NEMO_MEMORY] {
         assert!(task.call(method, json!({ "text": "Prefers dark themes" })).await.is_err(), "{method}");
     }
@@ -1489,7 +1489,7 @@ async fn what_nemo_remembers_opens_the_next_conversation_and_stays_the_persons()
 }
 
 fn serving(ship: &Ship, task: &str, folder: &Path) {
-    let listener = zeron_preview::discovery::Listener {
+    let listener = arbor_preview::discovery::Listener {
         pid: 4242,
         parent: 1,
         cwd: folder.to_owned(),
@@ -1558,7 +1558,7 @@ async fn nemo_shows_files_changes_pages_and_previews_and_a_finished_task_its_own
     let finished = tokio::time::timeout(Duration::from_secs(20), shown.recv()).await.unwrap().unwrap();
     assert_eq!((&finished["finished"], &finished["url"], &finished["task"]), (&json!(true), &preview["url"], &json!(task)));
 
-    let other = zeron_rpc::memory_client(zeron_rpc::agent_service(ship.core.rpc_service(), task.clone()));
+    let other = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), task.clone()));
     assert!(other.call(methods::SHOW_PERSON, changes).await.is_err(), "a task's agent opens nothing");
     for method in [methods::WATCH_SHOWN, methods::NEW_PLUGIN, methods::SET_PLUGIN_OFF, methods::CALL_PLUGIN_TOOL] {
         assert!(raw(&ship).call(method, json!({})).await.is_err(), "{method}");

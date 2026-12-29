@@ -6,10 +6,10 @@ use futures::StreamExt;
 use futures::stream::BoxStream;
 use tokio::sync::{Mutex, mpsc};
 
-use zeron_doc::{MessagePart, SessionMessageEntry, SubagentStatus};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_doc::{MessagePart, SessionMessageEntry, SubagentStatus};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SessionStatus, SteeringMode, ToolCall,
 };
@@ -21,7 +21,7 @@ const IDLE_MS: u64 = 400;
 fn init_env() {
     static ONCE: Once = Once::new();
     ONCE.call_once(|| {
-        unsafe { std::env::set_var("HELM_ADE_SESSION_IDLE_MS", IDLE_MS.to_string()) };
+        unsafe { std::env::set_var("ARBOR_SESSION_IDLE_MS", IDLE_MS.to_string()) };
     });
 }
 
@@ -67,7 +67,7 @@ fn tagged(event: AgentEvent) -> AgentEvent {
 struct FeedHarness {
     main_prompt: String,
     feed: Mutex<Option<mpsc::UnboundedReceiver<AgentEvent>>>,
-    turn: Arc<std::sync::Mutex<Option<zeron_harness::TurnControl>>>,
+    turn: Arc<std::sync::Mutex<Option<arbor_harness::TurnControl>>>,
 }
 
 #[async_trait]
@@ -169,7 +169,7 @@ where
 struct Parked {
     core: EngineCore,
     feed: mpsc::UnboundedSender<AgentEvent>,
-    turn: Arc<std::sync::Mutex<Option<zeron_harness::TurnControl>>>,
+    turn: Arc<std::sync::Mutex<Option<arbor_harness::TurnControl>>>,
     _dir: tempfile::TempDir,
 }
 

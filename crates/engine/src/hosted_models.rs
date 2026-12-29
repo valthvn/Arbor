@@ -5,7 +5,7 @@ use std::{
     sync::{Arc, Mutex},
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
-use zeron_proto::{HarnessId, Model, ModelOption, ModelOptionChoice, ReasoningLevel};
+use arbor_proto::{HarnessId, Model, ModelOption, ModelOptionChoice, ReasoningLevel};
 
 pub const SCHEMA: u32 = 1;
 pub const MAX_BYTES: usize = 64 * 1024;
@@ -18,7 +18,7 @@ const MAX_DESCRIPTION: usize = 200;
 pub const TTL: Duration = Duration::from_secs(6 * 60 * 60);
 const RETRY: Duration = Duration::from_secs(30 * 60);
 const TIMEOUT: Duration = Duration::from_secs(10);
-const LIST_URL: &str = "https://raw.githubusercontent.com/valthvn/helm/main/crates/engine/src/hosted_models.json";
+const LIST_URL: &str = "https://raw.githubusercontent.com/valthvn/arbor/main/crates/engine/src/hosted_models.json";
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -371,7 +371,7 @@ impl HostedModels {
                 .https_only(!insecure_for_tests)
                 .redirect(reqwest::redirect::Policy::none())
                 .timeout(TIMEOUT)
-                .user_agent(concat!("helm-ade-engine/", env!("CARGO_PKG_VERSION")))
+                .user_agent(concat!("arbor-engine/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .ok()
         });

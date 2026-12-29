@@ -5,14 +5,14 @@ use anyhow::{Context, anyhow, bail};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
-use zeron_doc::{
+use arbor_doc::{
     SessionCommandPayload, SessionMessageEntry, TranscriptFrame, TranscriptWindow,
     TranscriptWindowInfo, apply_transcript_frame,
 };
-use zeron_proto::{
+use arbor_proto::{
     Chat, HarnessId, Model, ReasoningLevel, Session, SessionStatus, Space, SteeringMode,
 };
-use zeron_rpc::{RpcClient, RpcError, RpcSubscription, connect_ipc_as_agent, methods};
+use arbor_rpc::{RpcClient, RpcError, RpcSubscription, connect_ipc_as_agent, methods};
 
 const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(15);
 const RESUBSCRIBE_DELAY: Duration = Duration::from_millis(300);
@@ -27,7 +27,7 @@ pub struct Origin {
     pub waits_on_background: bool,
     pub delegation: Delegation,
     pub compact_bridge: bool,
-    pub access: zeron_proto::AccessMode,
+    pub access: arbor_proto::AccessMode,
     pub cwd: Option<String>,
     pub allow_external_pool_calls: bool,
 }
@@ -41,7 +41,7 @@ impl Default for Origin {
             waits_on_background: false,
             delegation: Delegation::Off,
             compact_bridge: false,
-            access: zeron_proto::AccessMode::FullAccess,
+            access: arbor_proto::AccessMode::FullAccess,
             cwd: None,
             allow_external_pool_calls: true,
         }
@@ -53,9 +53,9 @@ impl Origin {
         !self
             .chat_id
             .as_deref()
-            .is_some_and(zeron_proto::bots::is_bot_chat)
+            .is_some_and(arbor_proto::bots::is_bot_chat)
             && self.allow_external_pool_calls
-            && (!self.compact_bridge || self.access == zeron_proto::AccessMode::FullAccess)
+            && (!self.compact_bridge || self.access == arbor_proto::AccessMode::FullAccess)
     }
 }
 
@@ -94,22 +94,22 @@ impl Origin {
                 .filter(|v| !v.is_empty())
         };
         Self {
-            chat_id: read("HELM_ADE_CHAT_ID"),
-            device_id: read("HELM_ADE_DEVICE_ID"),
-            side_chats_only: read(zeron_proto::McpServer::SIDE_CHATS_ONLY_ENV).as_deref()
+            chat_id: read("ARBOR_CHAT_ID"),
+            device_id: read("ARBOR_DEVICE_ID"),
+            side_chats_only: read(arbor_proto::McpServer::SIDE_CHATS_ONLY_ENV).as_deref()
                 == Some("1"),
-            waits_on_background: read(zeron_proto::McpServer::WAITS_ON_BACKGROUND_ENV)
+            waits_on_background: read(arbor_proto::McpServer::WAITS_ON_BACKGROUND_ENV)
                 .as_deref()
                 == Some("1"),
             delegation: Delegation::from_env_value(
-                read(zeron_proto::McpServer::ASYNC_DELEGATION_ENV).as_deref(),
+                read(arbor_proto::McpServer::ASYNC_DELEGATION_ENV).as_deref(),
             ),
             compact_bridge: false,
-            access: zeron_proto::AccessMode::FullAccess,
+            access: arbor_proto::AccessMode::FullAccess,
             cwd: std::env::current_dir()
                 .ok()
                 .map(|p| p.to_string_lossy().into_owned()),
-            allow_external_pool_calls: read("HELM_ADE_RESTRICT_EXTERNAL_POOL").as_deref() != Some("1"),
+            allow_external_pool_calls: read("ARBOR_RESTRICT_EXTERNAL_POOL").as_deref() != Some("1"),
         }
     }
 }
@@ -134,7 +134,7 @@ pub struct HarnessInfo {
     #[serde(default)]
     pub enabled: Option<bool>,
     #[serde(default)]
-    pub access_modes: Vec<zeron_proto::AccessMode>,
+    pub access_modes: Vec<arbor_proto::AccessMode>,
     #[serde(default)]
     pub access_lacks: serde_json::Value,
     #[serde(default)]
@@ -217,7 +217,7 @@ impl Zeron {
             .await
             .map_err(|e| {
                 anyhow!(
-                    "no Helm engine reachable at ws://127.0.0.1:{port} ({e}) — is Helm running?"
+                    "no Arbor engine reachable at ws://127.0.0.1:{port} ({e}) — is Arbor running?"
                 )
             })?;
         let client = Arc::new(client);
@@ -344,7 +344,7 @@ impl Zeron {
             .call(methods::LIST_AGENT_ACCOUNTS, json!({}))
             .await
             .ok()
-            .and_then(|v| serde_json::from_value::<zeron_proto::AgentAccountsSnapshot>(v).ok());
+            .and_then(|v| serde_json::from_value::<arbor_proto::AgentAccountsSnapshot>(v).ok());
         if let Some(snapshot) = accounts {
             for harness in &mut harnesses {
                 harness.signed_in = Some(
@@ -515,7 +515,7 @@ impl Zeron {
                         || session.last_completed_turn != b.last_completed_turn
                         || session.last_turn_outcome != b.last_turn_outcome
                 });
-                if zeron_proto::view::session_stale(&session, chrono::Utc::now()) {
+                if arbor_proto::view::session_stale(&session, chrono::Utc::now()) {
                     last = Some(session);
                     continue;
                 }
@@ -531,7 +531,7 @@ impl Zeron {
                         return Ok((TurnOutcome::Errored, Some(session)));
                     }
                     SessionStatus::Idle
-                        if zeron_proto::view::waiting(Some(&session), chrono::Utc::now()).is_some() =>
+                        if arbor_proto::view::waiting(Some(&session), chrono::Utc::now()).is_some() =>
                     {
                         saw_working = true;
                         last = Some(session);
@@ -539,7 +539,7 @@ impl Zeron {
                     SessionStatus::Idle => {
                         if session
                             .last_turn_outcome
-                            .is_some_and(|o| o.status == zeron_proto::DoneStatus::Interrupted && !o.resumes)
+                            .is_some_and(|o| o.status == arbor_proto::DoneStatus::Interrupted && !o.resumes)
                             && (!expect_turn
                                 || saw_working
                                 || advanced
@@ -753,9 +753,9 @@ mod tests {
         use futures::StreamExt;
         struct Service(Session);
         #[async_trait::async_trait]
-        impl zeron_rpc::RpcService for Service {
-            async fn handle(&self, _: &str, _: Value) -> Result<zeron_rpc::RpcReply, RpcError> {
-                Ok(zeron_rpc::RpcReply::Stream(
+        impl arbor_rpc::RpcService for Service {
+            async fn handle(&self, _: &str, _: Value) -> Result<arbor_rpc::RpcReply, RpcError> {
+                Ok(arbor_rpc::RpcReply::Stream(
                     futures::stream::iter([json!([self.0])])
                         .chain(futures::stream::pending())
                         .boxed(),
@@ -775,7 +775,7 @@ mod tests {
             if native_finished {
                 current.last_turn_outcome.as_mut().unwrap().finished_at = now;
             }
-            let rpc = zeron_rpc::memory_client(Arc::new(Service(current)));
+            let rpc = arbor_rpc::memory_client(Arc::new(Service(current)));
             let client = Zeron::with_client(rpc, Origin::default());
             let (outcome, _) = client
                 .wait_for_turn(
@@ -802,10 +802,10 @@ mod tests {
         use futures::StreamExt;
         struct Service(Vec<Session>);
         #[async_trait::async_trait]
-        impl zeron_rpc::RpcService for Service {
-            async fn handle(&self, _: &str, _: Value) -> Result<zeron_rpc::RpcReply, RpcError> {
+        impl arbor_rpc::RpcService for Service {
+            async fn handle(&self, _: &str, _: Value) -> Result<arbor_rpc::RpcReply, RpcError> {
                 let frames: Vec<Value> = self.0.iter().map(|s| json!([s])).collect();
-                Ok(zeron_rpc::RpcReply::Stream(
+                Ok(arbor_rpc::RpcReply::Stream(
                     futures::stream::iter(frames).chain(futures::stream::pending()).boxed(),
                 ))
             }
@@ -822,7 +822,7 @@ mod tests {
             serde_json::from_value(v).unwrap()
         };
         let baseline = row("idle", Some("t0"), false);
-        let rpc = zeron_rpc::memory_client(Arc::new(Service(vec![
+        let rpc = arbor_rpc::memory_client(Arc::new(Service(vec![
             row("working", Some("t0"), false),
             row("idle", Some("t0"), true),
         ])));
@@ -832,7 +832,7 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(outcome, TurnOutcome::TimedOut);
-        let rpc = zeron_rpc::memory_client(Arc::new(Service(vec![
+        let rpc = arbor_rpc::memory_client(Arc::new(Service(vec![
             row("working", Some("t0"), false),
             row("idle", Some("t0"), true),
             row("idle", Some("t1"), false),
@@ -850,19 +850,19 @@ mod tests {
         use futures::StreamExt;
         struct Service(tokio::sync::watch::Sender<()>);
         #[async_trait::async_trait]
-        impl zeron_rpc::RpcService for Service {
+        impl arbor_rpc::RpcService for Service {
             async fn handle(
                 &self,
                 method: &str,
                 _: Value,
-            ) -> Result<zeron_rpc::RpcReply, RpcError> {
+            ) -> Result<arbor_rpc::RpcReply, RpcError> {
                 let first = if method == methods::WATCH_DOC_MESSAGES {
                     json!({"reset":[]})
                 } else {
                     json!([])
                 };
                 let rx = self.0.subscribe();
-                Ok(zeron_rpc::RpcReply::Stream(
+                Ok(arbor_rpc::RpcReply::Stream(
                     futures::stream::unfold((Some(first), rx), |(first, mut rx)| async move {
                         if let Some(item) = first {
                             return Some((item, (None, rx)));
@@ -875,7 +875,7 @@ mod tests {
             }
         }
         let (watched, _) = tokio::sync::watch::channel(());
-        let rpc = zeron_rpc::memory_client(Arc::new(Service(watched.clone())));
+        let rpc = arbor_rpc::memory_client(Arc::new(Service(watched.clone())));
         let client = Zeron::with_client(rpc, Origin::default());
         for _ in 0..16 {
             assert!(client.transcript("quiet").await.unwrap().is_empty());

@@ -1,4 +1,4 @@
--- Nemo's first call, once Helm is set up.
+-- Nemo's first call, once Arbor is set up.
 
 local function open(how: string): any
 	local app = mount("shell_fixture.luau")

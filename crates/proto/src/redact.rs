@@ -450,7 +450,7 @@ fn secret_file(arg: &str) -> bool {
             base.as_str(),
             ".netrc" | ".pgpass" | ".npmrc" | ".pypirc" | "grant.json"
         )
-        || arg.contains("HELM_ADE_RUN_FILE")
+        || arg.contains("ARBOR_RUN_FILE")
 }
 
 pub const WEBHOOK_HOSTS: &[&str] = &[
@@ -938,8 +938,8 @@ mod tests {
             assert_eq!(redact_output(url), kept);
         }
         assert_eq!(
-            redact_output("https://github.com/valthvn/helm"),
-            "https://github.com/valthvn/helm"
+            redact_output("https://github.com/valthvn/arbor"),
+            "https://github.com/valthvn/arbor"
         );
     }
 
@@ -980,15 +980,15 @@ mod tests {
             "cd /w && FOO=1 printenv",
             "/usr/bin/zsh -lc 'cat .env.local'",
             "bash -c \"env\"",
-            "cat $HELM_ADE_RUN_FILE",
+            "cat $ARBOR_RUN_FILE",
             "cat /tmp/zeron-run/abc/grant.json",
         ] {
             assert!(command_prints_secrets(command), "{command}");
         }
         for command in [
             "cargo test",
-            "helm-ade tool call list_projects",
-            "helm-ade mcp call linear list_issues",
+            "arbor tool call list_projects",
+            "arbor mcp call linear list_issues",
             "env RUST_LOG=debug cargo test",
             "/usr/bin/env python3 x.py",
             "cat README.md",

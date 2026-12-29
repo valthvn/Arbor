@@ -2,8 +2,8 @@
 use futures::StreamExt;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
-use zeron_harness::{CancellationToken, Harness, OmpHarness, RunControls, SteerMessage};
-use zeron_proto::{AgentEvent, DoneStatus, RunRequest};
+use arbor_harness::{CancellationToken, Harness, OmpHarness, RunControls, SteerMessage};
+use arbor_proto::{AgentEvent, DoneStatus, RunRequest};
 fn fixture() -> OmpHarness {
     OmpHarness::new()
         .with_executable(env!("CARGO_BIN_EXE_harness-omp-fixture"))
@@ -146,7 +146,7 @@ async fn terminal_contract_follows_prompt_results_and_local_completions() {
 
 #[tokio::test]
 async fn agent_dir_is_forced_only_when_explicit() {
-    const CASE: &str = "HELM_ADE_OMP_AGENT_DIR_CASE";
+    const CASE: &str = "ARBOR_OMP_AGENT_DIR_CASE";
     let explicit = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("omp-rpc-agent");
     let run = || async {
         let dir = tempfile::tempdir().unwrap();
@@ -244,7 +244,7 @@ async fn an_unreadable_message_ends_the_turn_with_omps_parse_error() {
     assert_eq!(dones(&events), vec![DoneStatus::Errored], "{events:?}");
     let shown = format!("{events:?}");
     assert!(
-        shown.contains("could not read a message from Helm")
+        shown.contains("could not read a message from Arbor")
             && shown.contains("Failed to parse command"),
         "{shown}"
     );
@@ -259,7 +259,7 @@ async fn a_command_sent_after_a_turn_is_confirmed_before_it_asks() {
     c.request_input = Box::new(move |questions| {
         asked.lock().unwrap().push("asked");
         let (tx, rx) = oneshot::channel();
-        let _ = tx.send(vec![zeron_proto::UserInputAnswer {
+        let _ = tx.send(vec![arbor_proto::UserInputAnswer {
             question_id: questions[0].id.clone(),
             labels: vec!["second".into()],
         }]);
@@ -574,7 +574,7 @@ async fn extension_dialogs_roundtrip_without_autoaccepting_and_preserve_editor_t
         assert_eq!(questions[0].header, "Oh My Pi");
         assert_eq!(questions[0].prefill.as_deref(), Some("initial\nvalue"));
         let (tx, rx) = oneshot::channel();
-        let _ = tx.send(vec![zeron_proto::UserInputAnswer {
+        let _ = tx.send(vec![arbor_proto::UserInputAnswer {
             question_id: questions[0].id.clone(),
             labels: vec!["second".into()],
         }]);
@@ -624,7 +624,7 @@ async fn wait_for_queued_steers(dir: &std::path::Path, expected: &[String]) {
 async fn wait_until_blocked(
     stream: &mut futures::stream::BoxStream<
         'static,
-        Result<AgentEvent, zeron_harness::HarnessError>,
+        Result<AgentEvent, arbor_harness::HarnessError>,
     >,
 ) -> Option<String> {
     let mut assistant = None;
@@ -977,7 +977,7 @@ async fn an_auto_answered_form_leaves_a_notice_in_the_transcript() {
     let transcript = text(&events);
     assert!(
         transcript.contains(
-            "\nOh My Pi asked a question that Helm cannot show yet. The form's default answers were used.\n"
+            "\nOh My Pi asked a question that Arbor cannot show yet. The form's default answers were used.\n"
         ),
         "{transcript}"
     );
@@ -1034,7 +1034,7 @@ async fn a_model_switch_applies_to_the_live_process() {
     opening.model = Some("mock/mock".into());
     let mut switched = opening.clone();
     switched.model = Some("mock/mock-2".into());
-    switched.reasoning = Some(zeron_proto::ReasoningLevel::High);
+    switched.reasoning = Some(arbor_proto::ReasoningLevel::High);
     let driver = harness().with_session_store(dir.path().join("index"));
     assert!(driver.reconfigures_in_place(&opening, &switched));
     let mut stream = driver.run(opening, c).await.unwrap();

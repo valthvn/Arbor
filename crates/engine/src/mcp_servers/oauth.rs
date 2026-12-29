@@ -14,7 +14,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio_util::sync::CancellationToken;
 
-use zeron_proto::{McpAuthFlowStatus, PollMcpAuthResponse, StartMcpAuthResponse};
+use arbor_proto::{McpAuthFlowStatus, PollMcpAuthResponse, StartMcpAuthResponse};
 
 use crate::{new_id, now_ms};
 
@@ -286,7 +286,7 @@ const OFFLINE_ACCESS: &str = "offline_access";
 /// advertises it and neither it nor Hydra's `offline` alias is asked for yet.
 /// Resource metadata lists the resource's own scopes and never
 /// `offline_access`, and servers such as Ory Hydra issue a refresh token only
-/// when it is granted: without it Helm has nothing to refresh with, and
+/// when it is granted: without it Arbor has nothing to refresh with, and
 /// the connection drops to signed-out when the access token expires.
 /// Applied to every sign-in's scopes, not only discovered ones: a re-sign-in
 /// asks for the scopes its connection was stored with, and a connection
@@ -558,7 +558,7 @@ async fn register_dynamic_client(
     scopes: &[String],
 ) -> Result<(String, Option<String>), String> {
     let mut payload = DynamicClientRegistrationRequest {
-        client_name: "Helm".into(),
+        client_name: "Arbor".into(),
         redirect_uris: vec![redirect_uri.to_owned()],
         grant_types: vec!["authorization_code".into(), "refresh_token".into()],
         response_types: vec!["code".into()],
@@ -714,7 +714,7 @@ impl OAuthFlowManager {
         let discovered = discover_oauth(&http, &opts.server_url).await?;
         let preregistered = opts.client_id.filter(|s| !s.trim().is_empty());
         if preregistered.is_none() && discovered.registration_endpoint.is_none() {
-            return Err(zeron_proto::MCP_CLIENT_REQUIRED.to_owned());
+            return Err(arbor_proto::MCP_CLIENT_REQUIRED.to_owned());
         }
 
         self.cancel_for_server(&opts.server_id);
@@ -751,7 +751,7 @@ impl OAuthFlowManager {
                 let reg_endpoint = discovered
                     .registration_endpoint
                     .as_deref()
-                    .ok_or_else(|| zeron_proto::MCP_CLIENT_REQUIRED.to_owned())?;
+                    .ok_or_else(|| arbor_proto::MCP_CLIENT_REQUIRED.to_owned())?;
                 register_dynamic_client(&http, reg_endpoint, &redirect_uri, &scopes).await?
             }
         };
@@ -907,7 +907,7 @@ async fn run_callback_exchange(
                 &mut stream,
                 400,
                 "Invalid State",
-                "OAuth state mismatch. Please retry from Helm.",
+                "OAuth state mismatch. Please retry from Arbor.",
             )
             .await;
             continue;
@@ -994,7 +994,7 @@ async fn run_callback_exchange(
             &mut stream,
             200,
             "Connected",
-            &format!("Connected to {server_name}. You can close this tab and return to Helm."),
+            &format!("Connected to {server_name}. You can close this tab and return to Arbor."),
         )
         .await;
         return Ok(());
@@ -1202,7 +1202,7 @@ mod tests {
     #[test]
     fn dynamic_registration_names_the_scopes_it_will_ask_for() {
         let with = DynamicClientRegistrationRequest {
-            client_name: "Helm".into(),
+            client_name: "Arbor".into(),
             redirect_uris: vec!["http://127.0.0.1:1/callback".into()],
             grant_types: vec![],
             response_types: vec![],
@@ -1338,7 +1338,7 @@ mod tests {
                         let (status, reply) = if with_scope {
                             (refuse_scope_with, r#"{"error":"invalid_client_metadata"}"#)
                         } else {
-                            (201, r#"{"client_id":"zeron-client"}"#)
+                            (201, r#"{"client_id":"arbor-client"}"#)
                         };
                         let text = format!(
                             "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",
@@ -1358,7 +1358,7 @@ mod tests {
             register_dynamic_client(&http, &url, "http://127.0.0.1:1/callback", &scopes)
                 .await
                 .unwrap();
-        assert_eq!(client, "zeron-client");
+        assert_eq!(client, "arbor-client");
         assert_eq!(
             *lock(&seen),
             vec![true, false],
@@ -1585,7 +1585,7 @@ mod tests {
     async fn live_built_in_services_are_discovered() {
         let http = reqwest::Client::new();
         for p in super::super::presets::default_presets() {
-            if p.auth_kind != zeron_proto::McpAuthKind::OAuth { continue; }
+            if p.auth_kind != arbor_proto::McpAuthKind::OAuth { continue; }
             match discover_oauth(&http, &p.url).await {
                 Ok(d) => eprintln!("ok {} resource={:?}", p.id, d.resource),
                 Err(e) => panic!("{}: {e}", p.id),

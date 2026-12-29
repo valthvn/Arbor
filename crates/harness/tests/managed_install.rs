@@ -1,15 +1,15 @@
 use futures::StreamExt;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-use zeron_harness::{AcpHarness, Harness, RunControls};
-use zeron_proto::{AgentEvent, RunRequest};
+use arbor_harness::{AcpHarness, Harness, RunControls};
+use arbor_proto::{AgentEvent, RunRequest};
 
 #[tokio::test]
 #[ignore = "network + npm; installs the pinned Grok CLI for real"]
 async fn managed_install_reaches_session_started() {
     let adapters = tempfile::tempdir().unwrap();
     unsafe {
-        std::env::set_var("HELM_ADE_ADAPTERS_DIR", adapters.path());
+        std::env::set_var("ARBOR_ADAPTERS_DIR", adapters.path());
         std::env::remove_var("GROK_EXECUTABLE");
     }
 

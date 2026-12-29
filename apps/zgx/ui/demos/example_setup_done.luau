@@ -18,12 +18,12 @@ end
 return {
 	id = "ex_setup_done",
 	title = "You're all set",
-	about = "The ending of this device's setup: the look and the agents, a line each, anything skipped saying where it waits; then Add a project (or I'll do this later), or Start using Helm when there is one already.",
+	about = "The ending of this device's setup: the look and the agents, a line each, anything skipped saying where it waits; then Add a project (or I'll do this later), or Start using Arbor when there is one already.",
 	demo = function()
 		local function view(account: string): Node
 			local rows: { Node } = {
 				fact("Appearance", function()
-					return "Dark · Helm"
+					return "Dark · Arbor"
 				end),
 			}
 			table.insert(rows, fact("Agents", function()
@@ -36,7 +36,7 @@ return {
 				end, kit.quiet { label = "I'll do this later" }),
 				continue = {
 					label = function()
-						return if projects() then "Start using Helm" else "Add a project"
+						return if projects() then "Start using Arbor" else "Add a project"
 					end,
 				},
 				kit.form {

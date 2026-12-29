@@ -5,7 +5,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 pub const ZERON: &str = "zeron";
-pub const ZERON_DIR: &str = ".helm-ade";
+pub const ZERON_DIR: &str = ".arbor";
 pub const MANIFEST: &str = "zeron-template.json";
 pub const HASHES: &str = ".hashes.json";
 pub const CATALOG: &str = ".catalog.json";
@@ -17,7 +17,7 @@ pub const PREVIEW: &str = "preview.png";
 pub const REMOVED: &str = ".removed";
 const LUAURC: &str = ".luaurc";
 
-const NOT_SET_UP: &str = "Helm hasn't set up its templates yet. Open Helm once, then try again.";
+const NOT_SET_UP: &str = "Arbor hasn't set up its templates yet. Open Arbor once, then try again.";
 
 pub const MAP: &str = "\
 app.luau is the root: it builds the window from the rest.
@@ -27,9 +27,9 @@ screens/files is the files pane.
 ds/ is the design system: tokens.luau, themes/*.json, and the components.
 assets/ holds icons and art.
 Elements are named by id and class (id = \"…\", class = \"…\"): plugins place their nodes by those (describe_elements lists them), so keep the names to keep plugins working.
-screens/plugins and account/ always load Helm's own, whatever the template has.
-Each saved edit shows live while Helm is open and this template is in use.
-A file with an error falls back to Helm's own for that file; template_status gives the error.";
+screens/plugins and account/ always load Arbor's own, whatever the template has.
+Each saved edit shows live while Arbor is open and this template is in use.
+A file with an error falls back to Arbor's own for that file; template_status gives the error.";
 
 #[derive(Debug, Default, Deserialize)]
 struct Manifest {
@@ -65,7 +65,7 @@ pub fn valid_id(id: &str) -> bool {
 }
 
 pub fn inside(dir: &Path, rel: &str) -> Option<PathBuf> {
-    if !zeron_plugin_guard::path::is_safe(rel) {
+    if !arbor_plugin_guard::path::is_safe(rel) {
         return None;
     }
     let path = Path::new(rel);
@@ -494,7 +494,7 @@ pub fn delete(dir: &Path, id: &str) -> Result<Value, String> {
     let manifest: Manifest = read_json(&folder.join(MANIFEST));
     if official(id, &folder, &manifest) {
         let name = manifest.name.unwrap_or_else(|| id.to_owned());
-        return Err(format!("{name} comes with Helm and can't be deleted."));
+        return Err(format!("{name} comes with Arbor and can't be deleted."));
     }
     let was_active = active(dir) == id;
     let removed = dir.join(REMOVED);
@@ -552,7 +552,7 @@ mod tests {
         write(&z.join("ds/.DS_Store"), "junk");
         write(
             &z.join(MANIFEST),
-            r#"{"id":"zeron","name":"Helm","description":"Helm's own.","author":"Helm","version":"1","zeron_version":"0.9.0"}"#,
+            r#"{"id":"zeron","name":"Arbor","description":"Arbor's own.","author":"Arbor","version":"1","zeron_version":"0.9.0"}"#,
         );
         write(
             &z.join(HASHES),
@@ -591,7 +591,7 @@ mod tests {
         let zeron = &list["templates"][0];
         assert_eq!(zeron["builtin"], true);
         assert_eq!(zeron["active"], true);
-        assert_eq!(zeron["name"], "Helm");
+        assert_eq!(zeron["name"], "Arbor");
         assert_eq!(zeron["status"], "ok");
         assert_eq!(zeron["dir"], d.join(ZERON_DIR).display().to_string());
         let aaa = &list["templates"][2];
@@ -607,7 +607,7 @@ mod tests {
         assert!(
             super::list(&dir("list-empty"))
                 .unwrap_err()
-                .contains("Open Helm once")
+                .contains("Open Arbor once")
         );
     }
 
@@ -723,7 +723,7 @@ mod tests {
         ] {
             assert!(create(&d, bad, "Bad", None, Path::new("docs/templates.md")).is_err(), "{bad:?}");
         }
-        assert!(create(&d, "zeron", "Helm", None, Path::new("docs/templates.md")).is_err());
+        assert!(create(&d, "zeron", "Arbor", None, Path::new("docs/templates.md")).is_err());
         assert!(valid_id("ab") && valid_id(&"x".repeat(40)) && valid_id("0-day"));
         create(&d, "mine", "Mine", None, Path::new("docs/templates.md")).unwrap();
         assert!(
@@ -861,7 +861,7 @@ mod tests {
                 .contains("can't be deleted")
         );
         assert!(delete(&d, "nope").is_err());
-        assert!(delete(&d, "../.helm-ade").is_err());
+        assert!(delete(&d, "../.arbor").is_err());
 
         assert_eq!(
             delete(&d, "other").unwrap(),
@@ -896,7 +896,7 @@ mod tests {
         let marked = |id: &str| {
             write(
                 &d.join(id).join(MANIFEST),
-                &format!(r#"{{"id":"{id}","name":"Helm v2","author":"Helm","builtin_template":"zeron-v2"}}"#),
+                &format!(r#"{{"id":"{id}","name":"Arbor v2","author":"Arbor","builtin_template":"zeron-v2"}}"#),
             );
             write(&d.join(id).join("screens/shell/page.luau"), "-- v2");
         };
@@ -913,7 +913,7 @@ mod tests {
         assert_eq!(builtin("zeron-v2-2"), true);
         assert_eq!(builtin("my-v2"), false);
         assert_eq!(builtin("posing"), false);
-        assert!(delete(&d, "zeron-v2").unwrap_err().contains("Helm v2 comes with Helm and can't be deleted"));
+        assert!(delete(&d, "zeron-v2").unwrap_err().contains("Arbor v2 comes with Arbor and can't be deleted"));
         assert!(d.join("zeron-v2").is_dir());
         assert!(delete(&d, "my-v2").is_ok());
         assert!(delete(&d, "posing").is_ok());

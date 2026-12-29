@@ -1,7 +1,7 @@
 use serde_json::json;
-use zeron_engine::{EngineCore, EngineProfile, HarnessRegistry};
-use zeron_proto::HarnessId;
-use zeron_rpc::methods;
+use arbor_engine::{EngineCore, EngineProfile, HarnessRegistry};
+use arbor_proto::HarnessId;
+use arbor_rpc::methods;
 
 #[cfg(unix)]
 fn native_package(root: &std::path::Path) -> std::path::PathBuf {
@@ -32,7 +32,7 @@ async fn native_core(temp: &tempfile::TempDir) -> EngineCore {
     let binary = native_package(&package);
     let registry = std::sync::Arc::new(HarnessRegistry::new());
     registry.register(std::sync::Arc::new(
-        zeron_harness::CodexHarness::new().with_executable(binary),
+        arbor_harness::CodexHarness::new().with_executable(binary),
     ));
     let core = EngineCore::assemble_with_profile(
         EngineProfile::local(&temp.path().join("data")).unwrap(),
@@ -57,10 +57,10 @@ async fn native_core(temp: &tempfile::TempDir) -> EngineCore {
 #[cfg(unix)]
 #[tokio::test]
 async fn remote_failed_prepare_after_rotation_preserves_thread_for_retry() {
-    use zeron_proto::voice::{ORCHESTRATOR_CHAT_PREFIX, remote as wire};
+    use arbor_proto::voice::{ORCHESTRATOR_CHAT_PREFIX, remote as wire};
     let temp = tempfile::tempdir().unwrap();
     let core = native_core(&temp).await;
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let config =
         serde_json::from_value(json!({"harness":"codex","sandbox":"danger-full-access"})).unwrap();
     let mut request = wire::Prepare {
@@ -93,7 +93,7 @@ async fn remote_failed_prepare_after_rotation_preserves_thread_for_retry() {
         .await
         .unwrap_err();
     assert!(
-        matches!(failure, zeron_rpc::RpcError::Failed(ref message)
+        matches!(failure, arbor_rpc::RpcError::Failed(ref message)
             if message == "voice unavailable: Unsupported"),
         "unexpected preparation failure: {failure:?}"
     );
@@ -102,7 +102,7 @@ async fn remote_failed_prepare_after_rotation_preserves_thread_for_retry() {
         .read_chats()
         .unwrap()
         .into_iter()
-        .filter(|c| zeron_proto::voice::is_orchestrator_chat(&c.id))
+        .filter(|c| arbor_proto::voice::is_orchestrator_chat(&c.id))
         .collect();
     assert_eq!(
         remaining.len(),
@@ -145,7 +145,7 @@ async fn remote_failed_prepare_after_rotation_preserves_thread_for_retry() {
 #[cfg(unix)]
 #[tokio::test]
 async fn remote_voice_full_control_flow_and_idempotent_prepare_without_host_audio() {
-    use zeron_proto::voice::{VoiceEvent, remote as wire};
+    use arbor_proto::voice::{VoiceEvent, remote as wire};
     let temp = tempfile::tempdir().unwrap();
     let core = native_core(&temp).await;
     std::fs::remove_file(
@@ -153,14 +153,14 @@ async fn remote_voice_full_control_flow_and_idempotent_prepare_without_host_audi
             .join("codex-package/codex-resources/voice/bin/codex-voice-host"),
     )
     .unwrap();
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let request = wire::Prepare {
         attempt_key: wire::AttemptKey::new(),
         config: serde_json::from_value(json!({"harness":"codex","sandbox":"danger-full-access"}))
             .unwrap(),
         voice: None,
     };
-    let info: zeron_proto::EngineInfo = client
+    let info: arbor_proto::EngineInfo = client
         .call_as(methods::ENGINE_INFO, json!({}))
         .await
         .unwrap();
@@ -193,7 +193,7 @@ async fn remote_voice_full_control_flow_and_idempotent_prepare_without_host_audi
             .unwrap()
             .title
             .as_deref(),
-        Some(zeron_proto::voice::ORCHESTRATOR_CHAT_TITLE)
+        Some(arbor_proto::voice::ORCHESTRATOR_CHAT_TITLE)
     );
     let mut owner = client
         .subscribe_checked(
@@ -275,10 +275,10 @@ async fn remote_voice_full_control_flow_and_idempotent_prepare_without_host_audi
 #[cfg(unix)]
 #[tokio::test]
 async fn remote_cancel_before_prepare_and_owner_drop_preserve_other_calls() {
-    use zeron_proto::voice::remote as wire;
+    use arbor_proto::voice::remote as wire;
     let temp = tempfile::tempdir().unwrap();
     let core = native_core(&temp).await;
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let config =
         serde_json::from_value(json!({"harness":"codex","sandbox":"danger-full-access"})).unwrap();
     let mut request = wire::Prepare {
@@ -317,7 +317,7 @@ async fn remote_cancel_before_prepare_and_owner_drop_preserve_other_calls() {
     })
     .await
     .unwrap();
-    let _: zeron_proto::EngineInfo = client
+    let _: arbor_proto::EngineInfo = client
         .call_as(methods::ENGINE_INFO, json!({}))
         .await
         .unwrap();

@@ -9,9 +9,9 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
-use zeron_doc::{MessagePart, MessageRole};
-use zeron_proto::bots::{BOT_ACCESS, Bot, BotsSnapshot, Outcome, Routine, RoutineRun, When, chat_id_for_bot};
-use zeron_proto::{
+use arbor_doc::{MessagePart, MessageRole};
+use arbor_proto::bots::{BOT_ACCESS, Bot, BotsSnapshot, Outcome, Routine, RoutineRun, When, chat_id_for_bot};
+use arbor_proto::{
     ChatConfig, DelegatedStatus, DoneStatus, HarnessId, ReasoningLevel,
     Session, SessionStatus, WakeItem, WakeKind, WakeNotice, delegation,
 };
@@ -185,7 +185,7 @@ fn routine_wake_message(notices: &[RoutineNotice], device_id: &str) -> String {
         open: 0,
     };
     let mut body = format!(
-        "{} Bot Routine run{} ended. This is Helm, not the person: nobody wrote this message. Each Bot's own reply is quoted.\n",
+        "{} Bot Routine run{} ended. This is Arbor, not the person: nobody wrote this message. Each Bot's own reply is quoted.\n",
         notices.len(),
         if notices.len() == 1 { "" } else { "s" }
     );
@@ -390,15 +390,15 @@ fn bot_instructions(bot: &Bot, remembered: &str) -> String {
         ""
     };
     format!(
-        "You are {}, a Bot in Helm. Your mission: {}\n\
+        "You are {}, a Bot in Arbor. Your mission: {}\n\
 \n\
-You do the work yourself in one lasting conversation. Helm sends each Routine as a message in this conversation. \
-A Routine message is from Helm, not the person: do what the Routine asks, using your mission and memory.\n\
+You do the work yourself in one lasting conversation. Arbor sends each Routine as a message in this conversation. \
+A Routine message is from Arbor, not the person: do what the Routine asks, using your mission and memory.\n\
 \n\
 Rules:\n\
 - Read and prepare freely.\n\
 - Never send, publish, push, delete or pay without asking the person first. If you need their agreement, ask plainly \
-and end your turn: Helm shows that you are waiting for them.\n\
+and end your turn: Arbor shows that you are waiting for them.\n\
 {may}\
 - `read_page` reads public web pages. If your agent has a built-in web search, you may use it; never try to reach the web through the shell.\n\
 - Nobody may be there when a Routine runs, and a shell command can stop you until the person answers. Use the shell \
@@ -525,7 +525,7 @@ impl Bots {
     }
 
     /// What this conversation's Bot runs with, whatever a message or its chat asks for.
-    pub fn access_for_chat(&self, chat_id: &str) -> zeron_proto::AccessMode {
+    pub fn access_for_chat(&self, chat_id: &str) -> arbor_proto::AccessMode {
         self.bot_for_chat(chat_id).map_or(BOT_ACCESS, |bot| bot.access())
     }
 
@@ -675,7 +675,7 @@ impl Inner {
     fn available(&self) -> Result<(), EngineError> {
         match &self.blocked {
             Some(error) => Err(refuse(format!(
-                "Bots couldn't be opened: {error}. The Bots file was left untouched; fix it and restart Helm"
+                "Bots couldn't be opened: {error}. The Bots file was left untouched; fix it and restart Arbor"
             ))),
             None => Ok(()),
         }
@@ -706,7 +706,7 @@ impl Inner {
         Ok(out)
     }
 
-    fn project(&self, project_id: Option<&str>) -> Result<Option<zeron_proto::Space>, EngineError> {
+    fn project(&self, project_id: Option<&str>) -> Result<Option<arbor_proto::Space>, EngineError> {
         let Some(project_id) = project_id else {
             return Ok(None);
         };
@@ -743,7 +743,7 @@ impl Inner {
                         .expect("checked project")
                         .path
                 }
-                None => zeron_proto::projectless::scratch_cwd(&after.chat_id, after.created_at),
+                None => arbor_proto::projectless::scratch_cwd(&after.chat_id, after.created_at),
             };
             if let Some(mut chat) = self.parts.workspace.chat(&after.chat_id)? {
                 chat.space_id = after.project_id.clone();
@@ -815,7 +815,7 @@ impl Inner {
         let cwd = project
             .as_ref()
             .map(|_| None)
-            .unwrap_or_else(|| Some(zeron_proto::projectless::scratch_cwd(&chat_id, now)));
+            .unwrap_or_else(|| Some(arbor_proto::projectless::scratch_cwd(&chat_id, now)));
         self.parts.workspace.create_chat(
             &chat_id,
             bot.project_id.as_deref(),
@@ -1543,7 +1543,7 @@ async fn run_scheduler(weak: Weak<Inner>, clock: Arc<dyn Clock>) {
     let Some(inner) = weak.upgrade() else { return };
     let mut changed = inner.changed.subscribe();
     let mut sessions = inner.parts.sessions.watch_sessions();
-    let mut wake = zeron_store::wake::subscribe();
+    let mut wake = arbor_store::wake::subscribe();
     drop(inner);
     loop {
         changed.borrow_and_update();
@@ -1584,8 +1584,8 @@ mod tests {
     use async_trait::async_trait;
     use futures::StreamExt;
     use futures::stream::BoxStream;
-    use zeron_harness::{Harness, HarnessError, RunControls};
-    use zeron_proto::{AccessMode, AgentEvent, Model, SteeringMode, UserInputAnswer, UserInputQuestion};
+    use arbor_harness::{Harness, HarnessError, RunControls};
+    use arbor_proto::{AccessMode, AgentEvent, Model, SteeringMode, UserInputAnswer, UserInputQuestion};
 
     use crate::{EngineCore, EngineProfile, HarnessRegistry};
 
@@ -1673,7 +1673,7 @@ mod tests {
 
         async fn run(
             &self,
-            request: zeron_proto::RunRequest,
+            request: arbor_proto::RunRequest,
             _: RunControls,
         ) -> Result<BoxStream<'static, Result<AgentEvent, HarnessError>>, HarnessError> {
             lock(&self.prompts).push(request.prompt);
@@ -1730,7 +1730,7 @@ mod tests {
 
         async fn run(
             &self,
-            _: zeron_proto::RunRequest,
+            _: arbor_proto::RunRequest,
             _: RunControls,
         ) -> Result<BoxStream<'static, Result<AgentEvent, HarnessError>>, HarnessError> {
             let error = "You've hit your usage limit. Try again later.".to_string();
@@ -1795,7 +1795,7 @@ mod tests {
 
         async fn run(
             &self,
-            _: zeron_proto::RunRequest,
+            _: arbor_proto::RunRequest,
             controls: RunControls,
         ) -> Result<BoxStream<'static, Result<AgentEvent, HarnessError>>, HarnessError> {
             let (tx, rx) = tokio::sync::mpsc::channel(8);
@@ -1875,7 +1875,7 @@ mod tests {
 
         async fn run(
             &self,
-            request: zeron_proto::RunRequest,
+            request: arbor_proto::RunRequest,
             _: RunControls,
         ) -> Result<BoxStream<'static, Result<AgentEvent, HarnessError>>, HarnessError> {
             self.seen.lock().unwrap().push(request.system_instructions);
@@ -1978,7 +1978,7 @@ mod tests {
         let mut asked = new_bot();
         asked.only_tells = Some(true);
         let bot = core.bots.create_bot(asked, Utc::now()).unwrap();
-        assert_eq!(core.bots.access_for_chat(&bot.chat_id), zeron_proto::AccessMode::ReadOnly);
+        assert_eq!(core.bots.access_for_chat(&bot.chat_id), arbor_proto::AccessMode::ReadOnly);
         assert!(core.bots.instructions_for_chat(&bot.chat_id).unwrap().contains("You only read and report"));
         let kept = core.bots.change_bot(&bot.id, new_bot()).unwrap();
         assert!(kept.only_tells);
@@ -2039,7 +2039,7 @@ mod tests {
             1,
             "three missed occurrences still run once"
         );
-        assert!(prompts.lock().unwrap()[0].contains("This is Helm, not the person."));
+        assert!(prompts.lock().unwrap()[0].contains("This is Arbor, not the person."));
         assert_eq!(
             core.bots.inner.due_routines(clock.now()).len(),
             0,
@@ -2608,7 +2608,7 @@ mod tests {
                 &bot.chat_id,
                 &request_id,
                 vec![UserInputAnswer { question_id: "q1".into(), labels: vec!["Yes".into()] }],
-                zeron_proto::AnsweredBy::Person,
+                arbor_proto::AnsweredBy::Person,
             )
             .unwrap();
         let finished = wait_for_snapshot(reopened.watch(), |snapshot| {
@@ -2649,7 +2649,7 @@ mod tests {
             parts
                 .filter(|part| {
                     matches!(part, MessagePart::Input { record: Some(record), .. }
-                        if record.state == zeron_proto::AskState::Expired)
+                        if record.state == arbor_proto::AskState::Expired)
                 })
                 .count()
         };
@@ -2880,7 +2880,7 @@ mod tests {
             notice(Outcome::WaitingForPerson, "Which one?"),
         ];
         let text = routine_wake_message(&notices, "device-1");
-        let (wake, body) = zeron_proto::delegation::wake_notice(&text).unwrap();
+        let (wake, body) = arbor_proto::delegation::wake_notice(&text).unwrap();
         assert_eq!(wake.kind, WakeKind::Results);
         assert_eq!(wake.tasks.len(), 3);
         assert_eq!(

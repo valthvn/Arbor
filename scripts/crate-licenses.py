@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collects the licences of every Rust crate Helm's programs contain.
+"""Collects the licences of every Rust crate Arbor's programs contain.
 
 usage: crate-licenses.py <output.txt>
 """
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROGRAMS = [(ROOT / "Cargo.toml", "zeron"), (ROOT / "apps/zgx/Cargo.toml", "zeron-zgx")]
+PROGRAMS = [(ROOT / "Cargo.toml", "zeron"), (ROOT / "apps/zgx/Cargo.toml", "arbor-desktop")]
 LICENCE_FILE = re.compile(r"^(licen[cs]e|copying|copyright|notice|unlicense)", re.IGNORECASE)
 
 
@@ -55,7 +55,7 @@ def main():
 
     rule = "=" * 80
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as out:
-        out.write("Rust crates contained in Helm, with their licences\n\n")
+        out.write("Rust crates contained in Arbor, with their licences\n\n")
         out.write("\n".join(index) + "\n")
         for text, users in texts.items():
             out.write(f"\n{rule}\n{', '.join(users)}\n{rule}\n\n{text}\n")

@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zeron_proto::{AccessMode, Chat, ChildKind, DelegatedStatus, DelegatedTask, DelegatedTaskView, DelegationMode};
-use zeron_rpc::methods;
+use arbor_proto::{AccessMode, Chat, ChildKind, DelegatedStatus, DelegatedTask, DelegatedTaskView, DelegationMode};
+use arbor_rpc::methods;
 
 use super::{Delivered, ToolDef, Tools};
 use crate::zeron::{Delegation, short};
@@ -25,10 +25,10 @@ pub(super) enum Wake {
 }
 
 impl Wake {
-    fn wire(self) -> zeron_proto::CompletionWake {
+    fn wire(self) -> arbor_proto::CompletionWake {
         match self {
-            Wake::Each => zeron_proto::CompletionWake::Always,
-            Wake::All => zeron_proto::CompletionWake::SettledOnly,
+            Wake::Each => arbor_proto::CompletionWake::Always,
+            Wake::All => arbor_proto::CompletionWake::SettledOnly,
         }
     }
 }
@@ -64,7 +64,7 @@ pub(super) fn inherited_access(ceiling: AccessMode, modes: &[AccessMode]) -> Acc
     ceiling.honored_by(modes).unwrap_or(ceiling)
 }
 
-const CREATE_CHAT: &str = "Delegate work to a child of your chat (kind subagent, the default): any connected provider (see list_harnesses), whichever you run on. Put the whole task in `prompt`. It runs in the background: this returns a taskId at once, you carry on or end your turn, your chat then reads as waiting, and Helm wakes you with the result. Don't wait or poll. `mode: \"wait\"` blocks instead: only for something short you can't go on without. For several at once use create_chats. Delegation is one level deep: a chat that has a parent cannot create chats. kind side is a side conversation for the person; kind chat is a standalone session with no parent: only when the person asks for one, or the work has to live outside this chat. Without a project or cwd it works in your own folder; name a project to put it elsewhere.";
+const CREATE_CHAT: &str = "Delegate work to a child of your chat (kind subagent, the default): any connected provider (see list_harnesses), whichever you run on. Put the whole task in `prompt`. It runs in the background: this returns a taskId at once, you carry on or end your turn, your chat then reads as waiting, and Arbor wakes you with the result. Don't wait or poll. `mode: \"wait\"` blocks instead: only for something short you can't go on without. For several at once use create_chats. Delegation is one level deep: a chat that has a parent cannot create chats. kind side is a side conversation for the person; kind chat is a standalone session with no parent: only when the person asks for one, or the work has to live outside this chat. Without a project or cwd it works in your own folder; name a project to put it elsewhere.";
 const CREATE_CHATS: &str = "Delegate to several children at once (create_chat's arguments per request, each with its prompt). All run together in the background and wake you as they settle (`wake: \"all\"` on each: once, when every one has). End your turn when you have nothing else to do. Results preserve request order and include per-request errors; successful requests are not rolled back.";
 const SEND_MESSAGE: &str = "Send one of your child chats more work or a correction. Messages are attributed to your chat. A child that's idle starts a turn, one that's working reads it at its next step, and either way its result wakes you (mode async, the default: returns at once). mode 'wait' blocks for the reply instead; 'queue' holds it until the child's turn ends. Any other chat needs peer: true.";
 const SEND_MESSAGES: &str = "Send messages to several of your child chats at once (send_message's arguments per request). Results preserve request order and include per-request errors; successful sends are not rolled back. Do not include dependent messages to the same chat.";
@@ -294,7 +294,7 @@ impl Tools {
                 "status": t.task.status,
                 "mode": t.task.mode,
                 "delivery": t.task.delivery_state,
-                "stopped": t.cohort == zeron_proto::CohortDisposition::Stopped,
+                "stopped": t.cohort == arbor_proto::CohortDisposition::Stopped,
                 "startedAt": t.task.created_at,
                 "settledAt": t.task.settled_at,
             })).collect::<Vec<_>>()

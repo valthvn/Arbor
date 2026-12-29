@@ -15,5 +15,5 @@ for page in "$@"; do
   shots+="${shots:+,}theme_fixture.luau@${SIZE:-1360x860}|=theme_page:\"$page\"|+${WAIT:-2500}|~$page"
 done
 AUDIT_THEME="$theme" AUDIT_OUT="$out" AUDIT_SCALE="${SCALE:-1}" AUDIT_SHOTS="$shots" LANGUAGE=en LANG=en_US.UTF-8 \
-  cargo test --locked --bin zeron-zgx -- --ignored --exact audit_shots::audit_shots --nocapture
+  cargo test --locked --bin arbor-desktop -- --ignored --exact audit_shots::audit_shots --nocapture
 echo "$out"

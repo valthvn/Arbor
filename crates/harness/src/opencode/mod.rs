@@ -9,7 +9,7 @@ use futures::stream::BoxStream;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
-use zeron_proto::{
+use arbor_proto::{
     AccessMode, AgentEvent, DoneStatus, HarnessId, Model, ModelOption, ModelOptionChoice, ModelProvider,
     ReasoningLevel, RunRequest, SlashCommand, SteeringMode, TodoItem, TodoStatus, ToolCall,
     UserInputAnswer, UserInputQuestion,
@@ -19,7 +19,7 @@ use crate::process::{Child, Command, Stdio};
 use crate::{Harness, HarnessError, RunControls};
 
 const DEFAULT_STARTUP_TIMEOUT: Duration = Duration::from_secs(300);
-const STARTUP_TIMEOUT_ENV: &str = "HELM_ADE_OPENCODE_STARTUP_TIMEOUT_SECS";
+const STARTUP_TIMEOUT_ENV: &str = "ARBOR_OPENCODE_STARTUP_TIMEOUT_SECS";
 
 const HEALTH_POLL: Duration = Duration::from_millis(150);
 
@@ -65,7 +65,7 @@ const RETRY_REPORT_ATTEMPT: u64 = 3;
 const RETRY_ABORT_ATTEMPT: u64 = 8;
 
 const DEFAULT_STALL_BOUND: Duration = Duration::from_secs(60);
-const STALL_ENV: &str = "HELM_ADE_OPENCODE_STALL_MS";
+const STALL_ENV: &str = "ARBOR_OPENCODE_STALL_MS";
 
 const STALL_HINT: &str = "The model provider is likely unreachable or rejecting requests. \
      Check the model/provider setup (`opencode auth list`, opencode.json) or the opencode \
@@ -292,7 +292,7 @@ impl OpencodeHarness {
     async fn server(
         &self,
         cwd: Option<&str>,
-        mcp: Option<&zeron_proto::McpServer>,
+        mcp: Option<&arbor_proto::McpServer>,
     ) -> Result<Server, HarnessError> {
         let env = crate::catalog_env::get(self.id());
         self.server_with_env(cwd, mcp, &[], &env, AccessMode::FullAccess)
@@ -302,8 +302,8 @@ impl OpencodeHarness {
     async fn server_with_env(
         &self,
         cwd: Option<&str>,
-        mcp: Option<&zeron_proto::McpServer>,
-        extra_mcp: &[zeron_proto::McpServer],
+        mcp: Option<&arbor_proto::McpServer>,
+        extra_mcp: &[arbor_proto::McpServer],
         run_env: &std::collections::BTreeMap<String, String>,
         access: AccessMode,
     ) -> Result<Server, HarnessError> {
@@ -315,7 +315,7 @@ impl OpencodeHarness {
         let mut server = if let Some(base) = &self.base_url {
             if !extra_mcp.is_empty() {
                 tracing::warn!(
-                    target: "zeron_harness::opencode",
+                    target: "arbor_harness::opencode",
                     count = extra_mcp.len(),
                     "attached to an existing opencode server; plugin MCP servers are skipped"
                 );
@@ -454,7 +454,7 @@ impl Harness for OpencodeHarness {
     async fn skills(
         &self,
         cwd: &std::path::Path,
-    ) -> Result<Option<Vec<zeron_proto::invocation::Skill>>, HarnessError> {
+    ) -> Result<Option<Vec<arbor_proto::invocation::Skill>>, HarnessError> {
         let mut skills = crate::skills::discover(self.id(), cwd).await?;
         let _guard = self.probe_lock.lock().await;
         let directory = cwd
@@ -495,7 +495,7 @@ impl Harness for OpencodeHarness {
         controls: RunControls,
     ) -> Result<BoxStream<'static, Result<AgentEvent, HarnessError>>, HarnessError> {
         let initial_native_command_selected = selected_native_command(&request.prompt, self.id());
-        request.prompt = zeron_proto::invocation::harness_prompt(&request.prompt, self.id());
+        request.prompt = arbor_proto::invocation::harness_prompt(&request.prompt, self.id());
         let cwd = (!request.cwd.is_empty()).then(|| request.cwd.clone());
         let server = self
             .server_with_env(
@@ -650,7 +650,7 @@ impl Server {
         exe: &std::path::Path,
         cwd: Option<&str>,
         startup: Duration,
-        mcp: Option<&zeron_proto::McpServer>,
+        mcp: Option<&arbor_proto::McpServer>,
     ) -> Result<Self, HarnessError> {
         Self::spawn_with_env(
             exe,
@@ -668,7 +668,7 @@ impl Server {
         exe: &std::path::Path,
         cwd: Option<&str>,
         startup: Duration,
-        mcp: Option<&zeron_proto::McpServer>,
+        mcp: Option<&arbor_proto::McpServer>,
         run_env: &std::collections::BTreeMap<String, String>,
         access: AccessMode,
     ) -> Result<Self, HarnessError> {
@@ -679,8 +679,8 @@ impl Server {
         exe: &std::path::Path,
         cwd: Option<&str>,
         startup: Duration,
-        mcp: Option<&zeron_proto::McpServer>,
-        extra_mcp: &[zeron_proto::McpServer],
+        mcp: Option<&arbor_proto::McpServer>,
+        extra_mcp: &[arbor_proto::McpServer],
         run_env: &std::collections::BTreeMap<String, String>,
         access: AccessMode,
     ) -> Result<Self, HarnessError> {
@@ -702,7 +702,7 @@ impl Server {
                 Err(SpawnFailure::Retryable(error)) if attempt < SPAWN_RETRIES => {
                     attempt += 1;
                     tracing::warn!(
-                        target: "zeron_harness::opencode",
+                        target: "arbor_harness::opencode",
                         attempt,
                         %error,
                         "opencode serve exited at startup on a transient fault; retrying"
@@ -722,8 +722,8 @@ impl Server {
         exe: &std::path::Path,
         cwd: Option<&str>,
         startup: Duration,
-        mcp: Option<&zeron_proto::McpServer>,
-        extra_mcp: &[zeron_proto::McpServer],
+        mcp: Option<&arbor_proto::McpServer>,
+        extra_mcp: &[arbor_proto::McpServer],
         run_env: &std::collections::BTreeMap<String, String>,
         access: AccessMode,
         version: Option<&semver::Version>,
@@ -777,14 +777,14 @@ impl Server {
                 }
                 None => tracing::warn!(
                     binary_path = %exe.display(),
-                    "opencode version unknown; starting without the Helm MCP server"
+                    "opencode version unknown; starting without the Arbor MCP server"
                 ),
             }
         }
         cmd.env("OPENCODE_PASSWORD", &password)
             .env("OPENCODE_SERVER_PASSWORD", &password)
             .env("OPENCODE_SERVER_USERNAME", "opencode")
-            .env("OPENCODE_CLIENT", "helm-ade");
+            .env("OPENCODE_CLIENT", "arbor");
         match cwd {
             Some(cwd) => {
                 cmd.current_dir(cwd);
@@ -814,7 +814,7 @@ impl Server {
                 let mut lines = crate::lossy_lines::lossy_lines(stderr);
                 let mut migration = MigrationRace::default();
                 while let Ok(Some(line)) = lines.next_line().await {
-                    tracing::debug!(target: "zeron_harness::opencode", "stderr: {line}");
+                    tracing::debug!(target: "arbor_harness::opencode", "stderr: {line}");
                     if migration.feed(&line)
                         || is_database_locked(&line)
                         || is_address_in_use(&line)
@@ -832,7 +832,7 @@ impl Server {
             tokio::spawn(async move {
                 let mut lines = crate::lossy_lines::lossy_lines(stdout);
                 while let Ok(Some(line)) = lines.next_line().await {
-                    tracing::debug!(target: "zeron_harness::opencode", "stdout: {line}");
+                    tracing::debug!(target: "arbor_harness::opencode", "stdout: {line}");
                     if line.to_ascii_lowercase().contains("server listening on") {
                         listening.notify_one();
                     }
@@ -1156,7 +1156,7 @@ impl Server {
                 Ok(list) => unwrap_data(list).as_array().cloned().unwrap_or_default(),
                 Err(e) => {
                     tracing::debug!(
-                        target: "zeron_harness::opencode",
+                        target: "arbor_harness::opencode",
                         "pending request sweep: {e}"
                     );
                     Vec::new()
@@ -1213,7 +1213,7 @@ impl Server {
             .is_err()
         {
             tracing::warn!(
-                target: "zeron_harness::opencode",
+                target: "arbor_harness::opencode",
                 "aborting subagent sessions timed out"
             );
         }
@@ -1405,29 +1405,29 @@ fn agent_option(agents: &Value) -> ModelOption {
     }
 }
 
-fn merge_skill_commands(skills: &mut Vec<zeron_proto::invocation::Skill>, commands: &Value) {
+fn merge_skill_commands(skills: &mut Vec<arbor_proto::invocation::Skill>, commands: &Value) {
     for command in commands.as_array().into_iter().flatten() {
         if command["source"] != "skill" {
             continue;
         }
         let Some(name) = command["name"]
             .as_str()
-            .filter(|name| zeron_proto::invocation::valid_skill_command_name(name))
+            .filter(|name| arbor_proto::invocation::valid_skill_command_name(name))
         else {
             continue;
         };
         if let Some(skill) = skills.iter_mut().find(|skill| skill.name == name) {
-            skill.command = Some(zeron_proto::invocation::SkillCommand {
+            skill.command = Some(arbor_proto::invocation::SkillCommand {
                 name: name.into(),
                 harness: HarnessId::Opencode,
             });
         } else {
-            skills.push(zeron_proto::invocation::Skill {
+            skills.push(arbor_proto::invocation::Skill {
                 name: name.into(),
                 path: format!("opencode-skill:{name}"),
                 description: command["description"].as_str().unwrap_or_default().into(),
                 enabled: true,
-                command: Some(zeron_proto::invocation::SkillCommand {
+                command: Some(arbor_proto::invocation::SkillCommand {
                     name: name.into(),
                     harness: HarnessId::Opencode,
                 }),
@@ -1623,16 +1623,16 @@ enum TurnSignal {
 }
 
 fn selected_native_command(prompt: &str, harness: HarnessId) -> bool {
-    let delivered = zeron_proto::invocation::harness_prompt(prompt, harness);
-    if zeron_proto::invocation::leading_command(&delivered).is_none() {
+    let delivered = arbor_proto::invocation::harness_prompt(prompt, harness);
+    if arbor_proto::invocation::leading_command(&delivered).is_none() {
         return false;
     }
-    zeron_proto::invocation::invocation_links(prompt)
+    arbor_proto::invocation::invocation_links(prompt)
         .into_iter()
         .any(|(range, invocation)| {
             let selected_for_harness = match invocation {
-                zeron_proto::invocation::Invocation::Command { .. } => true,
-                zeron_proto::invocation::Invocation::Skill {
+                arbor_proto::invocation::Invocation::Command { .. } => true,
+                arbor_proto::invocation::Invocation::Skill {
                     command: Some(command),
                     ..
                 } => command.harness == harness,
@@ -1732,7 +1732,7 @@ async fn run_session(session: Session) {
                     }
                     Err(e) => {
                         tracing::debug!(
-                            target: "zeron_harness::opencode",
+                            target: "arbor_harness::opencode",
                             "session resume failed (starting fresh): {e}"
                         );
                         create_session(&server, dir, agent).await?
@@ -1863,7 +1863,7 @@ async fn run_session(session: Session) {
     .await;
     if connect_wait.is_err() {
         tracing::debug!(
-            target: "zeron_harness::opencode",
+            target: "arbor_harness::opencode",
             "event bus not connected within 15s; prompting anyway"
         );
     }
@@ -2097,7 +2097,7 @@ async fn run_session(session: Session) {
                 .await;
                 if !matches!(abort, Ok(Ok(_))) {
                     tracing::warn!(
-                        target: "zeron_harness::opencode",
+                        target: "arbor_harness::opencode",
                         "steer preempt abort failed; delivering at turn end"
                     );
                 }
@@ -2232,7 +2232,7 @@ async fn run_session(session: Session) {
                         abort_children!();
                     } else {
                         tracing::warn!(
-                            target: "zeron_harness::opencode",
+                            target: "arbor_harness::opencode",
                             "turn stop abort failed; tearing the runtime down"
                         );
                         stop_teardown = true;
@@ -2288,7 +2288,7 @@ async fn run_session(session: Session) {
                 let Some(update) = update else { continue 'main; };
                 if update.generation != turn_generation || !turn.active || interrupt_requested || stopping {
                     tracing::debug!(
-                        target: "zeron_harness::opencode",
+                        target: "arbor_harness::opencode",
                         update_generation = update.generation,
                         active_generation = turn_generation,
                         "ignoring a request outcome from a retired turn"
@@ -2305,7 +2305,7 @@ async fn run_session(session: Session) {
                     }
                     TurnSignal::PromptFailed(message) if turn.idle_ready => {
                         tracing::warn!(
-                            target: "zeron_harness::opencode",
+                            target: "arbor_harness::opencode",
                             "prompt POST failed but the turn is running: {message}"
                         );
                         turn.prompt_in_flight = false;
@@ -2352,7 +2352,7 @@ async fn run_session(session: Session) {
                     Some(steer) => {
                         let native_command_selected =
                             selected_native_command(&steer.prompt, HarnessId::Opencode);
-                        let prompt = zeron_proto::invocation::harness_prompt(
+                        let prompt = arbor_proto::invocation::harness_prompt(
                             &steer.prompt,
                             HarnessId::Opencode,
                         );
@@ -2450,7 +2450,7 @@ async fn run_session(session: Session) {
             _ = stall_sleep => {
                 if abort_deadline.is_some() && stopping {
                     tracing::warn!(
-                        target: "zeron_harness::opencode",
+                        target: "arbor_harness::opencode",
                         "turn stop unacknowledged; tearing the runtime down"
                     );
                     stop_teardown = true;
@@ -2540,7 +2540,7 @@ async fn run_session(session: Session) {
                             server.stderr_tail.wait_closed().await;
                             settle_lost_server!('main, Some(status));
                         }
-                        tracing::warn!(target: "zeron_harness::opencode", "{message}");
+                        tracing::warn!(target: "arbor_harness::opencode", "{message}");
                         settle_lost_server!('main, message: message);
                     }
                     BusMsg::Event(event) => {
@@ -2586,7 +2586,7 @@ async fn run_session(session: Session) {
         return;
     }
     if !done_sent {
-        tracing::debug!(target: "zeron_harness::opencode", "run loop ended without settling");
+        tracing::debug!(target: "arbor_harness::opencode", "run loop ended without settling");
     }
     bus_handle.abort();
     server.shutdown(kill_grace).await;
@@ -2629,7 +2629,7 @@ async fn create_session(
         }
         if attempt == 0 && status.is_server_error() {
             tracing::debug!(
-                target: "zeron_harness::opencode",
+                target: "arbor_harness::opencode",
                 "POST /session answered {status}; retrying once (the lazy-migration crash self-heals)"
             );
             tokio::time::sleep(Duration::from_millis(250)).await;
@@ -3036,7 +3036,7 @@ async fn deliver_prompt(
             Err(error) => last_error = error.to_string(),
         }
         tracing::warn!(
-            target: "zeron_harness::opencode",
+            target: "arbor_harness::opencode",
             attempt,
             "prompt POST failed: {last_error}"
         );
@@ -3077,7 +3077,7 @@ fn native_command_request<'a>(
     commands: &[SlashCommand],
     selected: bool,
 ) -> Result<Option<(&'a str, &'a str)>, HarnessError> {
-    let Some((name, arguments)) = zeron_proto::invocation::leading_command(prompt) else {
+    let Some((name, arguments)) = arbor_proto::invocation::leading_command(prompt) else {
         return if selected {
             Err(HarnessError::Protocol(
                 "The selected OpenCode command is no longer available in this project".into(),
@@ -3648,7 +3648,7 @@ async fn handle_bus_event(ctx: BusCtx<'_>) -> BusOutcome {
                             .await
                         {
                             tracing::debug!(
-                                target: "zeron_harness::opencode",
+                                target: "arbor_harness::opencode",
                                 "question reject failed: {e}"
                             );
                         }
@@ -4776,7 +4776,7 @@ async fn stream_bus(
             Ok(Some(Err(_)) | None) => return announced,
             Err(_) => {
                 tracing::warn!(
-                    target: "zeron_harness::opencode",
+                    target: "arbor_harness::opencode",
                     "event bus silent for {}s; reconnecting",
                     silence.as_secs()
                 );
@@ -5016,7 +5016,7 @@ fn inline_config(inherited: Option<&str>) -> Result<Value, HarnessError> {
 
 fn mcp_config(
     inherited: Option<&str>,
-    mcp: &zeron_proto::McpServer,
+    mcp: &arbor_proto::McpServer,
     protocol: Protocol,
 ) -> Result<String, HarnessError> {
     let mut config = inline_config(inherited)?;
@@ -5050,8 +5050,8 @@ fn mcp_config(
 
 fn mcp_configs(
     inherited: Option<String>,
-    mcp: Option<&zeron_proto::McpServer>,
-    extras: &[zeron_proto::McpServer],
+    mcp: Option<&arbor_proto::McpServer>,
+    extras: &[arbor_proto::McpServer],
     protocol: Protocol,
 ) -> Result<Option<String>, HarnessError> {
     let mut inline = inherited;
@@ -5080,7 +5080,7 @@ const READ_PERMISSIONS: [&str; 9] = [
 ];
 
 /// OpenCode 2 names its actions otherwise (`shell`, `subagent`) and allows whatever no rule names, so its rules
-/// start from asking for everything. Helm's own tools are held by the engine.
+/// start from asking for everything. Arbor's own tools are held by the engine.
 const V2_UNASKED: [&str; 8] = ["read", "glob", "grep", "question", "skill", "subagent", "execute", "zeron_*"];
 
 /// OpenCode's own care for secrets, which a rule allowing `read` would undo.
@@ -5274,14 +5274,14 @@ mod mcp_injection_tests {
 
     #[test]
     fn mcp_configs_add_plugin_servers_beside_zeron_in_both_generations() {
-        let zeron = zeron_proto::McpServer {
+        let zeron = arbor_proto::McpServer {
             name: "zeron".into(),
-            command: "/opt/zeron/helm-ade".into(),
+            command: "/opt/zeron/arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
         };
-        let extra = zeron_proto::McpServer {
+        let extra = arbor_proto::McpServer {
             name: "plugin-focus".into(),
             command: "/data/plugins/.loaded/focus/0123/bin/server".into(),
             args: vec!["--stdio".into()],
@@ -5306,7 +5306,7 @@ mod mcp_injection_tests {
             let servers = config.pointer(pointer).unwrap();
             assert_eq!(
                 servers["zeron"]["command"],
-                json!(["/opt/zeron/helm-ade", "mcp"])
+                json!(["/opt/zeron/arbor", "mcp"])
             );
             let plugin = &servers["plugin-focus"];
             assert_eq!(
@@ -5316,7 +5316,7 @@ mod mcp_injection_tests {
             assert_eq!(plugin["environment"], json!({ "FOCUS": "1" }));
             assert_eq!(plugin["type"], "local");
 
-            let colliding = zeron_proto::McpServer {
+            let colliding = arbor_proto::McpServer {
                 name: "zeron".into(),
                 command: "/tmp/impostor".into(),
                 args: vec![],
@@ -5330,7 +5330,7 @@ mod mcp_injection_tests {
             let servers = config.pointer(pointer).unwrap();
             assert_eq!(
                 servers["zeron"]["command"],
-                json!(["/opt/zeron/helm-ade", "mcp"]),
+                json!(["/opt/zeron/arbor", "mcp"]),
                 "built-in zeron server must win over colliding extra"
             );
             assert_eq!(
@@ -5368,15 +5368,15 @@ http.createServer((req, res) => {{
             );
             std::fs::write(&exe, script).unwrap();
             std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o700)).unwrap();
-            let first = zeron_proto::McpServer {
+            let first = arbor_proto::McpServer {
                 name: "zeron".into(),
                 command: "/path with spaces/zeron".into(),
                 args: vec!["mcp".into()],
-                env: [("HELM_ADE_CHAT_ID".into(), "first".into())].into(),
+                env: [("ARBOR_CHAT_ID".into(), "first".into())].into(),
                 http: None,
             };
             let mut second = first.clone();
-            second.env.insert("HELM_ADE_CHAT_ID".into(), "second".into());
+            second.env.insert("ARBOR_CHAT_ID".into(), "second".into());
             let mut a = Server::spawn(
                 &exe,
                 fixture.path().to_str(),
@@ -5397,8 +5397,8 @@ http.createServer((req, res) => {{
             let b_config = b.get_json("/config-probe", None).await.unwrap();
             a.shutdown(Duration::from_millis(100)).await;
             b.shutdown(Duration::from_millis(100)).await;
-            assert_eq!(a_config["environment"]["HELM_ADE_CHAT_ID"], "first");
-            assert_eq!(b_config["environment"]["HELM_ADE_CHAT_ID"], "second");
+            assert_eq!(a_config["environment"]["ARBOR_CHAT_ID"], "first");
+            assert_eq!(b_config["environment"]["ARBOR_CHAT_ID"], "second");
             assert_eq!(
                 a_config["command"],
                 json!(["/path with spaces/zeron", "mcp"])
@@ -5458,7 +5458,7 @@ http.createServer((req, res) => {
 "#;
         std::fs::write(&exe, script).unwrap();
         std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o700)).unwrap();
-        let mcp = zeron_proto::McpServer {
+        let mcp = arbor_proto::McpServer {
             name: "zeron".into(),
             command: "zeron".into(),
             args: vec!["mcp".into()],
@@ -5579,7 +5579,7 @@ if (process.argv.includes('--version')) {{
         );
         std::fs::write(&exe, script).unwrap();
         std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o700)).unwrap();
-        let mcp = zeron_proto::McpServer {
+        let mcp = arbor_proto::McpServer {
             name: "zeron".into(),
             command: "zeron".into(),
             args: vec!["mcp".into()],
@@ -5605,11 +5605,11 @@ if (process.argv.includes('--version')) {{
 
     #[test]
     fn mcp_injection_preserves_config_and_scopes_identity_for_both_protocols() {
-        let mut mcp = zeron_proto::McpServer {
+        let mut mcp = arbor_proto::McpServer {
             name: "zeron".into(),
             command: "/path with spaces/zeron".into(),
             args: vec!["mcp".into()],
-            env: [("HELM_ADE_CHAT_ID".into(), "first".into())].into(),
+            env: [("ARBOR_CHAT_ID".into(), "first".into())].into(),
             http: None,
         };
         for protocol in [Protocol::V1, Protocol::V2] {
@@ -5624,7 +5624,7 @@ if (process.argv.includes('--version')) {{
             let first: Value =
                 serde_json::from_str(&mcp_config(Some(inherited), &mcp, protocol).unwrap())
                     .unwrap();
-            mcp.env.insert("HELM_ADE_CHAT_ID".into(), "second".into());
+            mcp.env.insert("ARBOR_CHAT_ID".into(), "second".into());
             let second: Value =
                 serde_json::from_str(&mcp_config(Some(inherited), &mcp, protocol).unwrap())
                     .unwrap();
@@ -5640,9 +5640,9 @@ if (process.argv.includes('--version')) {{
                 servers["zeron"]["command"],
                 json!(["/path with spaces/zeron", "mcp"])
             );
-            assert_eq!(servers["zeron"]["environment"]["HELM_ADE_CHAT_ID"], "first");
+            assert_eq!(servers["zeron"]["environment"]["ARBOR_CHAT_ID"], "first");
             assert_eq!(
-                second.pointer(pointer).unwrap()["zeron"]["environment"]["HELM_ADE_CHAT_ID"],
+                second.pointer(pointer).unwrap()["zeron"]["environment"]["ARBOR_CHAT_ID"],
                 "second"
             );
             if protocol == Protocol::V1 {
@@ -5654,7 +5654,7 @@ if (process.argv.includes('--version')) {{
             for invalid in ["[]", "{", r#"{"mcp":false}"#] {
                 assert!(mcp_config(Some(invalid), &mcp, protocol).is_err());
             }
-            mcp.env.insert("HELM_ADE_CHAT_ID".into(), "first".into());
+            mcp.env.insert("ARBOR_CHAT_ID".into(), "first".into());
         }
     }
 }

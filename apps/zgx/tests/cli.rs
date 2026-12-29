@@ -9,9 +9,9 @@ fn scratch(name: &str) -> PathBuf {
 }
 
 fn zeron_in(dir: &Path) -> PathBuf {
-    let link = dir.join("helm-ade");
-    std::fs::hard_link(env!("CARGO_BIN_EXE_zeron-zgx"), &link)
-        .or_else(|_| std::fs::copy(env!("CARGO_BIN_EXE_zeron-zgx"), &link).map(|_| ()))
+    let link = dir.join("arbor");
+    std::fs::hard_link(env!("CARGO_BIN_EXE_arbor-desktop"), &link)
+        .or_else(|_| std::fs::copy(env!("CARGO_BIN_EXE_arbor-desktop"), &link).map(|_| ()))
         .unwrap();
     link
 }
@@ -20,19 +20,19 @@ fn zeron_in(dir: &Path) -> PathBuf {
 fn every_subcommand_s_help_is_the_shared_command_line_s() {
     let dir = scratch("help");
     let zeron = zeron_in(&dir);
-    let version = env!("HELM_ADE_APP_VERSION");
-    for path in zeron_cli::subcommand_paths(version) {
+    let version = env!("ARBOR_APP_VERSION");
+    for path in arbor_cli::subcommand_paths(version) {
         let out = Command::new(&zeron)
             .args(&path)
             .arg("--help")
-            .env("HELM_ADE_DATA_DIR", &dir)
+            .env("ARBOR_DATA_DIR", &dir)
             .output()
             .unwrap();
         assert!(out.status.success(), "{path:?}: {out:?}");
         assert_eq!(
             String::from_utf8_lossy(&out.stdout).trim_end(),
-            zeron_cli::help_for(version, &path).trim_end(),
-            "helm-ade {} --help",
+            arbor_cli::help_for(version, &path).trim_end(),
+            "arbor {} --help",
             path.join(" ")
         );
     }
@@ -41,11 +41,11 @@ fn every_subcommand_s_help_is_the_shared_command_line_s() {
 
 #[test]
 fn version_is_zeron_and_this_build_s() {
-    let out = Command::new(env!("CARGO_BIN_EXE_zeron-zgx")).arg("--version").output().unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_arbor-desktop")).arg("--version").output().unwrap();
     assert!(out.status.success());
     assert_eq!(
         String::from_utf8_lossy(&out.stdout).trim(),
-        format!("helm-ade {}", env!("HELM_ADE_APP_VERSION"))
+        format!("arbor {}", env!("ARBOR_APP_VERSION"))
     );
 }
 
@@ -56,14 +56,14 @@ fn the_engine_s_subcommands_run_in_the_helper_beside_the_app() {
     let dir = scratch("helper");
     let zeron = zeron_in(&dir);
     let heard = dir.join("heard");
-    let helper = dir.join(zeron_launch::ENGINE_EXECUTABLES[0]);
+    let helper = dir.join(arbor_launch::ENGINE_EXECUTABLES[0]);
     std::fs::write(&helper, format!("#!/bin/sh\necho \"$@\" > '{}'\nexit 7\n", heard.display())).unwrap();
     std::fs::set_permissions(&helper, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let status = Command::new(&zeron).args(["plugin", "list"]).env("HELM_ADE_DATA_DIR", &dir).status().unwrap();
+    let status = Command::new(&zeron).args(["plugin", "list"]).env("ARBOR_DATA_DIR", &dir).status().unwrap();
     assert_eq!(status.code(), Some(7));
     assert_eq!(std::fs::read_to_string(&heard).unwrap().trim(), "plugin list");
     std::fs::remove_file(&helper).unwrap();
-    let out = Command::new(&zeron).arg("status").env("HELM_ADE_DATA_DIR", &dir).output().unwrap();
+    let out = Command::new(&zeron).arg("status").env("ARBOR_DATA_DIR", &dir).output().unwrap();
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stderr).contains("couldn't start the engine"), "{out:?}");
     let _ = std::fs::remove_dir_all(&dir);

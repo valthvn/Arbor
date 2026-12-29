@@ -1,8 +1,8 @@
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex, Weak};
 
-use zeron_visual::TextureData;
-use zeron_visual::image::{Image, Pixels};
+use arbor_visual::TextureData;
+use arbor_visual::image::{Image, Pixels};
 
 const BUDGET_BYTES: usize = 256 * 1024 * 1024;
 
@@ -92,7 +92,7 @@ impl Textures {
                 return entry.loaded.clone();
             }
         }
-        let loaded = zeron_visual::image::decode_texture(data)
+        let loaded = arbor_visual::image::decode_texture(data)
             .and_then(|image| upload(device, queue, &image, space));
         if let Err(error) = &loaded {
             tracing::warn!(%error, "visual texture unusable");

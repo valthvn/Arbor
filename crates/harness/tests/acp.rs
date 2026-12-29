@@ -6,11 +6,11 @@ use std::time::Duration;
 use futures::StreamExt;
 use tokio::sync::{mpsc, oneshot};
 
-use zeron_harness::acp::SignInProgress;
-use zeron_harness::{
+use arbor_harness::acp::SignInProgress;
+use arbor_harness::{
     AcpHarness, CancellationToken, Harness, HarnessError, RunControls, SteerMessage,
 };
-use zeron_proto::{
+use arbor_proto::{
     AccessMode, AgentEvent, DoneStatus, HarnessId, ReasoningLevel, RunRequest,
     SteeringMode, TodoItem, TodoStatus, ToolCall, UserInputAnswer,
 };
@@ -146,7 +146,7 @@ async fn happy_path_maps_chunks_tools_diffs_plans_and_commands() {
     assert!(events.contains(&AgentEvent::ToolCall {
         id: "t1".into(),
         call: ToolCall::Exec {
-            command: "cargo test -p zeron-harness".into()
+            command: "cargo test -p arbor-harness".into()
         },
     }));
     let exec_output = events
@@ -161,7 +161,7 @@ async fn happy_path_maps_chunks_tools_diffs_plans_and_commands() {
             _ => None,
         })
         .expect("exec output present");
-    assert!(exec_output.starts_with("   Compiling zeron-harness"));
+    assert!(exec_output.starts_with("   Compiling arbor-harness"));
     assert_eq!(exec_output.lines().count(), 6, "{exec_output:?}");
 
     assert!(events.contains(&AgentEvent::ToolCall {
@@ -215,7 +215,7 @@ async fn happy_path_maps_chunks_tools_diffs_plans_and_commands() {
 async fn config_options_apply_requested_model_and_effort() {
     let (controls, _steer, _token) = controls();
     let mut req = request("scenario:config");
-    req.reasoning = Some(zeron_proto::ReasoningLevel::Medium);
+    req.reasoning = Some(arbor_proto::ReasoningLevel::Medium);
     let events = run_to_end(&harness(), req, controls).await;
     assert!(
         events.contains(&AgentEvent::TextDelta {
@@ -325,7 +325,7 @@ async fn teardown_ends_a_command_the_agent_detached() {
 
 #[tokio::test]
 async fn a_turn_stop_cancels_a_steer_still_in_flight() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls();
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -808,9 +808,9 @@ fn descriptor_surface_matches_registry_expectations() {
     assert_eq!(
         harness.reasoning_levels(),
         &[
-            zeron_proto::ReasoningLevel::Low,
-            zeron_proto::ReasoningLevel::Medium,
-            zeron_proto::ReasoningLevel::High,
+            arbor_proto::ReasoningLevel::Low,
+            arbor_proto::ReasoningLevel::Medium,
+            arbor_proto::ReasoningLevel::High,
         ]
     );
 }
@@ -824,9 +824,9 @@ async fn models_are_discovered_from_the_acp_session() {
     assert_eq!(
         models[0].reasoning_levels,
         vec![
-            zeron_proto::ReasoningLevel::Low,
-            zeron_proto::ReasoningLevel::Medium,
-            zeron_proto::ReasoningLevel::High,
+            arbor_proto::ReasoningLevel::Low,
+            arbor_proto::ReasoningLevel::Medium,
+            arbor_proto::ReasoningLevel::High,
         ],
         "{models:?}"
     );
@@ -870,7 +870,7 @@ async fn missing_override_is_not_installed_and_fails_discovery() {
     assert!(!harness.installed());
     let err = harness.models().await.expect_err("missing override");
     assert!(
-        matches!(err, zeron_harness::HarnessError::NotInstalled(_)),
+        matches!(err, arbor_harness::HarnessError::NotInstalled(_)),
         "{err:?}"
     );
 }
@@ -915,7 +915,7 @@ fn hermes_and_pi_descriptor_surfaces_match_registry_expectations() {
     assert_eq!(hermes.steering_mode(), SteeringMode::TurnBoundary);
     assert!(hermes.reasoning_levels().is_empty());
 
-    let pi = zeron_harness::PiHarness::new();
+    let pi = arbor_harness::PiHarness::new();
     assert_eq!(pi.id(), HarnessId::Pi);
     assert_eq!(pi.display_name(), "Pi");
     assert!(pi.supports_steering());
@@ -988,7 +988,7 @@ async fn devin_sign_in_runs_the_given_method_in_the_given_environment() {
     AcpHarness::devin()
         .with_executable(devin_auth_fixture())
         .sign_in_with(
-            zeron_harness::acp::SignInOptions {
+            arbor_harness::acp::SignInOptions {
                 method: Some("devin-browser".into()),
                 env: vec![("XDG_DATA_HOME".into(), data.path().into())],
                 url_filter: Some(|url| url.contains("redirect_uri=")),
@@ -1126,8 +1126,8 @@ async fn antigravity_stale_login_stops_background_probes_and_runs() {
         .expect("model probe waited for the sign-in timeout")
         .expect_err("signed-out Antigravity must surface AuthRequired instead of stale fallback");
     assert_eq!(
-        zeron_harness::CatalogFailure::classify(&models_err),
-        zeron_harness::CatalogFailureCode::AuthRequired,
+        arbor_harness::CatalogFailure::classify(&models_err),
+        arbor_harness::CatalogFailureCode::AuthRequired,
         "unexpected error: {models_err}"
     );
     assert_eq!(std::fs::read_to_string(&prompted).unwrap(), "x");
@@ -1177,8 +1177,8 @@ async fn antigravity_stale_login_stops_background_probes_and_runs() {
         .expect("stdout sign-in prompt waited for the discovery timeout")
         .expect_err("signed-out stdout prompt must surface AuthRequired");
     assert_eq!(
-        zeron_harness::CatalogFailure::classify(&stdout_err),
-        zeron_harness::CatalogFailureCode::AuthRequired,
+        arbor_harness::CatalogFailure::classify(&stdout_err),
+        arbor_harness::CatalogFailureCode::AuthRequired,
         "unexpected error: {stdout_err}"
     );
 
@@ -1666,7 +1666,7 @@ async fn grok_subagent_lifecycle_tails_the_disk_transcript_into_tagged_events() 
     let tool = pos(&|e| {
         matches!(
             e,
-            AgentEvent::ToolCall { id, call: zeron_proto::ToolCall::Exec { command } }
+            AgentEvent::ToolCall { id, call: arbor_proto::ToolCall::Exec { command } }
                 if id == "call-1-0" && command == "ls"
         )
     })
@@ -1904,7 +1904,7 @@ fn antigravity_sign_in_preserves_relative_home_auth_in_a_separate_process() {
         .current_dir(parent_cwd.path())
         .env("HOME", child_home.path())
         .env("GEMINI_HOME", "relative-gemini-home")
-        .env("HELM_ADE_TEST_EXPECTED_GEMINI_HOME", &gemini_home)
+        .env("ARBOR_TEST_EXPECTED_GEMINI_HOME", &gemini_home)
         .output()
         .unwrap();
     assert!(
@@ -1917,7 +1917,7 @@ fn antigravity_sign_in_preserves_relative_home_auth_in_a_separate_process() {
 
 #[tokio::test]
 async fn antigravity_auth_path_subprocess() {
-    if std::env::var_os("HELM_ADE_TEST_EXPECTED_GEMINI_HOME").is_none() {
+    if std::env::var_os("ARBOR_TEST_EXPECTED_GEMINI_HOME").is_none() {
         return;
     }
     let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -2468,7 +2468,7 @@ async fn acp_boundary_steer(scenario: &str, trigger_on_done: bool) {
             };
             if trigger && let Some(sender) = steer.take() {
                 sender
-                    .send(zeron_harness::SteerMessage {
+                    .send(arbor_harness::SteerMessage {
                         prompt: "second".into(),
                         message_id: None,
                         attachments: Vec::new(),
@@ -2557,8 +2557,8 @@ fn antigravity_detection_and_missing_server_never_install() {
             .env("HOME", dir.path())
             .env("PATH", &bin)
             .env("SHELL", "/nonexistent-shell")
-            .env("HELM_ADE_ADAPTERS_DIR", &adapters)
-            .env("HELM_ADE_TEST_DETECTION", scenario)
+            .env("ARBOR_ADAPTERS_DIR", &adapters)
+            .env("ARBOR_TEST_DETECTION", scenario)
             .env_remove("ANTIGRAVITY_ACP_EXECUTABLE");
         if scenario == "override" {
             child.env("ANTIGRAVITY_ACP_EXECUTABLE", &exe);
@@ -2579,7 +2579,7 @@ fn antigravity_detection_and_missing_server_never_install() {
 
 #[tokio::test]
 async fn antigravity_detection_subprocess() {
-    let Ok(scenario) = std::env::var("HELM_ADE_TEST_DETECTION") else {
+    let Ok(scenario) = std::env::var("ARBOR_TEST_DETECTION") else {
         return;
     };
     let harness = AcpHarness::antigravity();
@@ -2614,7 +2614,7 @@ async fn antigravity_detection_subprocess() {
         harness.run(request("hello"), ctl).await,
         Err(HarnessError::NotInstalled(_))
     ));
-    let adapters = PathBuf::from(std::env::var_os("HELM_ADE_ADAPTERS_DIR").unwrap());
+    let adapters = PathBuf::from(std::env::var_os("ARBOR_ADAPTERS_DIR").unwrap());
     tokio::time::sleep(Duration::from_millis(100)).await;
     assert!(
         std::fs::read_dir(adapters)
@@ -2638,13 +2638,13 @@ async fn mcp_injection_all_acp_harnesses_new_resume_and_fallback() {
             let mut req = request("scenario:mcp");
             req.model = None;
             req.resume = resume.map(str::to_owned);
-            req.mcp = Some(zeron_proto::McpServer {
+            req.mcp = Some(arbor_proto::McpServer {
                 name: "zeron".into(),
                 command: "/path with spaces/zeron".into(),
                 args: vec!["mcp".into()],
                 env: [
-                    ("HELM_ADE_CHAT_ID".into(), "origin-chat".into()),
-                    ("HELM_ADE_IPC_PORT".into(), "27699".into()),
+                    ("ARBOR_CHAT_ID".into(), "origin-chat".into()),
+                    ("ARBOR_IPC_PORT".into(), "27699".into()),
                 ]
                 .into(),
                 http: None,
@@ -2701,7 +2701,7 @@ async fn all_acp_harnesses_use_project_scoped_session_command_updates() {
 
 #[tokio::test]
 async fn shared_acp_skills_require_explicit_native_command_classification() {
-    use zeron_proto::invocation::{Invocation, harness_prompt};
+    use arbor_proto::invocation::{Invocation, harness_prompt};
     for h in [
         AcpHarness::devin(),
         AcpHarness::grok(),
@@ -2739,7 +2739,7 @@ async fn shared_acp_skills_require_explicit_native_command_classification() {
 
 #[tokio::test]
 async fn a_stopped_turn_keeps_the_agent_for_the_next_prompt() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls();
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -3574,11 +3574,11 @@ for raw in sys.stdin:
     let harness = AcpHarness::antigravity().with_executable(&bin);
     let mut req = request("hello world");
     req.access = AccessMode::Auto;
-    req.system_instructions = Some("<zeron_cli>test</zeron_cli>".into());
+    req.system_instructions = Some("<arbor_cli>test</arbor_cli>".into());
     req.env
         .insert("GEMINI_HOME".into(), gemini.to_string_lossy().into_owned());
     req.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
 
     let (ctrl, _, _) = controls();
     let events = run_to_end(&harness, req, ctrl).await;
@@ -3591,7 +3591,7 @@ for raw in sys.stdin:
         .collect();
     assert_eq!(
         reply,
-        "append=<zeron_cli>test</zeron_cli>|mode=auto|prompt=hello world|ssh=False|force=-",
+        "append=<arbor_cli>test</arbor_cli>|mode=auto|prompt=hello world|ssh=False|force=-",
         "expected native systemPrompt.append, auto mode, unprefixed prompt, and no SSH_CONNECTION on expired token file"
     );
 
@@ -3606,7 +3606,7 @@ for raw in sys.stdin:
     req2.env
         .insert("GEMINI_HOME".into(), gemini.to_string_lossy().into_owned());
     req2.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
     let (ctrl2, _, _) = controls();
     let events2 = run_to_end(&harness, req2, ctrl2).await;
     let reply2: String = events2
@@ -3638,7 +3638,7 @@ for raw in sys.stdin:
         gemini_legacy.to_string_lossy().into_owned(),
     );
     req3.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
     let (ctrl3, _, _) = controls();
     let events3 = run_to_end(&harness, req3, ctrl3).await;
     let reply3: String = events3
@@ -3671,7 +3671,7 @@ for raw in sys.stdin:
         gemini_cloud.to_string_lossy().into_owned(),
     );
     req4.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
     let (ctrl4, _, _) = controls();
     let events4 = run_to_end(&harness, req4, ctrl4).await;
     let reply4: String = events4
@@ -3699,7 +3699,7 @@ for raw in sys.stdin:
         gemini_cloud.to_string_lossy().into_owned(),
     );
     req4b.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
     let (ctrl4b, _, _) = controls();
     let events4b = run_to_end(&harness, req4b, ctrl4b).await;
     let reply4b: String = events4b
@@ -3733,7 +3733,7 @@ for raw in sys.stdin:
         gemini_elapsed.to_string_lossy().into_owned(),
     );
     req5.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
     let (ctrl5, _, _) = controls();
     let events5 = run_to_end(&harness, req5, ctrl5).await;
     let reply5: String = events5
@@ -3763,7 +3763,7 @@ for raw in sys.stdin:
         gemini_elapsed.to_string_lossy().into_owned(),
     );
     req5b.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
     let (ctrl5b, _, _) = controls();
     let events5b = run_to_end(&harness, req5b, ctrl5b).await;
     let reply5b: String = events5b
@@ -3882,7 +3882,7 @@ for line in sys.stdin:
     let (release_tx, release_rx) = std::sync::mpsc::channel();
     let gemini_holder = gemini.clone();
     let holder = std::thread::spawn(move || {
-        zeron_harness::acp::with_antigravity_token_lock(&gemini_holder, || {
+        arbor_harness::acp::with_antigravity_token_lock(&gemini_holder, || {
             locked_tx.send(()).unwrap();
             release_rx.recv().unwrap();
         })
@@ -3895,7 +3895,7 @@ for line in sys.stdin:
     req.env
         .insert("GEMINI_HOME".into(), gemini.to_string_lossy().into_owned());
     req.env
-        .insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        .insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
     let (ctrl, _, _) = controls();
     let launch_task = tokio::spawn(async move { run_to_end(&harness, req, ctrl).await });
 
@@ -3969,7 +3969,7 @@ fn acp_same_runtime_and_reconfigures_in_place_respect_instructions_mcp_and_plan(
     assert!(!harness.reconfigures_in_place(&base, &with_plan));
 
     let with_mcp = RunRequest {
-        mcp: Some(zeron_proto::McpServer {
+        mcp: Some(arbor_proto::McpServer {
             name: "zeron".into(),
             command: "http://127.0.0.1:9999/mcp".into(),
             args: Vec::new(),
@@ -4468,7 +4468,7 @@ for raw in sys.stdin:
     };
     let mut req = request("dangerous command");
     req.model = None;
-    req.access = zeron_proto::AccessMode::Supervised;
+    req.access = arbor_proto::AccessMode::Supervised;
     let mut stream = harness.run(req, controls).await.unwrap();
     let mut events = Vec::new();
     while let Some(item) = tokio::time::timeout(Duration::from_secs(6), stream.next())

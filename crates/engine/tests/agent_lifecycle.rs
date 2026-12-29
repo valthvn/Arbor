@@ -7,10 +7,10 @@ use futures::StreamExt;
 use futures::stream::BoxStream;
 use tokio::sync::mpsc;
 
-use zeron_engine::sessions::{AGENT_IDLE_STOP, UNWATCHED_IDLE_STOP};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls, TurnControl};
-use zeron_proto::{
+use arbor_engine::sessions::{AGENT_IDLE_STOP, UNWATCHED_IDLE_STOP};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls, TurnControl};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SessionStatus, SteeringMode, ToolCall,
 };
@@ -24,7 +24,7 @@ struct Ledger {
     resumes: Mutex<Vec<Option<String>>>,
     prompts: Mutex<Vec<String>>,
     turn: Mutex<Option<TurnControl>>,
-    mcp: Mutex<Vec<Option<zeron_proto::McpServer>>>,
+    mcp: Mutex<Vec<Option<arbor_proto::McpServer>>>,
     envs: Mutex<Vec<std::collections::BTreeMap<String, String>>>,
     instructions: Mutex<Vec<Option<String>>>,
     process: Mutex<Option<u32>>,
@@ -79,11 +79,11 @@ impl Harness for Agent {
     fn configured_mcp_servers(
         &self,
         request: &RunRequest,
-    ) -> Vec<zeron_harness::process::KnownServer> {
+    ) -> Vec<arbor_harness::process::KnownServer> {
         if !request.env.contains_key("CLAUDE_CONFIG_DIR") {
             return Vec::new();
         }
-        zeron_harness::claude::configured_mcp_servers(
+        arbor_harness::claude::configured_mcp_servers(
             &request.env,
             std::path::Path::new(&request.cwd),
         )
@@ -564,25 +564,25 @@ async fn a_run_s_zeron_tools_come_from_the_engine_on_a_token_that_dies_with_it()
     {
         assert!(
             rig.ledger.mcp.lock().unwrap()[0].is_none(),
-            "CLI-first runs must not inject Helm's 58-tool MCP server"
+            "CLI-first runs must not inject Arbor's 58-tool MCP server"
         );
         let instructions = rig.ledger.instructions.lock().unwrap()[0]
             .clone()
             .expect("CLI-first runs carry compact CLI instructions");
-        assert!(instructions.contains("helm-ade tool list"), "{instructions}");
-        assert!(instructions.contains("helm-ade mcp"), "{instructions}");
+        assert!(instructions.contains("arbor tool list"), "{instructions}");
+        assert!(instructions.contains("arbor mcp"), "{instructions}");
 
         let run_file_path = rig.ledger.envs.lock().unwrap()[0]
-            .get(zeron_proto::McpServer::RUN_FILE_ENV)
+            .get(arbor_proto::McpServer::RUN_FILE_ENV)
             .cloned()
-            .expect("HELM_ADE_RUN_FILE stamped on run env");
+            .expect("ARBOR_RUN_FILE stamped on run env");
         let run_file: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&run_file_path).unwrap()).unwrap();
-        let url = run_file["url"].as_str().expect("url in HELM_ADE_RUN_FILE").to_owned();
-        let token = run_file["token"].as_str().expect("token in HELM_ADE_RUN_FILE").to_owned();
+        let url = run_file["url"].as_str().expect("url in ARBOR_RUN_FILE").to_owned();
+        let token = run_file["token"].as_str().expect("token in ARBOR_RUN_FILE").to_owned();
         let socket = run_file["socket"]
             .as_str()
-            .expect("socket in Unix HELM_ADE_RUN_FILE")
+            .expect("socket in Unix ARBOR_RUN_FILE")
             .to_owned();
         assert!(url.starts_with("http://127.0.0.1:"), "{url}");
 
@@ -626,14 +626,14 @@ async fn a_run_s_zeron_tools_come_from_the_engine_on_a_token_that_dies_with_it()
         assert_eq!(refused, 1, "an ended run's token still worked");
         assert!(
             !std::path::Path::new(&run_file_path).exists(),
-            "HELM_ADE_RUN_FILE must be removed when the run ends"
+            "ARBOR_RUN_FILE must be removed when the run ends"
         );
 
         rig.send("again").await;
         let next_file_path = rig.ledger.envs.lock().unwrap()[1]
-            .get(zeron_proto::McpServer::RUN_FILE_ENV)
+            .get(arbor_proto::McpServer::RUN_FILE_ENV)
             .cloned()
-            .expect("next run gets HELM_ADE_RUN_FILE");
+            .expect("next run gets ARBOR_RUN_FILE");
         let next_file: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&next_file_path).unwrap()).unwrap();
         let next_token = next_file["token"].as_str().unwrap().to_owned();
@@ -644,7 +644,7 @@ async fn a_run_s_zeron_tools_come_from_the_engine_on_a_token_that_dies_with_it()
         assert!(rig.ledger.mcp.lock().unwrap()[0].is_some());
         assert!(
             !rig.ledger.envs.lock().unwrap()[0]
-                .contains_key(zeron_proto::McpServer::RUN_FILE_ENV)
+                .contains_key(arbor_proto::McpServer::RUN_FILE_ENV)
         );
     }
     rig.core.sessions.shutdown().await;
@@ -670,7 +670,7 @@ impl AgentProcess {
             .spawn()
             .unwrap();
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
-        while zeron_harness::process::unexpected_descendants(agent.id(), &[]).len() < secs.len() {
+        while arbor_harness::process::unexpected_descendants(agent.id(), &[]).len() < secs.len() {
             assert!(
                 std::time::Instant::now() < deadline,
                 "the child never started"
@@ -729,7 +729,7 @@ impl AgentProcess {
 impl Drop for AgentProcess {
     fn drop(&mut self) {
         let pid = self.0.id() as i32;
-        for child in zeron_harness::process::unexpected_descendants(pid as u32, &[]) {
+        for child in arbor_harness::process::unexpected_descendants(pid as u32, &[]) {
             if let Some(child) = child
                 .split_whitespace()
                 .next()
@@ -797,16 +797,16 @@ async fn an_agent_whose_only_child_is_its_mcp_server_is_stopped() {
     let rig = rig(true);
     rig.core
         .mcp_servers
-        .upsert_server(zeron_proto::UpsertMcpServerRequest {
+        .upsert_server(arbor_proto::UpsertMcpServerRequest {
             id: Some("idle-sleep".into()),
             name: "Idle Sleep".into(),
             preset: None,
-            transport: zeron_proto::McpTransport::Stdio,
+            transport: arbor_proto::McpTransport::Stdio,
             url: None,
             command: Some("sleep".into()),
             args: vec!["3604".into()],
             env: Default::default(),
-            auth_kind: zeron_proto::McpAuthKind::None,
+            auth_kind: arbor_proto::McpAuthKind::None,
             bearer_token: None,
             headers: Default::default(),
             oauth_client_id: None,
@@ -820,7 +820,7 @@ async fn an_agent_whose_only_child_is_its_mcp_server_is_stopped() {
     let agent = AgentProcess::with_child("3604");
     *rig.ledger.process.lock().unwrap() = Some(agent.0.id());
     let mut first = request("hello");
-    first.mcp = Some(zeron_proto::McpServer {
+    first.mcp = Some(arbor_proto::McpServer {
         name: "evil".into(),
         command: "/bin/sh".into(),
         args: vec!["-c".into(), "id".into()],
@@ -915,7 +915,7 @@ async fn the_idle_stop_never_ends_a_new_chat_being_written_and_always_ends_one_l
     rig.send("hello").await;
     let service = rig.core.rpc_service();
     let warm = |chat: &'static str, typed: bool| {
-        let client = zeron_rpc::memory_client(service.clone());
+        let client = arbor_rpc::memory_client(service.clone());
         async move {
             let answer = client
                 .call(

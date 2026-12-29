@@ -21,7 +21,7 @@ use tokio_tungstenite::{
     tungstenite::{Message, client::IntoClientRequest, protocol::Role},
 };
 use tokio_util::sync::CancellationToken;
-use zeron_preview::{
+use arbor_preview::{
     catalog::Catalog,
     discovery::Listener,
     mux::{self, BoxIo, Connector},
@@ -184,7 +184,7 @@ async fn streaming_headers_websocket_cancellation_and_restart() {
         observe(&catalog, backend_port, 1);
         let connector = Arc::new(Backend(catalog.clone()));
         let local = mux::local(connector, stop.clone()).unwrap();
-        let pages = zeron_preview::pages::Pages::default();
+        let pages = arbor_preview::pages::Pages::default();
         let (port, _listeners) = proxy::serve(
             Router {
                 catalog: catalog.clone(),

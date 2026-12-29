@@ -57,7 +57,7 @@ test("Routine messages are quiet lines, and final markers become their words", f
 	app:frames(60)
 	local transcript = app:tree("#transcript")
 	expect(transcript:find("Today, 8:00 · routine", 1, true) ~= nil).to_be(true)
-	expect(transcript:find("[Helm routine]", 1, true)).to_be(nil)
+	expect(transcript:find("[Arbor routine]", 1, true)).to_be(nil)
 	expect(transcript:find("(nothing new)", 1, true)).to_be(nil)
 	expect(app:has('#message-marker-bv-reply >> "nothing new"')).to_be(true)
 	app:click("#bot-row-courrier")

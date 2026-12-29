@@ -543,7 +543,7 @@ impl ThemeRegistry {
                     "zeron-light"
                 })
             })
-            .expect("the built-in registry always contains both Helm variants")
+            .expect("the built-in registry always contains both Arbor variants")
     }
 
     pub fn validate(&self) -> Vec<ValidationIssue> {

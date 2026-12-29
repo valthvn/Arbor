@@ -3,9 +3,9 @@
 use anyhow::{Context, ensure};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zeron_proto::bots::{Bot as BotRecord, Routine, Weekday, When};
-use zeron_proto::{HarnessId, ReasoningLevel, Session, SessionStatus, Space};
-use zeron_rpc::methods;
+use arbor_proto::bots::{Bot as BotRecord, Routine, Weekday, When};
+use arbor_proto::{HarnessId, ReasoningLevel, Session, SessionStatus, Space};
+use arbor_rpc::methods;
 
 use super::{ReadChatArgs, ToolDef, Tools, default_harness, parse, parse_enum};
 use crate::zeron::session_for;
@@ -22,7 +22,7 @@ const ADD_ROUTINE: &str = "add_routine";
 const CHANGE_ROUTINE: &str = "change_routine";
 const REMOVE_ROUTINE: &str = "remove_routine";
 
-const ASKED: &str = "Helm asks the person: this isn't done yet. Tell them in one sentence what waits for them, then end your turn: you're told what they decided.";
+const ASKED: &str = "Arbor asks the person: this isn't done yet. Tell them in one sentence what waits for them, then end your turn: you're told what they decided.";
 /// The faces the interface draws (apps/zgx/ui/ds/bot_face.luau).
 const FACES: [&str; 8] = [
     "veille", "relecture", "courrier", "atelier", "guet", "chronique", "sentinelle", "messager",
@@ -124,7 +124,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
                 "agent": { "type": "string", "description": "An agent's id (list_agents). Omit to use the same default as start_task." },
                 "model": { "type": "string", "description": "A model id offered by the agent. Omit to use the same default as start_task." },
                 "effort": { "type": "string", "description": "Reasoning effort, only when the person asked for one." },
-                "face": { "type": "string", "enum": FACES, "description": "Its face; Helm picks one if omitted." },
+                "face": { "type": "string", "enum": FACES, "description": "Its face; Arbor picks one if omitted." },
                 "routines": { "type": "array", "description": "Routines created with the Bot.", "items": {
                     "type": "object",
                     "properties": {
@@ -168,12 +168,12 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: DELETE_BOT,
-            description: "Delete a Bot, its Routines and its conversation for good. Helm asks the person first.",
+            description: "Delete a Bot, its Routines and its conversation for good. Arbor asks the person first.",
             input_schema: json!({ "type": "object", "properties": { "bot": bot }, "required": ["bot"] }),
         },
         ToolDef {
             name: MESSAGE_BOT,
-            description: "Pass on what the person wants said to a Bot. It arrives through Nemo; if the Bot is busy, Helm queues it for when the Bot is free.",
+            description: "Pass on what the person wants said to a Bot. It arrives through Nemo; if the Bot is busy, Arbor queues it for when the Bot is free.",
             input_schema: json!({ "type": "object", "properties": {
                 "bot": bot,
                 "text": { "type": "string" }
@@ -189,7 +189,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: ADD_ROUTINE,
-            description: "Add a Routine to a Bot. A Routine more often than every 30 minutes uses quota, so Helm asks the person first.",
+            description: "Add a Routine to a Bot. A Routine more often than every 30 minutes uses quota, so Arbor asks the person first.",
             input_schema: json!({ "type": "object", "properties": {
                 "bot": bot,
                 "instruction": { "type": "string", "description": "What the Bot should do each time." },
@@ -571,7 +571,7 @@ fn summarize(
     bot: &BotRecord,
     routines: &[Routine],
     spaces: &[Space],
-    chats: &[zeron_proto::Chat],
+    chats: &[arbor_proto::Chat],
     sessions: &[Session],
 ) -> Value {
     let project = bot
@@ -712,7 +712,7 @@ fn was_asked(response: &Value) -> bool {
     response
         .get("commandId")
         .and_then(Value::as_str)
-        .is_some_and(|id| id.starts_with(zeron_proto::nemo::ASKED_PREFIX))
+        .is_some_and(|id| id.starts_with(arbor_proto::nemo::ASKED_PREFIX))
 }
 
 async fn create(tools: &Tools, args: CreateBotArgs) -> anyhow::Result<Value> {

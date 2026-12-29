@@ -1,6 +1,6 @@
 use futures::StreamExt;
-use zeron_harness::{AcpHarness, CancellationToken, Harness, RunControls};
-use zeron_proto::{AgentEvent, DoneStatus, RunRequest};
+use arbor_harness::{AcpHarness, CancellationToken, Harness, RunControls};
+use arbor_proto::{AgentEvent, DoneStatus, RunRequest};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

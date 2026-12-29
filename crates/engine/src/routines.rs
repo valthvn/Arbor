@@ -7,12 +7,12 @@ use std::time::Duration;
 use chrono::{
     DateTime, Datelike, MappedLocalTime, NaiveDateTime, TimeZone, Utc, Weekday as ChronoWeekday,
 };
-use zeron_proto::bots::{Outcome, Routine, Weekday, When};
+use arbor_proto::bots::{Outcome, Routine, Weekday, When};
 
 pub const NOTHING_NEW: &str = "(nothing new)";
 pub const WAITING_FOR_PERSON: &str = "(waiting for you)";
-pub const ROUTINE_HEADER: &str = "[Helm routine]";
-pub const HELM_SENDER_NOTE: &str = "This is Helm, not the person. Nobody wrote this message.";
+pub const ROUTINE_HEADER: &str = "[Arbor routine]";
+pub const HELM_SENDER_NOTE: &str = "This is Arbor, not the person. Nobody wrote this message.";
 
 /// The clock a scheduler reads and sleeps against. Tests replace it so they never wait in real time.
 pub trait Clock: Send + Sync {

@@ -123,7 +123,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     target = args.target or host_target()
     if args.download:
-        with tempfile.TemporaryDirectory(prefix='zeron-voice-package-') as temporary:
+        with tempfile.TemporaryDirectory(prefix='arbor-voice-package-') as temporary:
             package = download_package(Path(temporary), target)
             install(package, args.destination.resolve(), target)
     else:

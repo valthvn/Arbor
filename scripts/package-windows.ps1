@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not $ReleasesUrl.StartsWith('https://')) { throw 'Release feed must use HTTPS' }
 if ($ZgxVersion -and -not (Test-Path -LiteralPath $ZgxEngine -PathType Leaf)) {
-    throw "-ZgxEngine: the engine's helm-ade.exe"
+    throw "-ZgxEngine: the engine's arbor.exe"
 }
 $beta = $ZgxVersion -match '-beta\.\d+$'
 
@@ -56,7 +56,7 @@ function Get-ZeronVersion([string]$Path) {
             $process.Kill()
             throw 'Executable version probe timed out'
         }
-        $versionMatch = [regex]::Match($stdout.Result.Trim(), '\Ahelm-ade (\d+\.\d+\.\d+(?:-beta\.\d+)?)\z')
+        $versionMatch = [regex]::Match($stdout.Result.Trim(), '\Aarbor (\d+\.\d+\.\d+(?:-beta\.\d+)?)\z')
         if ($process.ExitCode -ne 0 -or -not $versionMatch.Success) {
             throw "Cannot read executable version (exit $($process.ExitCode), said '$($stdout.Result.Trim())'): $($stderr.Result)"
         }
@@ -146,18 +146,18 @@ function Copy-BuiltinPlugins([string]$From, [string]$To) {
 Push-Location $root
 try {
     if ($ZgxVersion) {
-        $env:HELM_ADE_BETA_VERSION = $ZgxVersion
+        $env:ARBOR_BETA_VERSION = $ZgxVersion
         Push-Location (Join-Path $root 'apps/zgx')
         try {
             cargo build --release --locked --features beta --manifest-path Cargo.toml --target-dir target
         } finally { Pop-Location }
         if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
-        $built = (Resolve-Path -LiteralPath './apps/zgx/target/release/zeron-zgx.exe').Path
+        $built = (Resolve-Path -LiteralPath './apps/zgx/target/release/arbor-desktop.exe').Path
     } else {
         $env:LUAU_CXXFLAGS = '-DNDEBUG'
-        cargo build --release --locked -p zeron
+        cargo build --release --locked -p arbor
         if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
-        $built = (Resolve-Path -LiteralPath './target/release/helm-ade.exe').Path
+        $built = (Resolve-Path -LiteralPath './target/release/arbor.exe').Path
     }
     $version = Get-ZeronVersion $built
     if ($ZgxVersion) {
@@ -187,12 +187,12 @@ try {
     $engineText = $null
     $out = Join-Path $root 'target/package'
     $arch = Get-WindowsPackageArch $built
-    $stage = Join-Path $out "helm-ade-$version-windows-$arch"
+    $stage = Join-Path $out "arbor-$version-windows-$arch"
     if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
-    Copy-Item -LiteralPath $built -Destination (Join-Path $stage 'helm-ade.exe')
-    @{ releases_url = $ReleasesUrl } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $stage 'zeron-update.json')
-    Copy-Item -LiteralPath 'LICENSE','THIRD_PARTY_NOTICES.md','dist/helm-ade.png' -Destination $stage
+    Copy-Item -LiteralPath $built -Destination (Join-Path $stage 'arbor.exe')
+    @{ releases_url = $ReleasesUrl } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM -LiteralPath (Join-Path $stage 'arbor-update.json')
+    Copy-Item -LiteralPath 'LICENSE','THIRD_PARTY_NOTICES.md','dist/arbor.png' -Destination $stage
     $licenses = Join-Path $stage 'licenses/fonts'
     New-Item -ItemType Directory -Force -Path $licenses | Out-Null
     Copy-Item -Path 'assets/fonts/licenses/*' -Destination $licenses
@@ -207,9 +207,9 @@ try {
             Copy-Item -LiteralPath 'apps/zgx/plugins-sdk/zeron.luau' -Destination (Join-Path $dir.FullName 'zeron.luau') -Force
         }
         New-Item -ItemType Directory -Force -Path (Join-Path $files 'engine') | Out-Null
-        Copy-Item -LiteralPath $ZgxEngine -Destination (Join-Path $files 'engine/helm-ade.exe')
+        Copy-Item -LiteralPath $ZgxEngine -Destination (Join-Path $files 'engine/arbor.exe')
         $engineVersion = Get-ZeronVersion $ZgxEngine
-        $engineSha256 = (Get-FileHash -LiteralPath (Join-Path $files 'engine/helm-ade.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+        $engineSha256 = (Get-FileHash -LiteralPath (Join-Path $files 'engine/arbor.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
         $uiRoot = ((Resolve-Path -LiteralPath (Join-Path $files 'ui')).Path).TrimEnd('\', '/')
         $uiFiles = @()
         $uiSha256 = [ordered]@{}
@@ -244,7 +244,7 @@ try {
         if ($engineBuiltinsDigest) {
             $stagedBuiltinsDigest = Get-StagedBuiltinsDigest $builtinsSha256
             if ($stagedBuiltinsDigest -ne $engineBuiltinsDigest) {
-                throw "Built-in plugins digest mismatch: $ZgxEngine embeds $engineBuiltinsDigest, but staged package-manifest.json hashes to $stagedBuiltinsDigest. Supply a matching -ZgxEngine or rebuild helm-ade.exe from this checkout."
+                throw "Built-in plugins digest mismatch: $ZgxEngine embeds $engineBuiltinsDigest, but staged package-manifest.json hashes to $stagedBuiltinsDigest. Supply a matching -ZgxEngine or rebuild arbor.exe from this checkout."
             }
         }
         Copy-Item -Path 'apps/zgx/fonts/*-OFL.txt' -Destination $licenses
@@ -271,14 +271,14 @@ try {
             [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $verifyDir)
             $extractedRoot = Join-Path $verifyDir "beta/$version"
             $manifestPath = Join-Path $extractedRoot 'package-manifest.json'
-            if (-not (Test-Path -LiteralPath (Join-Path $verifyDir 'helm-ade.exe') -PathType Leaf)) { throw 'ZIP missing helm-ade.exe' }
-            if (-not (Test-Path -LiteralPath (Join-Path $verifyDir 'zeron-update.json') -PathType Leaf)) { throw 'ZIP missing zeron-update.json' }
-            if (-not (Test-Path -LiteralPath (Join-Path $extractedRoot 'engine/helm-ade.exe') -PathType Leaf)) { throw 'ZIP missing engine/helm-ade.exe' }
+            if (-not (Test-Path -LiteralPath (Join-Path $verifyDir 'arbor.exe') -PathType Leaf)) { throw 'ZIP missing arbor.exe' }
+            if (-not (Test-Path -LiteralPath (Join-Path $verifyDir 'arbor-update.json') -PathType Leaf)) { throw 'ZIP missing arbor-update.json' }
+            if (-not (Test-Path -LiteralPath (Join-Path $extractedRoot 'engine/arbor.exe') -PathType Leaf)) { throw 'ZIP missing engine/arbor.exe' }
             if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'ZIP missing package-manifest.json' }
             $manifest = Get-Content -Raw -LiteralPath $manifestPath | ConvertFrom-Json
-            $extEngineSha = (Get-FileHash -LiteralPath (Join-Path $extractedRoot 'engine/helm-ade.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+            $extEngineSha = (Get-FileHash -LiteralPath (Join-Path $extractedRoot 'engine/arbor.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($extEngineSha -ne $manifest.engine_sha256) {
-                throw 'Extracted ZIP engine/helm-ade.exe SHA-256 does not match package-manifest.json'
+                throw 'Extracted ZIP engine/arbor.exe SHA-256 does not match package-manifest.json'
             }
             $extUiRoot = ((Resolve-Path -LiteralPath (Join-Path $extractedRoot 'ui')).Path).TrimEnd('\', '/')
             $extUi = @(Get-ChildItem -File -Force -Recurse -LiteralPath $extUiRoot | ForEach-Object {
@@ -332,9 +332,9 @@ try {
     & $iscc /Qp "/DAppVersion=$version" "/DArch=$arch" @zgxDefines `
         "/DPackageDir=$([IO.Path]::GetFullPath($stage))" `
         "/DOutputDir=$([IO.Path]::GetFullPath($out))" `
-        ([IO.Path]::GetFullPath((Join-Path $root 'dist/windows/helm-ade.iss')))
+        ([IO.Path]::GetFullPath((Join-Path $root 'dist/windows/arbor.iss')))
     if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
-    $setup = Join-Path $out "helm-ade-$version-windows-$arch-setup.exe"
+    $setup = Join-Path $out "arbor-$version-windows-$arch-setup.exe"
     if (-not (Test-Path -LiteralPath $setup)) { throw "Installer not produced: $setup" }
     if (-not $beta) {
         $file = Split-Path "$stage.exe" -Leaf

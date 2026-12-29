@@ -149,7 +149,7 @@ function M.bind(b: Bind): { [string]: any }
 		elseif given["/"] == nil then
 			return given
 		end
-		-- Choosing a model is Helm's own, whatever the agent has under that name.
+		-- Choosing a model is Arbor's own, whatever the agent has under that name.
 		local slash = {}
 		local taken: { [string]: boolean } = {}
 		for _, c in given["/"] or {} do

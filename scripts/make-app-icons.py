@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw every Helm icon from one mark, a ship's wheel. Needs rsvg-convert."""
+"""Draw every Arbor icon from one mark, a ship's wheel. Needs rsvg-convert."""
 
 import math
 import struct
@@ -56,11 +56,11 @@ def ico(sizes):
 def main():
     icons = ROOT / "apps/zgx/ui/assets"
     (ROOT / "assets/icon.svg").write_text(tile())
-    (ROOT / "dist/helm-ade.svg").write_text(tile(6))
-    (ROOT / "dist/helm-ade.png").write_bytes(png(tile(6), 1024))
+    (ROOT / "dist/arbor.svg").write_text(tile(6))
+    (ROOT / "dist/arbor.png").write_bytes(png(tile(6), 1024))
     (ROOT / "dist/macos/icon-1024.png").write_bytes(png(tile(10), 1024))
-    (ROOT / "dist/macos/Helm.icon/Assets/mark.svg").write_text(mark(INK))
-    (ROOT / "dist/windows/helm-ade.ico").write_bytes(ico((16, 24, 32, 48, 64, 128, 256)))
+    (ROOT / "dist/macos/Arbor.icon/Assets/mark.svg").write_text(mark(INK))
+    (ROOT / "dist/windows/arbor.ico").write_bytes(ico((16, 24, 32, 48, 64, 128, 256)))
     (icons / "icons/zeron-mark.svg").write_text(mark(INK))
     (icons / "icons/ui/zeron-logo.svg").write_text(mark("currentColor"))
     (ROOT / "assets/icons/zeron-logo.svg").write_text(mark("currentColor"))

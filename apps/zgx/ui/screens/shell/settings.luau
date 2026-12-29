@@ -486,7 +486,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 				foot = ui.slot("settings.nav", { w_full = true, gap = "$zeron.list.gap" }),
 				account = ui.text {
 					function(): string
-						return `Helm {require("@app/screens/settings/about").now:get().app_version}`
+						return `Arbor {require("@app/screens/settings/about").now:get().app_version}`
 					end,
 					id = "settings-version",
 					literal = true,

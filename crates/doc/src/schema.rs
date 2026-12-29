@@ -596,7 +596,7 @@ impl SessionDoc {
         if Importing::here(self) { 0 } else { self.doc.get_pending_txn_len() }
     }
 
-    pub fn context_usage(&self) -> Option<zeron_proto::ContextUsage> {
+    pub fn context_usage(&self) -> Option<arbor_proto::ContextUsage> {
         let loro::ValueOrContainer::Value(LoroValue::String(value)) =
             self.doc.get_map("meta").get("contextUsage")?
         else {
@@ -611,7 +611,7 @@ impl SessionDoc {
         window: Option<u64>,
     ) -> Result<(), DocError> {
         let previous = self.context_usage().unwrap_or_default();
-        let next = zeron_proto::ContextUsage {
+        let next = arbor_proto::ContextUsage {
             tokens: tokens.or(previous.tokens),
             window: window.filter(|n| *n > 0).or(previous.window),
         };
@@ -1210,22 +1210,22 @@ impl SessionDoc {
     pub fn resolve_input(
         &self,
         request_id: &str,
-        answers: &[zeron_proto::UserInputAnswer],
-        outcome: zeron_proto::AskOutcome,
+        answers: &[arbor_proto::UserInputAnswer],
+        outcome: arbor_proto::AskOutcome,
     ) -> Result<bool, DocError> {
         self.stamp_input(request_id, Some(answers), outcome)
     }
 
     /// The same request with another outcome, its answers kept.
-    pub fn settle_input(&self, request_id: &str, outcome: zeron_proto::AskOutcome) -> Result<bool, DocError> {
+    pub fn settle_input(&self, request_id: &str, outcome: arbor_proto::AskOutcome) -> Result<bool, DocError> {
         self.stamp_input(request_id, None, outcome)
     }
 
     fn stamp_input(
         &self,
         request_id: &str,
-        answers: Option<&[zeron_proto::UserInputAnswer]>,
-        outcome: zeron_proto::AskOutcome,
+        answers: Option<&[arbor_proto::UserInputAnswer]>,
+        outcome: arbor_proto::AskOutcome,
     ) -> Result<bool, DocError> {
         let messages = self.doc.get_list("messages");
         for i in 0..messages.len() {
@@ -1260,7 +1260,7 @@ impl SessionDoc {
                         }
                         _ => None,
                     }
-                    .unwrap_or_else(|| zeron_proto::AskRecord::pending(0));
+                    .unwrap_or_else(|| arbor_proto::AskRecord::pending(0));
                     record.settle(outcome);
                     part.insert("record", loro_value_from_json(&serde_json::to_value(record)?))?;
                     part.insert("resolved", true)?;
@@ -1349,8 +1349,8 @@ impl SessionDoc {
             return Ok(false);
         }
         let messages = self.doc.get_list("messages");
-        let redacted_call = serde_json::to_value(&zeron_proto::ToolCall::Exec {
-            command: "helm-ade [redacted]".into(),
+        let redacted_call = serde_json::to_value(&arbor_proto::ToolCall::Exec {
+            command: "arbor [redacted]".into(),
         })?;
         let mut mutated = false;
         for i in 0..messages.len() {
@@ -1434,7 +1434,7 @@ fn is_spawn_part(part: &LoroMap) -> bool {
             loro::ValueOrContainer::Value(v) => serde_json::to_value(v).ok(),
             _ => None,
         })
-        .and_then(|j| serde_json::from_value::<zeron_proto::ToolCall>(j).ok())
+        .and_then(|j| serde_json::from_value::<arbor_proto::ToolCall>(j).ok())
         .is_some_and(|c| c.is_subagent_spawn())
 }
 
@@ -2610,7 +2610,7 @@ mod tests {
         assert_eq!(doc.read_entries().unwrap()[0].parts, vec![seam]);
         assert!(doc.provider_switched());
     }
-    use zeron_proto::{AgentEvent, ToolCall};
+    use arbor_proto::{AgentEvent, ToolCall};
 
     #[test]
     fn opening_tail_bounds_parts_and_preserves_continuation_ids() {
@@ -2818,9 +2818,9 @@ mod tests {
 
     #[test]
     fn todo_status_survives_the_doc_and_refreshes_in_place() {
-        use zeron_proto::{TodoItem, TodoStatus};
+        use arbor_proto::{TodoItem, TodoStatus};
         let todo = |items: Vec<TodoItem>| MessagePart::Tool {
-            id: zeron_proto::LIVE_PLAN_TOOL_ID.into(),
+            id: arbor_proto::LIVE_PLAN_TOOL_ID.into(),
             call: ToolCall::Todo { items },
             is_error: false,
             resolved: true,
@@ -2875,8 +2875,8 @@ mod tests {
         else {
             panic!("a legacy todo part must still decode");
         };
-        assert_eq!(items[0].status(), zeron_proto::TodoStatus::Completed);
-        assert_eq!(items[1].status(), zeron_proto::TodoStatus::Pending);
+        assert_eq!(items[0].status(), arbor_proto::TodoStatus::Completed);
+        assert_eq!(items[1].status(), arbor_proto::TodoStatus::Pending);
     }
 
     #[test]
@@ -2885,7 +2885,7 @@ mod tests {
         let mut w = SegmentWriter::begin(&doc, "e1", "dev", 1).unwrap();
         let mut part = MessagePart::Tool {
             id: "call_alpha".into(),
-            call: zeron_proto::ToolCall::Unknown {
+            call: arbor_proto::ToolCall::Unknown {
                 name: "Agent: alpha".into(),
                 input: None,
             },
@@ -2942,7 +2942,7 @@ mod tests {
     fn update_subagent_chip_refuses_non_spawn_parts() {
         let doc = SessionDoc::init("c1").unwrap();
         let mut w = SegmentWriter::begin(&doc, "e1", "dev", 1).unwrap();
-        let tool = |id: &str, call: zeron_proto::ToolCall| MessagePart::Tool {
+        let tool = |id: &str, call: arbor_proto::ToolCall| MessagePart::Tool {
             id: id.into(),
             call,
             is_error: false,
@@ -2968,13 +2968,13 @@ mod tests {
         let parts = vec![
             tool(
                 "toolu_bash",
-                zeron_proto::ToolCall::Exec {
+                arbor_proto::ToolCall::Exec {
                     command: "git clone …".into(),
                 },
             ),
             tool(
                 "toolu_spawn",
-                zeron_proto::ToolCall::Unknown {
+                arbor_proto::ToolCall::Unknown {
                     name: "Agent: scan".into(),
                     input: None,
                 },
@@ -3044,13 +3044,13 @@ mod tests {
             duration_ms: None,
         })
         .unwrap();
-        let picked = vec![zeron_proto::UserInputAnswer {
+        let picked = vec![arbor_proto::UserInputAnswer {
             question_id: "q".into(),
             labels: vec!["B".into()],
         }];
-        let said = zeron_proto::AskOutcome {
-            state: zeron_proto::AskState::Accepted,
-            by: zeron_proto::AnsweredBy::Person,
+        let said = arbor_proto::AskOutcome {
+            state: arbor_proto::AskState::Accepted,
+            by: arbor_proto::AnsweredBy::Person,
             at: 7,
         };
         assert!(!doc.resolve_input("nope", &picked, said).unwrap());
@@ -3075,7 +3075,7 @@ mod tests {
             request_id: "r1".into(),
             questions: vec![],
             resolved: true,
-            answers: Some(vec![zeron_proto::UserInputAnswer {
+            answers: Some(vec![arbor_proto::UserInputAnswer {
                 question_id: "q".into(),
                 labels: vec!["Deep dive".into()],
             }]),
@@ -3316,7 +3316,7 @@ mod tests {
                 id: "t1".into(),
                 is_error: false,
                 output: Some("total 0\nmore lines".into()),
-                diff: Some(zeron_proto::ToolDiff {
+                diff: Some(arbor_proto::ToolDiff {
                     path: "/w/a.rs".into(),
                     old_text: Some("old\n".into()),
                     new_text: "new\n".into(),
@@ -3429,7 +3429,7 @@ mod tests {
 
     #[test]
     fn a_review_round_trips_through_the_doc() {
-        use zeron_proto::{ToolReview, ToolReviewStatus};
+        use arbor_proto::{ToolReview, ToolReviewStatus};
         let doc = SessionDoc::init("chat-5").unwrap();
         let mut writer = SegmentWriter::begin(&doc, "a1", "dev-a", 5).unwrap();
         let mut folded = Vec::new();
@@ -3493,7 +3493,7 @@ mod tests {
                 is_error: false,
                 resolved: true,
                 output: Some("full inline output\nline 2".into()),
-                diff: Some(zeron_proto::ToolDiff {
+                diff: Some(arbor_proto::ToolDiff {
                     path: "/w/a.rs".into(),
                     old_text: Some("old".into()),
                     new_text: "new".into(),
@@ -3671,7 +3671,7 @@ mod context_usage_tests {
             .unwrap();
         assert_eq!(
             replica.context_usage(),
-            Some(zeron_proto::ContextUsage {
+            Some(arbor_proto::ContextUsage {
                 tokens: Some(0),
                 window: Some(200_000)
             })

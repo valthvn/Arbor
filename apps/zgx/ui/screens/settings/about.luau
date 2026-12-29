@@ -10,8 +10,8 @@ local M = {}
 M.ID = "about"
 M.TITLE = "About & updates"
 
-M.RELEASES = "https://github.com/valthvn/helm/releases"
-M.WEBSITE = "https://github.com/valthvn/helm"
+M.RELEASES = "https://github.com/valthvn/arbor/releases"
+M.WEBSITE = "https://github.com/valthvn/arbor"
 M.ZERON = "https://github.com/zeronsh/zeron"
 
 search.index(M.ID, ui.t("settings.about.title"), ui.t("settings.about.terms"), {
@@ -213,7 +213,7 @@ end
 
 function M.summary(a: About): string
 	local lines = {
-		`Helm engine: {a.engine_version or "not connected"}`,
+		`Arbor engine: {a.engine_version or "not connected"}`,
 	}
 	if a.engine_build then
 		table.insert(lines, `Engine build: {a.engine_build}`)
@@ -250,7 +250,7 @@ function M.view(): Node
 		ds.Settings.Section {
 			ds.Settings.Group {
 				row("version", {
-					label = "Helm",
+					label = "Arbor",
 					description = function(): string
 						return M.build(M.now:get().engine_build) or ui.t("settings.about.version.description"):get()
 					end,
@@ -371,7 +371,7 @@ function M.view(): Node
 				}),
 				row("website", {
 					label = ui.t("settings.about.website.label"),
-					description = "github.com/valthvn/helm",
+					description = "github.com/valthvn/arbor",
 					on_click = function()
 						host.invoke("open_url", M.WEBSITE)
 					end,

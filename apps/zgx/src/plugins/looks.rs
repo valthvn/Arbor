@@ -35,7 +35,7 @@ impl Cache {
         let own = id == live::BUILTIN;
         let dir = if own { zeron.clone() } else { templates.join(id) };
         let mut stamps = Vec::new();
-        let (stamp, palettes) = if own { (String::new(), Json::Null) } else { self.read(&dir.join(THEME_FILE), zeron_theme::luau_data::parse) };
+        let (stamp, palettes) = if own { (String::new(), Json::Null) } else { self.read(&dir.join(THEME_FILE), arbor_theme::luau_data::parse) };
         stamps.push(stamp);
         let mut out = Map::new();
         for scheme in SCHEMES {
@@ -44,8 +44,8 @@ impl Cache {
             let (stamp, theme) = self.read(&dir.join(&rel), json5_theme);
             stamps.push(stamp);
             let changed = own || {
-                let (_, zeron_theme) = self.read(&zeron.join(&rel), json5_theme);
-                theme != zeron_theme
+                let (_, arbor_theme) = self.read(&zeron.join(&rel), json5_theme);
+                theme != arbor_theme
             };
             if theme.is_object() && changed {
                 entry.insert("theme".into(), theme);
@@ -95,14 +95,14 @@ mod tests {
         std::fs::write(path, text).unwrap();
     }
 
-    const DARK: &str = "{\n\t// Helm dark.\n\t\"name\": \"zeron-dark\", \"type\": \"dark\", \"extends\": \"zgx-dark\",\n\t\"tokens\": { \"accent\": \"#9277b0\", \"zeron\": { \"window\": \"#0e0e10\" }, },\n}";
+    const DARK: &str = "{\n\t// Arbor dark.\n\t\"name\": \"zeron-dark\", \"type\": \"dark\", \"extends\": \"zgx-dark\",\n\t\"tokens\": { \"accent\": \"#9277b0\", \"zeron\": { \"window\": \"#0e0e10\" }, },\n}";
     const LIGHT: &str = "{ \"name\": \"zeron-light\", \"type\": \"light\", \"extends\": \"zgx-light\", \"tokens\": { \"accent\": \"#7a55c4\" } }";
 
     fn setup(name: &str) -> PathBuf {
         let t = dir(name).join("templates");
-        write(&t, ".helm-ade/ds/themes/zeron-dark.json", DARK);
-        write(&t, ".helm-ade/ds/themes/zeron-light.json", LIGHT);
-        write(&t, ".helm-ade/theme.luau", "-- Helm's own.\nreturn nil\n");
+        write(&t, ".arbor/ds/themes/zeron-dark.json", DARK);
+        write(&t, ".arbor/ds/themes/zeron-light.json", LIGHT);
+        write(&t, ".arbor/theme.luau", "-- Arbor's own.\nreturn nil\n");
         t
     }
 
@@ -197,7 +197,7 @@ mod tests {
                 e["theme"]["tokens"]["accent"].as_str().or(e["palette"]["accent"].as_str()).map(|a| format!("{s} {a}"))
             };
             let said: Vec<String> = SCHEMES.iter().filter_map(|s| accent(s)).collect();
-            println!("{}: {}", i.id, if look.is_null() { "Helm's own".to_string() } else { said.join(", ") });
+            println!("{}: {}", i.id, if look.is_null() { "Arbor's own".to_string() } else { said.join(", ") });
         }
     }
 }

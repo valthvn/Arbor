@@ -1,8 +1,8 @@
-//! A Bot's closed catalogue: reading Helm and public web pages, plus its own memory.
+//! A Bot's closed catalogue: reading Arbor and public web pages, plus its own memory.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zeron_rpc::methods;
+use arbor_rpc::methods;
 
 use super::{ChatArgs, ListChatsArgs, ReadChatArgs, ToolDef, Tools, chat_key_schema, parse};
 
@@ -36,7 +36,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: LIST_PROJECTS,
-            description: "Projects: the folders Helm works in. Use ids when names or paths repeat.",
+            description: "Projects: the folders Arbor works in. Use ids when names or paths repeat.",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
@@ -102,7 +102,7 @@ impl Tools {
             .origin()
             .chat_id
             .as_deref()
-            .is_some_and(zeron_proto::bots::is_bot_chat)
+            .is_some_and(arbor_proto::bots::is_bot_chat)
     }
 
     pub(super) async fn bot_call(&self, name: &str, args: Value) -> Result<Value, String> {

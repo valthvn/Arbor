@@ -1,23 +1,23 @@
 # Windows development
 
 Windows supports native x64 and ARM64 source builds, a per-user installer,
-and portable release ZIPs. The installer (`dist/windows/helm-ade.iss`, Inno
-Setup 6) installs into `%LOCALAPPDATA%\Programs\Helm` without elevation,
-registers the Start menu entry, the `helm-ade://` link handler, and the Settings →
-Apps uninstall entry. Both release packages carry `zeron-update.json` beside
-`helm-ade.exe`, which lets the app replace its executable in place from GitHub
+and portable release ZIPs. The installer (`dist/windows/arbor.iss`, Inno
+Setup 6) installs into `%LOCALAPPDATA%\Programs\Arbor` without elevation,
+registers the Start menu entry, the `arbor://` link handler, and the Settings →
+Apps uninstall entry. Both release packages carry `arbor-update.json` beside
+`arbor.exe`, which lets the app replace its executable in place from GitHub
 releases; keep it there for portable copies. Artifact names use Rust's
 architecture token (`x86_64` or `aarch64`) so the updater can find the matching
 executable; published releases currently include x64 only. Background services
 are not supported yet.
 
 `scripts/package-windows.ps1` builds the portable ZIP, the standalone updater
-payload `.exe`, and `helm-ade-<version>-windows-<arch>-setup.exe` (Inno Setup 6
+payload `.exe`, and `arbor-<version>-windows-<arch>-setup.exe` (Inno Setup 6
 required: `winget install JRSoftware.InnoSetup`). Pass `-ZgxVersion <version>`
-and `-ZgxEngine <path-to-engine-helm-ade.exe>` (as `.github/workflows/package.yml`
+and `-ZgxEngine <path-to-engine-arbor.exe>` (as `.github/workflows/package.yml`
 does) to package the shipping **zgx** app (`apps/zgx` with `--features beta`,
-plus `beta\<version>\{ui,plugins-builtin,engine\helm-ade.exe}`); omitting them
-packages the standalone `apps/zeron` CLI/engine binary (exercised by Windows
+plus `beta\<version>\{ui,plugins-builtin,engine\arbor.exe}`); omitting them
+packages the standalone `apps/arbor` CLI/engine binary (exercised by Windows
 CI). `scripts/test-windows-installer.ps1` installs, inspects, and uninstalls
 the setup silently; it touches the current user's registration, so it only runs
 in CI or with `-Force`.
@@ -34,7 +34,7 @@ alone is not enough.
 Build the engine from the repository root, then run `apps/zgx`:
 
 ```powershell
-cargo build -p zeron --bin helm-ade-engine
+cargo build -p zeron --bin arbor-engine
 cd apps/zgx
 cargo run --release              # onboarding / main window 
 cargo run --release -- gallery   # design-system workbench
@@ -43,7 +43,7 @@ cargo run --release -- gallery   # design-system workbench
 For a release-style build of the ZGX binary (the packaged identity): `cargo build --release --locked --features beta` inside `apps/zgx`.
 Close the app before rebuilding.
 
-### Engine / headless CLI (`apps/zeron`)
+### Engine / headless CLI (`apps/arbor`)
 
 ```powershell
 cargo run --locked -p zeron -- headless
@@ -56,9 +56,9 @@ For release engine builds (required by `scripts/package-windows.ps1`), set
 
 | Setting | Behavior |
 | --- | --- |
-| Application data | `%LOCALAPPDATA%\Helm`, falling back to `%USERPROFILE%\AppData\Local\Helm`. Override with `HELM_ADE_DATA_DIR`. |
-| Managed adapters | `HELM_ADE_ADAPTERS_DIR`, then `HELM_ADE_DATA_DIR/adapters`, then the default application's `adapters` directory. |
-| Provider credentials | Keep their provider-owned locations; changing Helm's data root does not migrate them. |
+| Application data | `%LOCALAPPDATA%\Arbor`, falling back to `%USERPROFILE%\AppData\Local\Arbor`. Override with `ARBOR_DATA_DIR`. |
+| Managed adapters | `ARBOR_ADAPTERS_DIR`, then `ARBOR_DATA_DIR/adapters`, then the default application's `adapters` directory. |
+| Provider credentials | Keep their provider-owned locations; changing Arbor's data root does not migrate them. |
 | `CODEX_EXECUTABLE` | Executable override. `.exe` (and `.com`) launch directly; `.cmd`/`.bat` shims launch through a wrapped `cmd.exe` with literal, individually escaped arguments. The override must exist on disk. |
 
 ACP, Claude, Codex, and opencode search PATH and known native installation
@@ -92,22 +92,22 @@ Window translucency respects Windows **Settings > Personalization > Colors >
 Transparency effects**, watched from the registry by
 `apps/zgx/src/transparency.rs`.
 
-When Windows disables **Animation effects**, Helm's **Reduce motion: System**
+When Windows disables **Animation effects**, Arbor's **Reduce motion: System**
 setting skips transitions and softens activity indicators.
 
 ## Verification
 
 [`package.yml`](../../.github/workflows/package.yml) builds the setup and the ZIP,
 runs the updater's and notifications' tests, then on a fresh machine installs,
-uninstalls and reinstalls Helm and has the fake agent finish a task, without a window
+uninstalls and reinstalls Arbor and has the fake agent finish a task, without a window
 and with the app open. The engine and harness tests don't run on Windows in CI.
 
 To run the engine and harness checks locally:
 
 ```powershell
-cargo test --locked -p zeron-engine -p zeron-harness --lib
-cargo test --locked -p zeron-harness --features native-fixture --test codex_availability --test windows_native
-cargo test --locked -p zeron-engine --test codex_catalog --test codex_login_resolution --test auth
+cargo test --locked -p arbor-engine -p arbor-harness --lib
+cargo test --locked -p arbor-harness --features native-fixture --test codex_availability --test windows_native
+cargo test --locked -p arbor-engine --test codex_catalog --test codex_login_resolution --test auth
 ```
 
 Fixtures use synthetic agents, so these tests do not establish authenticated

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws Nemo, Helm's captain, into ui/assets/nemo/faces.png: one grey drawing
+"""Draws Nemo, Arbor's captain, into ui/assets/nemo/faces.png: one grey drawing
 for each face, side by side, clear where there is no Nemo. The window turns it
 into dots at the size shown (ui/ds/captain.luau). Needs rsvg-convert.
 

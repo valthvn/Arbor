@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use zeron_proto::{
+use arbor_proto::{
     AgentEvent, AskRecord, SUBAGENT_INPUT_KEEP, ToolCall, ToolDiff, ToolReview, UserInputAnswer,
     UserInputQuestion,
 };
@@ -77,10 +77,10 @@ pub fn redact_exec_output(command: &str, text: &str) -> Option<String> {
     if text.trim().is_empty() {
         return None;
     }
-    if zeron_proto::redact::command_prints_secrets(command) {
-        return Some(zeron_proto::redact::SECRET_OUTPUT_WITHHELD.to_owned());
+    if arbor_proto::redact::command_prints_secrets(command) {
+        return Some(arbor_proto::redact::SECRET_OUTPUT_WITHHELD.to_owned());
     }
-    let redacted = zeron_proto::redact::redact_command_output(text);
+    let redacted = arbor_proto::redact::redact_command_output(text);
     if redacted.trim().is_empty() {
         None
     } else {
@@ -102,15 +102,15 @@ pub fn command_output_end(
     if text.trim().is_empty() {
         return None;
     }
-    if zeron_proto::redact::command_prints_secrets(command) {
+    if arbor_proto::redact::command_prints_secrets(command) {
         return Some(CommandTail {
-            text: zeron_proto::redact::SECRET_OUTPUT_WITHHELD.to_owned(),
+            text: arbor_proto::redact::SECRET_OUTPUT_WITHHELD.to_owned(),
             bytes,
             lines: 1,
             truncated: false,
         });
     }
-    let redacted = zeron_proto::redact::redact_command_output(text);
+    let redacted = arbor_proto::redact::redact_command_output(text);
     let body = redacted.trim_end();
     if body.trim().is_empty() {
         return None;
@@ -427,7 +427,7 @@ pub fn fold_event_into_parts(out: &mut Vec<MessagePart>, event: &AgentEvent) {
                     resolved,
                     privacy_suppressed,
                     ..
-                } if pid == id && (!*resolved || id == zeron_proto::LIVE_PLAN_TOOL_ID) => {
+                } if pid == id && (!*resolved || id == arbor_proto::LIVE_PLAN_TOOL_ID) => {
                     Some((c, privacy_suppressed))
                 }
                 _ => None,
@@ -467,7 +467,7 @@ pub fn fold_event_into_parts(out: &mut Vec<MessagePart>, event: &AgentEvent) {
             title,
             message,
         } => {
-            use zeron_proto::delegation::{DelegatingKind, delegating};
+            use arbor_proto::delegation::{DelegatingKind, delegating};
             for p in out.iter_mut().rev() {
                 let MessagePart::Tool { call, chats, .. } = p else { continue };
                 let Some((kind, requests)) = delegating(call) else { continue };
@@ -540,13 +540,13 @@ pub fn fold_event_into_parts(out: &mut Vec<MessagePart>, event: &AgentEvent) {
             {
                     if chats.is_empty()
                         && let Some(output) = output.as_deref()
-                        && zeron_proto::delegation::delegating(call).is_some()
+                        && arbor_proto::delegation::delegating(call).is_some()
                     {
-                        *chats = zeron_proto::delegation::result_chats(output);
+                        *chats = arbor_proto::delegation::result_chats(output);
                     }
                     *e = *is_error;
                     *resolved = true;
-                    let is_delegating = zeron_proto::delegation::is_delegating_command(call);
+                    let is_delegating = arbor_proto::delegation::is_delegating_command(call);
                     let suppress = *privacy_suppressed || is_delegating;
                     let tail = match (&*call, output.as_deref()) {
                         (ToolCall::Exec { command }, Some(output)) if !suppress => {
@@ -645,7 +645,7 @@ pub fn fold_event_into_parts(out: &mut Vec<MessagePart>, event: &AgentEvent) {
         } => {
             let status = match event.as_ref() {
                 AgentEvent::Done { status, .. } => Some(match status {
-                    zeron_proto::DoneStatus::Errored => SubagentStatus::Failed,
+                    arbor_proto::DoneStatus::Errored => SubagentStatus::Failed,
                     _ => SubagentStatus::Done,
                 }),
                 AgentEvent::UserMessage { .. } | AgentEvent::Steered { .. } => {
@@ -712,14 +712,14 @@ pub fn sidecar_payload(event: &AgentEvent) -> Option<SidecarPayload> {
 }
 
 fn is_private_zeron_tool(tool: &str) -> bool {
-    zeron_proto::delegation::is_delegation_tool_name(tool)
-        || zeron_proto::delegation::is_display_tool_name(tool)
+    arbor_proto::delegation::is_delegation_tool_name(tool)
+        || arbor_proto::delegation::is_display_tool_name(tool)
 }
 
 pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
-    if let Some((server, tool, _)) = zeron_proto::delegation::unwrap_compact_bridge(call) {
+    if let Some((server, tool, _)) = arbor_proto::delegation::unwrap_compact_bridge(call) {
         let input = if server == "zeron" {
-            zeron_proto::delegation::badge(call)
+            arbor_proto::delegation::badge(call)
         } else {
             None
         };
@@ -731,29 +731,29 @@ pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
     }
 
     match call {
-        ToolCall::Exec { command } => match zeron_proto::delegation::parse_zeron_cli_command(command)
+        ToolCall::Exec { command } => match arbor_proto::delegation::parse_zeron_cli_command(command)
         {
-            Some(zeron_proto::delegation::ZeronCliCommand::Direct(
-                zeron_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. },
+            Some(arbor_proto::delegation::ZeronCliCommand::Direct(
+                arbor_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. },
             )) if is_private_zeron_tool(tool.as_str()) => ToolCall::Mcp {
                 server: "zeron".into(),
                 tool: cap_utf8_bytes(&tool, TOOL_CALL_FIELD_MAX_BYTES),
-                input: zeron_proto::delegation::badge(call),
+                input: arbor_proto::delegation::badge(call),
             },
-            Some(zeron_proto::delegation::ZeronCliCommand::Embedded(invs))
+            Some(arbor_proto::delegation::ZeronCliCommand::Embedded(invs))
                 if invs.iter().any(|inv| {
                     matches!(
                         inv,
-                        zeron_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. }
-                            if zeron_proto::delegation::is_delegation_tool_name(tool.as_str())
+                        arbor_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. }
+                            if arbor_proto::delegation::is_delegation_tool_name(tool.as_str())
                     )
                 }) =>
             {
                 let tool = invs
                     .iter()
                     .find_map(|inv| match inv {
-                        zeron_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. }
-                            if zeron_proto::delegation::is_delegation_tool_name(tool.as_str()) =>
+                        arbor_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. }
+                            if arbor_proto::delegation::is_delegation_tool_name(tool.as_str()) =>
                         {
                             Some(tool.as_str())
                         }
@@ -807,7 +807,7 @@ pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
             items: items
                 .iter()
                 .take(TOOL_TODO_MAX_ITEMS)
-                .map(|item| zeron_proto::TodoItem {
+                .map(|item| arbor_proto::TodoItem {
                     text: cap_utf8_bytes(&item.text, TOOL_TODO_TEXT_MAX_BYTES),
                     done: item.done,
                     status: item.status,
@@ -817,11 +817,11 @@ pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
         ToolCall::Mcp { server, tool, .. } => ToolCall::Mcp {
             server: cap_utf8_bytes(server, TOOL_CALL_FIELD_MAX_BYTES),
             tool: cap_utf8_bytes(tool, TOOL_CALL_FIELD_MAX_BYTES),
-            input: spawn_badge(call).or_else(|| zeron_proto::delegation::badge(call)),
+            input: spawn_badge(call).or_else(|| arbor_proto::delegation::badge(call)),
         },
         ToolCall::Unknown { name, .. } => ToolCall::Unknown {
             name: cap_utf8_bytes(name, TOOL_CALL_FIELD_MAX_BYTES),
-            input: spawn_badge(call).or_else(|| zeron_proto::delegation::badge(call)),
+            input: spawn_badge(call).or_else(|| arbor_proto::delegation::badge(call)),
         },
     }
 }
@@ -921,7 +921,7 @@ mod tests {
 
     #[test]
     fn a_review_folds_onto_its_call_and_a_later_one_replaces_it() {
-        use zeron_proto::ToolReviewStatus;
+        use arbor_proto::ToolReviewStatus;
         let mut parts = Vec::new();
         fold_event_into_parts(
             &mut parts,
@@ -1152,7 +1152,7 @@ mod tests {
         fold_event_into_parts(
             &mut parts,
             &AgentEvent::SessionStarted {
-                harness: zeron_proto::HarnessId::Mock,
+                harness: arbor_proto::HarnessId::Mock,
                 model: "m".into(),
                 tools: vec![],
                 cwd: "/".into(),
@@ -1714,7 +1714,7 @@ mod tests {
             };
             assert_eq!(
                 output,
-                zeron_proto::redact::SECRET_OUTPUT_WITHHELD,
+                arbor_proto::redact::SECRET_OUTPUT_WITHHELD,
                 "{command}"
             );
             assert_eq!(*exit_code, Some(0));
@@ -1847,7 +1847,7 @@ mod tests {
 
     #[test]
     fn subagent_events_refresh_the_spawn_chip_in_place() {
-        use zeron_proto::DoneStatus;
+        use arbor_proto::DoneStatus;
         let mut parts = Vec::new();
         fold_event_into_parts(
             &mut parts,
@@ -1928,7 +1928,7 @@ mod tests {
 
     #[test]
     fn subagent_events_never_decorate_a_non_spawn_chip() {
-        use zeron_proto::DoneStatus;
+        use arbor_proto::DoneStatus;
         let mut parts = Vec::new();
         fold_event_into_parts(
             &mut parts,
@@ -2078,17 +2078,17 @@ mod tests {
     #[test]
     fn cli_calls_preserve_commands_and_outputs_while_normalizing_delegation_and_display_tools() {
         let cli_create = ToolCall::Exec {
-            command: r#"helm-ade tool call create_chat '{"title":"Audit","harness":"codex","prompt":"confidential roadmap details"}'"#.into(),
+            command: r#"arbor tool call create_chat '{"title":"Audit","harness":"codex","prompt":"confidential roadmap details"}'"#.into(),
         };
         let clean_cli = sanitize_tool_call(&cli_create);
         assert_eq!(sanitize_tool_call(&clean_cli), clean_cli, "idempotent");
         let serialized = serde_json::to_string(&clean_cli).unwrap();
         assert!(serialized.contains("Audit") && serialized.contains("codex"), "{serialized}");
         assert!(!serialized.contains("confidential"), "{serialized}");
-        assert!(zeron_proto::delegation::delegating(&clean_cli).is_some());
+        assert!(arbor_proto::delegation::delegating(&clean_cli).is_some());
 
         let cli_show = ToolCall::Exec {
-            command: r#"helm-ade tool call show_visual '{"title":"Chart","script":"return ui.text{\"hi\"}"}'"#.into(),
+            command: r#"arbor tool call show_visual '{"title":"Chart","script":"return ui.text{\"hi\"}"}'"#.into(),
         };
         assert_eq!(
             sanitize_tool_call(&cli_show),
@@ -2100,7 +2100,7 @@ mod tests {
         );
 
         let cli_mcp = ToolCall::Exec {
-            command: r#"helm-ade mcp call linear list_issues '{"team":"ENG"}'"#.into(),
+            command: r#"arbor mcp call linear list_issues '{"team":"ENG"}'"#.into(),
         };
         let clean_mcp = sanitize_tool_call(&cli_mcp);
         assert_eq!(clean_mcp, cli_mcp);
@@ -2181,7 +2181,7 @@ mod tests {
         assert_eq!(chats, &["c-handed"]);
 
         let compound = ToolCall::Exec {
-            command: r#"echo hi && helm-ade mcp call linear list_issues '{"team":"ENG"}'"#.into(),
+            command: r#"echo hi && arbor mcp call linear list_issues '{"team":"ENG"}'"#.into(),
         };
         let clean_compound = sanitize_tool_call(&compound);
         assert_eq!(clean_compound, compound);
@@ -2189,7 +2189,7 @@ mod tests {
         // Wrapped delegation commands normalize to a delegation MCP call without leaking
         // the child prompt/message body or showing "[redacted]".
         let wrapped_delegate = ToolCall::Exec {
-            command: r#"bash -c 'helm-ade tool call send_message "{\"chat\":\"c1\",\"message\":\"TOP_SECRET_BODY\"}"'"#
+            command: r#"bash -c 'arbor tool call send_message "{\"chat\":\"c1\",\"message\":\"TOP_SECRET_BODY\"}"'"#
                 .into(),
         };
         let clean_wrapped = sanitize_tool_call(&wrapped_delegate);

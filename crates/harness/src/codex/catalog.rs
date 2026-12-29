@@ -1,4 +1,4 @@
-use zeron_proto::{Model, ModelOption, ModelOptionChoice, ReasoningLevel};
+use arbor_proto::{Model, ModelOption, ModelOptionChoice, ReasoningLevel};
 
 pub(crate) const REASONING_LEVELS: &[ReasoningLevel] = &[
     ReasoningLevel::Minimal,

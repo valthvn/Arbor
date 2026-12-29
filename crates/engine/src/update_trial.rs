@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use zeron_update::transaction;
+use arbor_update::transaction;
 
 use crate::{EngineConfig, EngineCore, InstanceLock};
 
@@ -29,7 +29,7 @@ pub(crate) fn refuse_mid_update(data_dir: &Path) -> Result<(), crate::EngineErro
         .is_some_and(|update| matches!(update.phase, Phase::Trial | Phase::Restoring));
     if mid_update && !transaction::in_trial() {
         return Err(crate::EngineError::Other(
-            "Helm is finishing an update. Try again in a moment.".into(),
+            "Arbor is finishing an update. Try again in a moment.".into(),
         ));
     }
     Ok(())
@@ -42,10 +42,10 @@ fn fail(data_dir: &Path, why: &str) -> ! {
 }
 
 async fn answers_on_its_port(port: u16, data_dir: &Path) -> Result<(), String> {
-    let client = zeron_rpc::connect_ipc(port, Some(data_dir))
+    let client = arbor_rpc::connect_ipc(port, Some(data_dir))
         .await
         .map_err(|err| format!("it isn't answering on its port ({err})"))?;
-    for method in [zeron_rpc::methods::ENGINE_INFO, zeron_rpc::methods::ENGINE_READY] {
+    for method in [arbor_rpc::methods::ENGINE_INFO, arbor_rpc::methods::ENGINE_READY] {
         client
             .call(method, serde_json::json!({}))
             .await

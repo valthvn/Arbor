@@ -106,7 +106,7 @@ fn last_routine_waiting(routines: &[Json], bot_id: &str, chat: Option<&Json>) ->
     };
     let routine_prompt = chat
         .and_then(|chat| chat["lastMessagePreview"].as_str())
-        .is_some_and(|preview| preview.trim_start().starts_with("[Helm routine]"));
+        .is_some_and(|preview| preview.trim_start().starts_with("[Arbor routine]"));
     let answered = !routine_prompt
         && chat
             .and_then(|chat| moment(&chat["lastMessageAt"]))
@@ -120,7 +120,7 @@ fn preview_of(raw: Option<&str>) -> (Option<String>, Option<&'static str>) {
     if text.is_empty() {
         return (None, None);
     }
-    if text.starts_with("[Helm routine]") {
+    if text.starts_with("[Arbor routine]") {
         return (None, Some("routine"));
     }
     if let Some(at) = text.rfind('(') {
@@ -478,7 +478,7 @@ mod tests {
             (None, Some("waiting"))
         );
         assert_eq!(
-            preview_of(Some("\n[Helm routine]\n\nThis is Helm, not the person.\n\n<routine>Check</routine>")),
+            preview_of(Some("\n[Arbor routine]\n\nThis is Arbor, not the person.\n\n<routine>Check</routine>")),
             (None, Some("routine"))
         );
         assert_eq!(
@@ -533,7 +533,7 @@ mod tests {
         assert!(last_routine_waiting(&routines, "b1", Some(&same)));
         let next_routine = json!({
             "lastMessageAt": "2026-12-25T10:00:01.000Z",
-            "lastMessagePreview": "[Helm routine]\n\nThis is Helm, not the person.",
+            "lastMessagePreview": "[Arbor routine]\n\nThis is Arbor, not the person.",
         });
         assert!(last_routine_waiting(&routines, "b1", Some(&next_routine)));
         let answered = json!({

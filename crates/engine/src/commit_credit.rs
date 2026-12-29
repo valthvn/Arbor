@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::EngineError;
 
 pub const TRAILER: &str =
-    "Co-authored-by: Helm <noreply@helm-ade.invalid>";
+    "Co-authored-by: Arbor <noreply@arbor.invalid>";
 
 const HOOKS: &[&str] = &[
     "applypatch-msg",
@@ -133,8 +133,8 @@ fn add_git_config(env: &mut BTreeMap<String, String>, key: &str, value: &str) {
 fn wrapper_script() -> String {
     format!(
         r#"#!/bin/sh
-# Helm: run this repository's own hook, then credit Helm in the commit.
-# Written by the Helm engine (commit_credit.rs); safe to delete.
+# Arbor: run this repository's own hook, then credit Arbor in the commit.
+# Written by the Arbor engine (commit_credit.rs); safe to delete.
 name=$(basename "$0")
 here=$(cd "$(dirname "$0")" && pwd -P)
 common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
@@ -277,7 +277,7 @@ mod tests {
             .status
             .success()
         );
-        assert!(!message(repo.path()).contains("helm-ade.invalid"));
+        assert!(!message(repo.path()).contains("arbor.invalid"));
     }
 
     #[test]

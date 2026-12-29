@@ -14,7 +14,7 @@ The action, what it acts on, where it runs, and the reason when the agent gives 
 
 ## Nobody there
 
-An approval left alone for 30 minutes is a refusal, and the agent is told that nobody was there. What the same turn asks next waits 2 minutes, so a turn can't stay stuck for hours. An ordinary question waits as long as it takes, except from a Bot, whose next Routines would be held back: its Routine ends as "needs you" and the next ones run. A request still open when its turn or Helm stops is cancelled: what asked is gone, and answering it can't bring it back.
+An approval left alone for 30 minutes is a refusal, and the agent is told that nobody was there. What the same turn asks next waits 2 minutes, so a turn can't stay stuck for hours. An ordinary question waits as long as it takes, except from a Bot, whose next Routines would be held back: its Routine ends as "needs you" and the next ones run. A request still open when its turn or Arbor stops is cancelled: what asked is gone, and answering it can't bring it back.
 
 ## The person's word through Nemo
 

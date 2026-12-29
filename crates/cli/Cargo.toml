@@ -1,13 +1,13 @@
 [package]
-name = "zeron-cli"
+name = "arbor-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
 
 [dependencies]
-zeron-launch.workspace = true
-zeron-update.workspace = true
+arbor-launch.workspace = true
+arbor-update.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 libc.workspace = true

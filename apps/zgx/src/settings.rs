@@ -332,7 +332,7 @@ fn play_file(data: &[u8]) {
     };
     #[cfg(target_os = "macos")]
     if let Err(error) = crate::system_sound::play_file(&path) {
-        eprintln!("zeron-zgx: sound: {error}");
+        eprintln!("arbor-desktop: sound: {error}");
     }
     #[cfg(not(target_os = "macos"))]
     let _ = std::process::Command::new("paplay")
@@ -347,7 +347,7 @@ fn play_file(data: &[u8]) {
 fn sound_file(data: &[u8]) -> Option<std::path::PathBuf> {
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let path = std::env::temp_dir().join(format!("zeron-zgx-sound-{}-{id}.wav", std::process::id()));
+    let path = std::env::temp_dir().join(format!("arbor-desktop-sound-{}-{id}.wav", std::process::id()));
     std::fs::write(&path, data).ok()?;
     Some(path)
 }
@@ -446,7 +446,7 @@ mod tests {
         eprintln!("played in {} ms", before.elapsed().as_millis());
         #[cfg(not(windows))]
         {
-            let prefix = format!("zeron-zgx-sound-{}-", std::process::id());
+            let prefix = format!("arbor-desktop-sound-{}-", std::process::id());
             let left = std::fs::read_dir(std::env::temp_dir())
                 .unwrap()
                 .flatten()

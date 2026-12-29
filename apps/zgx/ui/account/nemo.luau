@@ -131,7 +131,7 @@ function M.brain(): any
 	return ui.call("nemo.brain")
 end
 
--- nil leaves the choice to Helm.
+-- nil leaves the choice to Arbor.
 function M.set_brain(brain: Brain?): any
 	return ui.call("nemo.set_brain", brain)
 end

@@ -6,13 +6,13 @@ use futures::StreamExt;
 use futures::stream::BoxStream;
 use tokio::sync::mpsc;
 
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls, TurnControl};
-use zeron_proto::{
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls, TurnControl};
+use arbor_proto::{
     AgentEvent, ChildKind, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SessionStatus, SteeringMode,
 };
-use zeron_rpc::{memory_client, methods};
+use arbor_rpc::{memory_client, methods};
 
 const CHAT: &str = "chat-delete-ends-run";
 

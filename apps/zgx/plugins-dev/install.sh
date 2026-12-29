@@ -8,7 +8,7 @@ shift 2
 case "$port" in 27754) echo "refusing the production engine's port" >&2; exit 1 ;; esac
 [ -d "$data" ] || { echo "no such data dir: $data (the engine makes it)" >&2; exit 1; }
 real=$(cd "$data" && pwd -P)
-for prod in "$HOME/.helm-ade" "$HOME/.comet-native"; do
+for prod in "$HOME/.arbor" "$HOME/.comet-native"; do
   prod_real=$( (cd "$prod" 2>/dev/null && pwd -P) || echo "$prod")
   for p in "$prod" "$prod_real"; do
     case "$real" in "$p" | "$p"/*) echo "refusing the production engine's data ($prod)" >&2; exit 1 ;; esac
@@ -19,7 +19,7 @@ if [ $# -eq 0 ]; then
     if [ -f "$dir/zeron-plugin.json" ]; then set -- "$@" "$(basename "$dir")"; fi
   done
 fi
-zeron=${HELM_ADE_BIN:-$root/target/debug/helm-ade}
+zeron=${ARBOR_BIN:-$root/target/debug/arbor}
 mkdir -p "$data/plugins"
 for id in "$@"; do
   rm -rf "$data/plugins/$id"
@@ -28,6 +28,6 @@ for id in "$@"; do
 done
 sleep 1
 for id in "$@"; do
-  env -u HELM_ADE_IPC_TOKEN HELM_ADE_IPC_PORT="$port" HELM_ADE_DATA_DIR="$data" HELM_ADE_IPC_TOKEN_FILE="$data/ipc-token" "$zeron" plugin sign "$id"
+  env -u ARBOR_IPC_TOKEN ARBOR_IPC_PORT="$port" ARBOR_DATA_DIR="$data" ARBOR_IPC_TOKEN_FILE="$data/ipc-token" "$zeron" plugin sign "$id"
 done
-env -u HELM_ADE_IPC_TOKEN HELM_ADE_IPC_PORT="$port" HELM_ADE_DATA_DIR="$data" HELM_ADE_IPC_TOKEN_FILE="$data/ipc-token" "$zeron" plugin list
+env -u ARBOR_IPC_TOKEN ARBOR_IPC_PORT="$port" ARBOR_DATA_DIR="$data" ARBOR_IPC_TOKEN_FILE="$data/ipc-token" "$zeron" plugin list

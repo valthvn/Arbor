@@ -5,8 +5,8 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-use zeron_doc::{MessagePart, SessionMessageEntry};
-use zeron_proto::{ApprovalSubject, AskState};
+use arbor_doc::{MessagePart, SessionMessageEntry};
+use arbor_proto::{ApprovalSubject, AskState};
 
 /// How long a request waits before nobody being there counts as a refusal.
 const PATIENCE: Duration = Duration::from_secs(30 * 60);
@@ -129,7 +129,7 @@ pub(crate) fn plain_answer(text: &str) -> Option<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zeron_proto::{ApprovalKind, AskRecord, UserInputQuestion};
+    use arbor_proto::{ApprovalKind, AskRecord, UserInputQuestion};
 
     #[test]
     fn only_a_plain_yes_is_one() {

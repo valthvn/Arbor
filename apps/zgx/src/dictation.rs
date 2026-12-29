@@ -36,7 +36,7 @@ pub(crate) enum Access {
     Refused(String),
 }
 pub(crate) const REFUSED: &str =
-    "Allow Helm microphone access in System Settings → Privacy & Security → Microphone.";
+    "Allow Arbor microphone access in System Settings → Privacy & Security → Microphone.";
 
 pub(crate) fn access() -> Access {
     #[cfg(target_os = "macos")]
@@ -52,7 +52,7 @@ pub(crate) fn access() -> Access {
             unsafe { zeron_request_microphone_then(answered, context) };
             return Access::Asked(answer);
         }
-        -2 => return Access::Refused("Microphone access requires a packaged Helm app.".into()),
+        -2 => return Access::Refused("Microphone access requires a packaged Arbor app.".into()),
         _ => return Access::Refused(REFUSED.into()),
     }
     Access::Granted
@@ -62,24 +62,24 @@ pub(crate) fn access() -> Access {
 pub(crate) fn model_dir(models: &std::path::Path, args: &Json) -> Result<PathBuf, String> {
     let id = match args["model"].as_str().filter(|id| !id.is_empty()) {
         Some(id) => {
-            zeron_voice::models()
+            arbor_voice::models()
                 .into_iter()
                 .find(|m| m.id == id)
                 .ok_or("No such speech model")?
                 .id
         }
-        None => zeron_voice::manifest().id,
+        None => arbor_voice::manifest().id,
     };
     Ok(models.join(id))
 }
 
 trait Recording {
-    fn poll(&mut self) -> Option<zeron_voice::Event>;
+    fn poll(&mut self) -> Option<arbor_voice::Event>;
     fn finish(&mut self);
     fn take_level(&self) -> f32;
 }
-impl Recording for zeron_voice::Session {
-    fn poll(&mut self) -> Option<zeron_voice::Event> {
+impl Recording for arbor_voice::Session {
+    fn poll(&mut self) -> Option<arbor_voice::Event> {
         self.poll()
     }
     fn finish(&mut self) {
@@ -97,7 +97,7 @@ trait Trying {
     fn take_level(&self) -> f32;
     fn lost(&self) -> bool;
 }
-impl Trying for zeron_voice::Trial {
+impl Trying for arbor_voice::Trial {
     fn take_level(&self) -> f32 {
         self.take_level()
     }
@@ -134,9 +134,9 @@ impl Service {
             models,
             session: None,
             open: Box::new(
-                |dir, device| match zeron_voice::Session::start(dir, device) {
+                |dir, device| match arbor_voice::Session::start(dir, device) {
                     Ok(session) => Ok(Box::new(session) as Box<dyn Recording>),
-                    Err(_) if zeron_voice::busy() => Err(None),
+                    Err(_) if arbor_voice::busy() => Err(None),
                     Err(e) => Err(Some(e.to_string())),
                 },
             ),
@@ -146,7 +146,7 @@ impl Service {
             download: None,
             trial: None,
             try_out: Box::new(|device| {
-                zeron_voice::Trial::start(device)
+                arbor_voice::Trial::start(device)
                     .map(|trial| Box::new(trial) as Box<dyn Trying>)
                     .map_err(|e| e.to_string())
             }),
@@ -179,7 +179,7 @@ impl Service {
         self.download = Some(job);
     }
     fn try_microphone(&mut self, args: &Json) -> Result<Json, String> {
-        if self.dictating() || zeron_voice::busy() {
+        if self.dictating() || arbor_voice::busy() {
             return Err("busy".into());
         }
         self.end_trial();
@@ -270,11 +270,11 @@ impl Service {
         let models_dir = self
             .models
             .as_ref()
-            .ok_or("Helm's data folder isn't known")?;
+            .ok_or("Arbor's data folder isn't known")?;
         model_dir(models_dir, args)
     }
     fn idle(&self) -> Result<(), String> {
-        if self.needs_poll() || zeron_voice::busy() || DOWNLOAD.running().is_some() {
+        if self.needs_poll() || arbor_voice::busy() || DOWNLOAD.running().is_some() {
             return Err("Dictation is busy; try again when it finishes".into());
         }
         Ok(())
@@ -283,8 +283,8 @@ impl Service {
         let models = self
             .models
             .as_ref()
-            .ok_or("Helm's data folder isn't known")?;
-        let list: Vec<Json> = zeron_voice::models()
+            .ok_or("Arbor's data folder isn't known")?;
+        let list: Vec<Json> = arbor_voice::models()
             .into_iter()
             .map(|m| {
                 json!({"id":m.id, "name":m.name, "size":m.size(), "languages":m.languages,
@@ -297,26 +297,26 @@ impl Service {
                     "slow":m.cpu_slow && cfg!(not(target_os = "macos"))})
             })
             .collect();
-        Ok(json!({ "models": list, "supported": zeron_voice::cpu_supported() }))
+        Ok(json!({ "models": list, "supported": arbor_voice::cpu_supported() }))
     }
     fn start(&mut self, args: &Json) -> Result<Json, String> {
         let dir = self.dir(args)?;
-        let away = zeron_voice::cloud::listens();
-        if !away && !zeron_voice::cpu_supported() {
-            return Err(zeron_voice::CPU_UNSUPPORTED.into());
+        let away = arbor_voice::cloud::listens();
+        if !away && !arbor_voice::cpu_supported() {
+            return Err(arbor_voice::CPU_UNSUPPORTED.into());
         }
         if self.dictating() {
             return Err("Dictation is busy; try again when it finishes".into());
         }
         self.end_trial();
-        if !away && !zeron_voice::installed(&dir) {
+        if !away && !arbor_voice::installed(&dir) {
             return Err("no_model".into());
         }
         let device = args["device"]
             .as_str()
             .filter(|s| !s.is_empty())
             .map(str::to_owned);
-        self.slow = zeron_voice::model_for(&dir).is_some_and(|m| m.cpu_slow)
+        self.slow = arbor_voice::model_for(&dir).is_some_and(|m| m.cpu_slow)
             && cfg!(not(target_os = "macos"));
         match (self.access)() {
             Access::Granted => self.open(dir, device)?,
@@ -344,10 +344,10 @@ impl Service {
     }
     fn download(&mut self, args: &Json) -> Result<Json, String> {
         let dir = self.dir(args)?;
-        if !zeron_voice::cpu_supported() {
-            return Err(zeron_voice::CPU_UNSUPPORTED.into());
+        if !arbor_voice::cpu_supported() {
+            return Err(arbor_voice::CPU_UNSUPPORTED.into());
         }
-        let (id, total) = zeron_voice::model_for(&dir)
+        let (id, total) = arbor_voice::model_for(&dir)
             .map_or_else(Default::default, |m| (m.id.clone(), m.size()));
         if self.download.is_some() {
             return Err("A model is already downloading".into());
@@ -357,7 +357,7 @@ impl Service {
             .start(
                 about,
                 move |cancel, progress| {
-                    zeron_voice::download(&dir, cancel, progress).map_err(|e| e.to_string())
+                    arbor_voice::download(&dir, cancel, progress).map_err(|e| e.to_string())
                 },
                 || {},
             )
@@ -368,7 +368,7 @@ impl Service {
     fn remove(&mut self, args: &Json) -> Result<(), String> {
         let dir = self.dir(args)?;
         self.idle()?;
-        zeron_voice::unload(&dir);
+        arbor_voice::unload(&dir);
         if dir.exists() {
             std::fs::remove_dir_all(dir).map_err(|e| e.to_string())?;
         }
@@ -429,7 +429,7 @@ impl Service {
         if let Some(session) = &mut self.session {
             while let Some(event) = session.poll() {
                 match event {
-                    zeron_voice::Event::Listening => {
+                    arbor_voice::Event::Listening => {
                         if self.deadline.is_none() {
                             self.listening = Some(Instant::now());
                             self.state["phase"] = json!("listening");
@@ -437,18 +437,18 @@ impl Service {
                             session.take_level();
                         }
                     }
-                    zeron_voice::Event::Finalizing if self.state["phase"] != "late" => {
+                    arbor_voice::Event::Finalizing if self.state["phase"] != "late" => {
                         self.state["phase"] = json!("finalizing");
                         self.meter.freeze(Instant::now());
                         due = true;
                     }
-                    zeron_voice::Event::Finalizing => {}
-                    zeron_voice::Event::Final(text) => {
+                    arbor_voice::Event::Finalizing => {}
+                    arbor_voice::Event::Final(text) => {
                         self.state["phase"] = json!("final");
-                        self.state["text"] = json!(zeron_voice::words::put_right(&text));
+                        self.state["text"] = json!(arbor_voice::words::put_right(&text));
                         ended = true;
                     }
-                    zeron_voice::Event::Failed(error) => {
+                    arbor_voice::Event::Failed(error) => {
                         self.state["phase"] = json!("failed");
                         self.state["error"] = json!(error);
                         ended = true;
@@ -536,7 +536,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
     static RETIRED: std::sync::Once = std::sync::Once::new();
     if let Some(models) = models.clone() {
         RETIRED.call_once(|| {
-            std::thread::spawn(move || zeron_voice::retire_old_models(&models));
+            std::thread::spawn(move || arbor_voice::retire_old_models(&models));
         });
     }
 
@@ -562,7 +562,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
             let args = value_json(&asked);
             let result = match args["op"].as_str() {
                 Some("inputs") => {
-                    let inputs = off_thread(zeron_voice::input_devices)
+                    let inputs = off_thread(arbor_voice::input_devices)
                         .await
                         .ok_or("Could not list microphones")?;
                     let list: Vec<_> = inputs
@@ -585,25 +585,25 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
                 }
                 Some("use") => {
                     let dir = me.service.borrow().dir(&args)?;
-                    zeron_voice::use_model(&dir);
+                    arbor_voice::use_model(&dir);
                     Json::Null
                 }
                 Some("keep") => {
                     let seconds = args["seconds"].as_i64().unwrap_or(300);
-                    zeron_voice::keep_ready(u64::try_from(seconds).ok().map(Duration::from_secs));
+                    arbor_voice::keep_ready(u64::try_from(seconds).ok().map(Duration::from_secs));
                     Json::Null
                 }
                 Some("clean") => {
-                    zeron_voice::leave_out_hesitations(args["on"].as_bool().unwrap_or(false));
+                    arbor_voice::leave_out_hesitations(args["on"].as_bool().unwrap_or(false));
                     Json::Null
                 }
                 Some("language") => {
                     let only = args["language"].as_str().filter(|l| !l.is_empty());
-                    zeron_voice::hear_only(only.map(str::to_owned));
+                    arbor_voice::hear_only(only.map(str::to_owned));
                     Json::Null
                 }
                 Some("words") => {
-                    zeron_voice::words::add(args["words"].as_str().unwrap_or_default());
+                    arbor_voice::words::add(args["words"].as_str().unwrap_or_default());
                     Json::Null
                 }
                 Some("stop") => {
@@ -668,7 +668,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
 mod tests {
     use super::*;
     use std::{cell::Cell, collections::VecDeque};
-    use zeron_voice::Event;
+    use arbor_voice::Event;
     struct Fake {
         events: Rc<RefCell<VecDeque<Event>>>,
         cancelled: Rc<Cell<bool>>,
@@ -829,7 +829,7 @@ mod tests {
     }
     #[test]
     fn dictation_with_an_installed_model_works_while_another_downloads() {
-        if !zeron_voice::cpu_supported() {
+        if !arbor_voice::cpu_supported() {
             return;
         }
         let root = downloaded();
@@ -904,7 +904,7 @@ mod tests {
     }
     fn downloaded() -> tempfile::TempDir {
         let root = tempfile::tempdir().unwrap();
-        let m = zeron_voice::manifest();
+        let m = arbor_voice::manifest();
         let dir = root.path().join(&m.id);
         std::fs::create_dir_all(&dir).unwrap();
         for f in &m.files {
@@ -1036,10 +1036,10 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut s = Service::new(Some(dir.path().to_owned()));
         assert_eq!(s.status().unwrap()["models"][0]["installed"], false);
-        let refused = if zeron_voice::cpu_supported() {
+        let refused = if arbor_voice::cpu_supported() {
             "no_model"
         } else {
-            zeron_voice::CPU_UNSUPPORTED
+            arbor_voice::CPU_UNSUPPORTED
         };
         assert_eq!(s.start(&json!({})).unwrap_err(), refused);
         assert!(s.session.is_none());

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::EngineError;
 use crate::repos::Repos;
 
-/// Left in the git directory of every worktree Helm makes, so one the person
+/// Left in the git directory of every worktree Arbor makes, so one the person
 /// made themselves is never merged or removed.
 const MARK: &str = "helm-task";
 
@@ -22,7 +22,7 @@ static SETTLING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TaskWork {
-    /// The task works in a worktree Helm made for it.
+    /// The task works in a worktree Arbor made for it.
     pub isolated: bool,
     /// The project's current branch, where keeping would put the work.
     pub into: Option<String>,
@@ -96,7 +96,7 @@ fn nul_list(text: &str) -> Vec<String> {
     text.split('\0').filter(|part| !part.is_empty()).map(str::to_string).collect()
 }
 
-/// The person's own name on the commit, or Helm's where git knows none.
+/// The person's own name on the commit, or Arbor's where git knows none.
 async fn identity(cwd: &Path) -> Vec<(&'static str, String)> {
     let mut env = Vec::new();
     for (ident, name, email) in [
@@ -104,7 +104,7 @@ async fn identity(cwd: &Path) -> Vec<(&'static str, String)> {
         ("GIT_COMMITTER_IDENT", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"),
     ] {
         if !ok(cwd, &["var", ident]).await {
-            env.push((name, "Helm".to_string()));
+            env.push((name, "Arbor".to_string()));
             env.push((email, "helm@localhost".to_string()));
         }
     }
@@ -167,7 +167,7 @@ impl Repos {
         Ok(())
     }
 
-    /// Whether Helm made this worktree, from this project's repository.
+    /// Whether Arbor made this worktree, from this project's repository.
     pub async fn is_task_worktree(&self, project: &Path, worktree: &Path) -> bool {
         if !worktree.join(".git").is_file() {
             return false;

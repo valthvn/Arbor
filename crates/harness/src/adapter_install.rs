@@ -54,25 +54,25 @@ fn adapters_root_with(
             .filter(|value| !value.is_empty())
             .map(PathBuf::from)
     };
-    if let Some(dir) = value("HELM_ADE_ADAPTERS_DIR") {
+    if let Some(dir) = value("ARBOR_ADAPTERS_DIR") {
         return Some(dir);
     }
-    if let Some(dir) = value("HELM_ADE_DATA_DIR") {
+    if let Some(dir) = value("ARBOR_DATA_DIR") {
         return Some(dir.join("adapters"));
     }
     if platform == crate::executable::Platform::Windows {
         value("LOCALAPPDATA")
-            .map(|dir| dir.join("Helm").join("adapters"))
+            .map(|dir| dir.join("Arbor").join("adapters"))
             .or_else(|| {
                 value("USERPROFILE").map(|home| {
                     home.join("AppData")
                         .join("Local")
-                        .join("Helm")
+                        .join("Arbor")
                         .join("adapters")
                 })
             })
     } else {
-        value("HOME").map(|home| home.join(".helm-ade").join("adapters"))
+        value("HOME").map(|home| home.join(".arbor").join("adapters"))
     }
 }
 
@@ -608,7 +608,7 @@ pub(crate) async fn install_into(
     std::fs::create_dir_all(cache_dir)?;
     std::fs::write(tmp_dir.join("package.json"), "{\"private\":true}\n")?;
     tracing::info!(
-        target: "zeron_harness::adapter_install",
+        target: "arbor_harness::adapter_install",
         package = %pin.spec(),
         dir = %tmp_dir.display(),
         "installing ACP adapter"
@@ -861,15 +861,15 @@ mod tests {
 
     #[test]
     fn adapters_root_has_injected_windows_precedence_and_fallbacks() {
-        let explicit = PathBuf::from(r"D:\Helm adapters");
-        let data = PathBuf::from(r"E:\Helm data");
+        let explicit = PathBuf::from(r"D:\Arbor adapters");
+        let data = PathBuf::from(r"E:\Arbor data");
         let local = PathBuf::from(r"C:\Users\Ada\AppData\Local");
         let profile = PathBuf::from(r"C:\Users\Ada");
         assert_eq!(
             adapters_root_with(
                 &env(&[
-                    ("HELM_ADE_ADAPTERS_DIR", explicit.clone().into_os_string()),
-                    ("HELM_ADE_DATA_DIR", data.clone().into_os_string()),
+                    ("ARBOR_ADAPTERS_DIR", explicit.clone().into_os_string()),
+                    ("ARBOR_DATA_DIR", data.clone().into_os_string()),
                     ("LOCALAPPDATA", local.clone().into_os_string()),
                 ]),
                 crate::executable::Platform::Windows,
@@ -878,7 +878,7 @@ mod tests {
         );
         assert_eq!(
             adapters_root_with(
-                &env(&[("HELM_ADE_DATA_DIR", data.clone().into_os_string())]),
+                &env(&[("ARBOR_DATA_DIR", data.clone().into_os_string())]),
                 crate::executable::Platform::Windows,
             ),
             Some(data.join("adapters"))
@@ -888,7 +888,7 @@ mod tests {
                 &env(&[("LOCALAPPDATA", local.clone().into_os_string())]),
                 crate::executable::Platform::Windows,
             ),
-            Some(local.join("Helm").join("adapters"))
+            Some(local.join("Arbor").join("adapters"))
         );
         assert_eq!(
             adapters_root_with(
@@ -899,7 +899,7 @@ mod tests {
                 profile
                     .join("AppData")
                     .join("Local")
-                    .join("Helm")
+                    .join("Arbor")
                     .join("adapters")
             )
         );

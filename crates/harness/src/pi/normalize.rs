@@ -1,6 +1,6 @@
 use serde_json::Value;
 use std::collections::HashMap;
-use zeron_proto::{AgentEvent, DoneStatus, ToolCall, ToolDiff};
+use arbor_proto::{AgentEvent, DoneStatus, ToolCall, ToolDiff};
 
 pub(crate) struct Normalizer {
     label: &'static str,

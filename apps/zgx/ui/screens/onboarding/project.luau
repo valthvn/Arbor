@@ -1,4 +1,4 @@
--- A first project: a folder already there, or an empty one made in ~/Helm.
+-- A first project: a folder already there, or an empty one made in ~/Arbor.
 
 local ds = require("@ds")
 local projects = require("@account/projects")

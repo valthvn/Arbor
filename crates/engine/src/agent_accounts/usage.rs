@@ -197,7 +197,7 @@ impl AgentAccounts {
                         "extensionVersion": DEVIN_CLI_VERSION,
                         "locale": "en_US",
                         "os": std::env::consts::OS,
-                        "sessionId": "helm-ade-accounts",
+                        "sessionId": "arbor-accounts",
                         "requestId": "1",
                     }
                 })),
@@ -314,7 +314,7 @@ impl AgentAccounts {
 
         let mut source = token.clone();
         if let Some(home) = self.inner.config.antigravity_home.as_deref()
-            && let Some(disk) = read_json(&zeron_harness::acp::antigravity_oauth_token_file(home))
+            && let Some(disk) = read_json(&arbor_harness::acp::antigravity_oauth_token_file(home))
             && antigravity_refresh_token(&disk) == antigravity_refresh_token(token)
         {
             let disk_exp = antigravity_token_expiry(&disk);
@@ -370,11 +370,11 @@ impl AgentAccounts {
             .await
             .map_err(|err| {
                 tracing::warn!(slot = %slot.id, error = %err, "Antigravity CLI token refresh failed");
-                match zeron_harness::CatalogFailure::classify(&err) {
-                    zeron_harness::CatalogFailureCode::AuthRequired => {
+                match arbor_harness::CatalogFailure::classify(&err) {
+                    arbor_harness::CatalogFailureCode::AuthRequired => {
                         ProbeError::Unauthorized { status: 401 }
                     }
-                    zeron_harness::CatalogFailureCode::Timeout => {
+                    arbor_harness::CatalogFailureCode::Timeout => {
                         ProbeError::Network { timeout: true }
                     }
                     _ => ProbeError::Network { timeout: false },
@@ -541,7 +541,7 @@ impl AgentAccounts {
                 ))
                 .header("Authorization", format!("token {token}"))
                 .header("Accept", "application/json")
-                .header("User-Agent", "helm-ade"),
+                .header("User-Agent", "arbor"),
         )
         .await?;
         copilot_usage_snapshot(&body).ok_or_else(|| schema_error("copilot", &body))

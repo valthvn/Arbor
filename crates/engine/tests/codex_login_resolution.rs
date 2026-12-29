@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use zeron_engine::{AgentAccounts, AgentAccountsConfig};
-use zeron_proto::{AgentLoginMode, AgentLoginStatus, HarnessId};
+use arbor_engine::{AgentAccounts, AgentAccountsConfig};
+use arbor_proto::{AgentLoginMode, AgentLoginStatus, HarnessId};
 
 fn test_accounts(root: &Path) -> AgentAccounts {
     let config = AgentAccountsConfig {
@@ -63,7 +63,7 @@ async fn login_child() {
         assert_eq!(start.url, FAKE_URL);
         accounts.cancel_login(&start.login_id);
     } else {
-        accounts.override_installer(zeron_engine::agent_accounts::SignInInstaller {
+        accounts.override_installer(arbor_engine::agent_accounts::SignInInstaller {
             installed: std::sync::Arc::new(|_| false),
             install: std::sync::Arc::new(|_| Box::pin(async { Err("offline".to_string()) })),
         });
@@ -103,7 +103,7 @@ fn probe(path: &Path, override_path: Option<&Path>, expected: bool) {
     command
         .env("PATH", path)
         .env("CODEX_LOGIN_EXPECTED", expected.to_string())
-        .env("HELM_ADE_NO_LOGIN_SHELL", "1");
+        .env("ARBOR_NO_LOGIN_SHELL", "1");
     if let Some(path) = override_path {
         command.env("CODEX_EXECUTABLE", path);
     }

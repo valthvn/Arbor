@@ -16,7 +16,7 @@ test("each shortcut is one command's, on one key, in a known group", function()
 	end
 end)
 
-test("Helm's defaults", function()
+test("Arbor's defaults", function()
 	local want = {
 		["shell.toggle_sidebar"] = "cmd+b",
 		["shell.toggle_files"] = "cmd+r",
@@ -46,14 +46,14 @@ test("a shortcut another screen makes is listed as it makes it", function()
 	expect(k.elsewhere).to_be(true)
 end)
 
-test("Reload Helm and Reload interface are the app's, with no key of their own", function()
+test("Reload Arbor and Reload interface are the app's, with no key of their own", function()
 	for _, id in { "shell.reload", "shell.reload_interface" } do
 		local k = keys.get(id) :: any
 		expect(k).never.to_be_nil()
 		expect(k.group).to_be("App")
 		expect(k.key).to_be("")
 	end
-	expect((keys.get("shell.reload") :: any).title).to_be("Reload Helm")
+	expect((keys.get("shell.reload") :: any).title).to_be("Reload Arbor")
 end)
 
 test("⌘L focuses the composer; Open Location keeps its menu item with no key of its own", function()

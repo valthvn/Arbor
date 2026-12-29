@@ -5,9 +5,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use zeron_harness::acp::{NEEDS_TERMINAL, SignInOptions, SignInProgress};
-use zeron_harness::{AcpHarness, acp_registry as reg};
-use zeron_proto::RegistryAgent;
+use arbor_harness::acp::{NEEDS_TERMINAL, SignInOptions, SignInProgress};
+use arbor_harness::{AcpHarness, acp_registry as reg};
+use arbor_proto::RegistryAgent;
 
 fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fake-registry-signin.py")
@@ -29,7 +29,7 @@ fn agents() -> &'static Path {
             });
             std::fs::write(dir.join("agent.json"), record.to_string()).unwrap();
         }
-        unsafe { std::env::set_var("HELM_ADE_AGENTS_DIR", root.path()) };
+        unsafe { std::env::set_var("ARBOR_AGENTS_DIR", root.path()) };
         root
     })
     .path()
@@ -58,7 +58,7 @@ async fn sign_in(mode: &str, on_page: impl FnOnce(String, PathBuf) + Send + 'sta
         browser: Some(browser),
         method: None,
         env: vec![
-            ("HELM_ADE_LOGIN_URL_FILE".into(), url_file.clone().into()),
+            ("ARBOR_LOGIN_URL_FILE".into(), url_file.clone().into()),
             ("HOME".into(), scratch.clone().into()),
         ],
         url_filter: None,

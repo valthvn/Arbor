@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
-use zeron_proto::{AgentEvent, DoneStatus, TodoItem, TodoStatus, ToolCall, ToolDiff};
+use arbor_proto::{AgentEvent, DoneStatus, TodoItem, TodoStatus, ToolCall, ToolDiff};
 
 const SHADOWED_TOOLS: &[&str] = &["subagent_spawn", "request_user_input"];
 

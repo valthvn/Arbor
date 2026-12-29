@@ -9,14 +9,14 @@ use tokio::sync::watch;
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
 
-use zeron_doc::{
+use arbor_doc::{
     COMMAND_DEFAULT_TTL_MS, CommandBasedOn, CommandDisposition, DocError, EvaluationContext,
     MessagePart, MessageRole, MessageStatus, QueueDeliveryGate, QueuedMessage, SessionCommandEntry,
     SessionCommandPayload, SessionCommandStatus, SessionDoc, SessionMessageEntry, SubagentStatus,
     evaluate_command,
 };
-use zeron_proto::{ConversationSourceContext, HarnessId, UserInputAnswer, UserInputQuestion};
-use zeron_store::DocsStore;
+use arbor_proto::{ConversationSourceContext, HarnessId, UserInputAnswer, UserInputQuestion};
+use arbor_store::DocsStore;
 
 use crate::chat_persistence::CHAT_DOC_EPOCH;
 use crate::project_actions::{
@@ -193,7 +193,7 @@ pub enum FinishQueueEditOutcome {
 #[derive(Clone, Default)]
 pub struct TranscriptSnapshot {
     pub entries: Arc<Vec<Arc<SessionMessageEntry>>>,
-    pub replay_baseline: Arc<zeron_doc::TranscriptBaseline>,
+    pub replay_baseline: Arc<arbor_doc::TranscriptBaseline>,
 }
 
 pub struct ChatDocHandle {
@@ -212,7 +212,7 @@ pub struct ChatDocHandle {
     drain_lock: tokio::sync::Mutex<()>,
     command_drain_lock: tokio::sync::Mutex<()>,
     steered_rows: Mutex<Vec<String>>,
-    held_sends: Mutex<HashMap<String, zeron_proto::RunRequest>>,
+    held_sends: Mutex<HashMap<String, arbor_proto::RunRequest>>,
     stopped_by: Mutex<Option<String>>,
     queue_paused: AtomicBool,
     mirror_dirty: AtomicBool,
@@ -318,10 +318,10 @@ impl ChatDocHandle {
 
     pub(crate) fn commit_voice(
         &self,
-        transcript: &zeron_proto::voice::VoiceTranscript,
+        transcript: &arbor_proto::voice::VoiceTranscript,
     ) -> Result<Option<String>, EngineError> {
         let _owner = lock(&self.transcript_import);
-        zeron_doc::voice::commit_voice_transcript(
+        arbor_doc::voice::commit_voice_transcript(
             &self.doc,
             transcript,
             &self.device_id,
@@ -518,9 +518,9 @@ impl ChatDocHandle {
             for part in &entry.parts {
                 // A question can still be answered, as a new turn. An approval can't: what asked for it is gone.
                 if let MessagePart::Input { request_id, questions, resolved: false, .. } = part
-                    && zeron_proto::is_approval(questions)
+                    && arbor_proto::is_approval(questions)
                 {
-                    let cancelled = crate::sessions::by_helm(zeron_proto::AskState::Cancelled);
+                    let cancelled = crate::sessions::by_helm(arbor_proto::AskState::Cancelled);
                     chips_changed |= self.doc.resolve_input(request_id, &[], cancelled)?;
                 }
                 if let MessagePart::Tool {
@@ -584,7 +584,7 @@ impl ChatDocHandle {
             Ok(entries) => {
                 let replay_baseline =
                     lock(&self.transcript_history).snapshot(self.doc.doc(), &entries);
-                let joined = zeron_doc::join_continuation_shared(entries);
+                let joined = arbor_doc::join_continuation_shared(entries);
                 self.messages_tx.send_replace(TranscriptSnapshot {
                     entries: Arc::new(joined),
                     replay_baseline: replay_baseline.clone(),
@@ -721,7 +721,7 @@ impl DocHost {
         self.spawn_queue_flush_watcher(statuses);
     }
 
-    fn spawn_queue_flush_watcher(&self, mut statuses: watch::Receiver<Vec<zeron_proto::Session>>) {
+    fn spawn_queue_flush_watcher(&self, mut statuses: watch::Receiver<Vec<arbor_proto::Session>>) {
         let host = self.clone();
         self.spawn_worker(async move {
             while statuses.changed().await.is_ok() {
@@ -974,7 +974,7 @@ impl DocHost {
         self.spawn_worker(async move {
             tokio::time::sleep(std::time::Duration::from_secs(5)).await;
             let Some(ws) = host.workspace() else { return };
-            let chats: Vec<zeron_proto::Chat> = ws.watch_chats().borrow().clone();
+            let chats: Vec<arbor_proto::Chat> = ws.watch_chats().borrow().clone();
             for chat in chats {
                 if chat.device_id != host.inner.config.device_id {
                     continue;
@@ -1080,7 +1080,7 @@ impl DocHost {
         let raw = loro::LoroDoc::new();
         raw.import(&bytes).map_err(|e| e.to_string())?;
         let fat = SessionDoc::from_doc(raw);
-        let rebuilt = zeron_doc::rebuild::rebuild_thin_doc(&fat).map_err(|e| e.to_string())?;
+        let rebuilt = arbor_doc::rebuild::rebuild_thin_doc(&fat).map_err(|e| e.to_string())?;
         let entries = rebuilt.doc.read_entries().map_err(|e| e.to_string())?;
         if entries.is_empty() {
             return Ok(());
@@ -1140,7 +1140,7 @@ impl DocHost {
                         .sum::<usize>(),
                 )
             };
-            if count <= WARM_DOC_CAP && estimate <= zeron_doc::DOC_LRU_BYTE_BUDGET {
+            if count <= WARM_DOC_CAP && estimate <= arbor_doc::DOC_LRU_BYTE_BUDGET {
                 return false;
             }
             let evicted = {
@@ -1160,7 +1160,7 @@ impl DocHost {
         let handles = lock(&self.inner.handles);
         handles.len() > WARM_DOC_CAP
             || handles.values().map(|h| h.resident_estimate()).sum::<usize>()
-                > zeron_doc::DOC_LRU_BYTE_BUDGET
+                > arbor_doc::DOC_LRU_BYTE_BUDGET
     }
 
     fn pinned(&self, handle: &Arc<ChatDocHandle>) -> bool {
@@ -1195,7 +1195,7 @@ impl DocHost {
         let handle = self.open(chat_id)?;
         let entries = handle.doc.read_entries_shared()?;
         Ok(entries.iter().rev().flat_map(|e| e.parts.iter().rev()).find_map(|part| match part {
-            zeron_doc::MessagePart::Input { request_id, resolved: false, .. } => Some(request_id.clone()),
+            arbor_doc::MessagePart::Input { request_id, resolved: false, .. } => Some(request_id.clone()),
             _ => None,
         }))
     }
@@ -1278,7 +1278,7 @@ impl DocHost {
         text: &str,
         attachments: Vec<String>,
         hold_for_turn_end: bool,
-        config: Option<zeron_proto::ChatConfig>,
+        config: Option<arbor_proto::ChatConfig>,
     ) -> Result<String, EngineError> {
         let handle = self.open(chat_id)?;
         let id = new_id();
@@ -1878,14 +1878,14 @@ impl DocHost {
         self.deliver_as(chat_id, message_id, text, None).await
     }
 
-    /// Sends Helm's own message to a chat between two turns, to another agent when `config` names one. False when the
+    /// Sends Arbor's own message to a chat between two turns, to another agent when `config` names one. False when the
     /// chat isn't free.
     pub(crate) async fn deliver_as(
         &self,
         chat_id: &str,
         message_id: &str,
         text: &str,
-        config: Option<zeron_proto::ChatConfig>,
+        config: Option<arbor_proto::ChatConfig>,
     ) -> Result<bool, EngineError> {
         let Some(_dispatch) = self.dispatch_guard() else {
             return Ok(false);
@@ -2216,7 +2216,7 @@ impl DocHost {
     pub(crate) fn harness_for_request(
         &self,
         chat_id: &str,
-        request: &zeron_proto::RunRequest,
+        request: &arbor_proto::RunRequest,
     ) -> HarnessId {
         request.harness.unwrap_or_else(|| self.harness_for(chat_id))
     }
@@ -2445,7 +2445,7 @@ impl DocHost {
                 .is_some_and(|head| !self.missing_row_attachments(&head).is_empty())
     }
 
-    fn resolve_request_attachments(&self, request: &mut zeron_proto::RunRequest) {
+    fn resolve_request_attachments(&self, request: &mut arbor_proto::RunRequest) {
         self.resolve_attachment_refs(&mut request.prompt, &mut request.attachments);
     }
 
@@ -2607,10 +2607,10 @@ impl DocHost {
                 };
                 if let Some(ws) = self.workspace() {
                     ws.claim_chat(chat_id, Some(&request.cwd))?;
-                    if zeron_proto::projectless::is_home_cwd(&request.cwd)
+                    if arbor_proto::projectless::is_home_cwd(&request.cwd)
                         && let Ok(Some(chat)) = ws.chat(chat_id)
                         && let Some(cwd) = chat.cwd.filter(|cwd| {
-                            chat.space_id.is_none() && zeron_proto::projectless::is_scratch_cwd(cwd)
+                            chat.space_id.is_none() && arbor_proto::projectless::is_scratch_cwd(cwd)
                         })
                     {
                         request.cwd = cwd;
@@ -2642,7 +2642,7 @@ impl DocHost {
                 if let Some(ws) = self.workspace()
                     && chat_config.is_none()
                 {
-                    let config = zeron_proto::ChatConfig {
+                    let config = arbor_proto::ChatConfig {
                         harness,
                         model: request.model.clone(),
                         reasoning: request.reasoning,
@@ -2744,7 +2744,7 @@ impl DocHost {
                 answers,
                 by,
             } => {
-                let by = by.unwrap_or(zeron_proto::AnsweredBy::Person);
+                let by = by.unwrap_or(arbor_proto::AnsweredBy::Person);
                 if sessions.respond_input(chat_id, request_id, answers.clone(), by)? {
                     return Ok((SessionCommandStatus::Applied, None));
                 }
@@ -2771,8 +2771,8 @@ impl DocHost {
                         Some("no pending input request".into()),
                     ));
                 };
-                if zeron_proto::is_approval(&questions) {
-                    let cancelled = crate::sessions::by_helm(zeron_proto::AskState::Cancelled);
+                if arbor_proto::is_approval(&questions) {
+                    let cancelled = crate::sessions::by_helm(arbor_proto::AskState::Cancelled);
                     handle.doc.resolve_input(request_id, &[], cancelled)?;
                     handle.publish_messages();
                     return Ok((
@@ -2780,8 +2780,8 @@ impl DocHost {
                         Some("this request was cancelled when its turn stopped".into()),
                     ));
                 }
-                let outcome = zeron_proto::AskOutcome {
-                    state: zeron_proto::ask_state(&questions, answers),
+                let outcome = arbor_proto::AskOutcome {
+                    state: arbor_proto::ask_state(&questions, answers),
                     by,
                     at: now_ms(),
                 };
@@ -2853,7 +2853,7 @@ impl DocHost {
         prompt: &str,
         issued_at: i64,
         steer: bool,
-        request: Option<&zeron_proto::RunRequest>,
+        request: Option<&arbor_proto::RunRequest>,
     ) -> Result<(), EngineError> {
         let item = QueuedMessage {
             id: message_id.to_string(),
@@ -2984,7 +2984,7 @@ impl DocHost {
         sessions: &SessionsEngine,
         chat_id: &str,
         harness: HarnessId,
-        request: zeron_proto::RunRequest,
+        request: arbor_proto::RunRequest,
         message_id: Option<String>,
     ) -> Result<String, EngineError> {
         self.restore_task_worktree(chat_id, &request.cwd).await?;
@@ -3036,8 +3036,8 @@ impl DocHost {
     async fn materialize_worktree(
         &self,
         chat_id: &str,
-        spec: &zeron_proto::WorktreeSpec,
-    ) -> Result<(String, Option<zeron_proto::Worktree>), EngineError> {
+        spec: &arbor_proto::WorktreeSpec,
+    ) -> Result<(String, Option<arbor_proto::Worktree>), EngineError> {
         if let Some(ws) = self.workspace()
             && let Ok(Some(chat)) = ws.chat(chat_id)
             && let Some(cwd) = chat.cwd
@@ -3069,8 +3069,8 @@ impl DocHost {
         &self,
         command_id: &str,
         chat_id: &str,
-        spec: &zeron_proto::WorktreeSpec,
-        fresh_worktree: Option<&zeron_proto::Worktree>,
+        spec: &arbor_proto::WorktreeSpec,
+        fresh_worktree: Option<&arbor_proto::Worktree>,
     ) {
         let Some((project_actions, terminals)) = self.inner.project_action_runtime.get() else {
             return;
@@ -3104,8 +3104,8 @@ impl DocHost {
         project_actions: &ProjectActionsStore,
         terminals: &Terminals,
         space_id: &str,
-        spec: &zeron_proto::WorktreeSpec,
-        worktree: &zeron_proto::Worktree,
+        spec: &arbor_proto::WorktreeSpec,
+        worktree: &arbor_proto::Worktree,
     ) -> Result<ProjectActionSetupHandoff, EngineError> {
         let workspace = self
             .workspace()
@@ -3148,7 +3148,7 @@ impl DocHost {
         &self,
         chat_id: &str,
         prompt: &str,
-    ) -> Option<zeron_proto::RunRequest> {
+    ) -> Option<arbor_proto::RunRequest> {
         let workspace = self.workspace()?;
         let chat = match workspace.chat(chat_id) {
             Ok(chat) => chat?,
@@ -3158,7 +3158,7 @@ impl DocHost {
             }
         };
         let config = chat.config;
-        Some(zeron_proto::RunRequest {
+        Some(arbor_proto::RunRequest {
             mcp: None,
             prompt: prompt.to_string(),
             harness: config.as_ref().map(|c| c.harness),
@@ -3270,12 +3270,12 @@ mod whale_tests {
 
     fn host() -> (tempfile::TempDir, DocHost) {
         let dir = tempfile::tempdir().expect("tempdir");
-        let store = Arc::new(zeron_store::DocsStore::open(dir.path()).expect("store opens"));
+        let store = Arc::new(arbor_store::DocsStore::open(dir.path()).expect("store opens"));
         let host = DocHost::new(
             store,
             DocHostConfig {
                 device_id: "dev-test".into(),
-                default_harness: zeron_proto::HarnessId::Mock,
+                default_harness: arbor_proto::HarnessId::Mock,
             },
         );
         (dir, host)
@@ -3284,13 +3284,13 @@ mod whale_tests {
     #[tokio::test]
     async fn a_commit_in_a_watched_whale_costs_what_it_changed() {
         let (_dir, host) = host();
-        let source = zeron_doc::SessionDoc::init("watched-whale").unwrap();
+        let source = arbor_doc::SessionDoc::init("watched-whale").unwrap();
         for i in 0..3000 {
             source
-                .push_message(&zeron_doc::SessionMessageEntry {
+                .push_message(&arbor_doc::SessionMessageEntry {
                     id: format!("row-{i}"),
-                    role: zeron_doc::MessageRole::User,
-                    parts: vec![zeron_doc::MessagePart::Text {
+                    role: arbor_doc::MessageRole::User,
+                    parts: vec![arbor_doc::MessagePart::Text {
                         id: "text".into(),
                         text: "x".repeat(2048),
                     }],
@@ -3313,12 +3313,12 @@ mod whale_tests {
         let attach = start.elapsed();
         assert_eq!(rx.borrow().entries.len(), 3000);
 
-        let mut writer = zeron_doc::SegmentWriter::begin(handle.doc(), "reply", "dev-test", 1).unwrap();
+        let mut writer = arbor_doc::SegmentWriter::begin(handle.doc(), "reply", "dev-test", 1).unwrap();
         let mut commits = std::time::Duration::ZERO;
         for n in 1..=5 {
             let words = "streamed ".repeat(n);
             writer
-                .sync(&[zeron_doc::MessagePart::Text { id: "t".into(), text: words.clone() }])
+                .sync(&[arbor_doc::MessagePart::Text { id: "t".into(), text: words.clone() }])
                 .unwrap();
             let start = std::time::Instant::now();
             handle.publish_messages_if_watched();
@@ -3327,7 +3327,7 @@ mod whale_tests {
             assert_eq!(published.len(), 3001);
             assert_eq!(
                 published.last().unwrap().parts,
-                vec![zeron_doc::MessagePart::Text { id: "t".into(), text: words }],
+                vec![arbor_doc::MessagePart::Text { id: "t".into(), text: words }],
             );
         }
         let commit = commits / 5;
@@ -3343,13 +3343,13 @@ mod whale_tests {
     #[tokio::test]
     async fn waiting_messages_in_a_whale_cost_what_waits() {
         let (_dir, host) = host();
-        let source = zeron_doc::SessionDoc::init("waiting-whale").unwrap();
+        let source = arbor_doc::SessionDoc::init("waiting-whale").unwrap();
         for i in 0..3000 {
             source
-                .push_message(&zeron_doc::SessionMessageEntry {
+                .push_message(&arbor_doc::SessionMessageEntry {
                     id: format!("row-{i}"),
-                    role: zeron_doc::MessageRole::User,
-                    parts: vec![zeron_doc::MessagePart::Text {
+                    role: arbor_doc::MessageRole::User,
+                    parts: vec![arbor_doc::MessagePart::Text {
                         id: "text".into(),
                         text: "x".repeat(2048),
                     }],
@@ -3384,13 +3384,13 @@ mod whale_tests {
     #[tokio::test]
     async fn whale_snapshot_opens_and_reopens_without_network() {
         let (_dir, host) = host();
-        let source = zeron_doc::SessionDoc::init("persisted-whale").unwrap();
+        let source = arbor_doc::SessionDoc::init("persisted-whale").unwrap();
         for i in 0..2000 {
             source
-                .push_message(&zeron_doc::SessionMessageEntry {
+                .push_message(&arbor_doc::SessionMessageEntry {
                     id: format!("row-{i}"),
-                    role: zeron_doc::MessageRole::User,
-                    parts: vec![zeron_doc::MessagePart::Text {
+                    role: arbor_doc::MessageRole::User,
+                    parts: vec![arbor_doc::MessagePart::Text {
                         id: "text".into(),
                         text: "x".repeat(2048),
                     }],
@@ -3482,19 +3482,19 @@ mod source_context_tests {
         let repo = dir.path().join("repo");
         std::fs::create_dir(&repo).unwrap();
         git(&repo, &["init", "-b", "feature/captured"]);
-        git(&repo, &["config", "user.name", "Helm Test"]);
+        git(&repo, &["config", "user.name", "Arbor Test"]);
         git(&repo, &["config", "user.email", "zeron@example.com"]);
         std::fs::write(repo.join("README.md"), "capture\n").unwrap();
         git(&repo, &["add", "README.md"]);
         git(&repo, &["commit", "-m", "capture"]);
 
         let store =
-            Arc::new(zeron_store::DocsStore::open(dir.path().join("docs")).expect("store opens"));
+            Arc::new(arbor_store::DocsStore::open(dir.path().join("docs")).expect("store opens"));
         let host = DocHost::new(
             store,
             DocHostConfig {
                 device_id: "device-a".into(),
-                default_harness: zeron_proto::HarnessId::Mock,
+                default_harness: arbor_proto::HarnessId::Mock,
             },
         );
         host.set_repos(crate::repos::Repos::new(

@@ -225,7 +225,7 @@ mod tests {
         let core = crate::EngineCore::assemble_with_profile(
             profile,
             std::sync::Arc::new(crate::default_registry()),
-            zeron_proto::HarnessId::Mock,
+            arbor_proto::HarnessId::Mock,
         )
         .unwrap();
 
@@ -241,19 +241,19 @@ mod tests {
     #[tokio::test]
     async fn a_plain_assembly_keeps_uploads_under_its_named_profile() {
         let dir = tempfile::tempdir().unwrap();
-        let org_id = crate::env_or("HELM_ADE_ORG_ID", crate::DEFAULT_ORG_ID);
-        let user_id = crate::env_or("HELM_ADE_USER_ID", crate::DEFAULT_USER_ID);
+        let org_id = crate::env_or("ARBOR_ORG_ID", crate::DEFAULT_ORG_ID);
+        let user_id = crate::env_or("ARBOR_USER_ID", crate::DEFAULT_USER_ID);
         let expected = EngineProfile::named(dir.path(), &org_id, &user_id);
         let core = crate::EngineCore::assemble(
             dir.path(),
             std::sync::Arc::new(crate::default_registry()),
-            zeron_proto::HarnessId::Mock,
+            arbor_proto::HarnessId::Mock,
         )
         .unwrap();
 
         assert_eq!(core.uploads.dir(), expected.store_root().join("uploads"));
         assert!(expected.store_root().is_dir());
-        if std::env::var("HELM_ADE_ORG_ID").is_err() && std::env::var("HELM_ADE_USER_ID").is_err() {
+        if std::env::var("ARBOR_ORG_ID").is_err() && std::env::var("ARBOR_USER_ID").is_err() {
             assert_eq!(
                 expected.store_root(),
                 dir.path().join("orgs/dev-org/dev-user")

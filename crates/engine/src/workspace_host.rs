@@ -5,10 +5,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use chrono::Utc;
 use tokio::sync::watch;
 
-use zeron_doc::{DeletedSpace, REGISTRY_DOC_ID, RegistryDoc, WorkspaceDoc};
-use zeron_proto::projectless;
-use zeron_proto::{Chat, ChatConfig, Device, HarnessId, Session, SidebarPreferencesState, Space};
-use zeron_store::DocsStore;
+use arbor_doc::{DeletedSpace, REGISTRY_DOC_ID, RegistryDoc, WorkspaceDoc};
+use arbor_proto::projectless;
+use arbor_proto::{Chat, ChatConfig, Device, HarnessId, Session, SidebarPreferencesState, Space};
+use arbor_store::DocsStore;
 
 use crate::EngineError;
 
@@ -180,8 +180,8 @@ impl WorkspaceHost {
             last_seen_at: Some(now),
             created_at: existing.and_then(|d| d.created_at).or(Some(now)),
             version: Some(env!("CARGO_PKG_VERSION").to_string()),
-            cursor_sdk_version: Some(zeron_harness::CursorHarness::sdk_version().into()),
-            capabilities: zeron_proto::capabilities::current(),
+            cursor_sdk_version: Some(arbor_harness::CursorHarness::sdk_version().into()),
+            capabilities: arbor_proto::capabilities::current(),
         })?;
 
         let state = doc.read_all()?;
@@ -285,13 +285,13 @@ impl WorkspaceHost {
 
     pub fn change_sidebar_pin(
         &self,
-        change: &zeron_proto::SidebarPinChange,
+        change: &arbor_proto::SidebarPinChange,
     ) -> Result<(), EngineError> {
         self.mutate(|doc| doc.change_sidebar_pin(change))?;
         if matches!(
             change,
-            zeron_proto::SidebarPinChange::Section {
-                change: zeron_proto::SidebarSectionChange::Import { .. }
+            arbor_proto::SidebarPinChange::Section {
+                change: arbor_proto::SidebarSectionChange::Import { .. }
             }
         ) {
             self.inner.persist(true)?;
@@ -442,7 +442,7 @@ impl WorkspaceHost {
     }
 
     pub fn note_message(&self, chat_id: &str, text: &str) {
-        let text = zeron_proto::annotation::annotation_display(text);
+        let text = arbor_proto::annotation::annotation_display(text);
         let preview: String = text.chars().take(120).collect();
         let result = self.claim_chat(chat_id, None).and_then(|_| {
             self.mutate(|doc| doc.set_chat_last_message(chat_id, &preview, Utc::now()))
@@ -541,7 +541,7 @@ impl WorkspaceHost {
         config: Option<ChatConfig>,
         cwd: Option<String>,
         parent_chat_id: Option<String>,
-        child_kind: Option<zeron_proto::ChildKind>,
+        child_kind: Option<arbor_proto::ChildKind>,
     ) -> Result<(), EngineError> {
         if self.read(|doc| doc.chat(chat_id))?.is_some() {
             return Ok(());
@@ -613,7 +613,7 @@ impl WorkspaceHost {
                 && device
                     .capabilities
                     .iter()
-                    .any(|c| c == zeron_proto::capabilities::PROJECTLESS_SCRATCH_V1)
+                    .any(|c| c == arbor_proto::capabilities::PROJECTLESS_SCRATCH_V1)
         }))
     }
 
@@ -655,16 +655,16 @@ impl WorkspaceHost {
         Ok(self.mutate(|doc| doc.rename_space(space_id, name))?)
     }
 
-    pub fn set_space_icon(&self, space_id: &str, icon: Option<&zeron_proto::SpaceIcon>) -> Result<bool, EngineError> {
+    pub fn set_space_icon(&self, space_id: &str, icon: Option<&arbor_proto::SpaceIcon>) -> Result<bool, EngineError> {
         Ok(self.mutate(|doc| doc.set_space_icon(space_id, icon))?)
     }
 
-    pub fn set_space_access(&self, space_id: &str, access: Option<zeron_proto::AccessMode>) -> Result<bool, EngineError> {
+    pub fn set_space_access(&self, space_id: &str, access: Option<arbor_proto::AccessMode>) -> Result<bool, EngineError> {
         Ok(self.mutate(|doc| doc.set_space_access(space_id, access))?)
     }
 
     /// The level the person gave a project, if they gave one.
-    pub fn space_access(&self, space_id: Option<&str>) -> Result<Option<zeron_proto::AccessMode>, EngineError> {
+    pub fn space_access(&self, space_id: Option<&str>) -> Result<Option<arbor_proto::AccessMode>, EngineError> {
         let Some(space_id) = space_id else {
             return Ok(None);
         };
@@ -766,8 +766,8 @@ impl WorkspaceHost {
 
     pub fn set_chat_config(&self, chat_id: &str, config: &ChatConfig) -> Result<bool, EngineError> {
         let mut config = config.clone();
-        if zeron_proto::bots::is_bot_chat(chat_id) && !config.access.is_read_only() {
-            config.access = zeron_proto::bots::BOT_ACCESS;
+        if arbor_proto::bots::is_bot_chat(chat_id) && !config.access.is_read_only() {
+            config.access = arbor_proto::bots::BOT_ACCESS;
         }
         Ok(self.mutate(|doc| doc.set_chat_config(chat_id, &config))?)
     }
@@ -791,7 +791,7 @@ impl WorkspaceHost {
     pub fn set_chat_source_context(
         &self,
         chat_id: &str,
-        context: &zeron_proto::ConversationSourceContext,
+        context: &arbor_proto::ConversationSourceContext,
     ) -> Result<bool, EngineError> {
         Ok(self.mutate(|doc| doc.set_chat_source_context(chat_id, context))?)
     }
@@ -827,11 +827,11 @@ impl WorkspaceHostInner {
         let mut published = lock(&self.published);
         let doc = lock(&self.reg);
         let now = PublishedVersions {
-            chats: doc.kind_version(zeron_doc::KIND_CHATS),
-            sessions: doc.kind_version(zeron_doc::KIND_SESSIONS),
-            devices: doc.kind_version(zeron_doc::KIND_DEVICES),
-            spaces: doc.kind_version(zeron_doc::KIND_SPACES)
-                .wrapping_add(doc.kind_version(zeron_doc::KIND_REPOSITORY_LOOKS)),
+            chats: doc.kind_version(arbor_doc::KIND_CHATS),
+            sessions: doc.kind_version(arbor_doc::KIND_SESSIONS),
+            devices: doc.kind_version(arbor_doc::KIND_DEVICES),
+            spaces: doc.kind_version(arbor_doc::KIND_SPACES)
+                .wrapping_add(doc.kind_version(arbor_doc::KIND_REPOSITORY_LOOKS)),
         };
         let last = *published;
         let changed = |pick: fn(&PublishedVersions) -> u64| last.is_none_or(|last| pick(&last) != pick(&now));
@@ -924,7 +924,7 @@ impl WorkspaceHostInner {
     fn persist(&self, compact: bool) -> Result<usize, EngineError> {
         let mut doc = lock(&self.reg);
         let mut base = lock(&self.registry_base);
-        let failed = |error: zeron_store::StoreError| {
+        let failed = |error: arbor_store::StoreError| {
             EngineError::Other(format!("registry snapshot save failed: {error}"))
         };
         let saved = (|| -> Result<usize, EngineError> {
@@ -1162,7 +1162,7 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_session_status_stream_saves_and_publishes_only_what_changed() {
         use super::*;
-        use zeron_proto::SessionStatus;
+        use arbor_proto::SessionStatus;
         let dir = tempfile::tempdir().unwrap();
         let store = Arc::new(DocsStore::open(dir.path()).unwrap());
         let host = WorkspaceHost::open(
@@ -1321,7 +1321,7 @@ mod tests {
         let mut preferences = host.watch_sidebar_preferences();
         assert!(!preferences.borrow().initialized);
 
-        host.change_sidebar_pin(&zeron_proto::SidebarPinChange::Unpin {
+        host.change_sidebar_pin(&arbor_proto::SidebarPinChange::Unpin {
             session_id: "absent".into(),
         })
         .unwrap();
@@ -1341,7 +1341,7 @@ mod tests {
         );
         host.create_chat("cached", None, Some("test-device"), None, None)
             .unwrap();
-        host.change_sidebar_pin(&zeron_proto::SidebarPinChange::Pin {
+        host.change_sidebar_pin(&arbor_proto::SidebarPinChange::Pin {
             session_id: "cached".into(),
             after: None,
             before: None,
@@ -1350,8 +1350,8 @@ mod tests {
         let acknowledgement = host.sidebar_preferences_snapshot();
         assert!(acknowledgement.revision > first_revision);
         assert_eq!(*preferences.borrow(), acknowledgement);
-        host.change_sidebar_pin(&zeron_proto::SidebarPinChange::Section {
-            change: zeron_proto::SidebarSectionChange::Create {
+        host.change_sidebar_pin(&arbor_proto::SidebarPinChange::Section {
+            change: arbor_proto::SidebarSectionChange::Create {
                 id: "focus".into(),
                 name: "Focus".into(),
             },
@@ -1361,8 +1361,8 @@ mod tests {
         assert!(sections.revision > acknowledgement.revision);
         assert_eq!(sections.sections[0].name, "Focus");
         assert_eq!(*preferences.borrow(), sections);
-        host.change_sidebar_pin(&zeron_proto::SidebarPinChange::Section {
-            change: zeron_proto::SidebarSectionChange::Collapse {
+        host.change_sidebar_pin(&arbor_proto::SidebarPinChange::Section {
+            change: arbor_proto::SidebarSectionChange::Collapse {
                 id: "focus".into(),
                 collapsed: true,
             },
@@ -1374,7 +1374,7 @@ mod tests {
         assert_eq!(*preferences.borrow(), collapsed);
     }
 
-    fn save_bloated_registry(store: &zeron_store::DocsStore, touches: usize) -> usize {
+    fn save_bloated_registry(store: &arbor_store::DocsStore, touches: usize) -> usize {
         use super::*;
 
         // As a version that waited for an account's server left it.
@@ -1395,11 +1395,11 @@ mod tests {
         bytes.len()
     }
 
-    fn running_session(at: chrono::DateTime<chrono::Utc>) -> zeron_proto::Session {
-        zeron_proto::Session {
+    fn running_session(at: chrono::DateTime<chrono::Utc>) -> arbor_proto::Session {
+        arbor_proto::Session {
             chat_id: "chat-1".into(),
             device_id: "test-device".into(),
-            status: zeron_proto::SessionStatus::Working,
+            status: arbor_proto::SessionStatus::Working,
             last_completed_turn: None,
             started_at: None,
             updated_at: at,

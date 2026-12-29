@@ -4,7 +4,7 @@ use zgx_script::{ScriptHost, Value};
 use crate::{auth::text, engine};
 
 /// Where an empty project goes, unless the person chooses a folder.
-const PROJECTS: &str = "~/Helm";
+const PROJECTS: &str = "~/Arbor";
 
 /// The folder the person chose in the system's own dialog, or nothing.
 pub fn install_dialogs(cx: &zgx_desktop::WindowContext, host: &ScriptHost) {

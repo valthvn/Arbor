@@ -4,8 +4,8 @@ use std::os::unix::fs::PermissionsExt;
 
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
-use zeron_harness::{AcpHarness, Harness, HarnessError, RunControls};
-use zeron_proto::{RunRequest};
+use arbor_harness::{AcpHarness, Harness, HarnessError, RunControls};
+use arbor_proto::{RunRequest};
 
 #[tokio::test]
 async fn silent_npm_enoent_death_surfaces_decoded_error() {
@@ -17,8 +17,8 @@ async fn silent_npm_enoent_death_surfaces_decoded_error() {
     std::fs::set_permissions(&npm, std::fs::Permissions::from_mode(0o755)).unwrap();
 
     unsafe {
-        std::env::set_var("HELM_ADE_ADAPTERS_DIR", dir.path().join("adapters"));
-        std::env::set_var("HELM_ADE_NO_LOGIN_SHELL", "1");
+        std::env::set_var("ARBOR_ADAPTERS_DIR", dir.path().join("adapters"));
+        std::env::set_var("ARBOR_NO_LOGIN_SHELL", "1");
         std::env::set_var("PATH", &bin);
         std::env::set_var("HOME", dir.path());
         std::env::remove_var("GROK_EXECUTABLE");

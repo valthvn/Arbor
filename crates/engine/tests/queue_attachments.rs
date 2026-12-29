@@ -7,12 +7,12 @@ use futures::StreamExt;
 use futures::stream::BoxStream;
 use tokio::sync::mpsc;
 
-use zeron_engine::doc_host::{
+use arbor_engine::doc_host::{
     BeginQueueEditOutcome, FinishQueueEditAction, FinishQueueEditOutcome,
 };
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SessionStatus, SteeringMode,
 };
@@ -340,10 +340,10 @@ async fn files_with_no_words_queue_and_reach_the_agent() {
     let rig = rig();
     running(&rig).await;
     let files = files(&rig);
-    let client = zeron_rpc::memory_client(rig.core.rpc_service());
+    let client = arbor_rpc::memory_client(rig.core.rpc_service());
     client
         .call(
-            zeron_rpc::methods::QUEUE_MESSAGE,
+            arbor_rpc::methods::QUEUE_MESSAGE,
             serde_json::json!({
                 "chatId": CHAT,
                 "text": "",
@@ -449,13 +449,13 @@ async fn clearing_the_words_of_a_row_with_files_keeps_it() {
     rig.core.sessions.shutdown().await;
 }
 
-const THEIRS: &str = r"C:\Users\ADMIN\AppData\Local\Helm\uploads\2fbd2b3b-image.png";
+const THEIRS: &str = r"C:\Users\ADMIN\AppData\Local\Arbor\uploads\2fbd2b3b-image.png";
 
 async fn committed_here(rig: &Rig) -> String {
-    let client = zeron_rpc::memory_client(rig.core.rpc_service());
+    let client = arbor_rpc::memory_client(rig.core.rpc_service());
     client
         .call(
-            zeron_rpc::methods::UPLOAD_CHUNK,
+            arbor_rpc::methods::UPLOAD_CHUNK,
             serde_json::json!({
                 "uploadId": "2fbd2b3b-9c1e",
                 "seq": 0,
@@ -466,7 +466,7 @@ async fn committed_here(rig: &Rig) -> String {
         .unwrap();
     let reply = client
         .call(
-            zeron_rpc::methods::UPLOAD_COMMIT,
+            arbor_rpc::methods::UPLOAD_COMMIT,
             serde_json::json!({ "uploadId": "2fbd2b3b-9c1e", "fileName": "image.png" }),
         )
         .await

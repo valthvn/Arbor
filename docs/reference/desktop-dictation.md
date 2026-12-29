@@ -10,7 +10,7 @@ No audio files are created by production dictation. Audio stays in a bounded, tr
 
 ## Implementation and limits
 
-`zeron-voice` owns downloads, model integrity, CPAL capture, anti-aliased conversion of device-rate audio to 16 kHz, a capture thread, and a single background transcription worker. `zeron-ui::dictation` owns permissions, local settings and the small transcription event interface. Composer inputs own draft-range/generation protection and grouped undo. Typing on during a dictation is fine: the words land at the caret as the draft then stands (one undo step), after any IME composition ends. Another chat, a queued draft replacing this one, the draft sent or cleared, focus leaving the composer or the window going inactive end the session. Attachments retain their existing behavior.
+`arbor-voice` owns downloads, model integrity, CPAL capture, anti-aliased conversion of device-rate audio to 16 kHz, a capture thread, and a single background transcription worker. `zeron-ui::dictation` owns permissions, local settings and the small transcription event interface. Composer inputs own draft-range/generation protection and grouped undo. Typing on during a dictation is fine: the words land at the caret as the draft then stands (one undo step), after any IME composition ends. Another chat, a queued draft replacing this one, the draft sent or cleared, focus leaving the composer or the window going inactive end the session. Attachments retain their existing behavior.
 
 Capture starts as soon as permission and the audio device allow, independently of background model verification/loading. “Listening” is emitted once the microphone delivers its first real sound (or after 600 ms of a silent room), since words said before it are lost; there is no hover prewarming. Stop closes capture and retains the bounded audio buffer until the model is ready, within the finalization deadline. A load failure closes capture before reporting failure. The production adapter performs offline final transcription on Stop. No live partials or native streaming are advertised. Editor partial-result behavior is tested through a deterministic adapter. Audio is capped at 60 seconds. Finalizing is due 30 seconds after Stop plus as long again as the recording (three times for a model slow on this computer); past it the person is told, and words that still come land. Cancelling stops the whole session: capture (its loop checks every 10 ms, independently of model loading), and a decode under way, the model's and language ID's, through transcribe.cpp's cancel token, one per session, so the worker is free at once; results that still come are dropped. One worker keeps native work bounded and rejects overlapping sessions until it returns. Weights stay loaded after a dictation for the time chosen in Settings → Voice (Instant, 15 seconds, 1 minute, 5 minutes by default, 15 minutes, 1 hour or Always), and go at once when the model is switched or removed. Settings refuses removal while capture, loading, or inference is still active; a model load can't be interrupted, so after cancelling one, retry removal once it returns.
 
@@ -24,7 +24,7 @@ Linux releases dynamically link the system ALSA runtime (`libasound.so.2`). It i
 
 ## Verification
 
-Deterministic editor fixtures cover partial replacement, Unicode, undo/redo, failure, stale events, cancellation, Send finalization, queue editing, navigation, focus and input-request takeover. `cargo test -p zeron-voice` covers pinned manifest shape/size, cancellation, corrupt cache rejection, and deterministic capture/load barriers for Stop, cancellation, failure, device startup, recording limits, and busy admission. The `verify` example runs explicitly supplied synthetic/public PCM16 WAV files and prints transcripts/timings for development only; production never prints transcripts.
+Deterministic editor fixtures cover partial replacement, Unicode, undo/redo, failure, stale events, cancellation, Send finalization, queue editing, navigation, focus and input-request takeover. `cargo test -p arbor-voice` covers pinned manifest shape/size, cancellation, corrupt cache rejection, and deterministic capture/load barriers for Stop, cancellation, failure, device startup, recording limits, and busy admission. The `verify` example runs explicitly supplied synthetic/public PCM16 WAV files and prints transcripts/timings for development only; production never prints transcripts.
 
 For native startup timing, launch a development bundle with `RUST_LOG=info,zeron_ui::dictation=debug`. The `activation_to_listening_ms` field measures from composer dictation activation to the UI entering Listening, including permission waiting and the 40 ms event polling cadence. It contains no audio or transcript; display presentation may follow on the next frame. Measure cold and cached model runs separately.
 
@@ -36,7 +36,7 @@ See the task evidence under `/Users/gaelcado/zeron/evidence/voice/` for actual r
 
 ## ZGX
 
-ZGX has the same dictation as a feature of the app (`apps/zgx/src/dictation.rs`, `ui/screens/chat/dictation.luau`, Settings → Voice), with the same `zeron-voice` model cache. It runs in the window: the engine has no part in it.
+ZGX has the same dictation as a feature of the app (`apps/zgx/src/dictation.rs`, `ui/screens/chat/dictation.luau`, Settings → Voice), with the same `arbor-voice` model cache. It runs in the window: the engine has no part in it.
 
 ## Talking to Nemo
 
@@ -44,7 +44,7 @@ Holding the microphone on Nemo's card, or its shortcut (Settings → Voice), rec
 
 `apps/zgx/src/nemo_reply.rs` follows the answer to that message as it is written, and `apps/zgx/src/speech.rs` gives it to `zeron_voice::speaking`, which says each sentence once it is complete. Piper runs as a separate program, kept open between sentences and closed after five minutes without any. Speaking to Nemo again stops them.
 
-French and English each have several voices (`crates/voice/voices.json`), about 65 MB each, with Piper once (about 25 MB). Settings → Nemo and their voice plays a short clip of each before any download, and keeps Nemo to one language if the person wants (`SetNemoLanguage` tells the agent they run on too); without a voice Nemo answers in writing. `cargo test -p zeron-voice` covers sentences, order, stopping and failures with a captured output; the ignored test `speaking` says recorded requests' answers with the real models and recognises what came out.
+French and English each have several voices (`crates/voice/voices.json`), about 65 MB each, with Piper once (about 25 MB). Settings → Nemo and their voice plays a short clip of each before any download, and keeps Nemo to one language if the person wants (`SetNemoLanguage` tells the agent they run on too); without a voice Nemo answers in writing. `cargo test -p arbor-voice` covers sentences, order, stopping and failures with a captured output; the ignored test `speaking` says recorded requests' answers with the real models and recognises what came out.
 
 ## Voice services
 
@@ -57,9 +57,9 @@ Settings → Nemo and their voice → Voice services lets a service listen, spea
 | OpenAI | `gpt-transcribe` | no: its endpoint shuts down on 6 January 2027 |
 | ElevenLabs | `scribe_v3` | `eleven_flash_v2_5` |
 
-A key is tried with a request that costs nothing before it is kept, in `voice-keys.json` in Helm's data folder, readable by this person only. It is never given back to the interface or logged. Gemini is asked not to store what it receives (`store: false`); the other services follow the settings of the person's account there.
+A key is tried with a request that costs nothing before it is kept, in `voice-keys.json` in Arbor's data folder, readable by this person only. It is never given back to the interface or logged. Gemini is asked not to store what it receives (`store: false`); the other services follow the settings of the person's account there.
 
-When a service that listens doesn't answer, the installed model hears the same recording; when one that speaks doesn't, the installed voice says the same sentence. Nemo says so once, and the service is asked again after two minutes. Without a model or a voice installed, the reason is shown. `cargo test -p zeron-voice` checks the requests and the failures against a service played by the test; no test calls a real one.
+When a service that listens doesn't answer, the installed model hears the same recording; when one that speaks doesn't, the installed voice says the same sentence. Nemo says so once, and the service is asked again after two minutes. Without a model or a voice installed, the reason is shown. `cargo test -p arbor-voice` checks the requests and the failures against a service played by the test; no test calls a real one.
 
 ## The open call with Nemo
 
@@ -73,7 +73,7 @@ The echo canceller needs to know how late the echo comes, which changes from one
 
 When Nemo asks for permission he asks aloud. Only a plain yes or no, said after the question began, answers it, and only for that request; anything else goes to him as an ordinary message. Hanging up stops no task.
 
-`cargo test -p zeron-voice` covers the ear with recorded speech in a simulated room (echo 5 to 350 ms late, knocks, headphones) and the call with a scripted microphone. A real microphone and real loudspeakers are a separate check.
+`cargo test -p arbor-voice` covers the ear with recorded speech in a simulated room (echo 5 to 350 ms late, knocks, headphones) and the call with a scripted microphone. A real microphone and real loudspeakers are a separate check.
 
 ## Technical words
 
@@ -83,11 +83,11 @@ When Nemo asks for permission he asks aloud. Only a plain yes or no, said after 
 
 During a call, what happens to tasks is said aloud, once nobody has spoken for 1.2 seconds (8 when a question waits for its answer, which is then asked again). Tasks that end together are said together. Nemo tells about the tasks they started in their own words: the engine writes to their conversation (`delegated-…`), and `nemo.reports` gives the window what they answered. The others get a ready-made sentence from `src/speech.rs`. `NemoTells` says which are which.
 
-Outside a call nothing is said. The window plays a sound and posts a system notification (`ui/screens/settings/chimes.luau`), which opens the task and offers to call Nemo when clicked. With no window open, the engine posts it (`crates/engine/src/desktop_notify.rs`) and a click opens Helm: on Linux through `notify-send`, not on Windows yet. Sounds and notifications are turned off in Settings → Notifications.
+Outside a call nothing is said. The window plays a sound and posts a system notification (`ui/screens/settings/chimes.luau`), which opens the task and offers to call Nemo when clicked. With no window open, the engine posts it (`crates/engine/src/desktop_notify.rs`) and a click opens Arbor: on Linux through `notify-send`, not on Windows yet. Sounds and notifications are turned off in Settings → Notifications.
 
 ## Measuring the wait
 
-`HELM_ADE_VOICE_MODELS=<folder> cargo test -p zeron-voice --release --lib -- latency_of --include-ignored --nocapture` says seven requests to a call at the pace of speech, and gives the time from the last word to the words being known and the time to make the first sentence into sound.
+`ARBOR_VOICE_MODELS=<folder> cargo test -p arbor-voice --release --lib -- latency_of --include-ignored --nocapture` says seven requests to a call at the pace of speech, and gives the time from the last word to the words being known and the time to make the first sentence into sound.
 
 Measured in December 2026 on a four-core laptop (Intel N-series, 7.4 GB), with Parakeet Ultra, Piper and Sonnet at low effort. The local parts and the brain were timed separately, so the total is their sum:
 

@@ -271,9 +271,9 @@ fn sounds_written_with_two_signs_are_left_out_of_the_settings() {
 #[test]
 #[ignore = "downloads the models"]
 fn a_recording_is_heard_and_the_answer_said_in_its_language() {
-    let root = std::env::var_os("HELM_ADE_VOICE_MODELS")
+    let root = std::env::var_os("ARBOR_VOICE_MODELS")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("zeron-voice"));
+        .unwrap_or_else(|| std::env::temp_dir().join("arbor-voice"));
     let cast = Cast::of("pierre", "john");
     let both = [&cast.french, &cast.english];
     (catalogue().download(&root, &both, &AtomicBool::new(false), |_| {})).unwrap();
@@ -341,9 +341,9 @@ fn a_recording_is_heard_and_the_answer_said_in_its_language() {
 #[test]
 #[ignore = "downloads the models"]
 fn every_voice_is_understood() {
-    let root = std::env::var_os("HELM_ADE_VOICE_MODELS")
+    let root = std::env::var_os("ARBOR_VOICE_MODELS")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("zeron-voice"));
+        .unwrap_or_else(|| std::env::temp_dir().join("arbor-voice"));
     let ears = crate::manifest();
     if !ears.installed(&root.join(&ears.id)) {
         ears.download(&root.join(&ears.id), &AtomicBool::new(false), |_| {})

@@ -515,7 +515,7 @@ return function(): Node
 			return CommandPalette {
 				open = view.palette,
 				recent = recent,
-				root = setmetatable({ id = "root", title = "Helm", items = root, search = search_files, scopes = true }, {
+				root = setmetatable({ id = "root", title = "Arbor", items = root, search = search_files, scopes = true }, {
 					__index = function(_, field: string): any
 						return if field == "placeholder" then locale.s("shell.palette.search") else nil
 					end,

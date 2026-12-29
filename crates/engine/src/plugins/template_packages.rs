@@ -22,17 +22,17 @@ const MAX_PACKAGE_BYTES: u64 = MAX_BYTES * 4 / 3 + 1024 * 1024;
 pub const PROTECTED: [&str; 4] = ["screens/plugins/", "screens/templates/", "account/", ".luaurc"];
 
 pub fn protected(rel: &str) -> bool {
-    let rel = zeron_plugin_guard::path::fold(rel);
+    let rel = arbor_plugin_guard::path::fold(rel);
     PROTECTED.iter().any(|p| {
-        let p = zeron_plugin_guard::path::fold(p);
+        let p = arbor_plugin_guard::path::fold(p);
         rel == p || rel.starts_with(&format!("{p}/"))
     })
 }
 
-const UNSIGNED: &str = "This template isn't signed, so Helm can't tell who made it or whether it was changed. Ask its author to export it again from Helm.";
-const TAMPERED: &str = "This template was changed after it was signed, so Helm won't install it. Ask its author for a fresh copy.";
-const BAD_SIGNATURE: &str = "This template's signature doesn't check out, so Helm won't install it. Ask its author for a fresh copy.";
-const NOT_A_PACKAGE: &str = "This isn't a Helm template. Templates are shared as .zeron-template files, exported from Helm.";
+const UNSIGNED: &str = "This template isn't signed, so Arbor can't tell who made it or whether it was changed. Ask its author to export it again from Arbor.";
+const TAMPERED: &str = "This template was changed after it was signed, so Arbor won't install it. Ask its author for a fresh copy.";
+const BAD_SIGNATURE: &str = "This template's signature doesn't check out, so Arbor won't install it. Ask its author for a fresh copy.";
+const NOT_A_PACKAGE: &str = "This isn't a Arbor template. Templates are shared as .zeron-template files, exported from Arbor.";
 
 pub struct Package {
     pub manifest: Value,
@@ -89,7 +89,7 @@ pub fn export(dir: &Path, id: &str, out: &Path, key: &SigningKey) -> Result<Valu
     if let (Ok(parent), Ok(root)) = (std::fs::canonicalize(parent), std::fs::canonicalize(dir))
         && parent.starts_with(&root)
     {
-        return Err("Save it outside Helm's templates folder.".into());
+        return Err("Save it outside Arbor's templates folder.".into());
     }
     if std::fs::symlink_metadata(out).is_ok_and(|m| !m.is_file()) {
         return Err("There's something at that path that isn't a file.".into());
@@ -155,7 +155,7 @@ pub fn default_export_path(data_dir: &Path, id: &str) -> PathBuf {
 }
 
 pub fn check_export_path(out: &Path, data_dir: &Path, home: Option<&Path>) -> Result<(), String> {
-    let refuse = || Err("A template can only be saved in a folder of yours: not a hidden folder, not one of Helm's, and not over a different kind of file.".to_string());
+    let refuse = || Err("A template can only be saved in a folder of yours: not a hidden folder, not one of Arbor's, and not over a different kind of file.".to_string());
     let parent = out.parent().ok_or("Say where to save it.")?;
     let canonical = std::fs::canonicalize(parent).map_err(|_| "That folder can't be found.".to_string())?;
     let data = std::fs::canonicalize(data_dir).unwrap_or_else(|_| data_dir.to_path_buf());
@@ -210,7 +210,7 @@ pub fn parse(raw: Vec<u8>) -> Result<Package, String> {
     let mut total = 0u64;
     for (rel, data) in files {
         if inside(Path::new("t"), rel).is_none() {
-            return Err(format!("This template has a file Helm won't write: {rel:?}."));
+            return Err(format!("This template has a file Arbor won't write: {rel:?}."));
         }
         let bytes = data
             .as_str()
@@ -918,7 +918,7 @@ mod tests {
         bare.as_object_mut().unwrap().remove("signature");
         as_plugin["manifest"] = alice.sign_manifest(&bare, &hashes);
         refused(&as_plugin, "doesn't check out");
-        refused(&json!({ "hello": "world" }), "isn't a Helm template");
+        refused(&json!({ "hello": "world" }), "isn't a Arbor template");
         let mut escaping = original.clone();
         escaping["files"]["../../evil.luau"] = json!(B64.encode("-- evil"));
         refused(&escaping, "won't write");
@@ -1145,7 +1145,7 @@ mod tests {
     #[test]
     fn an_export_goes_only_where_it_should() {
         let home = tempfile::tempdir().unwrap();
-        let data = home.path().join(".helm-ade");
+        let data = home.path().join(".arbor");
         let ssh = home.path().join(".ssh");
         let docs = home.path().join("Documents");
         for d in [&data, &ssh, &docs] {

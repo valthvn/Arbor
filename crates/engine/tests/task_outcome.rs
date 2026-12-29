@@ -10,14 +10,14 @@ use futures::StreamExt;
 use futures::stream::BoxStream;
 use serde_json::{Value, json};
 
-use zeron_doc::{MessageRole, MessageStatus, SessionCommandPayload};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_doc::{MessageRole, MessageStatus, SessionCommandPayload};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SteeringMode, WorktreeSpec,
 };
-use zeron_rpc::methods;
+use arbor_rpc::methods;
 
 /// Writes what it is told into `work.txt` of the folder it works in; "wait" keeps it working.
 struct Writer;
@@ -91,7 +91,7 @@ async fn wait_for(mut done: impl FnMut() -> bool, what: &str) {
 struct Place {
     _dir: tempfile::TempDir,
     core: EngineCore,
-    client: zeron_rpc::RpcClient,
+    client: arbor_rpc::RpcClient,
     project: PathBuf,
 }
 
@@ -113,7 +113,7 @@ impl Place {
         core.workspace
             .create_space("space", &core.device_id, &project.to_string_lossy(), Some("Project".into()), true)
             .unwrap();
-        let client = zeron_rpc::memory_client(core.rpc_service());
+        let client = arbor_rpc::memory_client(core.rpc_service());
         Self { _dir: dir, core, client, project }
     }
 

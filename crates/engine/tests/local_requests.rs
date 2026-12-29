@@ -8,16 +8,16 @@ use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 
-use zeron_engine::{
+use arbor_engine::{
     BranchHeadContext, ChangeRequestError, CheckoutChangeRequestLookup, CheckoutChangeRequests,
     CheckoutSourceContext, EngineCore, HarnessRegistry,
 };
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, ChangeRequestState, ChangeRequestSummary, DoneStatus, HarnessId, Model,
     ReasoningLevel, RunRequest, SteeringMode,
 };
-use zeron_rpc::methods;
+use arbor_rpc::methods;
 
 struct InstantHarness(HarnessId);
 
@@ -178,7 +178,7 @@ async fn checkout_change_request_accepts_a_local_chats_source_root() {
     core.workspace
         .set_chat_source_context(
             "chat-outside-projects",
-            &zeron_proto::ConversationSourceContext {
+            &arbor_proto::ConversationSourceContext {
                 checkout_id: "checkout".into(),
                 repo_root: repo_root.to_string_lossy().into_owned(),
                 cwd: app.to_string_lossy().into_owned(),
@@ -188,7 +188,7 @@ async fn checkout_change_request_accepts_a_local_chats_source_root() {
             },
         )
         .expect("source context");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
 
     let mut watch = client
         .subscribe_checked(
@@ -224,7 +224,7 @@ async fn a_warm_start_is_answered_and_kept() {
     let core = assemble(&dirs.path().join("core"), "warm-core");
     let folder = dirs.path().join("project");
     std::fs::create_dir(&folder).unwrap();
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let chat = "3f3b2a1c-9d4e-4c5b-8a7f-123456789abc";
     let request = serde_json::json!({ "prompt": "", "harness": "mock", "model": "instant-1", "reasoning": null,
         "cwd": folder.to_string_lossy(), "sandbox": "workspace-write", "resume": null });
