@@ -166,6 +166,7 @@ function M.frame(props: FrameProps): Node
 		px = control.PAD[size],
 		gap = "$space.2",
 		items = "center",
+		overflow = "hidden",
 		rounded = if drawn then ui.raw(10, "a field's corner in the drawn themes") else control.RADIUS[size],
 		border = 1,
 		bg = function()

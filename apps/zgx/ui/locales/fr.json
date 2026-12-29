@@ -1384,7 +1384,7 @@
       }
     },
     "search": {
-      "placeholder": "Rechercher un réglage",
+      "placeholder": "Rechercher…",
       "results": "Réglages trouvés",
       "empty": "Aucun réglage ne correspond."
     },

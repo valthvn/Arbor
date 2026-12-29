@@ -8,6 +8,7 @@ local search = require("@app/screens/settings/search")
 local visits = require("@app/screens/settings/visits")
 local chat = require("@app/screens/chat/store")
 local language = require("@app/screens/language")
+local theme_art = require("@ds/theme_art")
 
 local M = {}
 
@@ -266,16 +267,20 @@ function M.view(): Node
 				}),
 			},
 		},
-		ds.Settings.Section {
-			title = ui.t("settings.general.privacy"),
-			ds.Settings.Group {
-				row("hide_emails", {
-					label = ui.t("settings.general.hide_emails.label"),
-					description = ui.t("settings.general.hide_emails.description"),
-					control = ds.Switch { value = prefs.hide_emails, label = ui.t("settings.general.hide_emails.label") },
-				}),
-			},
-		},
+		ui.show(function(): boolean
+			return not theme_art.on()
+		end, function(): Node
+			return ds.Settings.Section {
+				title = ui.t("settings.general.privacy"),
+				ds.Settings.Group {
+					row("hide_emails", {
+						label = ui.t("settings.general.hide_emails.label"),
+						description = ui.t("settings.general.hide_emails.description"),
+						control = ds.Switch { value = prefs.hide_emails, label = ui.t("settings.general.hide_emails.label") },
+					}),
+				},
+			}
+		end),
 		ds.Settings.Section {
 			ds.Settings.Group {
 				row("thread_naming", {

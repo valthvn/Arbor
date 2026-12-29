@@ -1,10 +1,11 @@
 local CardSeed = require("@self/card_seed")
 local FadeText = require("@self/fade_text")
 local locale = require("@self/locale")
+local theme_art = require("@self/theme_art")
 
 local M = {}
 
-M.hidden = ui.persist("private_text_hidden", true)
+M.hidden = ui.persist("private_text_hidden", false)
 
 local ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
 local KEEP = "[@%.%-_+]"
@@ -131,7 +132,7 @@ function M.Text(props: Props): Node
 		return (given :: string?) or ""
 	end
 	return ui.presence(function(): boolean
-		return M.hidden:get()
+		return not theme_art.on() and M.hidden:get()
 	end, function(hidden: boolean): Node
 		if hidden then
 			return Hidden { props = props, value = value }

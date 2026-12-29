@@ -951,66 +951,77 @@ return ui.component(function(props: Props): Node
 	end
 
 	local function drawn_head(): Node
-		return ui.row {
+		type TabEntry = { kind: string, id: string, harness: Harness? }
+		local tabs = ui.computed(function(): { TabEntry }
+			local out: { TabEntry } = { { kind = "starred", id = STARRED } }
+			for _, h in listed() do
+				table.insert(out, { kind = "agent", id = h.id, harness = h })
+			end
+			if props.on_more then
+				table.insert(out, { kind = "more", id = "*more" })
+			end
+			return out
+		end)
+		return ui.div {
 			role = "tablist",
 			label = locale.t("ds.model_picker.agents"),
 			w_full = true,
-			wrap = true,
 			px = "$space.1",
 			py = "$zeron.space.hair",
-			gap = "$space.1",
-			items = "center",
-			drawn_pill_tab(
-				STARRED,
-				locale.t("ds.model_picker.starred"),
-				ui.div {
-					shrink = 0,
-					color = function(): string
-						return if viewed() == STARRED then "$zeron.hot.bg" else "$text.secondary"
-					end,
-					Icon {
-						name = function(): Icon.Name
-							return if viewed() == STARRED then "star-bold" else "star"
-						end,
-						size = 12,
-					},
-				}
-			),
-			ui.each(ui.computed(listed), function(h: Harness): Node
+			ui.each(tabs, function(entry: TabEntry): Node
+				if entry.kind == "starred" then
+					return drawn_pill_tab(
+						STARRED,
+						locale.t("ds.model_picker.starred"),
+						ui.div {
+							shrink = 0,
+							color = function(): string
+								return if viewed() == STARRED then "$zeron.hot.bg" else "$text.secondary"
+							end,
+							Icon {
+								name = function(): Icon.Name
+									return if viewed() == STARRED then "star-bold" else "star"
+								end,
+								size = 12,
+							},
+						}
+					)
+				elseif entry.kind == "more" then
+					return ui.button {
+						id = "model-picker-more",
+						label = locale.t("ds.model_picker.more"),
+						tooltip = Tooltip { locale.t("ds.model_picker.more") },
+						shrink = 0,
+						w = 26,
+						h = 26,
+						items = "center",
+						justify = "center",
+						rounded = "$radius.full",
+						border = 1,
+						border_color = "#00000000",
+						bg = "#00000000",
+						color = "$text.tertiary",
+						hover = { bg = "$hover", color = "$text.primary" },
+						active = { bg = "$pressed" },
+						on_click = props.on_more :: () -> (),
+						Icon { name = "plus", size = 13 },
+					}
+				end
+				local h = entry.harness :: Harness
 				return drawn_pill_tab(
 					h.id,
 					h.label,
 					AgentMark { label = h.label, seed = h.id, mark = if h.icon then nil else h.mark, icon = h.icon, size = 13, bare = true }
 				)
 			end, {
-				key = function(h: Harness): string
-					return h.id
+				key = function(entry: TabEntry): string
+					return entry.id
 				end,
+				w_full = true,
 				direction = "row",
 				wrap = true,
 				gap = "$space.1",
 			}),
-			if props.on_more
-				then ui.button {
-					id = "model-picker-more",
-					label = locale.t("ds.model_picker.more"),
-					tooltip = Tooltip { locale.t("ds.model_picker.more") },
-					shrink = 0,
-					w = 26,
-					h = 26,
-					items = "center",
-					justify = "center",
-					rounded = "$radius.full",
-					border = 1,
-					border_color = "#00000000",
-					bg = "#00000000",
-					color = "$text.tertiary",
-					hover = { bg = "$hover", color = "$text.primary" },
-					active = { bg = "$pressed" },
-					on_click = props.on_more,
-					Icon { name = "plus", size = 13 },
-				}
-				else nil,
 		}
 	end
 
@@ -1145,14 +1156,13 @@ return ui.component(function(props: Props): Node
 				props.effort:set(next_l.value)
 			end
 		end
-		return ui.row {
+		return ui.column {
 			w_full = true,
-			gap = "$space.2",
-			items = "center",
-			justify = "between",
+			gap = "$space.1",
 			ui.text {
 				locale.t("ds.model_picker.reasoning"),
 				shrink = 0,
+				font = "$font.mono",
 				text_size = "$font.size.xs",
 				color = "$text.tertiary",
 			},
@@ -1161,9 +1171,9 @@ return ui.component(function(props: Props): Node
 				label = locale.t("ds.model_picker.reasoning"),
 				focusable = true,
 				focus = control.ring,
-				grow = 1,
+				w_full = true,
 				min_w = 0,
-				rounded = "$radius.full",
+				rounded = "$radius.md",
 				on_key = function(e: any): boolean
 					if e.key == "ArrowLeft" or e.key == "ArrowDown" then
 						step_effort(function(at)
@@ -1195,6 +1205,7 @@ return ui.component(function(props: Props): Node
 						role = "radio",
 						checked = on,
 						focusable = false,
+						shrink = 0,
 						h = 24,
 						px = "$space.2",
 						gap = "$space.1",
@@ -1228,16 +1239,17 @@ return ui.component(function(props: Props): Node
 							end,
 							aria_hidden = true,
 						},
-						ui.text { l.label, literal = true, text_size = "$font.size.xs" },
+						ui.text { l.label, literal = true, shrink = 0, text_size = "$font.size.xs" },
 					}
 				end, {
 					key = function(l: EffortRow.Level): string
 						return `{l.value}/{l.label}`
 					end,
+					w_full = true,
 					direction = "row",
 					wrap = true,
-					justify = "end",
-					gap = "$zeron.space.hair",
+					justify = "start",
+					gap = "$space.1",
 				}),
 			},
 		}
