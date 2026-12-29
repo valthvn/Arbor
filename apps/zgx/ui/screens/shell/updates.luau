@@ -7,6 +7,7 @@ local Menu = require("@ds/menu")
 local toast = require("@ds/toast")
 local status = require("@ds/status")
 local route = require("@app/screens/shell/route")
+local theme_art = require("@ds/theme_art")
 
 local M = {}
 
@@ -192,6 +193,24 @@ end
 
 local function mark_of(r: any, size: number, bare: boolean?): Node
 	if r.kind == "zeron" then
+		local art = theme_art.current()
+		if art then
+			if bare then
+				return art.Logo(size)
+			end
+			return ui.row {
+				w = size,
+				h = size,
+				shrink = 0,
+				items = "center",
+				justify = "center",
+				rounded = ui.raw(size * 0.25, "as a mark's tile"),
+				bg = "$zeron.page.bg",
+				border = 1,
+				border_color = "$zeron.page.edge",
+				art.Logo(size * 0.62),
+			}
+		end
 		if bare then
 			return ui.svg { src = "assets/icons/zeron-mark.svg", w = size, h = size, shrink = 0 }
 		end
@@ -728,10 +747,21 @@ M.Button = ui.component(function(): Node
 			end,
 			expanded = open,
 			h = BUTTON_H,
-			pl = ui.raw(INSET_L, "as far in as they are from its top"),
-			pr = ui.raw(INSET_R, "clear of its end"),
-			gap = ui.raw(GAP, "its marks and its glyph"),
+			w = function(): number?
+				return if theme_art.on() then BUTTON_H else nil
+			end,
+			pl = function(): any
+				return if theme_art.on() then 0 else ui.raw(INSET_L, "as far in as they are from its top")
+			end,
+			pr = function(): any
+				return if theme_art.on() then 0 else ui.raw(INSET_R, "clear of its end")
+			end,
+			gap = function(): any
+				return if theme_art.on() then 0 else ui.raw(GAP, "its marks and its glyph")
+			end,
+			relative = true,
 			items = "center",
+			justify = "center",
 			rounded = "$radius.lg",
 			cursor = "pointer",
 			pointer_events = "auto",
@@ -750,13 +780,31 @@ M.Button = ui.component(function(): Node
 			on_click = function()
 				open:set(not open:peek())
 			end,
-			ui.div(stack),
+			ui.show(function(): boolean
+				return not theme_art.on()
+			end, function(): Node
+				return ui.div(stack)
+			end),
 			ui.presence(state, function(which: string): Node
 				if which == "working" then
 					return status.StatusIcon { kind = "working", size = GLYPH }
 				end
 				return ds.Icon { name = if which == "done" then "check" else "download", size = GLYPH }
 			end, { w = GLYPH, h = GLYPH, shrink = 0 }),
+			ui.show(function(): boolean
+				return theme_art.on() and state() == "download"
+			end, function(): Node
+				return ui.div {
+					absolute = true,
+					top = ui.raw(4, "notification dot inset"),
+					right = ui.raw(4, "notification dot inset"),
+					w = ui.raw(6, "compact update indicator dot"),
+					h = ui.raw(6, "compact update indicator dot"),
+					rounded = "$radius.full",
+					bg = "$zeron.hot.bg",
+					aria_hidden = true,
+				}
+			end),
 	}
 	return ui.div { shrink = 0, panel(open, trigger, reviewing), review(reviewing) }
 end)

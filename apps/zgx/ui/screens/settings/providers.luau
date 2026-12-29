@@ -10,6 +10,7 @@ local prefs = require("@app/screens/settings/prefs")
 local registry = require("@account/registry")
 local add_agent = require("@app/screens/settings/add_agent")
 local sign_in_terminal = require("@app/screens/settings/sign_in_terminal")
+local theme_art = require("@ds/theme_art")
 
 local M = {}
 
@@ -427,46 +428,63 @@ local function more(): Node
 		end
 		return n
 	end
+	local function more_rule(): Node
+		if theme_art.on() then
+			return ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.page.edge", aria_hidden = true }
+		end
+		return settings_rule()
+	end
+	local inner = ui.column {
+		w_full = true,
+		ui.each(list, function(_a: agents.Agent, _i: number, row: State<agents.Agent>): Node
+			local a = row:peek()
+			return ui.column {
+				w_full = true,
+				ui.show(function()
+					return top() ~= a.id
+				end, more_rule),
+				ds.ProviderCard.InstallRow({ id = a.id, name = a.name, mark = a.mark, icon = a.icon, manual = not a.can_install, experimental = agents.experimental(a.id) }, function()
+					return row:get().installing
+				end, function()
+					agents.install(a.id)
+				end),
+			}
+		end, { key = by_id }),
+		ui.show(function()
+			return #list:get() > 0
+		end, more_rule),
+		ds.Settings.Row {
+			label = ui.t("settings.providers.add.row_label"),
+			description = function(): string
+				local n = others()
+				return if n > 0
+					then ui.t("settings.providers.add.row_description", { n = n }):get()
+					else ui.t("settings.providers.add.row_description_none"):get()
+			end,
+			lead = if theme_art.on()
+				then ui.row { w = ui.raw(20, "aligned with bare agent marks"), h = ui.raw(20, "aligned with bare agent marks"), items = "center", justify = "center", color = "$text.secondary", ds.Icon { name = "plus", size = 16 } }
+				else ds.ProviderCard.disc(ds.Icon { name = "plus", size = 16 }),
+			on_click = function()
+				go("add")
+			end,
+		},
+	}
+	local framed: Node = if theme_art.on()
+		then ui.column {
+			w_full = true,
+			overflow = "hidden",
+			rounded = ui.raw(12, "the page's own corner"),
+			border = 1,
+			border_color = "$zeron.page.edge",
+			inner,
+		}
+		else ds.Settings.Group { inner }
 	return search.anchor(
 		"more",
 		ds.Settings.Section {
 			title = ui.t("settings.providers.more.label"),
 			description = ui.t("settings.providers.more.description"),
-			ds.Settings.Group {
-				ui.column {
-					w_full = true,
-					ui.each(list, function(_a: agents.Agent, _i: number, row: State<agents.Agent>): Node
-						local a = row:peek()
-						return ui.column {
-							w_full = true,
-							ui.show(function()
-								return top() ~= a.id
-							end, settings_rule()),
-							ds.ProviderCard.InstallRow({ id = a.id, name = a.name, mark = a.mark, icon = a.icon, manual = not a.can_install, experimental = agents.experimental(a.id) }, function()
-								return row:get().installing
-							end, function()
-								agents.install(a.id)
-							end),
-						}
-					end, { key = by_id }),
-					ui.show(function()
-						return #list:get() > 0
-					end, settings_rule()),
-					ds.Settings.Row {
-						label = ui.t("settings.providers.add.row_label"),
-						description = function(): string
-							local n = others()
-							return if n > 0
-								then ui.t("settings.providers.add.row_description", { n = n }):get()
-								else ui.t("settings.providers.add.row_description_none"):get()
-						end,
-						lead = ds.ProviderCard.disc(ds.Icon { name = "plus", size = 16 }),
-						on_click = function()
-							go("add")
-						end,
-					},
-				},
-			},
+			framed,
 		}
 	)
 end

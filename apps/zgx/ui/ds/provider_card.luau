@@ -19,6 +19,8 @@ local Select = require("@self/select")
 local RadioGroup = require("@self/radio")
 local PrivateText = require("@self/private_text")
 local locale = require("@self/locale")
+local theme_art = require("@self/theme_art")
+local choice_rows = require("@self/choice_rows")
 
 local M = {}
 
@@ -76,6 +78,24 @@ end
 
 local METER = { label = 52, bar = 88, percent = 34 }
 
+local DOTS, PITCH = 16, 6
+
+local function dot_gauge(fraction: () -> number): Node
+	return ui.canvas {
+		w = DOTS * PITCH,
+		h = 6,
+		aria_hidden = true,
+		draw = function(c: any)
+			local f = fraction()
+			local full = math.clamp(math.floor(f * DOTS + 0.5), 0, DOTS)
+			local ink = if f >= 0.8 then "$zeron.hot.bg" else "$text.primary"
+			for i = 1, DOTS do
+				c:circle((i - 0.5) * PITCH, 3, if i <= full then 1.9 else 1.1, if i <= full then ink else "$text.tertiary")
+			end
+		end,
+	}
+end
+
 local function meter(label: string, fraction: () -> number): Node
 	local function tone(): string
 		return level(fraction())
@@ -85,17 +105,24 @@ local function meter(label: string, fraction: () -> number): Node
 		items = "center",
 		shrink = 0,
 		ui.text { locale.t(label), w = METER.label, shrink = 0, text_size = "$font.size.xs", line_height = "$font.line.xs", color = "$text.tertiary" },
-		ui.div {
-			w = METER.bar,
-			shrink = 0,
-			progress.ProgressBar {
-				value = fraction,
-				tone = tone :: any,
-				size = "thin",
-				w_full = true,
-				label = locale.s("ds.provider_card.usage", { label = locale.s(label) }),
-			},
-		},
+		ui.show(theme_art.on, function(): Node
+			return ui.div { w = DOTS * PITCH, shrink = 0, dot_gauge(fraction) }
+		end),
+		ui.show(function(): boolean
+			return not theme_art.on()
+		end, function(): Node
+			return ui.div {
+				w = METER.bar,
+				shrink = 0,
+				progress.ProgressBar {
+					value = fraction,
+					tone = tone :: any,
+					size = "thin",
+					w_full = true,
+					label = locale.s("ds.provider_card.usage", { label = locale.s(label) }),
+				},
+			}
+		end),
 		ui.text {
 			function()
 				return `{math.floor(fraction() * 100 + 0.5)}%`
@@ -107,6 +134,9 @@ local function meter(label: string, fraction: () -> number): Node
 			text_size = "$font.size.xs",
 			line_height = "$font.line.xs",
 			color = function()
+				if theme_art.on() then
+					return if fraction() >= 0.8 then "$zeron.hot.bg" else "$text.secondary"
+				end
 				local t = tone()
 				return if t == "accent" then "$text.tertiary" else `$zeron.tone.{t}.ink`
 			end,
@@ -115,6 +145,17 @@ local function meter(label: string, fraction: () -> number): Node
 end
 
 function M.disc(inside: Node, tone: string?): Node
+	if theme_art.on() then
+		return ui.row {
+			w = ui.raw(20, "aligned with bare agent marks"),
+			h = ui.raw(20, "aligned with bare agent marks"),
+			shrink = 0,
+			items = "center",
+			justify = "center",
+			color = if tone then `$zeron.tone.{tone}.ink` else "$text.secondary",
+			inside,
+		}
+	end
 	return ui.row {
 		w = 32,
 		h = 32,
@@ -330,25 +371,65 @@ local function account(c: CardProps, row: State<Account>, group: { read_only: bo
 	local function email(): string
 		return row:get().email
 	end
+	local function is_active(): boolean
+		if group then
+			return row:get().active == true
+		end
+		return c.active() == email()
+	end
+	local lead_node: Node
+	if theme_art.on() then
+		if row:peek().key == true then
+			lead_node = ui.row {
+				w = ui.raw(20, "aligned with bare agent marks"),
+				h = ui.raw(20, "aligned with bare agent marks"),
+				shrink = 0,
+				items = "center",
+				justify = "center",
+				color = "$text.secondary",
+				if KEY_PROVIDERS[row:peek().provider or ""]
+					then Mark { name = KEY_PROVIDERS[row:peek().provider or ""].mark :: any, size = 16, bare = true }
+					else Icon { name = "keyboard", size = 16 },
+			}
+		else
+			lead_node = ui.row {
+				w = ui.raw(20, "aligned with bare agent marks"),
+				h = ui.raw(20, "aligned with bare agent marks"),
+				shrink = 0,
+				items = "center",
+				justify = "center",
+				choice_rows.Dot(is_active),
+			}
+		end
+	elseif row:peek().key == true then
+		lead_node = M.disc(
+			if KEY_PROVIDERS[row:peek().provider or ""]
+				then Mark { name = KEY_PROVIDERS[row:peek().provider or ""].mark :: any, size = 16, bare = true }
+				else Icon { name = "keyboard", size = 16 }
+		)
+	else
+		lead_node = ui.presence(email, function(e: string): Node
+			return Avatar { seed = e, size = 32, label = locale.t("ds.provider_card.account") }
+		end)
+	end
+	local badge_node: Node = if theme_art.on()
+		then ui.show(is_active, ui.row {
+			px = "$space.2",
+			py = "$zeron.space.hair",
+			shrink = 0,
+			items = "center",
+			rounded = "$radius.full",
+			border = 1,
+			border_color = "$zeron.page.edge",
+			ui.text { locale.t("ds.provider_card.in_use"), text_size = "$font.size.xs", color = "$zeron.hot.bg" },
+		})
+		else ui.show(is_active, Badge { locale.t("ds.provider_card.in_use"), tone = "accent" })
 	return Settings.Row {
 		label = email,
 		private_label = row:peek().key ~= true,
 		description = detail,
-		lead = if row:peek().key == true
-			then M.disc(
-				if KEY_PROVIDERS[row:peek().provider or ""]
-					then Mark { name = KEY_PROVIDERS[row:peek().provider or ""].mark :: any, size = 16, bare = true }
-					else Icon { name = "keyboard", size = 16 }
-			)
-			else ui.presence(email, function(e: string): Node
-				return Avatar { seed = e, size = 32, label = locale.t("ds.provider_card.account") }
-			end),
-		badge = ui.show(function()
-			if group then
-				return row:get().active == true
-			end
-			return c.active() == email()
-		end, Badge { locale.t("ds.provider_card.in_use"), tone = "accent" }),
+		lead = lead_node,
+		badge = badge_node,
 		control = ui.row {
 			gap = "$space.3",
 			items = "center",
@@ -473,7 +554,15 @@ local function banked(c: CardProps, row: State<Account>): Node
 end
 
 local function rule(): Node
-	return ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true }
+	return ui.div {
+		h = 1,
+		w_full = true,
+		shrink = 0,
+		bg = function(): string
+			return if theme_art.on() then "$zeron.page.edge" else "$zeron.settings.rule"
+		end,
+		aria_hidden = true,
+	}
 end
 
 local function key_row(provider: Provider, method: LoginMethod, c: CardProps): Node
@@ -1263,6 +1352,18 @@ function M.Card(c: CardProps): Node
 	local function latest(): string?
 		return if c.latest then c.latest() else provider.latest
 	end
+	local drawn = theme_art.on()
+	local head_mark: Node = if drawn
+		then ui.row {
+			w = ui.raw(22, "bare agent mark in drawn theme card"),
+			h = ui.raw(22, "bare agent mark in drawn theme card"),
+			shrink = 0,
+			items = "center",
+			justify = "center",
+			color = "$text.primary",
+			AgentMark { label = provider.name, seed = provider.id, mark = provider.mark, icon = provider.icon, size = 22, bare = true },
+		}
+		else AgentMark { label = provider.name, seed = provider.id, mark = provider.mark, icon = provider.icon, size = 32 }
 	local head = Settings.Row {
 		label = provider.name,
 		badge = if provider.experimental then experimental() else nil,
@@ -1273,7 +1374,7 @@ function M.Card(c: CardProps): Node
 			end
 			return if l then locale.s("ds.provider_card.version_available", { v = v, latest = l }) else `v{v}`
 		end,
-		lead = AgentMark { label = provider.name, seed = provider.id, mark = provider.mark, icon = provider.icon, size = 32 },
+		lead = head_mark,
 		control = ui.row {
 			gap = "$space.3",
 			items = "center",
@@ -1331,8 +1432,30 @@ function M.Card(c: CardProps): Node
 			return (given :: string?) or "idle"
 		end
 	if c.groups then
-		return Settings.Group {
-			ui.column { w_full = true, head, grouped(c, kind) },
+		local inner = ui.column { w_full = true, head, grouped(c, kind) }
+		if drawn then
+			return ui.column {
+				w_full = true,
+				overflow = "hidden",
+				rounded = ui.raw(12, "the page's own corner"),
+				border = 1,
+				border_color = "$zeron.page.edge",
+				inner,
+			}
+		end
+		return Settings.Group { inner }
+	end
+	if drawn then
+		return ui.column {
+			w_full = true,
+			overflow = "hidden",
+			rounded = ui.raw(12, "the page's own corner"),
+			border = 1,
+			border_color = "$zeron.page.edge",
+			head,
+			list,
+			rule(),
+			ui.presence(kind, foot, { w_full = true }),
 		}
 	end
 	return Settings.Group {
@@ -1361,10 +1484,21 @@ function M.InstallRow(p: { id: string?, name: string, mark: string?, icon: strin
 			end, Button { locale.t("ds.provider_card.install"), tone = "secondary", size = "sm", on_click = on_install }),
 		}
 	end
+	local lead_mark: Node = if theme_art.on()
+		then ui.row {
+			w = ui.raw(20, "bare agent mark in install row"),
+			h = ui.raw(20, "bare agent mark in install row"),
+			shrink = 0,
+			items = "center",
+			justify = "center",
+			color = "$text.primary",
+			AgentMark { label = p.name, seed = p.id, mark = p.mark, icon = p.icon, size = 20, bare = true },
+		}
+		else AgentMark { label = p.name, seed = p.id, mark = p.mark, icon = p.icon, size = 32 }
 	return Settings.Row {
 		label = p.name,
 		description = if p.manual then locale.t("ds.provider_card.manual", { name = p.name }) else nil,
-		lead = AgentMark { label = p.name, seed = p.id, mark = p.mark, icon = p.icon, size = 32 },
+		lead = lead_mark,
 		badge = if p.experimental then experimental() else nil,
 		control = control,
 	}

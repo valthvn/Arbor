@@ -90,7 +90,7 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 	end)
 	local function tell(told: { any })
 		local set: { [string]: any } = {}
-		for v = 3, 4 do
+		for v = 1, 4 do
 			local row = told[v]
 			if type(row) == "table" then
 				for i = 1, 4 do

@@ -467,6 +467,9 @@ return ui.component(function(props: Props): Node
 						size = 16,
 					},
 				} },
+				ui.show(updates.shown, function(): Node
+					return updates.Button {}
+				end),
 				ds.IconButton {
 					icon = "search",
 					label = ui.t("ds.sidebar.search"),
@@ -577,22 +580,31 @@ return ui.component(function(props: Props): Node
 				w_full = true,
 				h = ROW,
 				shrink = 0,
-				pl = ui.raw(10, "level with the rows"),
+				pl = ui.raw(8, "level with the rows"),
 				items = "center",
-				gap = "$space.2",
-				ui.text {
-					left,
-					id = "nav-left",
-					literal = true,
+				gap = "$space.1",
+				ui.row {
 					grow = 1,
 					min_w = 0,
-					truncate = true,
-					text_size = "$font.size.sm",
-					color = "$text.secondary",
+					h = ui.raw(26, "usage row click area"),
+					items = "center",
+					rounded = "$radius.md",
+					cursor = "pointer",
+					tooltip = ds.Tooltip { left },
+					on_click = function()
+						route.settings("providers")
+					end,
+					ui.text {
+						left,
+						id = "nav-left",
+						literal = true,
+						grow = 1,
+						min_w = 0,
+						truncate = true,
+						text_size = "$font.size.sm",
+						color = "$text.secondary",
+					},
 				},
-				ui.show(updates.shown, function(): Node
-					return updates.Button {}
-				end),
 				ds.IconButton {
 					id = "nav-settings",
 					icon = "sliders",

@@ -147,34 +147,63 @@ local function bird(c: any, n: number, ox: number, oy: number, size: number, dot
 	end
 end
 
--- Beats the wings and banks the bird, moving its dots, not drawing them again.
--- params: ink, hot; the bird's middle and how large it is; which way a wing beats on the page, how far, how fast. The pointer's reach is in the colours' alpha, unused.
+local function rgb_of(hex: string): (number, number, number)
+	local h = string.gsub(hex, "^#", "")
+	if #h == 3 or #h == 4 then
+		h = string.gsub(h, "%x", "%0%0")
+	end
+	local r = tonumber(string.sub(h, 1, 2), 16)
+	local g = tonumber(string.sub(h, 3, 4), 16)
+	local b = tonumber(string.sub(h, 5, 6), 16)
+	if r and g and b then
+		return r / 255, g / 255, b / 255
+	end
+	return 1, 0.37, 0.27
+end
+
+-- Beats the wings, banks the bird, and smoothly parts dots near the pointer without redrawing them.
+-- params: ink, (hot.rgb, hover radius R); (mid.x, mid.y, size, far*len); (wing_angle, fast, ptr.x, ptr.y).
 local FLIGHT = ui.layer_shader([[
 fn beat(out:f32,t:f32,fast:f32)->f32 {
  let strong=.35+.65*max(0.,sin(t*.42));
  return sin(t*fast*1.6-out*1.25)*strong*pow(out,1.35);
 }
 fn layer(input:LayerInput)->vec4<f32> {
- let ink=input.params[0]; let hot=input.params[1]; let mid=input.params[2].xy; let size=input.params[2].z; let wing=input.params[3];
+ let ink=input.params[0]; let hot=input.params[1]; let mid=input.params[2].xy; let size=input.params[2].z; let far=input.params[2].w;
+ let wing=vec2(cos(input.params[3].x),sin(input.params[3].x)); let fast=input.params[3].y; let ptr=input.params[3].zw; let R=hot.a;
  let t=input.time;
+ var p=input.p;
+ var near=0.;
+ var hole=1.;
+ if R>.5 {
+  let away=p-ptr;
+  let dist=length(away);
+  if dist<R {
+   let u=1.-dist/R;
+   near=u*u;
+   // Bounded radial push (dr/dd >= 0.22 everywhere, 0 -> 0): dots curve outward without ring smearing.
+   p-=away*(near*.78);
+   hole=mix(1.,smoothstep(R*.10,R*.34,dist),min(1.,R/80.));
+  }
+ }
  // The whole bird turns a little about its body.
  let turn=sin(t*.31)*.055+sin(t*.19)*.03; let bank=1.+sin(t*.27+1.)*.035;
- var d=input.p-mid;
+ var d=p-mid;
  d=vec2(d.x*cos(turn)+d.y*sin(turn),(d.y*cos(turn)-d.x*sin(turn))*bank);
  // How far out along the wings this is, seen across the way they beat.
  let axis=vec2(-wing.y,wing.x);
  var q=d;
  for(var i=0;i<3;i++) {
   let out=clamp((abs(dot(q,axis))/size-.05)/.8,0.,1.);
-  q=d-wing.xy*beat(out,t,wing.w)*wing.z*size;
+  q=d-wing*beat(out,t,fast)*far*size;
  }
  var c=zgx_sample(mid+q);
  if c.a<.01 { return vec4(0.); }
- return vec4(mix(ink.rgb,hot.rgb,step(.5,c.g)),c.a*c.r*(.93+.07*sin(t*2.+c.b*9.)));
+ return vec4(mix(ink.rgb,hot.rgb,step(.5,c.g)),c.a*c.r*(.93+.07*sin(t*2.+c.b*9.))*hole);
 }
 ]], { fps = parts.FPS })
 
-type FlightProps = { n: number, dot: number, pose: Pose, place: (w: number, h: number) -> (number, number, number), beats: () -> (number, number), ink: string?, hot: string? }
+type FlightProps = { n: number, dot: number, pose: Pose, place: (w: number, h: number) -> (number, number, number), beats: () -> (number, number), ink: string?, hot: string?, pointer: (() -> { x: number, y: number }?)? }
 
 local Flight = ui.component(function(props: FlightProps): Node
 	local size = ui.use_state({ w = 0, h = 0 })
@@ -192,9 +221,40 @@ local Flight = ui.component(function(props: FlightProps): Node
 			beating = anime.animate(far, { value = target, duration = 450, ease = "out(3)" })
 		end
 	end)
+	local reach = ui.use_state(0)
+	local last_ptr = ui.use_state({ x = -1000, y = -1000 })
+	local hovering: any = nil
+	local was_target = 0
+	if props.pointer then
+		local pointer = props.pointer
+		ui.effect(function()
+			local p = pointer()
+			if p ~= nil then
+				last_ptr:set(p)
+			end
+			local target = if p ~= nil and not motion.reduced_now() then 1 else 0
+			if motion.reduced_now() then
+				if hovering then
+					hovering:cancel()
+					hovering = nil
+				end
+				was_target = 0
+				reach:set(0)
+			elseif target ~= was_target then
+				was_target = target
+				if hovering then
+					hovering:cancel()
+				end
+				hovering = anime.animate(reach, { value = target, duration = if target > 0 then 220 else 360, ease = "out(3)" })
+			end
+		end)
+	end
 	ui.on_cleanup(function()
 		if beating then
 			beating:cancel()
+		end
+		if hovering then
+			hovering:cancel()
 		end
 	end)
 	-- Straight up from its back, as the page sees it.
@@ -202,6 +262,7 @@ local Flight = ui.component(function(props: FlightProps): Node
 	local x0, y0 = at(0, 0, 0)
 	local x1, y1 = at(0, 0, 1)
 	local len = math.max(0.001, math.sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2))
+	local wing_angle = math.atan2(y1 - y0, x1 - x0)
 	return parts.Moving {
 		layer = true,
 		shader = FLIGHT,
@@ -219,11 +280,14 @@ local Flight = ui.component(function(props: FlightProps): Node
 			local s = size:get()
 			local x, y, r = props.place(s.w, s.h)
 			local _, fast = props.beats()
+			local hr, hg, hb = rgb_of((props.hot or ui.theme.get("zeron.hot.bg")) :: string)
+			local ptr = last_ptr:get()
+			local r_px = reach:get() * 110
 			return {
 				props.ink or ui.theme.get("text.primary"),
-				props.hot or ui.theme.get("zeron.hot.bg"),
-				{ x, y, math.max(1, r), 0 },
-				{ (x1 - x0) / len, (y1 - y0) / len, far:get() * len, fast },
+				{ hr, hg, hb, r_px },
+				{ x, y, math.max(1, r), far:get() * len },
+				{ wing_angle, fast, ptr.x, ptr.y },
 			}
 		end,
 		ui.canvas {
@@ -261,6 +325,7 @@ function M.Home(props: any): Node
 				n = 3600,
 				dot = 1.9,
 				pose = GLIDING,
+				pointer = props.pointer,
 				place = function(w: number, h: number): (number, number, number)
 					return w / 2, h * 0.49, math.min(h * 0.42, w * 0.4)
 				end,
