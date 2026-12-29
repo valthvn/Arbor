@@ -162,7 +162,7 @@ impl EngineRpc {
         let Caller::Agent { chat } = arbor_rpc::caller() else {
             return Ok(params);
         };
-        let nemo = chat.as_deref().is_some_and(is_orchestrator_caller);
+        let nemo = chat.as_deref().is_some_and(arbor_proto::nemo::is_nemo_chat);
         let bot = chat.as_deref().is_some_and(is_bot_chat);
         if method == methods::DELETE_BOT {
             return Err(refused("Deleting a Bot is the person's decision"));
@@ -227,6 +227,21 @@ impl EngineRpc {
         }
         if !nemo && matches!(method, methods::KEEP_TASK | methods::DISCARD_TASK | methods::PUSH_PROJECT) {
             return Err(refused("Only the person decides what becomes of a task's work"));
+        }
+        if !nemo
+            && matches!(
+                method,
+                methods::GET_NEMO_BRAIN
+                    | methods::SET_NEMO_BRAIN
+                    | methods::ADD_REPO
+                    | methods::CLONE_REPO
+                    | methods::CREATE_REPO
+                    | methods::LIST_WORKSPACE_DIRECTORY
+                    | methods::CREATE_WORKSPACE_ENTRY
+                    | methods::CREATE_WORKTREE
+            )
+        {
+            return Err(refused("Only the person or Lead manages projects, folders, worktrees or Lead's brain"));
         }
         if matches!(
             method,

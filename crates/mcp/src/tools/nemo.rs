@@ -474,40 +474,42 @@ fn asked(id: &Value) -> bool {
 
 impl Tools {
     pub(crate) fn is_nemo(&self) -> bool {
-        self.zeron.origin().chat_id.as_deref().is_some_and(|id| {
-            arbor_proto::nemo::is_nemo_chat(id) || arbor_proto::voice::is_orchestrator_chat(id)
-        })
+        self.zeron
+            .origin()
+            .chat_id
+            .as_deref()
+            .is_some_and(arbor_proto::nemo::is_nemo_chat)
     }
 
     pub(super) async fn nemo_call(&self, name: &str, args: Value) -> Result<Value, String> {
         let args = if args.is_null() { json!({}) } else { args };
         let result = match name {
-            LIST_PROJECTS => self.nemo_projects().await,
-            CREATE_PROJECT => self.nemo_create_project(parse(args)?).await,
-            CREATE_DIRECTORY => self.nemo_create_directory(parse(args)?).await,
-            CREATE_GROUP => self.nemo_create_group(parse(args)?).await,
-            LIST_TASKS => self.nemo_tasks(parse(args)?).await,
-            READ_TASK => self.nemo_read(parse(args)?).await,
-            LIST_AGENTS => self.nemo_agents().await,
-            LIST_MODELS => self.nemo_models(parse(args)?).await,
+            LIST_PROJECTS => Box::pin(self.nemo_projects()).await,
+            CREATE_PROJECT => Box::pin(self.nemo_create_project(parse(args)?)).await,
+            CREATE_DIRECTORY => Box::pin(self.nemo_create_directory(parse(args)?)).await,
+            CREATE_GROUP => Box::pin(self.nemo_create_group(parse(args)?)).await,
+            LIST_TASKS => Box::pin(self.nemo_tasks(parse(args)?)).await,
+            READ_TASK => Box::pin(self.nemo_read(parse(args)?)).await,
+            LIST_AGENTS => Box::pin(self.nemo_agents()).await,
+            LIST_MODELS => Box::pin(self.nemo_models(parse(args)?)).await,
             START_TASK => Box::pin(self.nemo_start(parse(args)?)).await,
             LAUNCH_TEAM => Box::pin(self.nemo_launch_team(parse(args)?)).await,
             MESSAGE_TASK => Box::pin(self.nemo_message(parse(args)?)).await,
-            SET_TASK_MODEL => self.nemo_set_model(parse(args)?).await,
+            SET_TASK_MODEL => Box::pin(self.nemo_set_model(parse(args)?)).await,
             CONFIGURE_TASK => Box::pin(self.nemo_configure_task(parse(args)?)).await,
-            RENAME_TASK => self.nemo_rename_task(parse(args)?).await,
-            SET_LEAD_BRAIN => self.nemo_set_lead_brain(parse(args)?).await,
-            ANSWER_TASK => self.nemo_answer(parse(args)?).await,
-            STOP_TASK => self.nemo_stop(parse(args)?).await,
-            CONTINUE_TASK => self.nemo_continue(parse(args)?).await,
-            KEEP_TASK => self.nemo_settle(methods::KEEP_TASK, parse(args)?).await,
-            DISCARD_TASK => self.nemo_settle(methods::DISCARD_TASK, parse(args)?).await,
-            PUSH_PROJECT => self.nemo_push(parse(args)?).await,
-            SHOW => self.nemo_show(parse(args)?).await,
-            READ_MEMORY => self.nemo_memory().await,
-            REMEMBER => self.nemo_note(methods::REMEMBER, parse(args)?).await,
-            FORGET => self.nemo_note(methods::FORGET, parse(args)?).await,
-            other if nemo_bots::handles(other) => nemo_bots::call(self, other, args).await,
+            RENAME_TASK => Box::pin(self.nemo_rename_task(parse(args)?)).await,
+            SET_LEAD_BRAIN => Box::pin(self.nemo_set_lead_brain(parse(args)?)).await,
+            ANSWER_TASK => Box::pin(self.nemo_answer(parse(args)?)).await,
+            STOP_TASK => Box::pin(self.nemo_stop(parse(args)?)).await,
+            CONTINUE_TASK => Box::pin(self.nemo_continue(parse(args)?)).await,
+            KEEP_TASK => Box::pin(self.nemo_settle(methods::KEEP_TASK, parse(args)?)).await,
+            DISCARD_TASK => Box::pin(self.nemo_settle(methods::DISCARD_TASK, parse(args)?)).await,
+            PUSH_PROJECT => Box::pin(self.nemo_push(parse(args)?)).await,
+            SHOW => Box::pin(self.nemo_show(parse(args)?)).await,
+            READ_MEMORY => Box::pin(self.nemo_memory()).await,
+            REMEMBER => Box::pin(self.nemo_note(methods::REMEMBER, parse(args)?)).await,
+            FORGET => Box::pin(self.nemo_note(methods::FORGET, parse(args)?)).await,
+            other if nemo_bots::handles(other) => Box::pin(nemo_bots::call(self, other, args)).await,
             other => return Err(format!("unknown tool: {other}")),
         };
         result.map_err(|e| format!("{e:#}"))
