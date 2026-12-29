@@ -41,6 +41,7 @@ function M.setup()
 			drawn = 0,
 			-- The page, where it is a card of its own.
 			page = { bg = "{zeron.window}", edge = "{border}" },
+			edge = { strong = "{border.strong}" },
 			icon_button = {
 				sm = 22,
 				md = 24,

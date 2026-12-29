@@ -7,7 +7,7 @@ use zgx_script::ScriptHost;
 use crate::plugins::json_value;
 
 /// The themes the window wears, the first when none was chosen. Each has its drawing as well as its colours (ui/ds/theme_art): a theme of colours alone, chosen before these came, stays off.
-const DRAWN: [&str; 3] = ["coppice", "aloft", "pharos"];
+const DRAWN: [&str; 3] = ["coppice", "pharos", "aloft"];
 
 fn drawn(id: &str) -> Option<Choice> {
     DRAWN.contains(&id).then(|| find_builtin(id)).flatten().map(|theme| choice_of(&theme))

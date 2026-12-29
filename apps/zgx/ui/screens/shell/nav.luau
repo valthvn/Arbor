@@ -136,13 +136,7 @@ local function shown(id: string): boolean
 	return now.name == "session" and now.session == id
 end
 
-local function seed_of(id: string): number
-	local n = 0
-	for i = 1, #id do
-		n = (n * 31 + string.byte(id, i)) % 97
-	end
-	return n / 10
-end
+local seed_of = theme_art.seed
 
 local function task_row(props: Props, id: string, of: () -> { tasks.Task }): Node
 	local function now(): tasks.Task?

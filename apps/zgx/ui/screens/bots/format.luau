@@ -1,6 +1,7 @@
 -- Plain words for Bots: their state or next time, the one-line news in Messages, and how a
 -- Routine's schedule reads.
 
+local theme_art = require("@ds/theme_art")
 local locale = require("@ds/locale")
 local bots = require("@account/bots")
 
@@ -10,7 +11,7 @@ local DAYS = { "mon", "tue", "wed", "thu", "fri", "sat", "sun" }
 local DAY_NUMBER = { mon = "2", tue = "3", wed = "4", thu = "5", fri = "6", sat = "7", sun = "1" }
 
 local function clock(hour: number, minute: number): string
-	return locale.s("bots.time", { h = tostring(hour), mm = string.format("%02d", minute) })
+	return locale.s("bots.time", { h = if theme_art.on() then string.format("%02d", hour) else tostring(hour), mm = string.format("%02d", minute) })
 end
 
 local function local_time(fields: { [string]: number }): number

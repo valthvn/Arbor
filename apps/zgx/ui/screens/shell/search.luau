@@ -108,6 +108,11 @@ function M.look(query: string): any
 	return ui.call("chat.search", { query = query })
 end
 
+-- What a key does, after its sign.
+local function key_line(icon: string, words: Message): Node
+	return ui.row { gap = ui.raw(6, "a key to what it does"), items = "center", color = "$text.secondary", ds.Icon { name = icon :: any, size = 14 }, ui.text { words, text_size = "$font.size.sm" } }
+end
+
 local Body = ui.component(function(props: { open: State<boolean>, source: Source }): Node
 	local source = props.source
 	-- Empty each time it opens, unless something was put in it for that.
@@ -440,9 +445,9 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 					color = "$text.secondary",
 					tabular = true,
 				}),
-				ui.div { w = 14, shrink = 0, color = "$text.secondary", opacity = function(): number
+				ui.div { w = 16, shrink = 0, color = "$text.secondary", opacity = function(): number
 					return if on() then 1 else 0
-				end, ds.Icon { name = "arrow-right", size = 14 } },
+				end, ds.Icon { name = "return", size = 16 } },
 			},
 		}
 	end
@@ -492,9 +497,10 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 			ui.show(function(): boolean
 				return query:get() ~= ""
 			end, ds.Button {
-				ui.t("theme.search.clear"),
+				ui.text { ui.t("theme.search.clear"), weight = "$font.weight.regular" },
 				tone = "ghost",
 				size = "sm",
+				text_size = "$font.size.md",
 				on_click = function()
 					query:set("")
 				end,
@@ -548,8 +554,8 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 			px = "$space.5",
 			gap = "$space.5",
 			items = "center",
-			ui.text { ui.t("theme.search.keys_move"), text_size = "$font.size.sm", color = "$text.secondary" },
-			ui.text { ui.t("theme.search.keys_open"), text_size = "$font.size.sm", color = "$text.secondary" },
+			key_line("up-down", ui.t("theme.search.keys_move")),
+			key_line("return", ui.t("theme.search.keys_open")),
 			ui.text { ui.t("theme.search.keys_close"), text_size = "$font.size.sm", color = "$text.secondary" },
 		},
 	}

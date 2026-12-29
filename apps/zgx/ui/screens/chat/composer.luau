@@ -1037,7 +1037,7 @@ local function Composer(props: Props?): Node
 				end
 				local bot = with_bot()
 				if bot then
-					return locale.s("bots.placeholder", { name = bot.name })
+					return locale.s(if theme_art.on() then "theme.placeholder.bot" else "bots.placeholder", { name = bot.name })
 				end
 				if theme_art.on() then
 					return locale.s(if not new_chat() then "theme.placeholder.task" elseif Lead.takes() then "theme.placeholder.home" else "theme.placeholder.solo")

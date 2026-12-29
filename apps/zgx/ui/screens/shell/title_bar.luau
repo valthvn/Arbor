@@ -71,6 +71,10 @@ return function(props: Props): Node
 			if id == "preview" and theme_art.on() then
 				return false
 			end
+			-- A Bot reads and reports: it has its mission and its day beside it.
+			if theme_art.on() and route.is_bot(now.session) then
+				return false
+			end
 			return now.name == "session" and not new_bot.on() and not opened() and (id == "preview" or not route.is_nemo(now.session))
 		end, if id == "changes" and theme_art.on() then ds.Button {
 			ds.Icon { name = icon, size = 16 },
@@ -124,7 +128,13 @@ return function(props: Props): Node
 		end,
 		gap = "$zeron.island.gap",
 		pr = function(): any
-			return if theme_art.on() then ui.raw(math.max(0, 19 - ds.TitleBar.actions_right()), "in from the card's edge") else 0
+			if not theme_art.on() then
+				return 0
+			end
+			local now = route.current:get()
+			-- Past what a Bot has beside its conversation, which goes up to the card's top.
+			local beside = if now.name == "session" and route.is_bot(now.session) and not new_bot.on() and not opened() then require("@app/screens/bots/side").W else 0
+			return ui.raw(math.max(0, 19 + beside - ds.TitleBar.actions_right()), "in from the card's edge")
 		end,
 		ui.show(
 			function(): boolean
@@ -187,13 +197,13 @@ return function(props: Props): Node
 			}
 		),
 		ui.show(new_bot.on, function(): Node
-			return ds.Button { ui.t("common.cancel"), id = "bot-new-cancel", tone = "ghost", size = "sm", mr = "$space.2", on_click = new_bot.close }
+			return ds.Button { ui.text { ui.t("common.cancel"), weight = "$font.weight.medium" }, id = "bot-new-cancel", tone = "ghost", size = "sm", px = ui.raw(10, "a word to its edge"), text_size = "$font.size.md", on_click = new_bot.close }
 		end),
 		ui.show(function(): boolean
 			local now = route.current:get()
 			return theme_art.on() and not new_bot.on() and now.name == "session" and route.is_bot(now.session)
 		end, function(): Node
-			return ds.Button { ds.Icon { name = "plus", size = 14 }, ui.text { ui.t("bots.new") }, id = "titlebar-new-bot", tone = "ghost", size = "sm", mr = "$space.1", on_click = function()
+			return ds.Button { ds.Icon { name = "plus", size = 16 }, ui.text { ui.t("theme.bot.new"), weight = "$font.weight.medium" }, id = "titlebar-new-bot", tone = "ghost", size = "sm", px = ui.raw(10, "a word to its edge"), gap = ui.raw(6, "the sign to its word"), text_size = "$font.size.md", on_click = function()
 				new_bot.show()
 			end }
 		end),

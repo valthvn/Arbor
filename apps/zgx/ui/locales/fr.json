@@ -3995,11 +3995,11 @@
     },
     "coppice": {
       "hello": "Qu’est-ce qu’on fait pousser ?",
-      "about": "des tiges qui poussent"
+      "about": "un arbre qui pousse"
     },
     "aloft": {
       "hello": "Qu’est-ce qu’il y a à faire ?",
-      "about": "des points qui volent"
+      "about": "un oiseau de points"
     },
     "pharos": {
       "hello": "Quoi de neuf au large ?",
@@ -4010,7 +4010,8 @@
       "lead": "Dis à Lead ce que tu veux…",
       "task": "Ajoute une précision…",
       "home": "Dis tout. Lead répartit.",
-      "solo": "Un agent, une tâche. @ fichiers, / commandes"
+      "solo": "Un agent, une tâche. @ fichiers, / commandes",
+      "bot": "Demande ce que tu veux à {name}…"
     },
     "welcome": "Dis ce que tu veux. Lead le découpe en tâches, les suit et te prévient quand c’est à toi.",
     "choose": {
@@ -4054,7 +4055,9 @@
       "hand_over": "{name} a trouvé ceci, occupe-t’en s’il te plaît : {title}",
       "watching": "Surveille {project}",
       "waiting": "Attend son prochain passage",
-      "next_check": "prochain passage : {when}"
+      "next_check": "prochain passage : {when}",
+      "new": "Nouveau bot",
+      "next_check_at": "prochain passage à {when}"
     },
     "new_bot": {
       "what": "Que doit-il faire ?",
@@ -4115,7 +4118,8 @@
         "morning": "Compte rendu du matin : ce qui est nouveau et ce qui m’attend",
         "evening": "Compte rendu du soir : ce qui a avancé et ce qui m’attend",
         "change": "Cherche ce qui a changé depuis la dernière fois, et ne parle que si c’est le cas"
-      }
+      },
+      "create": "Créer le bot"
     },
     "listening": "J’écoute, {time}",
     "parts": "Les tâches que ça ferait",
@@ -4180,8 +4184,8 @@
       "archived": "Archivée",
       "you_in": "Toi, dans {where}",
       "none": "Rien ici sous ce nom.",
-      "keys_move": "↑↓ Bouger",
-      "keys_open": "↵ Ouvrir",
+      "keys_move": "Bouger",
+      "keys_open": "Ouvrir",
       "keys_close": "Échap pour fermer"
     },
     "on_it": "C’est parti.",

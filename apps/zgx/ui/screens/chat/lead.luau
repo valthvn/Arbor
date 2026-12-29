@@ -299,7 +299,7 @@ function M.Call(): Node
 		w_full = true,
 		h_full = true,
 		items = "center",
-		pb = "$space.6",
+		pb = ui.raw(36, "under its buttons"),
 		pointer_events = "auto",
 		ui.div {
 			w_full = true,
@@ -307,7 +307,7 @@ function M.Call(): Node
 			min_h = 0,
 			theme_art.Switch(function(art): Node
 				return art.Call(function(): number
-					return if api.mood() == "speaking" then 1 else 0
+					return if api.mood() == "speaking" then 1 elseif api.line:get().muted then 0.2 else 0.55
 				end)
 			end, nil, { w_full = true, h_full = true }),
 		},
@@ -321,10 +321,11 @@ function M.Call(): Node
 			end, 34)
 		end, nil, { w_full = true, shrink = 0 }),
 		ui.row {
-			mt = "$space.6",
+			mt = ui.raw(28, "the grass to the words"),
+			h = 20,
 			gap = "$space.2",
 			items = "center",
-			ui.text { heard, literal = true, max_w = 560, wrap = true, lines = 2, align = "center", text_size = "$font.size.md", color = "$text.secondary" },
+			ui.text { heard, literal = true, max_w = 560, wrap = true, lines = 2, align = "center", text_size = "$font.size.lg", line_height = 20, color = "$text.secondary" },
 			-- While it can still be taken back.
 			ui.show(function(): boolean
 				local phase = call.phase:get()
@@ -336,8 +337,8 @@ function M.Call(): Node
 			id = "lead-call-said",
 			literal = true,
 			live = "polite",
-			mt = "$space.2",
-			max_w = 620,
+			mt = ui.raw(10, "what was heard to what is said"),
+			max_w = 520,
 			wrap = true,
 			lines = 4,
 			align = "center",
@@ -348,7 +349,7 @@ function M.Call(): Node
 			color = "$text.primary",
 		},
 		ui.row {
-			mt = "$space.5",
+			mt = ui.raw(34, "what is said to the buttons"),
 			gap = "$space.2",
 			ds.Button {
 				ds.Icon { name = "microphone", size = 16 },
@@ -359,19 +360,26 @@ function M.Call(): Node
 				},
 				id = "lead-call-mute",
 				tone = "secondary",
+				size = "sm",
+				px = ui.raw(9, "a word to its edge"),
+				gap = ui.raw(6, "the sign to its word"),
+				text_size = "$font.size.md",
 				on_click = function()
 					call.mute(not api.line:peek().muted)
 				end,
 			},
 			ds.Button {
-				ui.t("theme.call.write"),
+				ui.text { ui.t("theme.call.write"), weight = "$font.weight.medium" },
 				id = "lead-call-write",
 				tone = "secondary",
+				size = "sm",
+				px = ui.raw(9, "a word to its edge"),
+				text_size = "$font.size.md",
 				on_click = function()
 					writes:set(true)
 				end,
 			},
-			ds.Button { ui.t("theme.call.end"), id = "lead-call-end", tone = "primary", on_click = call.hang_up },
+			ds.Button { ui.text { ui.t("theme.call.end"), weight = "$font.weight.medium" }, id = "lead-call-end", tone = "primary", size = "sm", px = ui.raw(11, "a word to its edge"), text_size = "$font.size.md", on_click = call.hang_up },
 		},
 	}
 end

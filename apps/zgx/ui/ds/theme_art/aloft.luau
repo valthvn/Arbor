@@ -24,6 +24,7 @@ M.tokens = {
 	["zeron.hot.ink"] = "#1a0703",
 	["zeron.page.bg"] = "#0f1217",
 	["zeron.page.edge"] = line(0.085),
+	["zeron.edge.strong"] = line(0.18),
 	["zeron.composer.solid"] = "#161a21",
 	["zeron.composer.tint"] = "#161a21",
 	["zeron.composer.edge"] = line(0.085),
@@ -498,7 +499,7 @@ function M.Call(talking: () -> number): Node
 			return w / 2, h * 0.52, math.min(h * 0.42, w * 0.4)
 		end,
 		beats = function(): (number, number)
-			return if talking() > 0 then 0.32 else 0.2, 2.4
+			return if talking() > 0.9 then 0.32 else 0.2, 2.4
 		end,
 	}
 end

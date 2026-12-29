@@ -2332,7 +2332,7 @@ local function Transcript(props: Props): Node
 				return 0
 			end
 			if theme_art.on() and index:get() == 1 then
-				return FIRST_GAP
+				return if routine then FIRST_GAP - 9 else FIRST_GAP
 			end
 			if mine and index:get() > 1 then
 				local prev = messages:at(index:get() - 1)
@@ -2453,7 +2453,7 @@ local function Transcript(props: Props): Node
 			}
 		else
 			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn, branch = branch(), hand = props.hand })
-			content = if marker then ui.column { w_full = true, body, marker_line(marker, m.id) } else body
+			content = if marker and not (marker == "nothing_new" and theme_art.on()) then ui.column { w_full = true, body, marker_line(marker, m.id) } else body
 		end
 		return ui.row {
 			ref = outer,

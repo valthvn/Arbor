@@ -204,10 +204,18 @@ M.Side = ui.component(function(props: { bot: string }): Node
 							edit(id)
 						end,
 					},
-					said(function(): string
-						local bot = bots.by_id(id)
-						return if bot then bot.mission else ""
-					end)
+					ui.text {
+						function(): string
+							local bot = bots.by_id(id)
+							return if bot then bot.mission else ""
+						end,
+						literal = true,
+						w_full = true,
+						wrap = true,
+						text_size = "$font.size.lg",
+						line_height = 22,
+						color = "$text.primary",
+					}
 				),
 				section(
 					ui.t("theme.bot.today"),

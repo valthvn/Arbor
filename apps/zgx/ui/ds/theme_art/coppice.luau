@@ -20,12 +20,14 @@ end
 
 M.tokens = {
 	["zeron.drawn"] = 1,
+	["backdrop"] = "#080d0a9e",
 	["font.sans"] = '"Figtree"',
 	["font.mono"] = '"Geist Mono"',
 	["zeron.hot.bg"] = "#ff9dc2",
 	["zeron.hot.ink"] = "#2a0614",
 	["zeron.page.bg"] = "#0d1410",
 	["zeron.page.edge"] = line(0.09),
+	["zeron.edge.strong"] = line(0.18),
 	["zeron.composer.solid"] = "#15201a",
 	["zeron.composer.tint"] = "#15201a",
 	["zeron.composer.edge"] = line(0.09),
@@ -655,8 +657,9 @@ function M.Preview(): Node
 				return { "#e4efe4", "#ff9dc2", { 1.12, 0, 0, 0 }, parts.ZERO }
 			end,
 			parts.Drawn(function(c: any, w: number, h: number)
-				for i, tip in { { -0.2, 0.3 }, { 0.02, 0.12 }, { 0.22, 0.26 }, { -0.36, 0.52 }, { 0.38, 0.48 } } do
-					stem(c, i - 1, w / 2 + (i - 3) * 3.6, h, w / 2 + tip[1] * math.min(w, 220), h * tip[2] + 4, { s = 4.4, every = 5, leaves = 7, bend = 0.12, flowers = i > 3 })
+				for i = 1, 3 do
+					local tip = TIPS[i]
+					stem(c, i - 1, w / 2 + (i - 3) * 4.5, h - 2, w / 2 + tip[1] * w, h * (tip[2] + 0.24) + 14, { s = 5, every = 5, leaves = 17, bend = 0.12, flowers = false })
 				end
 			end),
 		},

@@ -14,7 +14,7 @@ local M = {}
 local function words(): (string, string)
 	local now = route.current:get()
 	if require("@app/screens/bots/new").on() then
-		return "", locale.s("bots.new")
+		return "", locale.s("theme.bot.new")
 	end
 	if now.name == "settings" then
 		local settings: any = require("@app/screens/shell/settings")
@@ -149,7 +149,21 @@ function M.Header(props: Props): Node
 		}),
 		-- A task's title has the name plugins place by; another page's hasn't, having no task to give them.
 		ui.show(in_session, function(): Node
-			return ui.row { id = "page-title", min_w = 0, shrink = 1, name() }
+			return ui.row {
+				id = "page-title",
+				min_w = 0,
+				shrink = 1,
+				items = "center",
+				ui.presence(function(): string?
+					local bot = require("@account/bots").by_chat(route.current:get().session)
+					return if bot and theme_art.on() and not require("@app/screens/bots/new").on() then bot.id else nil
+				end, function(id: string): Node
+					return theme_art.Switch(function(art): Node
+						return if art.Bot then ui.div { mr = ui.raw(10, "its sign to its name"), (art.Bot :: any)(20, theme_art.seed(id)) } else ui.div {}
+					end)
+				end),
+				name(),
+			}
 		end, ui.show(function(): boolean
 			-- A new task's page says so itself.
 			return not theme_art.on() or route.current:get().name ~= "home"

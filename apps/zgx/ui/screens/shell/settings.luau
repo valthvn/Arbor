@@ -279,7 +279,6 @@ local function DrawnNav(): Node
 		h_full = true,
 		min_h = 0,
 		gap = "$space.2",
-		if head then head() else nil,
 		ui.show(function(): boolean
 			return replaces == nil or not (replaces :: () -> boolean)()
 		end, ui.scroll {
@@ -298,6 +297,8 @@ local function DrawnNav(): Node
 				ui.slot("settings.nav", { w_full = true, gap = "$zeron.list.gap" }),
 			},
 		}),
+		-- To look for a setting: at the foot of the list, out of the way.
+		if head then ui.column { w_full = true, shrink = 0, max_h = "100%", pb = "$space.4", head() } else nil,
 	}
 end
 
@@ -412,7 +413,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 				end
 				else nil,
 			theme_art.Switch(function(): Node
-				return ui.column { id = "settings-drawn-nav", w_full = true, h_full = true, pt = bar() + 8, px = "$space.3", DrawnNav() }
+				return ui.column { id = "settings-drawn-nav", w_full = true, h_full = true, pt = ui.raw(bar() + 22, "level with the page beside it"), px = "$space.3", DrawnNav() }
 			end, function(): Node return ds.Settings.Nav {
 				card = inset,
 				value = ui.computed(function(): string?
@@ -525,7 +526,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 					end,
 					w_full = true,
 					px = "$space.6",
-					pt = "$space.5",
+					pt = if theme_art.on() then ui.raw(24, "under the page's first line") else "$space.5",
 					pb = "$space.8",
 					items = "center",
 					ui.presence(function(): string

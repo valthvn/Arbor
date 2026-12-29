@@ -1,5 +1,6 @@
 -- Settings → Appearance: how Zeron looks on this Mac, the shell's own look (screens/shell/appearance: the scheme, which setup chose too; a new chat's wallpaper an
 
+local choice_rows = require("@ds/choice_rows")
 local ds = require("@ds")
 local material = require("@ds/material")
 local math_ = require("@ds/math")
@@ -269,8 +270,8 @@ local function theme_card(id: string): Node
 		grow = 1,
 		basis = 0,
 		min_w = 140,
-		gap = "$space.2",
-		rounded = "$radius.xl",
+		gap = ui.raw(10, "a picture to its name"),
+		rounded = ui.raw(10, "a picture's corner"),
 		on_click = choose,
 		on_key = function(e: any): boolean
 			if e.key == " " or e.key == "Enter" then
@@ -281,12 +282,14 @@ local function theme_card(id: string): Node
 		end,
 		ui.div {
 			w_full = true,
-			h = 112,
+			h = 124,
 			shrink = 0,
 			relative = true,
 			overflow = "hidden",
-			rounded = "$radius.xl",
-			border = 1,
+			rounded = ui.raw(10, "a picture's corner"),
+			border = function(): number
+				return if on() then 2 else 1
+			end,
 			border_over = true,
 			border_color = function(): string
 				return if on() then "$text.primary" else "$border.strong"
@@ -295,32 +298,22 @@ local function theme_card(id: string): Node
 		},
 		ui.row {
 			w_full = true,
-			gap = "$space.2",
+			gap = ui.raw(10, "its sign to its name"),
 			items = "center",
-			ui.div {
-				w = 13,
-				h = 13,
-				shrink = 0,
-				items = "center",
-				justify = "center",
-				rounded = "$radius.full",
-				border = 1,
-				border_color = function(): string
-					return if on() then "$text.primary" else "$text.tertiary"
-				end,
-				ui.show(on, ui.div { w = 7, h = 7, rounded = "$radius.full", bg = "$text.primary" }),
-			},
-			ui.column {
+			choice_rows.Dot(on),
+			ui.row {
 				min_w = 0,
-				ui.text { name, literal = type(name) == "string", text_size = "$font.size.md", weight = "$font.weight.medium", color = "$text.primary" },
+				gap = ui.raw(10, "its name to what it is"),
+				items = "center",
+				ui.text { name, shrink = 0, literal = type(name) == "string", text_size = "$font.size.md", weight = "$font.weight.medium", color = "$text.primary" },
 				ui.text { ui.t(`theme.{id}.about`), truncate = true, text_size = "$font.size.sm", color = "$text.secondary" },
 			},
 		},
 	}
 end
 
-local function themes(): Node
-	local cards: { [any]: any } = { w_full = true, px = "$space.4", gap = "$space.3", flex_wrap = true, role = "radiogroup", label = ui.t("theme.choose.label") }
+local function themes(side: number?): Node
+	local cards: { [any]: any } = { w_full = true, px = side or "$space.4", gap = "$space.4", flex_wrap = true, role = "radiogroup", label = ui.t("theme.choose.label") }
 	for _, id in theme_art.IDS do
 		table.insert(cards, theme_card(id))
 	end
@@ -328,7 +321,7 @@ local function themes(): Node
 end
 
 M.Themes = function(): Node
-	return ui.div { w_full = true, mx = ui.raw(-16, "its cards stand on the page's edge"), w = "auto", themes() }
+	return ui.div { w_full = true, themes(0) }
 end
 
 -- What only Helm's own look has: a drawn theme sets these itself.

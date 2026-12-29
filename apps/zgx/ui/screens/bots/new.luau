@@ -117,6 +117,10 @@ local function pill(id: string, words: Message, on: () -> boolean, press: () -> 
 		bg = function(): string
 			return if on() then "$zeron.selected.flat.bg" else "#00000000"
 		end,
+		border = function(): number
+			return if on() then 0 else 1
+		end,
+		border_color = "$zeron.page.edge",
 		hover = { bg = "$hover" },
 		on_click = press,
 		on_key = function(e: any): boolean?
@@ -151,7 +155,7 @@ local function project_field(): Node
 		table.insert(options, { value = "none", label = locale.s("bots.form.no_project") })
 		-- A few stand side by side.
 		return if #options <= 3
-			then ds.Segmented { value = fields.project, label = ui.t("bots.form.project"), options = options, fill = true }
+			then ds.Segmented { value = fields.project, label = ui.t("bots.form.project"), options = options, fill = true, boxed = true }
 			else ds.Select { value = fields.project, name = ui.t("bots.form.project"), w_full = true, options = options }
 	end, { w_full = true })
 end
@@ -188,8 +192,8 @@ local function ask(under: Node?): Node
 			ui.column {
 				w_full = true,
 				max_w = 640,
-				px = "$space.6",
-				pt = "$space.5",
+				px = ui.raw(24, "the page's inset"),
+				pt = ui.raw(16, "under the page's first line"),
 				pb = "$space.6",
 				gap = ui.raw(26, "between two questions"),
 				block(
@@ -197,7 +201,7 @@ local function ask(under: Node?): Node
 					ui.column {
 						w_full = true,
 						gap = ui.raw(10, "the box to where to start from"),
-						ds.TextArea { value = fields.mission, name = ui.t("theme.new_bot.what"), placeholder = ui.t("theme.new_bot.what_hint"), rows = 2, max_rows = 8, size = "lg", w_full = true, autofocus = true },
+						ds.TextArea { value = fields.mission, name = ui.t("theme.new_bot.what"), placeholder = ui.t("theme.new_bot.what_hint"), rows = 2, max_rows = 8, size = "lg", large = true, w_full = true, autofocus = true },
 						ui.row { w_full = true, flex_wrap = true, items = "center", gap = ui.raw(6, "between two starting points"), table.unpack(starts) },
 					},
 					{ id = "bot-new-mission" }
@@ -320,10 +324,12 @@ local function preview(beside: boolean): Node
 						color = "$text.primary",
 					},
 					ds.Button {
-						ui.t("bots.form.create"),
+						ui.text { ui.t("theme.new_bot.create"), weight = "$font.weight.semibold" },
 						id = "bot-new-create",
 						tone = "hot",
-						size = "lg",
+						size = "md",
+						h = 36,
+						rounded = ui.raw(10, "a wide button's corner"),
 						w_full = true,
 						busy = function(): boolean
 							return fields.busy:get()
@@ -373,7 +379,7 @@ function M.Page(): Node
 		end,
 		id = "bot-new",
 		role = "group",
-		label = ui.t("bots.new"),
+		label = ui.t("theme.bot.new"),
 		absolute = true,
 		left = 0,
 		top = 0,

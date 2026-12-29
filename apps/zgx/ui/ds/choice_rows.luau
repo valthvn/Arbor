@@ -47,9 +47,6 @@ function M.Rows(props: Props): Node
 				props.on_choose(choice.value)
 			end
 		end
-		if i > 1 then
-			table.insert(rows, ui.div { w_full = true, h = 1, bg = "$zeron.page.edge" })
-		end
 		table.insert(
 			rows,
 			ui.row {
@@ -66,9 +63,9 @@ function M.Rows(props: Props): Node
 				end,
 				w_full = true,
 				min_h = 44,
-				px = ui.raw(14, "a choice's words, in from its row"),
+				px = if props.name_w then "$space.4" else ui.raw(14, "a choice's words, in from its row"),
 				py = ui.raw(4, "over and under two lines"),
-				gap = ui.raw(12, "a choice's sign to its words"),
+				gap = if props.name_w then ui.raw(14, "a choice's sign to its words") else "$space.3",
 				items = "center",
 				cursor = "pointer",
 				bg = function(): string
@@ -109,7 +106,7 @@ function M.Rows(props: Props): Node
 		label = props.label,
 		w_full = true,
 		overflow = "hidden",
-		rounded = "$radius.lg",
+		rounded = ui.raw(12, "the page's own corner"),
 		border = 1,
 		border_color = "$zeron.page.edge",
 		table.unpack(rows),

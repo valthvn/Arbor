@@ -3996,11 +3996,11 @@
     },
     "coppice": {
       "hello": "What should we grow?",
-      "about": "stems that grow"
+      "about": "a tree that grows"
     },
     "aloft": {
       "hello": "What needs doing?",
-      "about": "dots that fly"
+      "about": "a bird of dots"
     },
     "pharos": {
       "hello": "What’s out there today?",
@@ -4011,7 +4011,8 @@
       "lead": "Tell Lead what you want…",
       "task": "Add a detail…",
       "home": "Say it all. Lead splits it.",
-      "solo": "One agent, one task. @ files, / commands"
+      "solo": "One agent, one task. @ files, / commands",
+      "bot": "Ask {name} anything…"
     },
     "welcome": "Say what you want done. Lead splits it into tasks, follows them and tells you when it needs you.",
     "choose": {
@@ -4055,7 +4056,9 @@
       "hand_over": "{name} found this, please take care of it: {title}",
       "watching": "Watching {project}",
       "waiting": "Waiting for its next check",
-      "next_check": "next check: {when}"
+      "next_check": "next check: {when}",
+      "new": "New bot",
+      "next_check_at": "next check at {when}"
     },
     "new_bot": {
       "what": "What should it do?",
@@ -4116,7 +4119,8 @@
         "morning": "Morning report: what is new and what needs me",
         "evening": "Evening report: what moved today and what needs me",
         "change": "Look for what changed since the last time, and speak only if something did"
-      }
+      },
+      "create": "Create bot"
     },
     "listening": "Listening, {time}",
     "parts": "Tasks this would make",
@@ -4181,8 +4185,8 @@
       "archived": "Archived",
       "you_in": "You, in {where}",
       "none": "Nothing here by that name.",
-      "keys_move": "↑↓ Move",
-      "keys_open": "↵ Open",
+      "keys_move": "Move",
+      "keys_open": "Open",
       "keys_close": "Esc to close"
     },
     "on_it": "On it.",

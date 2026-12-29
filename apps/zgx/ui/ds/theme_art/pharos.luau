@@ -23,6 +23,7 @@ M.tokens = {
 	["zeron.hot.ink"] = "#1d1200",
 	["zeron.page.bg"] = "#0a1020",
 	["zeron.page.edge"] = line(0.1),
+	["zeron.edge.strong"] = line(0.18),
 	["zeron.composer.solid"] = "#121a2d",
 	["zeron.composer.tint"] = "#121a2d",
 	["zeron.composer.edge"] = line(0.1),
@@ -427,7 +428,7 @@ function M.Call(talking: () -> number): Node
 		at = { 0.5, 0.74, 0.14, 8 },
 		stars = true,
 		speed = function(): number
-			return if talking() > 0 then 1.4 else 0.62
+			return if talking() > 0.9 then 1.4 else 0.62
 		end,
 	}
 end

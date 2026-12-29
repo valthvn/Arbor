@@ -142,6 +142,36 @@ local function line(words: string | () -> string, ink: string): Node
 	return ui.text { words :: any, literal = true, w_full = true, wrap = true, font = "$font.mono", text_size = "$font.size.md", line_height = 21, color = ink }
 end
 
+-- What a command said, its lines that say all is well in their own ink.
+local function inked(text: string, failed: boolean): Node
+	local spans: { any } = {}
+	local ink, held = "", ""
+	local function put()
+		if held ~= "" then
+			table.insert(spans, ui.span { held, literal = true, color = ink })
+			held = ""
+		end
+	end
+	local lines = string.split(text, "\n")
+	for i, l in lines do
+		local well = string.find(l, "^%s*ok%f[%s]") ~= nil or string.find(l, "%.%.%. ok%s*$") ~= nil or string.find(l, "test result: ok", 1, true) ~= nil
+		local own = if well then "$zeron.diff.added" elseif failed then "$danger" else "$text.secondary"
+		if own ~= ink then
+			put()
+			ink = own
+		end
+		held ..= l .. (if i < #lines then "\n" else "")
+	end
+	put()
+	return ui.rich { w_full = true, wrap = true, font = "$font.mono", text_size = "$font.size.md", line_height = 21, table.unpack(spans) }
+end
+
+-- The project's name, before each command.
+local function prompt(): string
+	local p = project_of(session() or "")
+	return if p then `{p.name} $` else "$"
+end
+
 local Agent = ui.component(function(_props: {}): Node
 	local list, offset = ui.ref(), ui.use_state(0)
 	-- It follows what is run, as a terminal does.
@@ -183,7 +213,7 @@ local Agent = ui.component(function(_props: {}): Node
 						w_full = true,
 						gap = ui.raw(8, "the prompt to the command"),
 						items = "start",
-						ui.text { "$", literal = true, shrink = 0, font = "$font.mono", text_size = "$font.size.md", line_height = 21, color = "$zeron.hot.bg" },
+						ui.text { prompt, literal = true, shrink = 0, font = "$font.mono", text_size = "$font.size.md", line_height = 21, color = "$text.primary" },
 						line(function(): string
 							return now:get().words
 						end, "$text.primary"),
@@ -200,20 +230,11 @@ local Agent = ui.component(function(_props: {}): Node
 								local _, over = last_lines(output())
 								return locale.s("theme.terminal.above", { n = over })
 							end, "$text.tertiary") end),
-							ui.text {
-								function(): string
-									return (last_lines(output()))
-								end,
-								literal = true,
-								w_full = true,
-								wrap = true,
-								font = "$font.mono",
-								text_size = "$font.size.md",
-								line_height = 21,
-								color = function(): string
-									return if now:get().failed then "$danger" else "$text.secondary"
-								end,
-							},
+							ui.presence(function(): string
+								return (if now:get().failed then "!" else " ") .. (last_lines(output()))
+							end, function(what: string): Node
+								return inked(string.sub(what, 2), string.sub(what, 1, 1) == "!")
+							end, { w_full = true }),
 						}
 					end),
 				}
@@ -331,7 +352,7 @@ function M.Dock(props: { room: () -> number }): Node
 						return art.Mark(state :: any, 13)
 					end)
 				end)),
-				tab_button("shell", ui.t("theme.terminal.shell"), ds.Icon { name = "prompt", size = 14 }),
+				tab_button("shell", ui.t("theme.terminal.shell"), ds.Icon { name = "terminal", size = 14 }),
 			},
 			ui.text { place, literal = true, ml = ui.raw(10, "the tabs to where it is"), grow = 1, min_w = 0, truncate = true, text_size = "$font.size.sm", color = "$text.secondary" },
 			ds.IconButton {

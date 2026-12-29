@@ -1,3 +1,4 @@
+local theme_art = require("@self/theme_art")
 local locale = require("@self/locale")
 local control = require("@self/control")
 local field = require("@self/field")
@@ -34,6 +35,8 @@ export type Props = {
 	w: number?,
 	w_full: boolean?,
 	grow: number?,
+	-- As the box to write in, where it is the page's own question (a drawn theme).
+	large: boolean?,
 }
 
 local PAD_Y = 6
@@ -131,6 +134,8 @@ end
 
 return ui.component(function(props: Props): Node
 	local size: control.Size = props.size or "md"
+	local large = props.large == true and theme_art.on()
+	local PAD_Y = if large then 13 else PAD_Y
 	local value = props.value
 	local focused = ui.use_state(false)
 	local hovered = ui.use_state(false)
@@ -173,7 +178,7 @@ return ui.component(function(props: Props): Node
 		end
 		return mic_box(size) + mic_room(size) - 1 + GAP - control.PAD_PT[size]
 	end
-	local line = ui.theme.get("zeron.field.line") :: number? or 20
+	local line = if large then 24 else ui.theme.get("zeron.field.line") :: number? or 20
 	local rows, max_rows = props.rows or 3, props.max_rows or 10
 	local font = if props.mono then "$font.mono" else nil
 
@@ -282,6 +287,9 @@ return ui.component(function(props: Props): Node
 			return ui.raw(room(), "clear of the microphone in the corner")
 		end
 	end
+	if large then
+		input.text_size = ui.raw(15, "as the box to write in")
+	end
 	local area = ui.textarea(input)
 
 	local box = field.frame {
@@ -290,7 +298,9 @@ return ui.component(function(props: Props): Node
 		hovered = hovered,
 		error = props.error,
 		h = ui.tween(height, { duration = 160, ease = "out(3)" }),
-		py = "$zeron.space.tight",
+		py = if large then ui.raw(PAD_Y, "as the box to write in") else "$zeron.space.tight",
+		px = if large then ui.raw(17, "as the box to write in") else control.PAD[size],
+		rounded = if large then ui.raw(16, "as the box to write in") elseif theme_art.on() then ui.raw(10, "a field's corner in the drawn themes") else control.RADIUS[size],
 		items = "stretch",
 		relative = true,
 		overflow = "hidden",
@@ -305,9 +315,9 @@ return ui.component(function(props: Props): Node
 		ui.text {
 			ref = measure,
 			absolute = true,
-			left = control.PAD_PT[size],
+			left = if large then 17 else control.PAD_PT[size],
 			right = function(): number
-				return control.PAD_PT[size] + room()
+				return (if large then 17 else control.PAD_PT[size]) + room()
 			end,
 			top = 0,
 			opacity = 0,
@@ -315,7 +325,7 @@ return ui.component(function(props: Props): Node
 			aria_hidden = true,
 			wrap = true,
 			font = font,
-			text_size = control.TEXT[size],
+			text_size = if large then ui.raw(15, "as the box to write in") else control.TEXT[size],
 			line_height = line,
 			function()
 				return value:get() .. "\u{200B}"

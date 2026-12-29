@@ -6,10 +6,15 @@ export type Props = {
 	fill: boolean?,
 	-- Set into the box to write in, darker than it.
 	sunk: boolean?,
+	-- How tall each of its parts is, in the darker one.
+	part_h: number?,
+	-- A field's own box, its parts as tall as a field's words (a drawn theme).
+	boxed: boolean?,
 	id: string?,
 	label: Label?,
 }
 
+local theme_art = require("@self/theme_art")
 local H = 26
 local TRACK_RADIUS = "$radius.md"
 
@@ -35,9 +40,10 @@ return ui.component(function(props: Props): Node
 	local value = props.value
 	local fixed = props.segment
 	local sunk = props.sunk == true
-	local PAD = if sunk then 3 else ui.theme.get("zeron.space.hair") :: number
-	local H = if sunk then 32 else H
-	local TRACK_RADIUS: any = if sunk then 10 else TRACK_RADIUS
+	local boxed = props.boxed == true and theme_art.on()
+	local PAD = if boxed then 4 elseif sunk then 3 else ui.theme.get("zeron.space.hair") :: number
+	local H = if sunk then (props.part_h or 26) + 6 elseif boxed then 40 else H
+	local TRACK_RADIUS: any = if sunk or boxed then 10 else TRACK_RADIUS
 	local index = ui.computed(function(): number
 		local v = value:get()
 		for i, option in props.options do
@@ -67,7 +73,7 @@ return ui.component(function(props: Props): Node
 				grow = if props.fill then 1 else nil,
 				basis = if props.fill then 0 else nil,
 				min_w = if props.fill then 0 else nil,
-				px = if fixed or props.fill then nil elseif sunk then ui.raw(10, "a word to its edge") else "$space.3",
+				px = if fixed or props.fill then nil elseif sunk then ui.raw(if props.part_h then 12 else 10, "a word to its edge") else "$space.3",
 				shrink = if props.fill then 1 else 0,
 				h_full = true,
 				items = "center",
@@ -85,7 +91,7 @@ return ui.component(function(props: Props): Node
 				ui.text {
 					option.label,
 					literal = true,
-					text_size = if sunk then "$font.size.md" else "$font.size.sm",
+					text_size = if sunk or boxed then "$font.size.md" else "$font.size.sm",
 					weight = "$font.weight.medium",
 				},
 			}
@@ -159,7 +165,7 @@ return ui.component(function(props: Props): Node
 				return sum
 			end,
 		relative = true,
-		bg = if sunk then "#00000042" else "$zeron.secondary.bg",
+		bg = if sunk then "#00000042" elseif boxed then "$zeron.composer.solid" else "$zeron.secondary.bg",
 		ui.show(
 			measured,
 			ui.div {
@@ -168,8 +174,8 @@ return ui.component(function(props: Props): Node
 				left = PAD,
 				top = PAD,
 				h = H - PAD * 2,
-				rounded = ui.raw(if sunk then 7 else control.nest(TRACK_RADIUS, PAD), "the track's corner less the thumb's inset: concentric"),
-				bg = if sunk then "$zeron.selected.flat.bg" else "$zeron.segmented.thumb",
+				rounded = ui.raw(if sunk or boxed then 7 else control.nest(TRACK_RADIUS, PAD), "the track's corner less the thumb's inset: concentric"),
+				bg = if sunk or boxed then "$zeron.selected.flat.bg" else "$zeron.segmented.thumb",
 				w = function(): number
 					return between(width)
 				end,
@@ -183,6 +189,9 @@ return ui.component(function(props: Props): Node
 	control.contain(track, { radius = TRACK_RADIUS, inset = if sunk then 3 else "$zeron.space.hair" })
 	if sunk then
 		track.rounded, track.p = ui.raw(10, "the box's corner less this one's inset"), ui.raw(3, "the track's edge to the chosen one")
+	end
+	if boxed then
+		track.rounded, track.p = ui.raw(10, "a field's corner in the drawn themes"), ui.raw(4, "a field's edge to the chosen one")
 	end
 	return ui.row(track)
 end)

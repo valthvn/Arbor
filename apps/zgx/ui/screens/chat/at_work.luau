@@ -81,7 +81,13 @@ local function bot_line(id: string): Node
 			function(): string
 				local bot = bots.by_id(id)
 				local at = if bot then bots.next_at(bot) else nil
-				return if at then locale.s("theme.bot.next_check", { when = require("@app/screens/bots/format").next_time(at) }) else ""
+				if not at then
+					return ""
+				end
+				local format = require("@app/screens/bots/format")
+				local when = format.next_time(at)
+				-- The hour alone, today.
+				return locale.s(if when == format.time_of_day(at) then "theme.bot.next_check_at" else "theme.bot.next_check", { when = when })
 			end,
 			literal = true,
 			shrink = 0,

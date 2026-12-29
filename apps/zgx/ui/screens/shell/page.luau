@@ -57,6 +57,13 @@ fit.page_holds(function(): number
 	return fit.floor_of(splits.across:get(), splits.GAP)
 end)
 
+-- The first line of a drawn theme's page.
+local HEAD = 48
+local function to_the_top(): boolean
+	local now = route.chat:get()
+	return theme_art.on() and now.name == "session" and route.is_bot(now.session) and not require("@app/screens/bots/new").on() and #splits.members:get() < 2
+end
+
 return function(props: Props): Node
 	local function away(): boolean
 		return props.away ~= nil and props.away()
@@ -104,7 +111,7 @@ return function(props: Props): Node
 		return if not bot_messages() then 0 elseif theme_art.on() then bot_screen.SIDE else 320
 	end
 	local function conversation_top(): number
-		return if bot_faces() then 72 else lead_room:get().top
+		return if bot_faces() then 72 elseif to_the_top() then HEAD else lead_room:get().top
 	end
 	-- What the terminal takes under a task's conversation in a drawn theme.
 	local function conversation_foot(): number
@@ -1719,6 +1726,10 @@ return function(props: Props): Node
 			-- A drawn theme's new chat fills its card, up to the card's edge.
 			if theme_art.on() and not in_session() and home() then
 				return 0
+			end
+			-- A Bot's mission and its day go up to the card's top, beside the page's first line.
+			if to_the_top() then
+				return ui.raw(CARD_IN + 1, "inside the card's edge")
 			end
 			return ui.raw(top_bar() + drop() + if theme_art.on() then 4 else 0, "room for the top bar")
 		end,

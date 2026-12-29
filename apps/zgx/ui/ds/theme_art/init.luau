@@ -45,7 +45,7 @@ export type Art = {
 	-- A new bot as it is described, `full` from 0 to 1.
 	Seed: ((props: { full: () -> number }) -> Node)?,
 	-- A bot's sign. Its own face otherwise.
-	Bot: ((size: number) -> Node)?,
+	Bot: ((size: number, seed: number?) -> Node)?,
 	-- Over the line that says what a task is doing.
 	Working: (() -> Node)?,
 	-- Along the conversation.
@@ -114,6 +114,15 @@ end
 function M.tokens(): { [string]: any }?
 	local id = M.worn:get()
 	return if id ~= "" then M.of(id).tokens else nil
+end
+
+-- A number of its own for a task or a Bot, always the same.
+function M.seed(id: string): number
+	local n = 0
+	for i = 1, #id do
+		n = (n * 31 + string.byte(id, i)) % 97
+	end
+	return n / 10
 end
 
 function M.state_of(status: string?): State

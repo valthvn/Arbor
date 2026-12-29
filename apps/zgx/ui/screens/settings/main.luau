@@ -16,7 +16,7 @@ local M = {}
 
 M.ID = "main"
 M.PARTS = { "look", "agents", "access", "notify" }
-M.ICONS = { look = "gallery", agents = "widget", access = "shield-check", notify = "bell" }
+M.ICONS = { look = "palette", agents = "widget", access = "shield-check", notify = "bell" }
 
 -- The part its list points at, and the one it was just asked for.
 M.at = ui.state("settings_main_at", "look")
@@ -71,6 +71,8 @@ local function motion_choice(): Node
 			},
 		},
 		ds.Segmented {
+			sunk = true,
+			part_h = 28,
 			value = value,
 			label = ui.t("theme.settings.motion"),
 			on_change = function(now: string)
@@ -88,7 +90,7 @@ local function motion_choice(): Node
 	}
 end
 
-local DOTS = 20
+local DOTS, PITCH = 30, 7
 type Row = { id: string, name: string, mark: string?, plan: string?, left: number?, resets: number? }
 
 local function rows(): { Row }
@@ -122,13 +124,13 @@ end
 
 local function gauge(left: () -> number): Node
 	return ui.canvas {
-		w = DOTS * 7,
+		w = DOTS * PITCH,
 		h = 6,
 		aria_hidden = true,
 		draw = function(c: any)
 			local full = math.floor(left() * DOTS + 0.5)
 			for i = 1, DOTS do
-				c:circle((i - 0.5) * 7, 3, if i <= full then 2 else 1.2, if i <= full then "$text.primary" else "$text.tertiary")
+				c:circle((i - 0.5) * PITCH, 3, if i <= full then 2 else 1.2, if i <= full then "$text.primary" else "$text.tertiary")
 			end
 		end,
 	}
@@ -162,7 +164,7 @@ local function account_row(id: string, now: () -> Row): Node
 			end
 			return nil
 		end,
-		ds.Mark { name = now().mark :: any, size = 20 },
+		ui.svg { src = `assets/icons/{now().mark}-mark.svg`, w = 22, h = 22, shrink = 0, aria_hidden = true, tint = "currentColor", color = "$text.primary" },
 		ui.column {
 			grow = 1,
 			min_w = 0,
@@ -221,7 +223,7 @@ local function accounts(): Node
 	return ui.column {
 		w_full = true,
 		overflow = "hidden",
-		rounded = "$radius.lg",
+		rounded = ui.raw(12, "the page's own corner"),
 		border = 1,
 		border_color = "$zeron.page.edge",
 		ui.each(list, function(r: Row, i: number, now: State<Row>): Node
@@ -286,7 +288,7 @@ function M.view(): Node
 		ref = column,
 		id = "settings-main",
 		w_full = true,
-		max_w = 720,
+		max_w = 672,
 		part("look", ui.t("theme.settings.look_about"), ui.column {
 			w_full = true,
 			appearance.Themes(),

@@ -67,7 +67,10 @@ function M.List(props: { id: string, found: { Finding }, hand: Hand }): Node
 				items = "center",
 				theme_art.Switch(function(art): Node
 					-- The first is the most pressing: it is the person's turn.
-					return art.Mark(if i == 1 then "ask" else "done", 15, i)
+					if i > 1 then
+						return ui.div { w = 15, h = 15, shrink = 0, items = "center", justify = "center", ui.div { w = 4, h = 4, rounded = "$radius.full", bg = "$text.primary" } }
+					end
+					return art.Mark("ask", 15, i)
 				end),
 				ui.column {
 					grow = 1,
@@ -82,6 +85,9 @@ function M.List(props: { id: string, found: { Finding }, hand: Hand }): Node
 					tone = "rest",
 					color = "$text.primary",
 					size = "md",
+					h = 30,
+					text_size = "$font.size.md",
+					rounded = ui.raw(8, "a button's corner in a list"),
 					shrink = 0,
 					on_click = function()
 						props.hand.give(f)
@@ -94,7 +100,7 @@ function M.List(props: { id: string, found: { Finding }, hand: Hand }): Node
 		id = props.id,
 		role = "list",
 		w_full = true,
-		rounded = "$radius.lg",
+		rounded = ui.raw(12, "the page's own corner"),
 		border = 1,
 		border_color = "$zeron.page.edge",
 		table.unpack(rows),
