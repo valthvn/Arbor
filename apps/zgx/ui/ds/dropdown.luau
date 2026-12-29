@@ -937,7 +937,7 @@ return ui.component(function(props: Props): Node
 			then ui.show(function(): boolean
 				return not (props.terse :: () -> boolean)() and (leading == nil or props.fold == nil or props.fold() < 2)
 			end, label_node)
-			elseif props.fold and leading ~= nil
+			elseif props.fold and (leading ~= nil or tone == "filled" or tone == "outlined" or tone == "field")
 			then ui.show(function()
 				return (props.fold :: () -> number)() < 2
 			end, label_node)
