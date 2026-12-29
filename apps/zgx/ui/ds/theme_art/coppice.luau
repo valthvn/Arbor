@@ -104,7 +104,11 @@ fn layer(input:LayerInput)->vec4<f32> {
  var near=0.;
  if at.z>0. {
   let away=p-at.xy; let d=length(away);
-  if d<at.z { near=1.-d/at.z; q.y-=floor(away.y/max(d,1.)*near*12.*input.scale+.5)/input.scale; }
+  if d<at.z {
+   near=1.-d/at.z;
+   let fall=near*near*(3.-2.*near);
+   q.y-=away.y/sqrt(d*d+144.)*fall*12.;
+  }
  }
  let c=zgx_sample(q);
  var out=vec4(0.);

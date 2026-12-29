@@ -238,7 +238,7 @@ end)
 local library = require("@ds/palettes").library()
 if #(library:peek().list or {}) == 0 then
 	local list = {}
-	for _, id in { "coppice", "aloft", "pharos" } do
+	for _, id in { "coppice", "aloft" } do
 		local quiet = {}
 		for _ = 1, 12 do
 			table.insert(quiet, "#c0c8d0")

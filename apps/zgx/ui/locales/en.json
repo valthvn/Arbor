@@ -4002,10 +4002,6 @@
       "hello": "What needs doing?",
       "about": "a bird of dots"
     },
-    "pharos": {
-      "hello": "What’s out there today?",
-      "about": "a light at sea"
-    },
     "runs": "{n, plural, =0 {nothing running} one {runs # task} other {runs # tasks}}{p, plural, =0 {} =1 {} other { across # projects}}",
     "placeholder": {
       "lead": "Tell Lead what you want…",
@@ -4017,8 +4013,8 @@
     "welcome": "Say what you want done. Lead splits it into tasks, follows them and tells you when it needs you.",
     "choose": {
       "label": "Theme",
-      "description": "Colours, type and the drawing that moves. Coppice, Aloft and Pharos are always dark.",
-      "terms": "theme colours colors coppice aloft pharos bird tree lighthouse drawing"
+      "description": "Colours, type and the drawing that moves. Coppice and Aloft are always dark.",
+      "terms": "theme colours colors coppice aloft bird tree drawing"
     },
     "send": "Send",
     "stop": "Stop",

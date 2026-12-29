@@ -17,7 +17,6 @@ pub fn builtin_registry() -> &'static ThemeRegistry {
             family("coral", "Coral", vec![coral()]),
             family("coppice", "Coppice", vec![coppice()]),
             family("aloft", "Aloft", vec![aloft()]),
-            family("pharos", "Pharos", vec![pharos()]),
             family(
                 "vscode-default",
                 "VS Code Default",
@@ -446,43 +445,6 @@ fn aloft() -> ThemeVariant {
         ],
         source: source(
             "aloft",
-            "native",
-            "https://github.com/valthvn/helm",
-            "9791e27",
-            "MIT",
-        ),
-    })
-}
-
-fn pharos() -> ThemeVariant {
-    variant(Seeds {
-        id: "pharos",
-        family_id: "pharos",
-        name: "Pharos",
-        appearance: Appearance::Dark,
-        treatment: SurfaceTreatment::Opaque,
-        background: "#060a14",
-        shell: "#060a14",
-        raised: "#24304d",
-        card: "#0a1020",
-        text: "#e9eefb",
-        muted: "#95a1bb",
-        faint: "#707c97",
-        accent: "#e9eefb",
-        danger: "#ea8c83",
-        warning: "#ffcf70",
-        success: "#74c592",
-        terminal_background: "#0a1020",
-        ansi: [
-            "#5a6681", "#ea8c83", "#74c592", "#ffcf70", "#84aef2", "#c3a6f0", "#7cc9de", "#ccd5ea",
-            "#7a87a3", "#f5aaa2", "#97dcb0", "#ffe0a1", "#a8c7f8", "#d8c2f6", "#a1ddec", "#ffffff",
-        ],
-        syntax: [
-            "#707c97", "#ffcf70", "#9fd6b0", "#ffb98a", "#7cc9de", "#a8c7f8", "#ccd5ea", "#e9eefb",
-            "#95a1bb", "#f5aaa2", "#d8c2f6", "#ea8c83",
-        ],
-        source: source(
-            "pharos",
             "native",
             "https://github.com/valthvn/helm",
             "9791e27",

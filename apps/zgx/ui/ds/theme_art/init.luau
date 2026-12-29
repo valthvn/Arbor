@@ -66,7 +66,7 @@ local made: { [string]: Art } = {}
 function M.of(id: string): Art
 	local art = made[id]
 	if not art then
-		art = (if id == "aloft" then require("@self/aloft") elseif id == "pharos" then require("@self/pharos") else require("@self/coppice")) :: any
+		art = (if id == "aloft" then require("@self/aloft") else require("@self/coppice")) :: any
 		made[id] = art
 	end
 	return art

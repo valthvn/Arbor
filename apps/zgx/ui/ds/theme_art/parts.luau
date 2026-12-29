@@ -27,6 +27,7 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 	local still = props.still or 6.4
 	local el: any = nil
 	local playing: any = nil
+	local mounted = ui.use_state(false)
 	local seen = ui.use_state(false)
 	local function runs(): boolean
 		return seen:get() and not motion.reduced() and ui.window.active:get() ~= false and (props.runs == nil or props.runs())
@@ -37,13 +38,15 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 			box[k] = v
 		end
 	end
+	-- Both fill and layer shaders receive their initial parameters once; changing params (slots 8..15)
+	-- are pushed via anime.utils.set so no ShaderDrive attaches and resets uniforms.time to 0.
+	local initial = M.inked(if type(props.params) == "function" then props.params() else props.params :: { any })
 	if props.layer then
 		box.layer_shader = props.shader
-		box.layer_params = props.params
+		box.layer_params = initial
 	else
-		-- A fill's numbers are given once: what changes among them is told to the element.
 		box.bg_shader = props.shader
-		box.shader_params = M.inked(if type(props.params) == "function" then props.params() else props.params :: { any })
+		box.shader_params = initial
 	end
 	local pace = 1
 	local function start()
@@ -56,14 +59,16 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 			frameRate = props.fps or M.FPS,
 		} :: any)
 	end
-	box.on_mount = function(mounted: any)
-		el = mounted
-		anime.animate(el, { [`{prefix}Time`] = still + (props.phase or 0), duration = 0 } :: any)
+	box.on_mount = function(node: any)
+		el = node
+		anime.utils.set(el, { [`{prefix}Time`] = still + (props.phase or 0) } :: any)
+		mounted:set(true)
 	end
 	box.on_visible = function(visible: boolean)
 		seen:set(visible)
 	end
 	ui.effect(function()
+		local ready = mounted:get()
 		local on = runs()
 		local now = if motion.calm:get() then motion.CALM else 1
 		if now ~= pace then
@@ -73,7 +78,7 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 				playing = nil
 			end
 		end
-		if not el then
+		if not ready or not el then
 			return
 		elseif on and not playing then
 			start()
@@ -86,17 +91,20 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 	local function tell(told: { any })
 		local set: { [string]: any } = {}
 		for v = 3, 4 do
-			for i = 1, 4 do
-				set[`shaderParam{(v - 1) * 4 + i - 1}`] = told[v][i]
+			local row = told[v]
+			if type(row) == "table" then
+				for i = 1, 4 do
+					set[`{prefix}Param{(v - 1) * 4 + i - 1}`] = row[i]
+				end
 			end
 		end
 		anime.utils.set(el, set :: any)
 	end
-	if not props.layer and type(props.params) == "function" then
+	if type(props.params) == "function" then
 		local params = props.params :: () -> { any }
 		ui.effect(function()
 			local told = params()
-			if el then
+			if mounted:get() and el then
 				tell(told)
 			end
 		end)
@@ -104,6 +112,7 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 	ui.on_cleanup(function()
 		if playing then
 			playing:cancel()
+			playing = nil
 		end
 	end)
 	return ui.div(box)

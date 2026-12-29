@@ -52,7 +52,7 @@ function M.find(id: string?): Palette?
 end
 
 -- The themes with a drawing (ds/theme_art), and whether what runs can draw them: a template with an older window of its own can't, and keeps its look.
-M.DRAWN = { "coppice", "pharos", "aloft" }
+M.DRAWN = { "coppice", "aloft" }
 M.draws = ui.state("palettes_draws", false)
 
 local WHITE, BLACK = "#ffffff", "#000000"

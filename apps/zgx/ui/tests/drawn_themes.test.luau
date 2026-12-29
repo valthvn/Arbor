@@ -19,7 +19,7 @@ local function open(page: string?, theme: string?): any
 end
 
 test("each drawn theme has its own name, words and drawing on a new task", function()
-	for id, words in { coppice = "What should we grow?", aloft = "What needs doing?", pharos = "What’s out there today?" } do
+	for id, words in { coppice = "What should we grow?", aloft = "What needs doing?" } do
 		local app = open(nil, id)
 		expect(string.lower(app:text("#nav-name"))).to_be(id)
 		expect(app:text("#theme-hello")).to_be(words)
@@ -41,7 +41,7 @@ test("the tasks are listed by whose turn it is, changes to look at among them", 
 end)
 
 test("Lead's page draws what they have in hand, each a press from its task", function()
-	for _, id in { "coppice", "aloft", "pharos" } do
+	for _, id in { "coppice", "aloft" } do
 		local app = open("lead", id)
 		expect(app:count(".lead-task")).to_be(5)
 		expect(app:has("#lead-call-start")).to_be(true)
@@ -65,14 +65,13 @@ end)
 
 test("a task at work shows the theme's drawing before the box to write in, or along the words", function()
 	expect(open("task", "aloft"):has(".theme-working")).to_be(true)
-	expect(open("task", "pharos"):has(".theme-working")).to_be(true)
 	local app = open("task", "coppice")
 	expect(app:has(".theme-working")).to_be(false)
 	expect(app:has(".theme-along")).to_be(true)
 end)
 
 test("a question carries the theme's sign, and allowing it is the one thing in its colour", function()
-	local app = open("review", "pharos")
+	local app = open("review", "aloft")
 	expect(app:has("#theme-ask")).to_be(true)
 	expect(app:has('role:button "Allow"')).to_be(true)
 	expect(app:has('role:button "Refuse"')).to_be(true)

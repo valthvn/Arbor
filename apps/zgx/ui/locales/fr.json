@@ -4001,10 +4001,6 @@
       "hello": "Qu’est-ce qu’il y a à faire ?",
       "about": "un oiseau de points"
     },
-    "pharos": {
-      "hello": "Quoi de neuf au large ?",
-      "about": "une lumière en mer"
-    },
     "runs": "{n, plural, =0 {rien en cours} one {mène # tâche} other {mène # tâches}}{p, plural, =0 {} =1 {} other { dans # projets}}",
     "placeholder": {
       "lead": "Dis à Lead ce que tu veux…",
@@ -4016,8 +4012,8 @@
     "welcome": "Dis ce que tu veux. Lead le découpe en tâches, les suit et te prévient quand c’est à toi.",
     "choose": {
       "label": "Thème",
-      "description": "Les couleurs, la police et le dessin qui bouge. Coppice, Aloft et Pharos sont toujours sombres.",
-      "terms": "thème theme couleurs colours colors coppice aloft pharos oiseau bird arbre tree phare lighthouse dessin drawing"
+      "description": "Les couleurs, la police et le dessin qui bouge. Coppice et Aloft sont toujours sombres.",
+      "terms": "thème theme couleurs colours colors coppice aloft oiseau bird arbre tree dessin drawing"
     },
     "send": "Envoyer",
     "stop": "Arrêter",

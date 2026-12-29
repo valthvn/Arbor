@@ -4001,10 +4001,6 @@
       "hello": "有什么要做的？",
       "about": "点组成的鸟"
     },
-    "pharos": {
-      "hello": "今天海上有什么？",
-      "about": "海上的灯光"
-    },
     "runs": "{n, plural, =0 {没有进行中的任务} other {正在进行 # 个任务}}{p, plural, =0 {} =1 {} other {，涉及 # 个项目}}",
     "placeholder": {
       "lead": "告诉 Lead 你想要什么…",
@@ -4016,8 +4012,8 @@
     "welcome": "说出你想完成的事。Lead 会拆成任务并跟进，需要你时会告诉你。",
     "choose": {
       "label": "主题",
-      "description": "颜色、字体和会动的图案。Coppice、Aloft 和 Pharos 始终为深色。",
-      "terms": "主题 theme 颜色 colours colors coppice aloft pharos 鸟 bird 树 tree 灯塔 lighthouse 图案 drawing"
+      "description": "颜色、字体和会动的图案。Coppice 和 Aloft 始终为深色。",
+      "terms": "主题 theme 颜色 colours colors coppice aloft 鸟 bird 树 tree 图案 drawing"
     },
     "send": "发送",
     "stop": "停止",

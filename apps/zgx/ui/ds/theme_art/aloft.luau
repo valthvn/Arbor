@@ -178,6 +178,25 @@ type FlightProps = { n: number, dot: number, pose: Pose, place: (w: number, h: n
 
 local Flight = ui.component(function(props: FlightProps): Node
 	local size = ui.use_state({ w = 0, h = 0 })
+	local init_far, _ = props.beats()
+	local far = ui.use_state(init_far)
+	local beating: any = nil
+	ui.effect(function()
+		local target, _ = props.beats()
+		if motion.reduced_now() then
+			far:set(target)
+		else
+			if beating then
+				beating:cancel()
+			end
+			beating = anime.animate(far, { value = target, duration = 450, ease = "out(3)" })
+		end
+	end)
+	ui.on_cleanup(function()
+		if beating then
+			beating:cancel()
+		end
+	end)
 	-- Straight up from its back, as the page sees it.
 	local at = placed(props.pose)
 	local x0, y0 = at(0, 0, 0)
@@ -199,12 +218,12 @@ local Flight = ui.component(function(props: FlightProps): Node
 		params = function(): { any }
 			local s = size:get()
 			local x, y, r = props.place(s.w, s.h)
-			local far, fast = props.beats()
+			local _, fast = props.beats()
 			return {
 				props.ink or ui.theme.get("text.primary"),
 				props.hot or ui.theme.get("zeron.hot.bg"),
 				{ x, y, math.max(1, r), 0 },
-				{ (x1 - x0) / len, (y1 - y0) / len, far * len, fast },
+				{ (x1 - x0) / len, (y1 - y0) / len, far:get() * len, fast },
 			}
 		end,
 		ui.canvas {
@@ -246,7 +265,9 @@ function M.Home(props: any): Node
 					return w / 2, h * 0.49, math.min(h * 0.42, w * 0.4)
 				end,
 				beats = function(): (number, number)
-					return if props.jobs() > 0 then 0.26 else 0.2, if props.jobs() > 0 then 2.4 else 1.5
+					-- Keep beat frequency constant so typing never phase-jumps sin(t * fast * 1.6);
+					-- Flight smoothly tweens wing amplitude instead.
+					return if props.jobs() > 0 then 0.28 else 0.2, 1.65
 				end,
 			},
 		},
@@ -607,7 +628,7 @@ M.Seed = ui.component(function(props: { full: () -> number }): Node
 			end,
 			beats = function(): (number, number)
 				local f = props.full()
-				return 0.14 + f * 0.14, 1.1 + f * 1.2
+				return 0.14 + f * 0.16, 1.65
 			end,
 		},
 	}

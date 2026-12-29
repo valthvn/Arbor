@@ -4,7 +4,7 @@ A theme is the colours Helm's window wears. It's only colours, so it works with 
 
 ## The drawn themes
 
-Coppice, Aloft and Pharos bring more than colours: a drawing that moves, a sign, a typeface, how each task's state looks, and one layout they share. The person picks one in Settings → Appearance; Coppice is worn until they do. They're the only themes the window wears for now: Helm's first look is no longer a choice, and a choice of colours alone is left aside.
+Coppice and Aloft bring more than colours: a drawing that moves, a sign, a typeface, how each task's state looks, and one layout they share. The person picks one in Settings → Appearance; Coppice is worn until they do. They're the only themes the window wears for now: Helm's first look is no longer a choice, and a choice of colours alone is left aside.
 
 - **Colours:** a palette in `crates/theme/src/builtins.rs`, like any built-in theme's.
 - **The rest:** `ui/ds/theme_art/<id>.luau`, in the shape `Art` gives in `init.luau` (`Home`, `Fleet`, `Working` or `Along`, `Ask`, `Call`, `Mark`, `Logo`, `tokens`…). `Voice`, `Day`, `Seed` and `Bot` may be left out: the page goes without them, or with Helm's own sign. `parts.luau` has what they share: `Moving` runs a shader's clock only while it shows, in the window in front, with motion allowed; `Drawn` makes one picture of a drawing for a shader to move, so nothing is drawn again as it moves.
