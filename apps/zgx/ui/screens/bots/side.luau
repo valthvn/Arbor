@@ -15,7 +15,8 @@ local M = {}
 
 M.W = 340
 
-local function section(title: Message, button: Node?, body: Node): Node
+-- `room`: what the window's own buttons take of its line, at its right.
+local function section(title: Message, button: Node?, body: Node, room: (() -> any)?): Node
 	return ui.column {
 		w_full = true,
 		shrink = 0,
@@ -25,6 +26,7 @@ local function section(title: Message, button: Node?, body: Node): Node
 			h = 32,
 			shrink = 0,
 			items = "center",
+			pr = room,
 			ui.text { title, role = "heading", grow = 1, text_size = "$font.size.sm", color = "$text.secondary" },
 			button,
 		},
@@ -220,7 +222,11 @@ M.Side = ui.component(function(props: { bot: string }): Node
 						text_size = "$font.size.lg",
 						line_height = 22,
 						color = "$text.primary",
-					}
+					},
+					function(): any
+						local buttons = ds.TitleBar.actions_right()
+						return ui.raw(if buttons > 40 then buttons - 20 else 0, "clear of the window's own buttons")
+					end
 				),
 				section(
 					ui.t("theme.bot.today"),

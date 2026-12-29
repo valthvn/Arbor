@@ -11,7 +11,7 @@ local FoldButton = require("@self/fold_button")
 local Tooltip = require("@self/tooltip")
 local motion = require("@self/motion")
 local Rule = require("@self/dots").Rule
-local steps = require("@self/steps")
+local steps = require("@self/step_kinds")
 local theme_art = require("@self/theme_art")
 
 export type Kind = "exec" | "read" | "edit" | "write" | "search" | "glob" | "web" | "todo" | "agent" | "thought"

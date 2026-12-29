@@ -13,6 +13,7 @@ return function(props: Props): Node
 		w = size,
 		h = size,
 		shrink = 0,
+		relative = true,
 		ui.div {
 			absolute = true,
 			left = (3 - stroke / 2) * s,
