@@ -19,7 +19,7 @@ L'ancien thème de base de Helm n'est plus proposé. Il reste les trois nouveaux
 
 ### L'ordre décidé
 
-1. Faire le paquet Linux de Coppice.
+1. Faire le paquet Linux de Coppice. (Fait.)
 2. Tu l'installes, tu testes, tu dis ce qui ne va pas, on corrige.
 3. **Seulement quand tu as validé Coppice**, on passe à Pharos.
 4. Même chose ensuite pour Aloft.
@@ -28,7 +28,7 @@ L'ancien thème de base de Helm n'est plus proposé. Il reste les trois nouveaux
 
 ### 1. Le paquet Linux de Coppice
 
-Le paquet déjà donné est **ancien** : il lui manque les animations et toutes les dernières corrections. Il faut en refaire un (commandes plus bas).
+Fait le 29 décembre 2026 (version `0.3.39-dev.2`), à tester. Le tout premier paquet (`dev.1`) est **ancien** : il lui manque les animations et les dernières corrections. Pour en refaire un après une correction, voir les commandes plus bas.
 
 ### 2. Ce qui diffère encore de la maquette, dans Coppice
 
