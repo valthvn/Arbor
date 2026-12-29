@@ -3200,7 +3200,8 @@
         "unread": "Lead's memory couldn't be read",
         "unopened": "The file couldn't be opened",
         "undeleted": "The memory couldn't be deleted"
-      }
+      },
+      "more": "More"
     },
     "quota": {
       "label": "This task is out of quota",
@@ -4120,7 +4121,9 @@
     "listening": "Listening, {time}",
     "parts": "Tasks this would make",
     "ask": {
-      "say": "Or say what to change…"
+      "say": "Or say what to change…",
+      "refuse": "Refuse",
+      "always_task": "Always for this task"
     },
     "start": {
       "split": "Fix the login bug, write its tests, then update the changelog",
@@ -4186,6 +4189,14 @@
     "ago": {
       "minutes": "{n} min",
       "hours": "{n} h"
-    }
+    },
+    "took": {
+      "seconds": "{s} s",
+      "minutes": "{m} min {s} s",
+      "hours": "{h} h {m} min"
+    },
+    "files_to_review": "{n, plural, one {1 file to review} other {# files to review}}",
+    "wants": "wants to run {command}",
+    "working_for": "working for {time}"
   }
 }

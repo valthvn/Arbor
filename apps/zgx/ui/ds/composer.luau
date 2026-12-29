@@ -1505,7 +1505,7 @@ return ui.component(function(props: Props): Node
 		send_control()
 	)
 	local stop_button = theme_art.Switch(function(): Node
-		return worded("composer-stop", locale.t("theme.stop"), "primary", ui.div { w = 8, h = 8, rounded = ui.raw(2, "the stop glyph's corner"), bg = "$zeron.primary.text" }, {
+		return worded("composer-stop", locale.t("theme.stop"), "primary", ui.div { w = 8, h = 8, mx = "$space.1", rounded = ui.raw(1.5, "the stop glyph's corner"), bg = "$zeron.primary.text" }, {
 			label = locale.t("ds.composer.stop"),
 			on_click = props.on_stop,
 		})
@@ -1959,7 +1959,7 @@ return ui.component(function(props: Props): Node
 				on_drop = if props.atoms then on_chip_drop else nil,
 				label = locale.t("ds.composer.message"),
 				placeholder = placeholder,
-				placeholder_color = "$text.tertiary",
+				placeholder_color = if theme_art.on() then "$text.secondary" else "$text.tertiary",
 				read_only = disabled,
 				absolute = true,
 				left = 0,

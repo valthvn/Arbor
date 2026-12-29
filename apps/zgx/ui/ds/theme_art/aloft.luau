@@ -17,6 +17,7 @@ local function line(a: number): string
 end
 
 M.tokens = {
+	["zeron.drawn"] = 1,
 	["font.sans"] = '"Schibsted Grotesk"',
 	["font.mono"] = '"Geist Mono"',
 	["zeron.hot.bg"] = "#ff5f45",

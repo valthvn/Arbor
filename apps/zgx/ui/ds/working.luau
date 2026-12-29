@@ -21,6 +21,15 @@ local WORDS = {
 }
 local ROTATE = 7
 
+local function took(seconds: number): string
+	if seconds < 60 then
+		return locale.s("theme.took.seconds", { s = seconds })
+	elseif seconds < 3600 then
+		return locale.s("theme.took.minutes", { m = seconds // 60, s = seconds % 60 })
+	end
+	return locale.s("theme.took.hours", { h = seconds // 3600, m = seconds % 3600 // 60 })
+end
+
 return ui.component(function(props: Props): Node
 	local now = ui.use_state(ui.now() / 1000)
 	local shown = true
@@ -81,7 +90,7 @@ return ui.component(function(props: Props): Node
 			},
 			ui.text {
 				function(): string
-					return if sending() then "" else status.elapsed(seconds())
+					return if sending() then "" else took(seconds())
 				end,
 				literal = true,
 				shrink = 0,

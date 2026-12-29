@@ -13,7 +13,7 @@ local tasks = require("@app/screens/shell/tasks")
 local M = {}
 
 local MOST = 5
-local BESIDE, OVER = 460, 206
+local BESIDE, OVER = 461, 206
 
 -- A new message goes to Lead, who splits it, or to one agent alone.
 M.who = ui.persist("chat_who", "lead")
@@ -146,7 +146,7 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 		end,
 		px = "$zeron.space.snug",
 		py = "$zeron.space.tight",
-		gap = "$zeron.space.hair",
+		gap = ui.raw(3, "its name to what it does"),
 		rounded = "$radius.lg",
 		cursor = "pointer",
 		hover = { bg = "$hover" },

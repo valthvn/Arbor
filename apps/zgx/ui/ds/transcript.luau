@@ -225,6 +225,8 @@ export type Props = {
 	tail: (() -> Node)?,
 	-- The drawn theme's own drawing goes along the conversation, and over what a task is doing (ds/theme_art).
 	drawn: boolean?,
+	-- Whether that drawing goes by at the words' left: not beside the tasks Lead has drawn already.
+	branch: (() -> boolean)?,
 	-- For a Bot's conversation: what it found is listed, each to hand to Lead (ds/findings).
 	hand: (() -> Findings.Hand?)?,
 	on_open_subagent: ((sub: { ref: string, title: string?, status: string? }) -> ())?,
@@ -296,6 +298,8 @@ local WATCH = 200
 local TAIL = 32
 local TURN_GAP = 16
 local SEAM_GAP = 6
+-- Over the first message, in a drawn theme.
+local FIRST_GAP = 24
 
 local TRACING = ui.shared("trace.transcript", false):peek() == true
 local function trace(what: string, ...: any)
@@ -824,7 +828,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 			return Activity {
 				key = `{m.id}:{b.id}`,
 				open_subagent = if view then view.open_subagent else nil,
-				drawn = view ~= nil and view.drawn == true,
+				drawn = view ~= nil and view.drawn == true and view.branch,
 				pictures = if view then view.shown_pictures else nil,
 				window = if view
 					then { key = `{m.id}:{b.id}`, view = view.view, offset = view.offset, at_end = view.at_end, row = view.row }
@@ -1312,7 +1316,7 @@ local function reply(
 			Activity {
 				key = m.id,
 				open_subagent = if view then view.open_subagent else nil,
-				drawn = view ~= nil and view.drawn == true,
+				drawn = view ~= nil and view.drawn == true and view.branch,
 				pictures = if view then view.shown_pictures else nil,
 				thought = thought_of(m, now, draft),
 				tools = function()
@@ -1339,7 +1343,7 @@ local function reply(
 			group = `reply:{m.id}`,
 			track = track(m.id),
 		},
-		ui.column { w_full = true, if view and view.drawn
+		ui.column { w_full = true, mt = if theme_art.on() then ui.raw(-16, "the lane sits in the gap after the message") else nil, if view and view.drawn
 			then at_work(function(): boolean
 				return now().streaming == true
 			end)
@@ -1347,7 +1351,7 @@ local function reply(
 			w_full = true,
 			h = if theme_art.on() then 0 else LANE,
 			overflow = if theme_art.on() then "visible" else nil,
-			mt = if theme_art.on() then ui.raw(-16, "the lane sits in the gap after the message") else ui.raw(-12, "the lane sits under the text, not a block gap below it"),
+			mt = if theme_art.on() then 0 else ui.raw(-12, "the lane sits under the text, not a block gap below it"),
 			ui.presence(function()
 				if not now().streaming then
 					return nil
@@ -2320,9 +2324,15 @@ local function Transcript(props: Props): Node
 		ui.on_cleanup(function()
 			rows[m.id] = nil
 		end)
+		local function branch(): boolean
+			return props.branch == nil or props.branch()
+		end
 		local function pt(): number
 			if m.role == "wake" then
 				return 0
+			end
+			if theme_art.on() and index:get() == 1 then
+				return FIRST_GAP
 			end
 			if mine and index:get() > 1 then
 				local prev = messages:at(index:get() - 1)
@@ -2331,6 +2341,16 @@ local function Transcript(props: Props): Node
 				end
 			end
 			return TURN_GAP
+		end
+		-- How far down the conversation this message begins, for the drawing beside it to go on from the one before.
+		local function above(): number
+			sized:get()
+			local sum = 0
+			for i = 1, index:get() - 1 do
+				local prev = messages:at(i)
+				sum += if prev then sizes[prev.id] or 0 else 0
+			end
+			return sum + if index:get() == 1 then pt() else 0
 		end
 		local function hovered(): boolean
 			return hover:get() == m.id
@@ -2432,7 +2452,7 @@ local function Transcript(props: Props): Node
 					else waiting_line(state, props.on_retry, props.turn_state),
 			}
 		else
-			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn, hand = props.hand })
+			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn, branch = branch(), hand = props.hand })
 			content = if marker then ui.column { w_full = true, body, marker_line(marker, m.id) } else body
 		end
 		return ui.row {
@@ -2480,14 +2500,14 @@ local function Transcript(props: Props): Node
 				pl = if props.drawn
 					then function(): number
 						local art = theme_art.current()
-						return if art then ui.raw(art.gutter, "beside the drawing along the conversation") else 0
+						return if art and branch() then ui.raw(art.gutter, "beside the drawing along the conversation") else 0
 					end
 					else nil,
 				relative = if props.drawn then true else nil,
 				if props.drawn
 					then ui.presence(function(): string?
 						local art = theme_art.current()
-						return if art and art.Along then art.id else nil
+						return if art and art.Along and branch() then art.id else nil
 					end, function(id: string): Node
 						return ui.div {
 							absolute = true,
@@ -2495,12 +2515,12 @@ local function Transcript(props: Props): Node
 							w = 48,
 							bottom = 0,
 							top = function(): number
-								return ui.raw(-pt(), "from the message before")
+								return if index:get() == 1 then 0 else ui.raw(-pt(), "from the message before")
 							end,
 							(theme_art.of(id).Along :: any)(function(): boolean
 								local now = state:get()
 								return last() and (now.streaming == true or (now.waiting ~= nil and now.waiting ~= "failed"))
-							end),
+							end, above),
 						}
 					end, { absolute = true, left = 0, top = 0, bottom = 0, w = 0, overflow = "visible", pointer_events = "none" })
 					else nil,

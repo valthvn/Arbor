@@ -256,6 +256,13 @@ local function deadline(at: number): Node
 	}
 end
 
+local function quiet(words: Message, on_click: (() -> ())?): Node
+	return Button { ui.text { words, weight = "$font.weight.medium" }, size = "sm", tone = "ghost", px = ui.raw(10, "a word to its edge"), text_size = "$font.size.md", on_click = on_click }
+end
+local function yes(id: string, words: Message, on_click: () -> ()): Node
+	return Button { ui.text { words }, id = id, size = "md", h = 32, tone = "hot", px = ui.raw(14, "a word to its edge"), rounded = ui.raw(9, "the box's corner less the button's inset"), on_click = on_click }
+end
+
 -- The same, in a drawn theme: the question with the theme's sign, a line to answer in words, then the answers.
 local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: any }): Node
 	local props, art = given.props, given.art
@@ -288,7 +295,7 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 		role = "group",
 		label = locale.t("ds.composer_ask.approval"),
 		relative = true,
-		ui.div { id = "theme-ask", absolute = true, right = 20, top = 8, pointer_events = "none", art.Ask() },
+		ui.div { id = "theme-ask", absolute = true, right = 17, top = 5, pointer_events = "none", art.Ask() },
 		ui.column {
 			w_full = true,
 			min_h = 100,
@@ -334,8 +341,13 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 				placeholder = locale.t("theme.ask.say"),
 				w_full = true,
 				h = 48,
+				rounded = 0,
 				px = "$space.5",
+				pb = ui.raw(2, "a little over its middle, as the box to write in"),
+				border = 0,
+				focus = { border = 0, outline = 0 },
 				bg = "#00000000",
+				placeholder_color = "$text.secondary",
 				text_size = ui.raw(15, "as the box to write in"),
 				color = "$text.primary",
 				on_key = function(e: any): boolean
@@ -349,36 +361,26 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 			else nil,
 		ui.row {
 			w_full = true,
-			px = "$space.2",
-			pt = "$space.1",
+			h = 54,
+			px = ui.raw(7, "as the box to write in"),
+			pt = ui.raw(6, "as the box to write in"),
 			gap = "$space.1",
 			items = "center",
-			Button { locale.t("ds.composer.deny"), size = "sm", tone = "ghost", on_click = props.on_deny },
+			quiet(locale.t("theme.ask.refuse"), props.on_deny),
 			ui.div { grow = 1 },
 			ui.show(function(): boolean
 				return props.can_always() and not written()
-			end, Button {
-				locale.t("ds.composer.always_allow"),
-				size = "sm",
-				tone = "ghost",
-				on_click = function()
-					if props.on_approve then
-						props.on_approve("always")
-					end
-				end,
-			}),
+			end, quiet(locale.t("theme.ask.always_task"), function()
+				if props.on_approve then
+					props.on_approve("always")
+				end
+			end)),
 			-- What is written goes before a yes.
-			ui.show(written, Button { locale.t("theme.send"), id = "ask-send", size = "sm", tone = "hot", px = "$space.3", on_click = say }, Button {
-				locale.t("ds.composer.allow"),
-				size = "sm",
-				tone = "hot",
-				px = "$space.3",
-				on_click = function()
-					if props.on_approve then
-						props.on_approve("once")
-					end
-				end,
-			}),
+			ui.show(written, yes("ask-send", locale.t("theme.send"), say), yes("ask-allow", locale.t("ds.composer.allow"), function()
+				if props.on_approve then
+					props.on_approve("once")
+				end
+			end)),
 		},
 	}
 end)

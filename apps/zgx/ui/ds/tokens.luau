@@ -37,6 +37,8 @@ function M.setup()
 			outline = "alpha({text.primary}, 0.3)",
 			-- What waits for the person, in a drawn theme (ds/theme_art): the one colour it keeps for that.
 			hot = { bg = "{accent}", ink = "{accent.text}" },
+			-- 1 while a drawn theme is worn, for what a plugin draws (ds/git): it can't read which.
+			drawn = 0,
 			-- The page, where it is a card of its own.
 			page = { bg = "{zeron.window}", edge = "{border}" },
 			icon_button = {

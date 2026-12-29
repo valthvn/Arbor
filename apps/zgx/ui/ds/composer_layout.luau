@@ -155,7 +155,7 @@ function M.calculate(p: Input, previous_text_expanded: boolean): Geometry
 	local height = if expanded then box + head_adjustment + chrome.actions_height + M.BORDER * 2 else ONE_LINE + M.BORDER * 2
 	local natural_height = if expanded then natural_box + head_adjustment + chrome.actions_height + M.BORDER * 2 else height
 	if p.approval then
-		height = head + APPROVAL_BOTTOM + M.BORDER * 2
+		height = head + (if skin then 0 else APPROVAL_BOTTOM) + M.BORDER * 2
 		natural_height = height
 	end
 	local left = if expanded then TEXT_OPEN_SIDE else line_left

@@ -4,6 +4,7 @@ local ds = require("@ds")
 local T = require("@ds/transcript")
 local store = require("@app/screens/chat/store")
 local route = require("@app/screens/shell/route")
+local theme_art = require("@ds/theme_art")
 local Lead = require("@app/screens/chat/lead")
 local at_work = require("@app/screens/chat/at_work")
 local lanes = require("@app/screens/chat/lanes")
@@ -234,7 +235,7 @@ local function Session(id: Id?): Node
 						measure = function(): number
 							return prefs.column()
 						end,
-						side = 20,
+						side = if theme_art.on() then 24 else 20,
 						fade_lead = 12,
 						messages = store.messages,
 						offset = offset,
@@ -251,6 +252,9 @@ local function Session(id: Id?): Node
 						on_jump_width = shared.pill_teller("jump", "page"),
 						draft = store.draft,
 						drawn = true,
+						branch = function(): boolean
+							return not route.is_nemo(which())
+						end,
 						hand = function(): any
 							return Lead.hand(which())
 						end,

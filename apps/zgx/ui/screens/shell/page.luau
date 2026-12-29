@@ -50,7 +50,7 @@ end
 local function card_inset(): number
 	return if theme_art.on() then ui.raw(CARD_IN + 1, "inside the card's edge") else 0
 end
-local FILES_MIN, FILES_W = fit.RIGHT_PANE_MIN, 660
+local FILES_MIN, FILES_W = fit.RIGHT_PANE_MIN, 500
 local COMPOSER_ROOM = 130
 local opened_bot = ui.state("shell_opened_bot", "")
 fit.page_holds(function(): number
@@ -111,7 +111,7 @@ return function(props: Props): Node
 		return if #splits.members:get() >= 2 then 0 else TerminalDock.height(box.height or 0)
 	end
 	local function column_w(): number
-		local room = (box.width or 0) - conversation_left() - 40
+		local room = (box.width or 0) - conversation_left() - if theme_art.on() then 48 else 40
 		return math.max(0, math.min(prefs.column(), room))
 	end
 	ui.effect(function()
@@ -978,7 +978,12 @@ return function(props: Props): Node
 		hook = "shell.files",
 		w = open_w,
 		shrink = 0,
-		h_full = true,
+		-- A drawn theme has its first line on the page's own.
+		mt = function(): any
+			return if theme_art.on() then ui.raw(-48, "up to the card's top") else 0
+		end,
+		h_full = if theme_art.on() then nil else true,
+		self = "stretch",
 		overflow = "hidden",
 		relative = true,
 		opacity = function(): number
@@ -1646,6 +1651,9 @@ return function(props: Props): Node
 		local right = actions_w:get() + 8 + ds.TitleBar.actions_right()
 		local button = updates.width()
 		right = if shown:get() then right + EXPAND + 8 else right
+		if theme_art.on() and shown:get() then
+			return math.max(right, open_w:get() + CARD_IN + 12)
+		end
 		return if button > 0 then right + button + 8 else right
 	end
 	-- The page's two outer corners, shaded in dots from the window's own edge, behind everything on it.
@@ -1712,7 +1720,7 @@ return function(props: Props): Node
 			if theme_art.on() and not in_session() and home() then
 				return 0
 			end
-			return ui.raw(top_bar() + drop() * 2, "room for the top bar")
+			return ui.raw(top_bar() + drop() + if theme_art.on() then 4 else 0, "room for the top bar")
 		end,
 		pl = function(): number
 			return ui.raw(card_side(), "in from the window's edge")
@@ -1773,9 +1781,19 @@ return function(props: Props): Node
 		end }),
 		ui.show(function(): boolean
 			return shown:get() and not expanded()
-		end, dots.Rule { standing = true, absolute = true, top = 0, right = function(): number
-			return ui.raw(open_w:get() - 2, "between the page and the panel")
-		end }),
+		end, ui.div {
+			absolute = true,
+			top = card_inset,
+			bottom = card_inset,
+			right = function(): number
+				return ui.raw(open_w:get() + (if theme_art.on() then CARD_IN + 1 else -2), "between the page and the panel")
+			end,
+			theme_art.Switch(function(): Node
+				return ui.div { w = 1, h_full = true, bg = "$zeron.page.edge" }
+			end, function(): Node
+				return dots.Rule { standing = true, h_full = true }
+			end, { h_full = true }),
+		}),
 		panel_edge,
 		ui.show(function(): boolean
 			return session_tabs.many() and not away()

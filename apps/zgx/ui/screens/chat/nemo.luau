@@ -183,6 +183,7 @@ end
 
 function M.Bar(shown: () -> boolean): Node
 	local value = ui.state("nemo_brain_value", AUTO :: string?)
+	local more = ui.state("nemo_more", nil :: string?)
 	ui.effect(function()
 		value:set(value_of(M.brains:get().chosen) or AUTO)
 	end)
@@ -210,6 +211,25 @@ function M.Bar(shown: () -> boolean): Node
 				ui.text { ui.t("chat.nemo.brain_hint"), text_size = "$font.size.xs", color = "$text.tertiary" },
 			},
 			trigger = function(menu: any): Node
+				if theme_art.on() then
+					return ds.Button {
+						ui.text {
+							function(): string
+								local name = running_on()
+								return if name == "" then locale.s("chat.nemo.brain") else name
+							end,
+							literal = true,
+							weight = "$font.weight.medium",
+						},
+						id = "nemo-brain",
+						label = ui.t("chat.nemo.brain"),
+						tone = "ghost",
+						size = "sm",
+						px = ui.raw(10, "a word to its edge"),
+						text_size = "$font.size.md",
+						on_click = menu.toggle,
+					}
+				end
 				return ds.Button {
 					function(): string
 						local name = running_on()
@@ -222,7 +242,29 @@ function M.Bar(shown: () -> boolean): Node
 				}
 			end,
 		},
-		ui.row {
+		if theme_art.on() then ds.Dropdown {
+			value = more,
+			items = function(): { any }
+				local out: { any } = { { value = "memory", label = locale.s("chat.nemo.memory.button") } }
+				if started() then
+					table.insert(out, { value = "fresh", label = locale.s("chat.nemo.fresh") })
+				end
+				return out
+			end,
+			label = ui.t("chat.nemo.more") :: any,
+			width = 200,
+			on_choose = function(what: any)
+				more:set(nil)
+				if what == "memory" then
+					Memory.show()
+				elseif what == "fresh" then
+					M.start_over()
+				end
+			end,
+			trigger = function(menu: any): Node
+				return ds.IconButton { id = "nemo-more", icon = "more-horizontal", label = ui.t("chat.nemo.more"), size = "sm", tone = "quiet", on_click = menu.toggle }
+			end,
+		} else ui.row {
 			shrink = 0,
 			gap = "$space.1",
 			ds.Button {

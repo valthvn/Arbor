@@ -73,12 +73,16 @@ return function(props: Props): Node
 			end
 			return now.name == "session" and not new_bot.on() and not opened() and (id == "preview" or not route.is_nemo(now.session))
 		end, if id == "changes" and theme_art.on() then ds.Button {
-			ds.Icon { name = icon, size = 15 },
+			ds.Icon { name = icon, size = 16 },
 			ui.text { label },
 			id = "titlebar-changes",
 			label = label,
 			tone = "ghost",
 			size = "sm",
+			px = ui.raw(10, "a word to its edge"),
+			gap = ui.raw(6, "the sign to its word"),
+			text_size = "$font.size.md",
+			weight = "$font.weight.medium",
 			on_click = function()
 				local panel: any = boundary.load("@app/screens/panel")
 				if panel and panel.show_place then
@@ -92,7 +96,7 @@ return function(props: Props): Node
 			tooltip_side = "bottom",
 			w = size,
 			h = size,
-			tone = "bar",
+			tone = if theme_art.on() then "quiet" else "bar",
 			lit = if id == "terminal" then require("@app/screens/shell/terminal_dock").shown else nil,
 			on_click = function()
 				-- A drawn theme has it under the conversation.
@@ -119,6 +123,9 @@ return function(props: Props): Node
 			return if theme_art.on() then theme_art.DROP else 0
 		end,
 		gap = "$zeron.island.gap",
+		pr = function(): any
+			return if theme_art.on() then ui.raw(math.max(0, 19 - ds.TitleBar.actions_right()), "in from the card's edge") else 0
+		end,
 		ui.show(
 			function(): boolean
 				local l = lanes()
@@ -195,10 +202,10 @@ return function(props: Props): Node
 			local now = route.current:get()
 			return theme_art.on() and now.name == "session" and route.is_nemo(now.session)
 		end, function(): Node
-			return ui.div { mr = "$space.2", require("@app/screens/shell/call").Lead() }
+			return require("@app/screens/shell/call").Lead()
 		end),
-		place("changes", "plus-minus"),
-		place("terminal", "prompt"),
+		place("changes", if theme_art.on() then "file-diff" else "plus-minus"),
+		place("terminal", if theme_art.on() then "terminal" else "prompt"),
 		place("preview", "global"),
 		ui.show(
 			function(): boolean

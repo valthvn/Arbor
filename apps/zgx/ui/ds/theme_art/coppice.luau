@@ -19,6 +19,7 @@ local function line(a: number): string
 end
 
 M.tokens = {
+	["zeron.drawn"] = 1,
 	["font.sans"] = '"Figtree"',
 	["font.mono"] = '"Geist Mono"',
 	["zeron.hot.bg"] = "#ff9dc2",
@@ -378,17 +379,17 @@ function M.Ask(): Node
 	return parts.Moving {
 		layer = true,
 		shader = BLOOM,
-		w = 96,
-		h = 84,
+		w = 104,
+		h = 92,
 		shrink = 0,
 		params = function(): { any }
 			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), parts.ZERO, parts.ZERO }
 		end,
 		parts.Drawn(function(c: any, w: number, h: number)
 				local text = { size = 10, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
-				local x0, y0, reach = w / 2, h * 0.47, h * 0.42
+				local x0, y0, reach = w / 2, h * 0.47, h * 0.3
 				text.color = parts.told(0, 0, 0)
-				local y = y0 + 6
+				local y = y0 + 4
 				while y < h do
 					c:text("|", x0 + math.sin(y * 0.1) * 1.5, y, text)
 					y += 8
@@ -575,26 +576,28 @@ function M.Call(talking: () -> number): Node
 	}
 end
 
--- The branch along a conversation, a length of it for each message: it comes and goes at the same place, so that they join. It ends in a bud while the task works.
--- params: ink, hot; working.
+-- The branch along a conversation, a length of it for each message, that goes on from the one before. It ends in a bud while the task works.
+-- params: ink, hot; working, how far down the conversation it begins.
 local VINE = ui.shader([[
-fn along(y:f32,h:f32,t:f32)->f32 {
- // Whole turns, so that it leaves a message the way it comes into the next.
- let n=max(1.,round(h/300.)); let s=sin(6.2831853*n*y/h);
- return 14.+s*min(1.,h/220.)*(4.6+sin(t*.8+y*.01)*1.1);
-}
+fn along(y:f32,t:f32)->f32 { return 14.+sin(y*.021+1.)*5.+sin(t*.8+y*.01)*1.2; }
 fn fill(input:FillInput)->vec4<f32> {
- let ink=input.params[0]; let hot=input.params[1]; let work=input.params[2].x;
+ let ink=input.params[0]; let hot=input.params[1]; let work=input.params[2].x; let start=input.params[2].y;
  let t=input.time; let h=input.size.y; let end=h-work*14.;
- let rows=max(1.,round(h/9.8)); let pitch=h/rows;
- let at=(floor(input.p.y/pitch)+.5)*pitch;
- let x=along(at,h,t); let lean=clamp((along(at+4.,h,t)-along(at-4.,h,t))/8.,-.5,.5);
- let d=vec2(input.p.x-x-(input.p.y-at)*lean,input.p.y-at);
- let bar=clamp(.5-(length(vec2(d.x,max(abs(d.y)-pitch*.36,0.)))-.55)*input.scale,0.,1.);
+ let rows=max(1.,round(h/9.8)); let pitch=h/rows; let here=floor(input.p.y/pitch);
+ var bar=0.;
+ // A character a row, longer than the row: upright, or leaning once the branch turns.
+ for(var i=-1;i<=1;i++) {
+  let at=(here+f32(i)+.5)*pitch;
+  let slope=(sin((at+start+4.)*.021+1.)*5.-sin((at+start-4.)*.021+1.)*5.)/8.;
+  let lean=select(0.,sign(slope)*.36,abs(slope)>.05);
+  let d=vec2(input.p.x-along(at+start,t)-(input.p.y-at)*lean,input.p.y-at);
+  bar=max(bar,clamp(.5-(length(vec2(d.x,max(abs(d.y)-7.,0.)))-.5)*input.scale,0.,1.));
+ }
+ let at=(here+.5)*pitch;
  let wave=(t*130.)%(h+260.);
  var out=vec4(ink.rgb,bar*(.5+work*exp(-pow((at-wave)/34.,2.))*.5)*step(at,end));
  if work>.5 {
-  let endx=along(end,h,t);
+  let endx=along(end+start,t);
   for(var i=0;i<9;i++) {
    let g=f32(i)*2.4+t*.4; let r=sqrt(f32(i)/9.)*(6.+sin(t*2.)*1.6);
    let b=clamp(.5-(length(input.p-vec2(endx+cos(g)*r,end+sin(g)*r*.8))-1.2)*input.scale,0.,1.);
@@ -605,26 +608,18 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]], { fps = parts.FPS })
 
-function M.Along(working: () -> boolean): Node
-	return ui.show(working, function(): Node
-		return parts.Moving {
-			class = "theme-along",
-			shader = VINE,
-			w = 48,
-			h_full = true,
-			params = { "$text.primary", "$zeron.hot.bg", { 1, 0, 0, 0 }, parts.ZERO },
-		}
-	end, function(): Node
-		return ui.div {
-			class = "theme-along",
-			w = 48,
-			h_full = true,
-			pointer_events = "none",
-			aria_hidden = true,
-			bg_shader = VINE,
-			shader_params = parts.inked { "$text.primary", "$zeron.hot.bg", parts.ZERO, parts.ZERO },
-		}
-	end)
+function M.Along(working: () -> boolean, from: () -> number): Node
+	-- One clock for every message, so that their branches join.
+	return parts.Moving {
+		class = "theme-along",
+		shader = VINE,
+		w = 48,
+		h_full = true,
+		phase = (ui.now() / 1000) % 600,
+		params = function(): { any }
+			return { "$text.primary", "$zeron.hot.bg", { if working() then 1 else 0, from(), 0, 0 }, parts.ZERO }
+		end,
+	}
 end
 
 -- Leaves at the end of a twig, beside a step.
@@ -640,7 +635,6 @@ function M.Knot(seed: number): Node
 			c:text("-", 15, y - 1, text)
 			for i = 0, 10 do
 				local a, d = parts.hash(i + seed * 13, 71) * 6.283, math.sqrt(parts.hash(i + seed * 13, 72)) * 8
-				text.size = 11
 				text.color = if parts.hash(i, 73) > 0.4 then "$text.primary" else "$text.secondary"
 				c:text(({ "*", "&", "%", "o", "+" })[i % 5 + 1], 27 + math.cos(a) * d, y - 1 + math.sin(a) * d * 0.8, text)
 			end

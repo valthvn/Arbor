@@ -3200,7 +3200,8 @@
         "unread": "Impossible de lire la mémoire de Lead",
         "unopened": "Impossible d’ouvrir le fichier",
         "undeleted": "Impossible de supprimer le souvenir"
-      }
+      },
+      "more": "Plus"
     },
     "quota": {
       "label": "Cette tâche n’a plus de quota",
@@ -4119,7 +4120,9 @@
     "listening": "J’écoute, {time}",
     "parts": "Les tâches que ça ferait",
     "ask": {
-      "say": "Ou dis ce qu’il faut changer…"
+      "say": "Ou dis ce qu’il faut changer…",
+      "refuse": "Refuser",
+      "always_task": "Toujours pour cette tâche"
     },
     "start": {
       "split": "Corrige le bug de connexion, écris ses tests, puis mets à jour le changelog",
@@ -4185,6 +4188,14 @@
     "ago": {
       "minutes": "{n} min",
       "hours": "{n} h"
-    }
+    },
+    "took": {
+      "seconds": "{s} s",
+      "minutes": "{m} min {s} s",
+      "hours": "{h} h {m} min"
+    },
+    "files_to_review": "{n, plural, one {1 fichier à relire} other {# fichiers à relire}}",
+    "wants": "veut lancer {command}",
+    "working_for": "au travail depuis {time}"
   }
 }

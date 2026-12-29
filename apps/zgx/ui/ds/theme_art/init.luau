@@ -49,7 +49,7 @@ export type Art = {
 	-- Over the line that says what a task is doing.
 	Working: (() -> Node)?,
 	-- Along the conversation.
-	Along: ((working: () -> boolean) -> Node)?,
+	Along: ((working: () -> boolean, from: () -> number) -> Node)?,
 	-- At the end of a step's line, on the drawing along the conversation.
 	Knot: ((seed: number) -> Node)?,
 	-- In the box to write in, over its buttons: what is typed and said goes by there.

@@ -1,3 +1,4 @@
+local theme_art = require("@self/theme_art")
 local Icon = require("@self/icon")
 local Mark = require("@self/mark")
 local Lightbox = require("@self/lightbox")
@@ -254,6 +255,7 @@ return ui.component(function(props: Props): Node
 			table.insert(attachments, chip(a, props.open))
 		end
 	end
+	local drawn = theme_art.on()
 	return ui.column {
 		w_full = true,
 		items = "end",
@@ -268,12 +270,12 @@ return ui.component(function(props: Props): Node
 			max_w = "80%",
 			relative = true,
 			overflow = "hidden",
-			pl = "$space.4",
-			pr = ui.raw(SHADE + 8, "its shade, and a gap before it"),
-			py = "$zeron.space.snug",
+			pl = if drawn then ui.raw(14, "the bubble's edge to its words") else "$space.4",
+			pr = if drawn then ui.raw(14, "the bubble's edge to its words") else ui.raw(SHADE + 8, "its shade, and a gap before it"),
+			py = if drawn then "$space.2" else "$zeron.space.snug",
 			rounded = "$zeron.prose.bubble.radius",
 			bg = "$zeron.prose.bubble.bg",
-			Dots { class = "message-shade", absolute = true, right = 0, top = 0, bottom = 0, w = SHADE, from = { 1, 0.5 }, reach = { 1, 100 }, most = 0.62, ink = "$zeron.shade.message" },
+			if drawn then nil else Dots { class = "message-shade", absolute = true, right = 0, top = 0, bottom = 0, w = SHADE, from = { 1, 0.5 }, reach = { 1, 100 }, most = 0.62, ink = "$zeron.shade.message" },
 			ui.column {
 				w_full = true,
 				overflow = "hidden",

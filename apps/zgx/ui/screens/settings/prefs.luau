@@ -38,7 +38,7 @@ M.service_voices = {
 }
 M.voice_words = ui.persist("settings_voice_words", "")
 M.escape_stops = ui.persist("settings_escape_stops", false)
-M.open_panel_with_task = ui.persist("settings_open_panel_with_task", true)
+M.open_panel_with_task = ui.persist("settings_open_panel_with_task", false)
 M.close_panel_with_last_tab = ui.persist("settings_close_panel_with_last_tab", true)
 M.compact_transcript = ui.persist("settings_compact_transcript", false)
 local compact_shown = ui.shared("chat.compact", false)

@@ -665,11 +665,14 @@ function M.Lead(): Node
 		return MuteAndHangUp("lead")
 	end, function(): Node
 		return ds.Button {
-			ds.Icon { name = "phone", size = 14 },
-			ui.t("theme.call.start"),
+			ds.Icon { name = "phone", size = 16 },
+			ui.text { ui.t("theme.call.start"), weight = "$font.weight.medium" },
 			id = "lead-call-start",
 			tone = "secondary",
 			size = "sm",
+			px = ui.raw(9, "a word to its edge"),
+			gap = ui.raw(6, "the sign to its word"),
+			text_size = "$font.size.md",
 			on_click = M.start,
 		}
 	end)

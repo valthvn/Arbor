@@ -3200,7 +3200,8 @@
         "unread": "无法读取 Lead 的记忆",
         "unopened": "无法打开文件",
         "undeleted": "无法删除这份记忆"
-      }
+      },
+      "more": "更多"
     },
     "quota": {
       "label": "此任务的额度已用完",
@@ -4119,7 +4120,9 @@
     "listening": "正在听，{time}",
     "parts": "这会创建的任务",
     "ask": {
-      "say": "或者说说要改什么…"
+      "say": "或者说说要改什么…",
+      "refuse": "拒绝",
+      "always_task": "此任务始终允许"
     },
     "start": {
       "split": "修复登录问题，编写测试，然后更新变更日志",
@@ -4185,6 +4188,14 @@
     "ago": {
       "minutes": "{n} 分钟",
       "hours": "{n} 小时"
-    }
+    },
+    "took": {
+      "seconds": "{s} 秒",
+      "minutes": "{m} 分 {s} 秒",
+      "hours": "{h} 小时 {m} 分"
+    },
+    "files_to_review": "{n, plural, other {# 个文件待审阅}}",
+    "wants": "想运行 {command}",
+    "working_for": "已工作 {time}"
   }
 }

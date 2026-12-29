@@ -14,7 +14,9 @@ M.LIFT = 48
 function M.hero_offset(): number
 	return M.TITLE_H / 2 - M.LIFT
 end
-M.SIDES = ui.raw(20, "the composer's room from the page's edges")
+M.SIDES = function(): any
+	return ui.raw(if theme_art.on() then 24 else 20, "the composer's room from the page's edges")
+end
 
 function M.head(): number
 	return (ui.theme.get("zeron.files.head") :: number?) or 40

@@ -1,5 +1,6 @@
 -- The session page's right panel: tabs, as Zeron's right panel has them (crates/ui/src/shell.rs `render_right_tab_strip`, surface_chrome.rs), each tab a file view
 
+local theme_art = require("@ds/theme_art")
 local ds = require("@ds")
 local control = require("@ds/control")
 local token = require("@ds/token")
@@ -1355,8 +1356,8 @@ M.Panel = ui.component(function(props: Props): Node
 				end
 				return nil
 			end,
-			ui.show(roomy, Icon { name = place.icon, size = 14 }),
-			ui.text { label, min_w = 0, truncate = true, text_size = "$font.size.sm", weight = "$font.weight.medium" },
+			if theme_art.on() then nil else ui.show(roomy, Icon { name = place.icon, size = 14 }),
+			ui.text { label, min_w = 0, truncate = true, text_size = if theme_art.on() then "$font.size.md" else "$font.size.sm", weight = "$font.weight.medium" },
 		})
 	end
 	local places: { [any]: any } = {
@@ -1365,9 +1366,9 @@ M.Panel = ui.component(function(props: Props): Node
 		role = "tablist",
 		label = ui.t("panel.places.label"),
 		w_full = true,
-		h = BAND_H,
+		h = if theme_art.on() then 48 else BAND_H,
 		shrink = 0,
-		pl = STRIP_START,
+		pl = if theme_art.on() then ui.raw(8, "its words at the panel's own inset") else STRIP_START,
 		pr = STRIP_START,
 		gap = "$zeron.space.hair",
 		items = "center",
@@ -1376,7 +1377,27 @@ M.Panel = ui.component(function(props: Props): Node
 	for _, place in PLACES do
 		table.insert(places, place_button(place))
 	end
+	if theme_art.on() then
+		table.insert(places, ui.show(function(): boolean
+			return #tabs() > 0
+		end, new_tab_button()))
+	end
 	local places_row = ui.row(places)
+	-- In a drawn theme the views' names are enough, until one of them has two tabs or a tab is none of them.
+	local function names_enough(): boolean
+		if not theme_art.on() then
+			return false
+		end
+		local seen: { [string]: boolean } = {}
+		for _, tab in tabs() do
+			local place = place_of(tab)
+			if not place or seen[place] then
+				return false
+			end
+			seen[place] = true
+		end
+		return true
+	end
 
 	-- A task's panel first shown is on Preview. Once anything was opened or closed there, it is left as it was.
 	ui.effect(function()
@@ -1403,7 +1424,7 @@ M.Panel = ui.component(function(props: Props): Node
 		pr = STRIP_START,
 		items = "center",
 		hidden = function(): boolean
-			return #tabs() == 0
+			return #tabs() == 0 or names_enough()
 		end,
 		strip.Frame(ui.scroll_x {
 			ref = strip_ref,
