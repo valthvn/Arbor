@@ -104,23 +104,6 @@ tapi.view = function(props: any): Node
 end
 local files_handled = ui.state("fixture_show_files_handled", nil :: boolean?)
 ui.command {
-	id = "fixture.quotas",
-	title = "Quotas",
-	run = function()
-		ui.shared("agents.on_device", {} :: any):set({
-			[""] = {
-				["claude-code"] = {
-					{ id = "c", email = "a@example.test", plan = "Max", active = true, windows = { { label = "5 hours", used = 0.62 }, { label = "Week", used = 0.4 } } },
-				},
-				codex = {
-					{ id = "x", email = "b@example.test", plan = "Plus", active = true, windows = { { label = "5 hours", used = 0.85 } } },
-					{ id = "y", email = "c@example.test", plan = "Plus", active = false, windows = { { label = "5 hours", used = 0 } } },
-				},
-			},
-		})
-	end,
-}
-ui.command {
 	id = "fixture.show_files",
 	title = "Show Files",
 	run = function()

@@ -1418,7 +1418,6 @@ M.Sidebar = ui.component(function(props: Props): Node
 				},
 			head = if props.island then nil else require("@app/screens/shell/nemo").Card(),
 			tip = if props.island then nil else foot_notes(),
-			foot = if props.island then nil else require("@app/screens/shell/quotas").Quotas(),
 			offset = if props.island then nil else shared.offset,
 			folded = if props.island then nil else shared.folded,
 			expanded = if props.island then nil else shared.expanded,

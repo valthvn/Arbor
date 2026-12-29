@@ -224,7 +224,7 @@ local TRIGGER = {
 		hover = { bg = "$hover", color = "$text.primary" },
 		active = { bg = "$pressed", color = "$text.primary" },
 		label = nil,
-		detail = nil,
+		detail = "$text.tertiary",
 		glyph = 16,
 	},
 	outlined = {

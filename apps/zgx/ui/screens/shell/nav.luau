@@ -2,7 +2,6 @@
 
 local ds = require("@ds")
 local bots = require("@account/bots")
-local agents = require("@account/agents")
 local nemo = require("@account/nemo")
 local control = require("@ds/control")
 local locale = require("@ds/locale")
@@ -328,80 +327,7 @@ local function bot_group(): Node
 	}
 end
 
-type NavQuota = { id: string, name: string, left: number, windows: { { label: string, used: number } } }
-
-local NAV_QUOTA_DOTS, NAV_QUOTA_PITCH = 8, 6
-
-local function quota_items(): { NavQuota }
-	local out: { NavQuota } = {}
-	local by = agents.on_device:get()[""] or {}
-	for _, harness in { "claude-code", "codex" } do
-		local best: number? = nil
-		local best_windows: { { label: string, used: number } } = {}
-		for _, account in by[harness] or {} do
-			if account.active ~= false and #(account.windows or {}) > 0 then
-				local used = 0
-				for _, w in account.windows do
-					used = math.max(used, w.used)
-				end
-				local rem = math.clamp(1 - used, 0, 1)
-				if best == nil or rem > best then
-					best = rem
-					best_windows = account.windows
-				end
-			end
-		end
-		if best ~= nil then
-			table.insert(out, {
-				id = harness,
-				name = if harness == "codex" then "Codex" else "Claude",
-				left = best,
-				windows = best_windows,
-			})
-		end
-	end
-	return out
-end
-
-local function quota_tooltip(): string
-	local lines: { string } = {}
-	for _, q in quota_items() do
-		local pct = math.floor(q.left * 100 + 0.5)
-		local win_parts: { string } = {}
-		for _, w in q.windows do
-			table.insert(win_parts, `{w.label} {math.floor((1 - w.used) * 100 + 0.5)}%`)
-		end
-		if #win_parts > 0 then
-			table.insert(lines, `{q.name} · {pct}% ({table.concat(win_parts, ", ")})`)
-		else
-			table.insert(lines, `{q.name} · {pct}%`)
-		end
-	end
-	return table.concat(lines, "\n")
-end
-
-local function mini_dot_gauge(left_fn: () -> number): Node
-	return ui.canvas {
-		w = ui.raw(NAV_QUOTA_DOTS * NAV_QUOTA_PITCH, "8-dot sidebar quota gauge"),
-		h = ui.raw(6, "8-dot sidebar quota gauge"),
-		aria_hidden = true,
-		draw = function(c: any)
-			local f = math.clamp(left_fn(), 0, 1)
-			local full = math.clamp(math.floor(f * NAV_QUOTA_DOTS + 0.5), 0, NAV_QUOTA_DOTS)
-			local ink = if f <= 0.2 then "$zeron.hot.bg" else "$text.primary"
-			for i = 1, NAV_QUOTA_DOTS do
-				local on = i <= full
-				c:circle((i - 0.5) * NAV_QUOTA_PITCH, 3, if on then 1.8 else 1.0, if on then ink else "$text.tertiary")
-			end
-		end,
-	}
-end
-
 return ui.component(function(props: Props): Node
-	ui.effect(function()
-		agents.watch_device("")
-	end)
-	local quotas_state = ui.computed(quota_items)
 	local all_done = ui.use_state(false)
 	local function done(): { tasks.Task }
 		local list = tasks.groups:get().done
@@ -628,79 +554,6 @@ return ui.component(function(props: Props): Node
 				w_full = true,
 				shrink = 0,
 				pt = "$space.2",
-				gap = "$space.1",
-				ui.show(function(): boolean
-					return #quotas_state:get() > 0
-				end, function(): Node
-					return ui.column {
-						id = "nav-left",
-						w_full = true,
-						px = "$space.2",
-						py = "$space.2",
-						gap = "$space.1",
-						rounded = "$radius.lg",
-						border = 1,
-						border_color = "$zeron.page.edge",
-						bg = "$zeron.composer.solid",
-						cursor = "pointer",
-						hover = { border_color = "$zeron.edge.strong" },
-						tooltip = ds.Tooltip { quota_tooltip },
-						on_click = function()
-							route.settings("providers")
-						end,
-						ui.each(quotas_state, function(q: NavQuota): Node
-							local qid = q.id
-							local function now_q(): NavQuota?
-								for _, item in quotas_state:get() do
-									if item.id == qid then
-										return item
-									end
-								end
-								return nil
-							end
-							local function rem(): number
-								local item = now_q()
-								return if item then item.left else 0
-							end
-							return ui.row {
-								w_full = true,
-								gap = "$space.2",
-								items = "center",
-								ui.text {
-									q.name,
-									literal = true,
-									grow = 1,
-									min_w = 0,
-									truncate = true,
-									text_size = "$font.size.xs",
-									color = "$text.secondary",
-								},
-								mini_dot_gauge(rem),
-								ui.text {
-									function(): string
-										return `{math.floor(rem() * 100 + 0.5)}%`
-									end,
-									literal = true,
-									tabular = true,
-									shrink = 0,
-									w = ui.raw(34, "tabular quota percent"),
-									align = "right",
-									text_size = "$font.size.xs",
-									weight = "$font.weight.medium",
-									color = function(): string
-										return if rem() <= 0.2 then "$zeron.hot.bg" else "$text.primary"
-									end,
-								},
-							}
-						end, {
-							key = function(q: NavQuota): string
-								return q.id
-							end,
-							w_full = true,
-							gap = "$space.1",
-						}),
-					}
-				end),
 				ui.button {
 					id = "nav-settings",
 					label = ui.t("ds.sidebar.settings"),

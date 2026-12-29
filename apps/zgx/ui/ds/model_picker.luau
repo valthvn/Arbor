@@ -1019,7 +1019,7 @@ return ui.component(function(props: Props): Node
 				end,
 				w_full = true,
 				direction = "row",
-				wrap = true,
+				flex_wrap = true,
 				gap = "$space.1",
 			}),
 		}
@@ -1247,7 +1247,7 @@ return ui.component(function(props: Props): Node
 					end,
 					w_full = true,
 					direction = "row",
-					wrap = true,
+					flex_wrap = true,
 					justify = "start",
 					gap = "$space.1",
 				}),
@@ -1484,7 +1484,11 @@ return ui.component(function(props: Props): Node
 	end
 	local function build_dropdown(drawn: boolean): Node
 		return Dropdown {
-			fold = props.fold,
+			fold = if drawn and props.fold
+				then function(): number
+					return if (props.fold :: () -> number)() >= 2 then 2 else 0
+				end
+				else props.fold,
 			loading = if props.loading
 				then function(): boolean
 					return (props.loading :: () -> boolean)() and current() == nil and named() == nil
@@ -1505,6 +1509,9 @@ return ui.component(function(props: Props): Node
 				for _, l in levels() do
 					if l.value == e then
 						local word = l.label or ""
+						if drawn then
+							return if word ~= "" then `· {lower(word)}` else ""
+						end
 						return if said_plain then lower(word) else word
 					end
 				end
