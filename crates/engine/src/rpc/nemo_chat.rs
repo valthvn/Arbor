@@ -222,7 +222,7 @@ impl EngineRpc {
         tokio::spawn(async move {
             // Not started, the brain starts with the first message, as it does for one that is written.
             if let Err(error) = sessions.warm_start(&chat_id, harness, request, true).await {
-                tracing::info!(%error, "Nemo's brain wasn't started ahead");
+                tracing::info!(%error, "Lead's brain wasn't started ahead");
             }
         });
     }

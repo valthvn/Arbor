@@ -12,7 +12,7 @@ use crate::EngineError;
 
 const PREFERENCES: &str = "preferences";
 const PREFERENCES_TITLE: &str = "Preferences";
-const NEMO_ABOUT_FILE: &str = "What Nemo remembers. Edit or delete anything here: Nemo respects it.";
+const NEMO_ABOUT_FILE: &str = "What Lead remembers. Edit or delete anything here: Lead respects it.";
 const BOT_ABOUT_FILE: &str = "What this Bot remembers. Edit or delete anything here: the Bot respects it.";
 const LONGEST_LINE: usize = 300;
 /// Past this a file is full: Nemo reads all of it at the start of every conversation.
@@ -151,7 +151,9 @@ fn project_of(file: &str) -> Option<String> {
 
 impl Memory {
     pub fn open(store_root: &Path) -> Self {
-        let nemo_folder = store_root.join("nemo-memory");
+        let preferred = store_root.join("lead-memory");
+        let legacy = store_root.join("nemo-memory");
+        let nemo_folder = if preferred.exists() || !legacy.exists() { preferred } else { legacy };
         let bots_folder = store_root.join("bot-memory");
         let written = std::fs::read(nemo_folder.join(".written.json"))
             .ok()
@@ -395,7 +397,7 @@ impl Memory {
             );
         }
         let files = self.list().unwrap_or_else(|error| {
-            tracing::warn!(%error, "Nemo's memory couldn't be read");
+            tracing::warn!(%error, "Lead's memory couldn't be read");
             Vec::new()
         });
         if files.is_empty() {

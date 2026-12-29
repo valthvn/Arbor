@@ -94,7 +94,7 @@ arbor/
     zatex/          zatex          # OpenType MATH-table LaTeX layout engine
     visual/         arbor-visual   # sandboxed Luau runtime for agent `show_visual` scripts
     visual-gpu/     arbor-visual-gpu # offscreen wgpu renderer for agent visual shaders & 3D scenes
-    voice/          arbor-voice    # on-device speech, both ways: dictation, and Nemo's voice (Piper)
+    voice/          arbor-voice    # on-device speech, both ways: dictation, and Lead's voice (Piper)
     voice-session/  arbor-voice-session # voice call session state & protocol
     voice-media/    arbor-voice-media   # voice media transport
     orb/            arbor-orb      # renderer-free thinking-orb animation geometry

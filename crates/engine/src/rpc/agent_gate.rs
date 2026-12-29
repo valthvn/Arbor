@@ -173,7 +173,7 @@ impl EngineRpc {
             ));
         }
         if nemo && !nemo_may(method, &params) {
-            return Err(refused("Nemo starts and follows tasks: it can't do this itself"));
+            return Err(refused("Lead starts and follows tasks: it can't do this itself"));
         }
         if let Some(id) = chat.as_deref()
             && !nemo
@@ -202,7 +202,7 @@ impl EngineRpc {
                 | methods::RUN_ROUTINE_NOW
         ) && !nemo
         {
-            return Err(refused("Only the person or Nemo manages Bots and Routines"));
+            return Err(refused("Only the person or Lead manages Bots and Routines"));
         }
         if method == methods::BOT_READ_PAGE && !bot {
             return Err(refused("Web page reading is available only to a Bot"));
@@ -217,13 +217,13 @@ impl EngineRpc {
             return Err(refused("Only the person reads or changes a Bot's memory"));
         }
         if !nemo && matches!(method, methods::NEMO_MEMORY | methods::REMEMBER | methods::FORGET) {
-            return Err(refused("This memory is Nemo's and the person's"));
+            return Err(refused("This memory is Lead's and the person's"));
         }
         if !nemo && method == methods::SHOW_PERSON {
-            return Err(refused("Only Nemo opens things for the person"));
+            return Err(refused("Only Lead opens things for the person"));
         }
         if !nemo && method == methods::CONTINUE_TASK {
-            return Err(refused("Only the person or Nemo goes on with a paused task"));
+            return Err(refused("Only the person or Lead goes on with a paused task"));
         }
         if !nemo && matches!(method, methods::KEEP_TASK | methods::DISCARD_TASK | methods::PUSH_PROJECT) {
             return Err(refused("Only the person decides what becomes of a task's work"));
@@ -340,7 +340,7 @@ impl EngineRpc {
                     let config: ChatConfig = serde_json::from_value(params["config"].clone())
                         .map_err(|_| refused("A model change names the task's full config"))?;
                     if config.access != current.access {
-                        return Err(refused("Nemo cannot widen or change a task's access level"));
+                        return Err(refused("Lead cannot widen or change a task's access level"));
                     }
                     Ok(params)
                 }

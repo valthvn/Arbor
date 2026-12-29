@@ -70,7 +70,7 @@ waits on, and for how long, is on its hover card.
 
 A child's question wakes a waiting parent after 5 s, with its request id for `respond_to_input`; answered or dismissed
 first, the wake is dropped. An approval is never an agent's to give or refuse: the engine turns down any agent or plugin
-that answers one, or takes back what the person allowed for a Task. Nemo alone may carry the person's own word (ADR 0006). Both show on the child's row in the
+that answers one, or takes back what the person allowed for a Task. Lead alone may carry the person's own word (ADR 0006). Both show on the child's row in the
 parent's Subagents tray (an approval with Allow once and Deny, a short question with its options to press), whose rows come first and whose tab and pill wear the ask, and on the parent's own
 row in the sidebar. Nothing opens itself.
 
@@ -96,5 +96,5 @@ read-only one changes nothing in Arbor (ADR 0005).
 
 A child asked for no access mode gets the broadest of its harness's modes no wider than its parent's. A mode asked for
 and not supported is refused.
-A new chat in another project than its creator's, and any of Nemo's, is also held to that project's own level when the
+A new chat in another project than its creator's, and any of Lead's, is also held to that project's own level when the
 person gave it one (`Space::access`).

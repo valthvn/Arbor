@@ -10,7 +10,7 @@ A local-first agentic development environment where one voice- and text-driven o
 The single lead agent the person talks to, by voice or text. It starts **Tasks**, follows them and reports back, and never changes code itself.
 _Avoid_: Assistant, main agent
 
-**Nemo**:
+**Lead**:
 The character that embodies the **Orchestrator** on screen and in voice.
 _Avoid_: Avatar, mascot, Arbor (that is the app)
 
@@ -39,9 +39,9 @@ _Avoid_: Voice session, voice mode
 ### What an agent may do
 
 **Access level**:
-What an **Agent** may do without asking the person: Read only, Supervised, Auto-accept edits, Auto or Full access. A **Task** has exactly one. An **Agent** that can't be held to a level is never run in a wider one. A project can have one too: what its new **Tasks** start with, and the widest **Nemo** can give there.
+What an **Agent** may do without asking the person: Read only, Supervised, Auto-accept edits, Auto or Full access. A **Task** has exactly one. An **Agent** that can't be held to a level is never run in a wider one. A project can have one too: what its new **Tasks** start with, and the widest **Lead** can give there.
 _Avoid_: Sandbox, permission mode, auto-approve
 
 **Approval**:
-The person's answer to an **Agent** that asked before acting: once, or for the same request again in this **Task**. No **Agent** gives one; **Nemo** may only carry a plain yes or no the person said to it. The person can take back what they allowed for a **Task**. Left unanswered for 30 minutes, it is a refusal.
+The person's answer to an **Agent** that asked before acting: once, or for the same request again in this **Task**. No **Agent** gives one; **Lead** may only carry a plain yes or no the person said to it. The person can take back what they allowed for a **Task**. Left unanswered for 30 minutes, it is a refusal.
 _Avoid_: Permission, confirmation

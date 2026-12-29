@@ -16,10 +16,15 @@ local ROUTES = {
 	settings = "/settings/:page",
 	plugin = "/plugin/:plugin/:page",
 }
--- Nemo's conversation (zeron_proto::nemo::CHAT_PREFIX): no list of tasks holds it.
+-- Lead's conversation (arbor_proto::nemo::CHAT_PREFIX / LEGACY_CHAT_PREFIX): no list of tasks holds it.
 function M.is_nemo(id: string?): boolean
-	return id ~= nil and string.sub(id, 1, 5) == "nemo-"
+	if id == nil then
+		return false
+	end
+	local prefix = string.sub(id, 1, 5)
+	return prefix == "lead-" or prefix == "nemo-"
 end
+M.is_lead = M.is_nemo
 -- A Bot's conversation (zeron_proto::bots::BOT_CHAT_PREFIX): a Bot, not a task or Nemo.
 function M.is_bot(id: string?): boolean
 	return id ~= nil and string.sub(id, 1, 4) == "bot-"

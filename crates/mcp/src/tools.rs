@@ -3321,36 +3321,35 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn nemo_is_offered_its_own_tools_only() {
-        let world = Arc::new(World::default());
-        let nemo = tools(world, Origin { chat_id: Some("nemo-1".into()), ..Default::default() });
-        let names: Vec<&str> = nemo.list().iter().map(|t| t.name).collect();
-        assert_eq!(
-            names,
-            [
-                "list_projects", "create_project", "create_directory", "create_group", "list_tasks", "read_task",
-                "list_agents", "list_models", "start_task", "launch_team", "message_task", "set_task_model",
-                "configure_task", "rename_task", "set_lead_brain", "answer_task", "stop_task", "continue_task",
-                "keep_task", "discard_task", "push_project", "show", "read_memory", "remember", "forget",
-                "list_bots", "create_bot", "read_bot", "change_bot", "pause_bot", "delete_bot", "message_bot",
-                "run_routine", "add_routine", "change_routine", "remove_routine"
-            ]
-        );
-        for tool in nemo.list() {
-            assert_eq!(tool.input_schema["type"], "object", "{}", tool.name);
-            assert!(!tool.description.is_empty(), "{}", tool.name);
+    async fn lead_is_offered_its_own_tools_only() {
+        let expected = [
+            "list_projects", "create_project", "create_directory", "create_group", "list_tasks", "read_task",
+            "list_agents", "list_models", "start_task", "launch_team", "message_task", "set_task_model",
+            "configure_task", "rename_task", "set_lead_brain", "answer_task", "stop_task", "continue_task",
+            "keep_task", "discard_task", "push_project", "show", "read_memory", "remember", "forget",
+            "list_bots", "create_bot", "read_bot", "change_bot", "pause_bot", "delete_bot", "message_bot",
+            "run_routine", "add_routine", "change_routine", "remove_routine"
+        ];
+        for chat_id in ["lead-1", "nemo-1"] {
+            let lead = tools(Arc::new(World::default()), Origin { chat_id: Some(chat_id.into()), ..Default::default() });
+            let names: Vec<&str> = lead.list().iter().map(|t| t.name).collect();
+            assert_eq!(names, expected, "{chat_id}");
+            for tool in lead.list() {
+                assert_eq!(tool.input_schema["type"], "object", "{}", tool.name);
+                assert!(!tool.description.is_empty(), "{}", tool.name);
+            }
+            let mut unique = names.clone();
+            unique.sort_unstable();
+            unique.dedup();
+            assert_eq!(unique.len(), names.len(), "Lead tool names must be unique");
+            assert!(!lead.has(ZERON_CALL) && !lead.has("run_command"));
         }
-        let mut unique = names.clone();
-        unique.sort_unstable();
-        unique.dedup();
-        assert_eq!(unique.len(), names.len(), "Nemo tool names must be unique");
-        assert!(!nemo.has(ZERON_CALL) && !nemo.has("run_command"));
 
         let ordinary = tools(
             Arc::new(World::default()),
             Origin { chat_id: Some("task-1".into()), ..Default::default() },
         );
-        for name in names.into_iter().filter(|name| name.ends_with("_bot") || name.ends_with("_routine") || name.ends_with("_bots")) {
+        for name in expected.into_iter().filter(|name| name.ends_with("_bot") || name.ends_with("_routine") || name.ends_with("_bots")) {
             assert!(!ordinary.has(name), "a task's agent has {name}");
         }
     }

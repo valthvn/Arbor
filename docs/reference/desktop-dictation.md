@@ -38,17 +38,17 @@ See the task evidence under `/Users/gaelcado/zeron/evidence/voice/` for actual r
 
 ZGX has the same dictation as a feature of the app (`apps/zgx/src/dictation.rs`, `ui/screens/chat/dictation.luau`, Settings → Voice), with the same `arbor-voice` model cache. It runs in the window: the engine has no part in it.
 
-## Talking to Nemo
+## Talking to Lead
 
-Holding the microphone on Nemo's card, or its shortcut (Settings → Voice), records with the same capture and models as dictation, with `nemo` as its target (`ui/screens/shell/call.luau`). What was heard shows for 2.5 seconds and can be cancelled, then it goes to Nemo's conversation as a message. It works with dictation off, as long as a model is installed.
+Holding the microphone on Lead's card, or its shortcut (Settings → Voice), records with the same capture and models as dictation, with `nemo` as its target (`ui/screens/shell/call.luau`). What was heard shows for 2.5 seconds and can be cancelled, then it goes to Lead's conversation as a message. It works with dictation off, as long as a model is installed.
 
-`apps/zgx/src/nemo_reply.rs` follows the answer to that message as it is written, and `apps/zgx/src/speech.rs` gives it to `zeron_voice::speaking`, which says each sentence once it is complete. Piper runs as a separate program, kept open between sentences and closed after five minutes without any. Speaking to Nemo again stops them.
+`apps/zgx/src/nemo_reply.rs` follows the answer to that message as it is written, and `apps/zgx/src/speech.rs` gives it to `arbor_voice::speaking`, which says each sentence once it is complete. Piper runs as a separate program, kept open between sentences and closed after five minutes without any. Speaking to Lead again stops them.
 
-French and English each have several voices (`crates/voice/voices.json`), about 65 MB each, with Piper once (about 25 MB). Settings → Nemo and their voice plays a short clip of each before any download, and keeps Nemo to one language if the person wants (`SetNemoLanguage` tells the agent they run on too); without a voice Nemo answers in writing. `cargo test -p arbor-voice` covers sentences, order, stopping and failures with a captured output; the ignored test `speaking` says recorded requests' answers with the real models and recognises what came out.
+French and English each have several voices (`crates/voice/voices.json`), about 65 MB each, with Piper once (about 25 MB). Settings → Lead and their voice plays a short clip of each before any download, and keeps Lead to one language if the person wants (`SetNemoLanguage` tells the agent they run on too); without a voice Lead answers in writing. `cargo test -p arbor-voice` covers sentences, order, stopping and failures with a captured output; the ignored test `speaking` says recorded requests' answers with the real models and recognises what came out.
 
 ## Voice services
 
-Settings → Nemo and their voice → Voice services lets a service listen, speak, or both, in place of this computer, with the person's own key (`crates/voice/src/cloud.rs`, `apps/zgx/src/voice_services.rs`). Recordings then leave the computer for the one that listens, for Nemo and for dictation; the text of Nemo's answers leaves it for the one that speaks.
+Settings → Lead and their voice → Voice services lets a service listen, speak, or both, in place of this computer, with the person's own key (`crates/voice/src/cloud.rs`, `apps/zgx/src/voice_services.rs`). Recordings then leave the computer for the one that listens, for Lead and for dictation; the text of Lead's answers leaves it for the one that speaks.
 
 | | Listens | Speaks |
 |---|---|---|
@@ -59,19 +59,19 @@ Settings → Nemo and their voice → Voice services lets a service listen, spea
 
 A key is tried with a request that costs nothing before it is kept, in `voice-keys.json` in Arbor's data folder, readable by this person only. It is never given back to the interface or logged. Gemini is asked not to store what it receives (`store: false`); the other services follow the settings of the person's account there.
 
-When a service that listens doesn't answer, the installed model hears the same recording; when one that speaks doesn't, the installed voice says the same sentence. Nemo says so once, and the service is asked again after two minutes. Without a model or a voice installed, the reason is shown. `cargo test -p arbor-voice` checks the requests and the failures against a service played by the test; no test calls a real one.
+When a service that listens doesn't answer, the installed model hears the same recording; when one that speaks doesn't, the installed voice says the same sentence. Lead says so once, and the service is asked again after two minutes. Without a model or a voice installed, the reason is shown. `cargo test -p arbor-voice` checks the requests and the failures against a service played by the test; no test calls a real one.
 
-## The open call with Nemo
+## The open call with Lead
 
-**Call Nemo** (his card, his conversation, or its shortcut, Settings → Shortcuts) opens the microphone until hanging up. `apps/zgx/src/call.rs` runs the call for the app and `zeron_voice::call` does the work: `ear.rs` takes Nemo's own voice out of what the microphone hears, finds where a sentence begins, and ends it after 700 ms of silence; the dictation model, kept loaded for the length of the call, turns it into words while it is being said (`draft.rs`): every 2.4 seconds of new sound is recognised, the words that end well before the edge are kept, and only the rest is left for the end. A pause of 200 ms already starts the last piece. Models that give no word times (Cohere's) keep whole stretches of at least six seconds between pauses instead. Nothing is recorded to disk, and muting closes the microphone.
+**Call Lead** (sidebar button, Lead's conversation, or its shortcut, Settings → Shortcuts) opens the microphone until hanging up. `apps/zgx/src/call.rs` runs the call for the app and `arbor_voice::call` does the work: `ear.rs` takes Lead's own voice out of what the microphone hears, finds where a sentence begins, and ends it after 700 ms of silence; the dictation model, kept loaded for the length of the call, turns it into words while it is being said (`draft.rs`): every 2.4 seconds of new sound is recognised, the words that end well before the edge are kept, and only the rest is left for the end. A pause of 200 ms already starts the last piece. Models that give no word times (Cohere's) keep whole stretches of at least six seconds between pauses instead. Nothing is recorded to disk, and muting closes the microphone.
 
-What was heard goes to Nemo at once, or with what follows when the person is already speaking on. It stays on the screen and can be cancelled until Nemo answers: that stops them. Speaking over Nemo stops his voice, and the new message reaches him at once rather than after his answer.
+What was heard goes to Lead at once, or with what follows when the person is already speaking on. It stays on the screen and can be cancelled until Lead answers: that stops them. Speaking over Lead stops their voice, and the new message reaches them at once rather than after their answer.
 
-As the call starts, and each time the person begins to speak, the app asks the engine to have the agent Nemo runs on ready (`OpenNemo` with `speaking`), on the conversation it had, and starts Piper. When Nemo has said nothing 1.6 seconds after a request went, a few words ("Je regarde.") say it was heard.
+As the call starts, and each time the person begins to speak, the app asks the engine to have the agent Lead runs on ready (`OpenNemo` with `speaking`), on the conversation it had, and starts Piper. When Lead has said nothing 1.6 seconds after a request went, a few words ("Je regarde.") say it was heard.
 
-The echo canceller needs to know how late the echo comes, which changes from one computer to another, so `ear.rs` measures it from the first words Nemo says. Until then the microphone's sound is ignored while he speaks: he can't be interrupted by voice in the first moments of the first call, but never answers himself. With headphones there is no echo, and none is looked for further.
+The echo canceller needs to know how late the echo comes, which changes from one computer to another, so `ear.rs` measures it from the first words Lead says. Until then the microphone's sound is ignored while they speak: they can't be interrupted by voice in the first moments of the first call, but never answer themselves. With headphones there is no echo, and none is looked for further.
 
-When Nemo asks for permission he asks aloud. Only a plain yes or no, said after the question began, answers it, and only for that request; anything else goes to him as an ordinary message. Hanging up stops no task.
+When Lead asks for permission they ask aloud. Only a plain yes or no, said after the question began, answers it, and only for that request; anything else goes to them as an ordinary message. Hanging up stops no task.
 
 `cargo test -p arbor-voice` covers the ear with recorded speech in a simulated room (echo 5 to 350 ms late, knocks, headphones) and the call with a scripted microphone. A real microphone and real loudspeakers are a separate check.
 
@@ -81,9 +81,9 @@ When Nemo asks for permission he asks aloud. Only a plain yes or no, said after 
 
 ## What happens to tasks
 
-During a call, what happens to tasks is said aloud, once nobody has spoken for 1.2 seconds (8 when a question waits for its answer, which is then asked again). Tasks that end together are said together. Nemo tells about the tasks they started in their own words: the engine writes to their conversation (`delegated-…`), and `nemo.reports` gives the window what they answered. The others get a ready-made sentence from `src/speech.rs`. `NemoTells` says which are which.
+During a call, what happens to tasks is said aloud, once nobody has spoken for 1.2 seconds (8 when a question waits for its answer, which is then asked again). Tasks that end together are said together. Lead tells about the tasks they started in their own words: the engine writes to their conversation (`delegated-…`), and `nemo.reports` gives the window what they answered. The others get a ready-made sentence from `src/speech.rs`. `NemoTells` says which are which.
 
-Outside a call nothing is said. The window plays a sound and posts a system notification (`ui/screens/settings/chimes.luau`), which opens the task and offers to call Nemo when clicked. With no window open, the engine posts it (`crates/engine/src/desktop_notify.rs`) and a click opens Arbor: on Linux through `notify-send`, not on Windows yet. Sounds and notifications are turned off in Settings → Notifications.
+Outside a call nothing is said. The window plays a sound and posts a system notification (`ui/screens/settings/chimes.luau`), which opens the task and offers to call Lead when clicked. With no window open, the engine posts it (`crates/engine/src/desktop_notify.rs`) and a click opens Arbor: on Linux through `notify-send`, not on Windows yet. Sounds and notifications are turned off in Settings → Notifications.
 
 ## Measuring the wait
 
@@ -91,11 +91,11 @@ Outside a call nothing is said. The window plays a sound and posts a system noti
 
 Measured in December 2026 on a four-core laptop (Intel N-series, 7.4 GB), with Parakeet Ultra, Piper and Sonnet at low effort. The local parts and the brain were timed separately, so the total is their sum:
 
-| | Nemo alone | Three agents working |
+| | Lead alone | Three agents working |
 |---|---|---|
 | Last word to words known | 0.98 s, most 1.79 s | 1.14 s, most 2.25 s |
 | Message to the brain's first sentence | 1.25 s, most 1.82 s | 1.62 s, most 4.01 s |
 | First sentence into sound | 0.23 s | 0.24 s |
 | **Total, from the medians** | **about 2.5 s** | **about 3.0 s** |
 
-The speech models take about 1.1 GB during a call, of which 0.7 GB is the model file the system can drop. The engine, Nemo and three Claude agents take about 320 MB more.
+The speech models take about 1.1 GB during a call, of which 0.7 GB is the model file the system can drop. The engine, Lead and three Claude agents take about 320 MB more.
