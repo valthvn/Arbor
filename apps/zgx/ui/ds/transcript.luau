@@ -1525,7 +1525,7 @@ local function Transcript(props: Props): Node
 	-- How much of the drawing beside the conversation has grown, since it shows.
 	local grown = ui.use_state(1)
 	local function grow()
-		if props.drawn and not motion.reduced_now() then
+		if props.drawn and theme_art.on() and not motion.reduced_now() then
 			grown:set(0)
 			anime.animate(grown, { value = 1, duration = 3300, ease = "out(5)" })
 		end
