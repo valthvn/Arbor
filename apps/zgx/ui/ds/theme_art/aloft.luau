@@ -734,4 +734,86 @@ function M.Preview(): Node
 	}
 end
 
+-- One effort higher, one bird larger; the chosen level beats its wings in vermilion.
+M.Effort = ui.component(function(props: { count: () -> number, active: () -> number }): Node
+	local now = ui.use_state(2.0)
+	ui.every(50, function()
+		if ui.window.active:peek() ~= false and not motion.reduced_now() then
+			now:set(now:peek() + 0.05 * (if motion.calm:peek() then motion.CALM else 1))
+		end
+	end)
+	local MINI_POSE: Pose = { yaw = 0.35, roll = -0.45, tilt = 0.7, pitch = 0.2, turn = 0.92, rows = 4 }
+	local cr, sr, cy, sy = math.cos(MINI_POSE.roll), math.sin(MINI_POSE.roll), math.cos(MINI_POSE.yaw), math.sin(MINI_POSE.yaw)
+	local ct, st, ca, sa = math.cos(MINI_POSE.tilt), math.sin(MINI_POSE.tilt), math.cos(MINI_POSE.turn), math.sin(MINI_POSE.turn)
+	local function draw_mini_bird(c: any, n: number, ox: number, oy: number, S: number, t_bird: number, beat_hz: number, v: number, on: boolean, ink: string, hot: string)
+		local nw, nb = math.floor(n * 0.66), math.floor(n * 0.22)
+		local pow = 0.35 + 0.65 * math.max(0, math.sin(t_bird * 0.42))
+		local function flap(u: number): number
+			return math.sin(t_bird * beat_hz * 1.6 - u * 1.25) * 0.22 * pow
+		end
+		local r = if on then 0.58 else 0.48
+		local d_px = r * 2
+		local function put(f: number, s: number, h_val: number, red: boolean, lit: number)
+			local h1, s1 = h_val * cr - s * sr, s * cr + h_val * sr
+			local x3, z3 = f * cy + s1 * sy, s1 * cy - f * sy
+			local y3, dist = h1 * ct + z3 * st + x3 * MINI_POSE.pitch, z3 * ct - h1 * st
+			local p = 1 / (1 + dist * 0.2)
+			local px = (x3 * ca - y3 * sa) * p
+			local py = -(y3 * ca + x3 * sa) * p
+			local alpha = math.clamp(v * (if lit == 0 then 0.4 else 0.95), 0, 1)
+			local col = if on and red then hot else ink
+			c:rect(ox + px * S - r, oy + py * S - r, d_px, d_px, string.format("%s%02x", col, math.floor(alpha * 255 + 0.5)))
+		end
+		local along = math.max(1, nw // 2 // 4)
+		for i = 0, nw - 1 do
+			local side = if i % 2 == 1 then 1 else -1
+			local j = i // 2
+			local row_i = j % 4
+			local u = math.min(0.995, (j // 4 + (row_i % 2) * 0.5) / along)
+			local vf = row_i / 3
+			local le = 0.14 + 0.5 * u - 0.22 * u * u - 0.78 * (u ^ 2.6)
+			local ch = 0.33 * ((1 - u) ^ 0.62) * (1 + 0.12 * math.sin(math.pi * u))
+			local f = le - vf * ch
+			local s = side * (0.035 + u * (1 - 0.05 * u))
+			local hv = 0.035 + 0.13 * u - 0.17 * u * u + flap(u) * (u ^ 1.35) + math.sin(math.pi * vf) * 0.022 * (1 - u)
+			local red = vf < 0.3 and u > 0.03 and u < 0.72 - vf * 0.9
+			put(f, s, hv, red, 1)
+		end
+		for j = 0, nb - 1 do
+			local a = (j % 18) / 18 * math.pi * 2
+			local z = (j // 18 + (j % 2) * 0.5) / math.ceil(nb / 18)
+			local rad = girth(z)
+			put(0.45 - z * 0.84, math.cos(a) * rad, math.sin(a) * rad * 0.88, false, 1)
+		end
+		for j = 0, n - nw - nb - 1 do
+			local wv = (j % 14) / 13 * 2 - 1
+			local q = (j // 14) / math.ceil((n - nw - nb) / 14)
+			put(-0.35 - q * (0.15 + 0.27 * (math.abs(wv) ^ 1.7)), wv * (0.016 + q * 0.125), -0.01 * q, false, 1)
+		end
+	end
+	return ui.canvas {
+		w_full = true,
+		h = ui.raw(29, "effort birds canvas height"),
+		aria_hidden = true,
+		pointer_events = "none",
+		draw = function(c: any, w: number, h: number)
+			local t = now:get()
+			local n = math.max(1, props.count())
+			local active = props.active()
+			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local y = h * 0.52
+			for i = 0, n - 1 do
+				local frac = if n > 1 then i / (n - 1) else 0.5
+				local on = i == active
+				local v = if active < 0 then 0.2 elseif on then 1 elseif i < active then 0.62 else 0.34
+				local S = 9 + frac * 6.4
+				local x = (i + 0.5) * w / n
+				local dots = 110 + math.floor(frac * 104)
+				draw_mini_bird(c, dots, x, y, S, if on then t else 2 + i, 1.4 + frac * 2.0, v, on, ink, hot)
+			end
+		end,
+	}
+end)
+
 return M

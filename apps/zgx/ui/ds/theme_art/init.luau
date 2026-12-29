@@ -55,6 +55,8 @@ export type Art = {
 	Knot: ((seed: number) -> Node)?,
 	-- In the box to write in, over its buttons: what is typed and said goes by there.
 	Wire: ((props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string }) -> Node)?,
+	-- In the model picker, over the effort buttons: growing stems (Coppice) or birds (Aloft).
+	Effort: ((props: { count: () -> number, active: () -> number }) -> Node)?,
 }
 
 -- How far under the window's top line what is on the page's card stands: the card begins lower than the window.

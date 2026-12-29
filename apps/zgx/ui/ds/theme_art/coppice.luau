@@ -705,4 +705,74 @@ function M.Preview(): Node
 	}
 end
 
+-- One effort higher, one stem taller; the chosen level blooms.
+M.Effort = ui.component(function(props: { count: () -> number, active: () -> number }): Node
+	local now = ui.use_state(6.4)
+	ui.every(50, function()
+		if ui.window.active:peek() ~= false and not motion.reduced_now() then
+			now:set(now:peek() + 0.05 * (if motion.calm:peek() then motion.CALM else 1))
+		end
+	end)
+	local blooms = { "*", "o", "+", "&" }
+	return ui.canvas {
+		w_full = true,
+		h = ui.raw(29, "effort stems canvas height"),
+		aria_hidden = true,
+		pointer_events = "none",
+		draw = function(c: any, w: number, h: number)
+			local t = now:get()
+			local n = math.max(1, props.count())
+			local active = props.active()
+			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local text = { size = 8.5, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
+			local function put(ch: string, x: number, y: number, col: string, a: number)
+				text.color = string.format("%s%02x", col, math.clamp(math.floor(a * 255 + 0.5), 0, 255))
+				c:text(ch, x, y, text)
+			end
+			local base = h - 3
+			local gx = 5
+			while gx < w do
+				put(if math.cos(gx * 0.05) > 0.3 then "~" else "-", gx, base + math.sin(gx * 0.05), ink, 0.3)
+				gx += 5.2
+			end
+			for i = 0, n - 1 do
+				local frac = if n > 1 then i / (n - 1) else 0.5
+				local v = if active < 0 then 0.25 elseif i == active then 1 elseif i < active then 0.82 else 0.34
+				local x0 = (i + 0.5) * w / n
+				local L = (5 + frac * 14.4) * (if active < 0 then v else 1)
+				local function sway(d: number): number
+					return math.sin(t * 0.9 + i) * d * 0.035
+				end
+				local a = if active < 0 then v else math.min(0.9, v + 0.08)
+				local d = 4
+				while d < L do
+					local sx = x0 + sway(d)
+					put("|", sx, base - d, ink, a)
+					if d > 6 and math.floor((d - 4) / 4.5) % 2 == 1 then
+						put("\\", sx - 4, base - d, ink, a * 0.7)
+						put("/", sx + 4, base - d, ink, a * 0.7)
+					end
+					d += 4.5
+				end
+				local ty = base - L - 1
+				local tx = x0 + sway(L)
+				if i ~= active then
+					if active >= 0 then
+						put("o", tx, ty, ink, a)
+					end
+				else
+					local petals = 7 + math.floor(frac * 8)
+					local radius = 3.4 + frac * 2.0
+					for j = 0, petals - 1 do
+						local q = j * 2.4 + t * 0.12
+						local r = math.sqrt(j / petals) * radius * v
+						put(blooms[(j % 4) + 1], tx + math.cos(q) * r, ty + math.sin(q) * r * 0.85, hot, 0.95 - j / 40)
+					end
+				end
+			end
+		end,
+	}
+end)
+
 return M

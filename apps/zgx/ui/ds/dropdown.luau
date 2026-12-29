@@ -64,6 +64,7 @@ export type Props = {
 	showing: State<boolean>?,
 	extra_when: (() -> boolean)?,
 	extra_flush: boolean?,
+	extra_full_width: boolean?,
 	leading_item: ((item: Item, selected: () -> boolean) -> Node?)?,
 	trailing_item: ((item: Item, lit: () -> boolean) -> Node?)?,
 	wrap_item: ((item: Item, row: Node) -> Node)?,
@@ -1343,11 +1344,17 @@ return ui.component(function(props: Props): Node
 			for _, row in browse() do
 				table.insert(rows, row)
 			end
+			local full_extra: Node? = nil
 			if props.extra then
 				local foot = if props.extra_flush
 					then ui.column { w_full = true, rule(), props.extra }
 					else ui.column { w_full = true, rule(), ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", props.extra } }
-				table.insert(rows, if props.extra_when then ui.show(props.extra_when, foot) else foot)
+				local shown_foot = if props.extra_when then ui.show(props.extra_when, foot) else foot
+				if props.extra_full_width and props.side then
+					full_extra = shown_foot
+				else
+					table.insert(rows, shown_foot)
+				end
 			end
 			local function finish(col: { [any]: any }): Node
 				if corridor and not props.submenu then
@@ -1419,6 +1426,7 @@ return ui.component(function(props: Props): Node
 						ui.div { w = 1, shrink = 0, bg = "$border.subtle", aria_hidden = true },
 						ui.column { grow = 1, min_w = 0, gap = 0, table.unpack(rows) },
 					},
+					full_extra,
 				}
 			end
 			return finish { w_full = true, gap = 0, table.unpack(rows) }
