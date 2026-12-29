@@ -46,6 +46,11 @@ local function kind(): string?
 	if not theme_art.on() or now.name ~= "session" then
 		return nil
 	end
+	local s = store.session:get()
+	-- It waits for the person: the box says so itself.
+	if s and s.id == now.session and s.ask then
+		return nil
+	end
 	local r = reply:get()
 	if r then
 		return `work:{r.id}`
@@ -73,7 +78,7 @@ local function bot_line(id: string): Node
 		role = "status",
 		w_full = true,
 		h = 20,
-		px = "$space.5",
+		px = ui.raw(20, "the drawn themes' inset"),
 		gap = "$space.3",
 		items = "center",
 		ui.text { about, literal = true, grow = 1, min_w = 0, truncate = true, text_size = "$font.size.md", color = "$text.primary" },

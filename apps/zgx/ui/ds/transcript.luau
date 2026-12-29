@@ -6,6 +6,7 @@ local Lightbox = require("@self/lightbox")
 local ReplyPicture = require("@self/reply_picture")
 local Visual = require("@self/visual")
 local Activity = require("@self/activity")
+local step_kinds = require("@self/steps")
 local Delegation = require("@self/delegation")
 local tree_line = require("@self/tree_line")
 local status = require("@self/status")
@@ -157,7 +158,7 @@ local function routine_words(m: Message, bare: boolean?): string
 		end
 		return locale.s("bots.tab.routines")
 	end
-	local time = clock_words(at)
+	local time = if theme_art.on() then os.date("%H:%M", math.floor(at)) :: string else clock_words(at)
 	local days = math.floor((midnight(at) - midnight(os.time())) / 86400 + 0.5)
 	local when = if days == 0
 		then locale.s("bots.today_time", { time = time })
@@ -823,7 +824,57 @@ local function aside_blocks(id: string): { Block }
 end
 
 local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, draft: State<Draft>?, view: View?, aside: boolean?, sub_key: string?): Node
+	-- In a drawn theme each kind of work has its own line, in the order it began: what was read, what was changed, what was run.
+	local function steps(b: Block, brow: State<Block>): Node
+		local kinds = ui.computed(function(): { string }
+			local out: { string } = {}
+			for _, t in brow:get().tools or {} do
+				local step = step_kinds.of(t.kind)
+				if not table.find(out, step) then
+					table.insert(out, step)
+				end
+			end
+			return out
+		end)
+		return ui.each(kinds, function(step: string): Node
+			local own = ui.computed(function(): { any }
+				local out = {}
+				for _, t in brow:get().tools or {} do
+					if step_kinds.of(t.kind) == step then
+						table.insert(out, t)
+					end
+				end
+				return out
+			end)
+			return Activity {
+				key = `{m.id}:{b.id}:{step}`,
+				open_subagent = if view then view.open_subagent else nil,
+				drawn = view ~= nil and view.drawn == true and view.branch,
+				pictures = if view then view.shown_pictures else nil,
+				window = if view
+					then { key = `{m.id}:{b.id}:{step}`, view = view.view, offset = view.offset, at_end = view.at_end, row = view.row }
+					else nil,
+				thought = thought_of(m, now, draft),
+				tools = function()
+					return own:get()
+				end,
+				live = function()
+					local all = brow:get().tools or {}
+					local last = all[#all]
+					return brow:get().live == true and last ~= nil and step_kinds.of(last.kind) == step
+				end,
+			}
+		end, {
+			key = function(step: string): string
+				return step
+			end,
+			w_full = true,
+		})
+	end
 	local function block(b: Block, brow: State<Block>): Node
+		if b.kind == "tools" and theme_art.on() and #(b.tools or {}) > 0 then
+			return steps(b, brow)
+		end
 		if b.kind == "tools" or b.kind == "work" then
 			return Activity {
 				key = `{m.id}:{b.id}`,
@@ -1471,6 +1522,15 @@ local function Transcript(props: Props): Node
 	end)
 
 	local sizes: { [string]: number } = {}
+	-- How much of the drawing beside the conversation has grown, since it shows.
+	local grown = ui.use_state(1)
+	local function grow()
+		if props.drawn and not motion.reduced_now() then
+			grown:set(0)
+			anime.animate(grown, { value = 1, duration = 3300, ease = "out(5)" })
+		end
+	end
+	grow()
 	local known, seen_n = 0, 0
 	local sized = ui.state(`transcript_sized{kept}`, 0)
 	local function size_row(id: string, h: number)
@@ -2324,6 +2384,15 @@ local function Transcript(props: Props): Node
 		ui.on_cleanup(function()
 			rows[m.id] = nil
 		end)
+		-- Down to where that drawing has grown, the first time the conversation shows.
+		local function grown_to(): number
+			local g = grown:get()
+			if g >= 1 then
+				return 1e6
+			end
+			sized:get()
+			return known * g
+		end
 		local function branch(): boolean
 			return props.branch == nil or props.branch()
 		end
@@ -2332,7 +2401,7 @@ local function Transcript(props: Props): Node
 				return 0
 			end
 			if theme_art.on() and index:get() == 1 then
-				return if routine then FIRST_GAP - 9 else FIRST_GAP
+				return if routine then FIRST_GAP - 4 else FIRST_GAP
 			end
 			if mine and index:get() > 1 then
 				local prev = messages:at(index:get() - 1)
@@ -2396,7 +2465,6 @@ local function Transcript(props: Props): Node
 					-- When it ran, over the rest of the line.
 					return ui.row {
 						w_full = true,
-						pt = "$space.2",
 						gap = ui.raw(10, "the time to its line"),
 						items = "center",
 						ui.text {
@@ -2520,7 +2588,7 @@ local function Transcript(props: Props): Node
 							(theme_art.of(id).Along :: any)(function(): boolean
 								local now = state:get()
 								return last() and (now.streaming == true or (now.waiting ~= nil and now.waiting ~= "failed"))
-							end, above),
+							end, above, grown_to),
 						}
 					end, { absolute = true, left = 0, top = 0, bottom = 0, w = 0, overflow = "visible", pointer_events = "none" })
 					else nil,
@@ -2670,6 +2738,7 @@ local function Transcript(props: Props): Node
 		end
 		here, waiting, returning, reading = nil, nil, nil, nil
 		sizes, known, seen_n = {}, 0, 0
+		grow()
 		last_w, last_h = nil, nil
 		end_held = not restoring
 		wheeled_at, focused_at, resizing_until, resized_at = -math.huge, -math.huge, 0, -math.huge

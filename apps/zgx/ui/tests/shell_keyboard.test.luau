@@ -6,7 +6,12 @@ local function open(): any
 end
 
 local function focused(app: any): string
-	for _, dump in { app:tree(), app:tree("#titlebar") } do
+	local dumps = { app:tree(), app:tree("#titlebar") }
+	-- A long tree leaves some of itself out.
+	if app:has('role:slider "Resize files"') then
+		table.insert(dumps, app:tree('role:slider "Resize files"'))
+	end
+	for _, dump in dumps do
 		for line in dump:gmatch("[^\n]+") do
 			if line:find(" focused", 1, true) then
 				return line
@@ -41,7 +46,8 @@ test("the panel's edge is a Tab stop only while the panel shows", function()
 	app:frames(30)
 	local closed = walk(app, 60)
 	expect(find(closed, "Resize files")).to_be_nil()
-	app:command("shell.toggle_files")
+	-- It opens with one view in it, as short to walk as it can be.
+	app:set_state("settings_open_panel_with_task", true)
 	app:frames(60)
 	local opened = walk(app, 80)
 	expect(find(opened, "Resize files")).never.to_be_nil()
@@ -51,7 +57,8 @@ test("Tab reads each part of the shell in its order: the sidebar's rows, the pag
 	local app = open()
 	app:click('#shell-sidebar >> role:button "Fix the build"')
 	app:frames(30)
-	app:command("shell.toggle_files")
+	-- It opens with one view in it, as short to walk as it can be.
+	app:set_state("settings_open_panel_with_task", true)
 	app:frames(60)
 	local stops = walk(app, 90)
 	local from = find(stops, '"New task"') :: number

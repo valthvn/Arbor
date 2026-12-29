@@ -48,7 +48,7 @@ local function legend(kind: string, words: Message): Node
 			border = if kind == "coming" then 1 else nil,
 			border_color = if kind == "coming" then "$text.secondary" else nil,
 		},
-		ui.text { words, text_size = "$font.size.sm", color = "$text.secondary" },
+		ui.text { words, text_size = "$font.size.sm", line_height = 20, color = "$text.secondary" },
 	}
 end
 
@@ -68,9 +68,9 @@ function M.Hours(props: { hours: () -> { string? }, said: () -> string, tall: bo
 				mt = "$space.1",
 				justify = "between",
 				aria_hidden = true,
-				ui.text { "00:00", literal = true, text_size = "$font.size.sm", color = "$text.secondary", tabular = true },
-				ui.text { "12:00", literal = true, text_size = "$font.size.sm", color = "$text.secondary", tabular = true },
-				ui.text { "23:00", literal = true, text_size = "$font.size.sm", color = "$text.secondary", tabular = true },
+				ui.text { "00:00", literal = true, text_size = "$font.size.sm", line_height = 20, color = "$text.secondary", tabular = true },
+				ui.text { "12:00", literal = true, text_size = "$font.size.sm", line_height = 20, color = "$text.secondary", tabular = true },
+				ui.text { "23:00", literal = true, text_size = "$font.size.sm", line_height = 20, color = "$text.secondary", tabular = true },
 			},
 		}
 	end, nil, { w_full = true })
@@ -154,6 +154,7 @@ M.Side = ui.component(function(props: { bot: string }): Node
 		Memory.load(id)
 	end)
 	local memory_open = ui.use_state(false)
+	local near = ui.use_state(false)
 	local minute = ui.use_state(os.time())
 	ui.every(60000, function()
 		minute:set(os.time())
@@ -178,6 +179,9 @@ M.Side = ui.component(function(props: { bot: string }): Node
 	end
 	return ui.div {
 		id = "bot-side",
+		on_hover = function(inside: boolean)
+			near:set(inside)
+		end,
 		role = "group",
 		w_full = true,
 		h_full = true,
@@ -189,14 +193,15 @@ M.Side = ui.component(function(props: { bot: string }): Node
 			fade_overflow = true,
 			ui.column {
 				w_full = true,
-				px = "$space.5",
+				pl = ui.raw(21, "past the line at its edge"),
+				pr = ui.raw(20, "the drawn themes' inset"),
 				pt = "$space.2",
-				pb = "$space.5",
+				pb = ui.raw(20, "the drawn themes' inset"),
 				section(
 					ui.t("bots.panel.mission"),
 					ds.IconButton {
 						id = "bot-side-edit",
-						icon = "pen",
+						ds.Icon { name = "pen", size = 16 },
 						label = ui.t("bots.edit"),
 						size = "sm",
 						tone = "quiet",
@@ -245,7 +250,7 @@ M.Side = ui.component(function(props: { bot: string }): Node
 					ui.t("bots.panel.routines"),
 					ds.IconButton {
 						id = "bot-side-add-routine",
-						icon = "plus",
+						ds.Icon { name = "plus", size = 16 },
 						label = ui.t("bots.form.add_routine"),
 						size = "sm",
 						tone = "quiet",
@@ -274,7 +279,12 @@ M.Side = ui.component(function(props: { bot: string }): Node
 					ui.t("theme.bot.remembers"),
 					ds.IconButton {
 						id = "bot-side-memory",
-						icon = "eye",
+						-- Under the pointer, or the focus.
+						opacity = function(): number
+							return if near:get() then 1 else 0
+						end,
+						focus = { opacity = 1 },
+						ds.Icon { name = "eye", size = 16 },
 						label = ui.t("bots.memory.manage"),
 						size = "sm",
 						tone = "quiet",
@@ -284,6 +294,7 @@ M.Side = ui.component(function(props: { bot: string }): Node
 					},
 					ui.column {
 						w_full = true,
+						py = ui.raw(5, "half the gap between two things it knows"),
 						gap = ui.raw(10, "between two things it knows"),
 						ui.show(function(): boolean
 							return #remembered() == 0

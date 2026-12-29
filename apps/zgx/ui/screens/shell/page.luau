@@ -1656,7 +1656,7 @@ return function(props: Props): Node
 			return ds.TitleBar.actions_right()
 		end
 		local right = actions_w:get() + 8 + ds.TitleBar.actions_right()
-		local button = updates.width()
+		local button = if theme_art.on() and sidebar_settled() > 0 then 0 else updates.width()
 		right = if shown:get() then right + EXPAND + 8 else right
 		if theme_art.on() and shown:get() then
 			return math.max(right, open_w:get() + CARD_IN + 12)
@@ -1819,7 +1819,10 @@ return function(props: Props): Node
 			end,
 			right = past_actions,
 		}),
-		ui.show(updates.shown, ui.div {
+		-- A drawn theme has it at the foot of the left column (screens/shell/nav).
+		ui.show(function(): boolean
+			return updates.shown() and (not theme_art.on() or sidebar_settled() <= 0)
+		end, ui.div {
 			absolute = true,
 			right = function(): number
 				local toggle = actions_w:get() + 8 + ds.TitleBar.actions_right()

@@ -11,6 +11,7 @@ local FoldButton = require("@self/fold_button")
 local Tooltip = require("@self/tooltip")
 local motion = require("@self/motion")
 local Rule = require("@self/dots").Rule
+local steps = require("@self/steps")
 local theme_art = require("@self/theme_art")
 
 export type Kind = "exec" | "read" | "edit" | "write" | "search" | "glob" | "web" | "todo" | "agent" | "thought"
@@ -169,6 +170,45 @@ end
 
 local function line_of(t: Tool): string
 	return (string.gsub(t.target or "", "%s+", " "))
+end
+
+-- Which leaves a step has beside it: its own, and always the same.
+local function knot_of(key: string): number
+	local n = 0
+	for i = 1, #key do
+		n = (n * 31 + string.byte(key, i)) % 211
+	end
+	return n
+end
+
+-- A line's words in a drawn theme: one thing by its name, several by their number.
+local function step_words(tools: { Tool }): string
+	local first = tools[1]
+	if not first then
+		return ""
+	end
+	local step = steps.of(first.kind)
+	local seen: { [string]: boolean }, n = {}, 0
+	local failed = 0
+	for _, t in tools do
+		local name = if step == "change" or t.kind == "read" then line_of(t) else tostring(t.id)
+		if not seen[name] then
+			seen[name] = true
+			n += 1
+		end
+		if t.failed then
+			failed += 1
+		end
+	end
+	local words: string
+	if step == "read" and first.kind ~= "read" or step == "thought" or step == "plan" or step == "agent" then
+		words = summary(tools)
+	elseif n == 1 and line_of(first) ~= "" then
+		words = locale.s(`theme.step.{step}_one`, { what = line_of(first) })
+	else
+		words = locale.s(`theme.step.{step}`, { n = n })
+	end
+	return if failed > 0 and step ~= "thought" and step ~= "plan" and not (step == "read" and first.kind ~= "read") and step ~= "agent" then `{words}, {locale.s("ds.activity.failed", { n = tostring(failed) })}` else words
 end
 
 local function tool_pictures(now: () -> Tool, shown: ReplyPicture.Pictures): Node
@@ -1109,7 +1149,7 @@ return ui.component(function(props: Props): Node
 	end)
 	local title = ui.computed(function(): string
 		local given = if props.summary then props.summary() else nil
-		local s = if given then translated(given) else summary(tools:get())
+		local s = if given then translated(given) elseif props.drawn ~= nil and theme_art.on() then step_words(tools:get()) else summary(tools:get())
 		local secs = if props.worked then props.worked() else nil
 		if secs and not live() then
 			return locale.s("ds.activity.worked_for", { time = locale.elapsed(secs), summary = s })
@@ -1281,6 +1321,7 @@ return ui.component(function(props: Props): Node
 		}
 	end)
 
+	local over = ui.use_state(false)
 	local working = live()
 	return ui.column {
 		w_full = true,
@@ -1292,7 +1333,7 @@ return ui.component(function(props: Props): Node
 				label = title,
 				expanded = opened,
 				selectable = false,
-				h = HEADER,
+				h = if theme_art.on() then 28 else HEADER,
 				p = 0,
 				bg = "#00000000",
 				active = { bg = "#00000000" },
@@ -1303,13 +1344,16 @@ return ui.component(function(props: Props): Node
 				color = "$text.secondary",
 				hover = { color = "$text.primary", bg = "#00000000" },
 				focus = { border = 0 },
+				on_hover = function(inside: boolean)
+					over:set(inside)
+				end,
 				relative = if props.drawn then true else nil,
 				if props.drawn
 					then ui.presence(function(): string?
 						local art = theme_art.current()
 						return if art and art.Knot then art.id else nil
 					end, function(id: string): Node
-						return ui.div { absolute = true, left = -42, top = (HEADER - 24) / 2, (theme_art.of(id).Knot :: any)(#(props.key or "") + count:peek()) }
+						return ui.div { absolute = true, left = -42, top = 0, (theme_art.of(id).Knot :: any)(knot_of(props.key or "")) }
 					end, { absolute = true, left = 0, top = 0, w = 0, h = 0, overflow = "visible", pointer_events = "none" })
 					else nil,
 				on_click = function()
@@ -1343,6 +1387,10 @@ return ui.component(function(props: Props): Node
 					items = "center",
 					justify = "center",
 					color = "$text.tertiary",
+					-- A drawn theme says a line opens only under the pointer.
+					opacity = function(): number
+						return if not theme_art.on() or over:get() or opened:get() then 1 else 0
+					end,
 					rotate = motion.spring(chevron_open, { from = 0, to = 90, stiffness = 380, damping = 30 }),
 					Icon { name = "alt-arrow-right", size = 12 },
 				},

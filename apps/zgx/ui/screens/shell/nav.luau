@@ -11,6 +11,7 @@ local seam = require("@ds/seam")
 local Status = require("@ds/status")
 local ContextMenu = require("@ds/context_menu")
 local theme_art = require("@ds/theme_art")
+local updates = require("@app/screens/shell/updates")
 local bot_format = require("@app/screens/bots/format")
 local fit = require("@app/screens/shell/fit")
 local route = require("@app/screens/shell/route")
@@ -589,6 +590,9 @@ return ui.component(function(props: Props): Node
 					text_size = "$font.size.sm",
 					color = "$text.secondary",
 				},
+				ui.show(updates.shown, function(): Node
+					return updates.Button {}
+				end),
 				ds.IconButton {
 					id = "nav-settings",
 					icon = "sliders",

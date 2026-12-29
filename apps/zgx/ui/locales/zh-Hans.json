@@ -4126,7 +4126,9 @@
     "ask": {
       "say": "或者说说要改什么…",
       "refuse": "拒绝",
-      "always_task": "此任务始终允许"
+      "always_task": "此任务始终允许",
+      "allowed": "已允许",
+      "refused": "已拒绝"
     },
     "start": {
       "split": "修复登录问题，编写测试，然后更新变更日志",
@@ -4200,6 +4202,14 @@
     },
     "files_to_review": "{n, plural, other {# 个文件待审阅}}",
     "wants": "想运行 {command}",
-    "working_for": "已工作 {time}"
+    "working_for": "已工作 {time}",
+    "step": {
+      "read": "{n, plural, other {读取了 # 个文件}}",
+      "read_one": "读取了 {what}",
+      "change": "{n, plural, other {修改了 # 个文件}}",
+      "change_one": "修改了 {what}",
+      "run": "{n, plural, other {运行了 # 条命令}}",
+      "run_one": "运行了 {what}"
+    }
   }
 }

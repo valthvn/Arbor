@@ -810,12 +810,19 @@ local function Composer(props: Props?): Node
 		end
 		if Lead.takes() then
 			leaving(text)
+			local for_tasks = nil
+			for _, p in sessions.projects:peek() do
+				if p.id == project:peek() then
+					for_tasks = p.name
+				end
+			end
+			local told = Lead.with_picks(text_out, { project = for_tasks, model = model:peek(), effort = effort:peek(), access = access:peek() })
 			require("@account/nemo").open(false):after(function(chat: any)
 				own_notice:set(nil)
 				local lead, mid = chat.chatId, store.new_id()
 				T.sent_here(mid)
 				arrive(lead)
-				store.send({ session = lead, text = text_out, attachments = attachments, appshots = Appshots.of_cargo(carried), message_id = mid } :: any)
+				store.send({ session = lead, text = told, attachments = attachments, appshots = Appshots.of_cargo(carried), message_id = mid } :: any)
 					:after(function() end, function(e: any)
 						own_notice:set { tone = "danger", key = send_error_key(e), dismissable = true }
 						ComposerAtoms.apply(shared.text, shared.atoms, if #raw_atoms > 0 then raw_draft else text_out, raw_atoms)

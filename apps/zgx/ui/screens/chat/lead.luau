@@ -100,6 +100,21 @@ function M.room(w: number, h: number): Room
 	return { left = 0, top = if h >= 520 and w >= 560 then OVER else 0 }
 end
 
+-- What was chosen under the box, for the tasks Lead makes of the message. Lead reads it; the conversation doesn't show it (src/chat.rs `PICKS_HEADER`).
+function M.with_picks(text: string, picks: { project: string?, model: string?, effort: string?, access: string? }): string
+	local lines: { string } = {}
+	if picks.project then
+		table.insert(lines, `- Project: {picks.project}`)
+	end
+	if picks.model then
+		table.insert(lines, `- Model: {picks.model}{if picks.effort then `, effort {picks.effort}` else ""}`)
+	end
+	if picks.access then
+		table.insert(lines, `- Access: {picks.access}`)
+	end
+	return if #lines == 0 then text else `{text}\n\nFor the tasks this needs, unless I said otherwise:\n{table.concat(lines, "\n")}`
+end
+
 function M.says(): string
 	local all = tasks.running()
 	return locale.s("theme.runs", { n = #all, p = tasks.projects_of(all) })
@@ -307,7 +322,7 @@ function M.Call(): Node
 			min_h = 0,
 			theme_art.Switch(function(art): Node
 				return art.Call(function(): number
-					return if api.mood() == "speaking" then 1 elseif api.line:get().muted then 0.2 else 0.55
+					return if api.mood() == "speaking" then 1 elseif api.line:get().muted then 0.2 else 0.85
 				end)
 			end, nil, { w_full = true, h_full = true }),
 		},
@@ -317,7 +332,7 @@ function M.Call(): Node
 			end
 			return (art.Voice :: any)(function(): number
 				local mood = api.mood()
-				return if api.line:get().muted then 0.1 elseif mood == "speaking" then 1 elseif mood == "thinking" then 0.3 else 0.7
+				return if api.line:get().muted then 0.1 elseif mood == "speaking" then 1 elseif mood == "thinking" then 0.35 else 0.85
 			end, 34)
 		end, nil, { w_full = true, shrink = 0 }),
 		ui.row {

@@ -34,7 +34,8 @@ export type Art = {
 	-- Where the i-th of n names goes, over the drawing.
 	fleet_label: (i: number, n: number, w: number, h: number) -> { left: number, top: number, w: number },
 	-- For a question, over the corner of its card, and how wide it is.
-	Ask: () -> Node,
+	-- `answer`: "allow" or "refuse" once it is given.
+	Ask: (props: { answer: (() -> string?)? }) -> Node,
 	ask_w: number,
 	Call: (talking: () -> number) -> Node,
 	Preview: () -> Node,
@@ -49,7 +50,7 @@ export type Art = {
 	-- Over the line that says what a task is doing.
 	Working: (() -> Node)?,
 	-- Along the conversation.
-	Along: ((working: () -> boolean, from: () -> number) -> Node)?,
+	Along: ((working: () -> boolean, from: () -> number, upto: () -> number) -> Node)?,
 	-- At the end of a step's line, on the drawing along the conversation.
 	Knot: ((seed: number) -> Node)?,
 	-- In the box to write in, over its buttons: what is typed and said goes by there.

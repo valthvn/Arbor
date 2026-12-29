@@ -113,7 +113,7 @@ local function did(id: string, tools: { any }): any
 	return { id = id, kind = "tools", tools = tools }
 end
 local function session(id: string, more: { [string]: any }): any
-	local s: { [string]: any } = { id = id, state = "ready", device = "mac", project = "atlas", harness = "claude-code", model = "opus", model_label = "Opus 5.6", access = "supervised" }
+	local s: { [string]: any } = { id = id, state = "ready", device = "mac", project = "atlas", harness = "claude-code", model = "opus", model_label = "Opus 5.6", effort = "high", access = "supervised" }
 	for k, v in more do
 		s[k] = v
 	end
@@ -173,7 +173,7 @@ ui.shared("fixture.chats", {} :: any):set({
 			table.insert(out, agent("r", { said("a", "Probably. It reads every file again on each key press. Keeping the results between two presses should be enough, and Lead can fit it in after 0.4.") }))
 			return out
 		end)(),
-		session = session("bot-watch", { model_label = "Opus 5.6" }),
+		session = session("bot-watch", { model_label = "Opus 5.6", effort = "high" }),
 	},
 	["nemo-1"] = {
 		messages = {

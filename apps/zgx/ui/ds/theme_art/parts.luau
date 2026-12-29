@@ -220,11 +220,12 @@ end
 export type State = "ask" | "work" | "done"
 
 -- Where a task stands. The shader reads which in params[1].x: 0 done, 1 working, 2 waiting for the person.
-function M.Mark(shader: any, state: State, size: number, seed: number?): Node
+-- `stirs`: one that waits moves too.
+function M.Mark(shader: any, state: State, size: number, seed: number?, stirs: boolean?): Node
 	local at = if state == "ask" then 2 elseif state == "work" then 1 else 0
 	local ink = if state == "ask" then "$zeron.hot.bg" elseif state == "done" then "$text.secondary" else "$text.primary"
 	local params = { ink, { at, seed or 0, 0, 0 }, ZERO, ZERO }
-	if state ~= "work" then
+	if state ~= "work" and not (stirs and state == "ask") then
 		return ui.div { w = size, h = size, shrink = 0, pointer_events = "none", aria_hidden = true, bg_shader = shader, shader_params = params }
 	end
 	return M.Moving {

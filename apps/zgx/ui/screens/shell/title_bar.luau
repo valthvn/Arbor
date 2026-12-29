@@ -98,8 +98,8 @@ return function(props: Props): Node
 			icon = icon,
 			label = label,
 			tooltip_side = "bottom",
-			w = size,
-			h = size,
+			w = if theme_art.on() then 28 else size,
+			h = if theme_art.on() then 28 else size,
 			tone = if theme_art.on() then "quiet" else "bar",
 			lit = if id == "terminal" then require("@app/screens/shell/terminal_dock").shown else nil,
 			on_click = function()
@@ -126,7 +126,7 @@ return function(props: Props): Node
 		y = function(): number
 			return if theme_art.on() then theme_art.DROP else 0
 		end,
-		gap = "$zeron.island.gap",
+		gap = if theme_art.on() then "$space.2" else "$zeron.island.gap",
 		pr = function(): any
 			if not theme_art.on() then
 				return 0

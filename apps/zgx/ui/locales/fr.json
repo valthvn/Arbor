@@ -4126,7 +4126,9 @@
     "ask": {
       "say": "Ou dis ce qu’il faut changer…",
       "refuse": "Refuser",
-      "always_task": "Toujours pour cette tâche"
+      "always_task": "Toujours pour cette tâche",
+      "allowed": "Autorisé",
+      "refused": "Refusé"
     },
     "start": {
       "split": "Corrige le bug de connexion, écris ses tests, puis mets à jour le changelog",
@@ -4200,6 +4202,14 @@
     },
     "files_to_review": "{n, plural, one {1 fichier à relire} other {# fichiers à relire}}",
     "wants": "veut lancer {command}",
-    "working_for": "au travail depuis {time}"
+    "working_for": "au travail depuis {time}",
+    "step": {
+      "read": "{n, plural, one {1 fichier lu} other {# fichiers lus}}",
+      "read_one": "A lu {what}",
+      "change": "{n, plural, one {1 fichier modifié} other {# fichiers modifiés}}",
+      "change_one": "A modifié {what}",
+      "run": "{n, plural, one {1 commande lancée} other {# commandes lancées}}",
+      "run_one": "A lancé {what}"
+    }
   }
 }

@@ -68,7 +68,7 @@ return ui.component(function(props: Props): Node
 			role = "status",
 			w_full = true,
 			h = 20,
-			px = "$space.5",
+			px = ui.raw(20, "the drawn themes' inset"),
 			gap = "$space.3",
 			items = "center",
 			label = locale.t("ds.working.label"),

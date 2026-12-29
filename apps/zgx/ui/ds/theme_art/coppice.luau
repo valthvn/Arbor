@@ -38,6 +38,13 @@ M.tokens = {
 	["zeron.status.dot.input"] = "#ff9dc2",
 	["hover"] = line(0.06),
 	["zeron.composer.radius"] = 16,
+	["zeron.prose.bubble.radius"] = 12,
+	["zeron.prose.code.inline"] = 12,
+	["zeron.prose.code_wash"] = line(0.1),
+	["zeron.composer.shadow"] = "0 24 60 -28 #000000",
+	["zeron.composer.rest"] = "0 24 60 -28 #000000",
+	["zeron.tone.success.wash"] = "#50be781c",
+	["zeron.tone.danger.wash"] = "#eb645a1f",
 }
 
 local LOGO = {
@@ -59,7 +66,7 @@ fn fill(input:FillInput)->vec4<f32> {
  let u=input.size.x/13.; let p=input.p/u; let s=u*input.scale; let t=input.time;
  var a=0.;
  if state>1.5 {
-  for(var i=0;i<5;i++) { let g=f32(i)*1.2566-1.57; a=max(a,spot(p,vec2(6.5)+vec2(cos(g),sin(g))*3.9,1.75,s)); }
+  for(var i=0;i<5;i++) { let g=f32(i)*1.2566-1.57+sin(t*1.4+seed)*.2; a=max(a,spot(p,vec2(6.5)+vec2(cos(g),sin(g))*3.9,1.75,s)); }
   a=max(a,spot(p,vec2(6.5),1.1,s));
  } else {
   var seat=array<vec2<f32>,8>(vec2(6.5,11.8),vec2(6.5,9.),vec2(3.4,7.2),vec2(9.6,6.2),vec2(6.5,6.2),vec2(2.2,4.2),vec2(10.8,3.2),vec2(6.5,3.2));
@@ -71,7 +78,7 @@ fn fill(input:FillInput)->vec4<f32> {
 ]], { fps = 12 })
 
 function M.Mark(state: parts.State, size: number, seed: number?): Node
-	return parts.Mark(MARK, state, size, seed)
+	return parts.Mark(MARK, state, size, seed, true)
 end
 
 -- The drawing says, for each character: how far along its stem it is (red), whether it is a leaf and how light (green), and which stem, and whether it flowers (blue). This gives it its colour and its place.
@@ -84,7 +91,8 @@ fn fallen(p:vec2<f32>,size:vec2<f32>,t:f32,origin:vec2<f32>,s:f32)->f32 {
   let k=f32(i); let h=fract(sin(vec2(k*127.1+3.,k*311.7+9.))*43758.5453);
   let q=fract(h.x+t*.05);
   let at=vec2(origin.x-20.+h.y*60.+sin(t+k)*12.-q*40.,origin.y+q*(size.y-origin.y));
-  a=max(a,clamp(.5-(length(p-at)-1.3)*s,0.,1.)*sin(q*3.14)*.8);
+  let d=p-at;
+  for(var j=0;j<3;j++) { let g=f32(j)*1.0472+1.5708; let w=vec2(cos(g),sin(g)); let x=clamp(dot(d,w),-2.3,2.3); a=max(a,clamp(.5-(length(d-w*x)-.45)*s,0.,1.)*sin(q*3.14)*.8); }
  }
  return a;
 }
@@ -123,7 +131,7 @@ fn layer(input:LayerInput)->vec4<f32> {
 	return ui.layer_shader(source, { fps = parts.FPS })
 end
 -- how: grown, -, -, light running up the stems. The last of `at`: where petals fall from.
-local GROVE = grove_shader("how.x", "select(how.w,0.,flowers)", "vec2(at.w,input.size.y*.14)")
+local GROVE = grove_shader("how.x", "select(how.w,0.,flowers)", "vec2(at.w,input.size.y*how.z)")
 -- how: how far each of the four shoots has come. The last of `at`: the light in them, once they are on their way.
 local SHOOTS = grove_shader("how[u32(clamp(k-3.,0.,3.))]", "at.w", "select(vec2(0.),vec2(input.size.x*.5-.32*min(input.size.x,1000.),input.size.y*.36+14.),at.w>0. && how.x>.8)")
 
@@ -333,7 +341,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 				return {
 					ui.theme.get("text.primary"),
 					ui.theme.get("zeron.hot.bg"),
-					{ grown:get(), 0, 0, 1 },
+					{ grown:get(), 0, 0.1, 1 },
 					{ 0, 0, 0, if hot() then (box.width or 0) * 0.46 else 0 },
 				}
 			end,
@@ -363,49 +371,64 @@ function M.fleet_label(i: number, n: number, w: number, h: number): { left: numb
 	return { left = w * 0.6, top = h * M.fleet_at(i, n) - 23, w = w * 0.4 - 8 }
 end
 
--- A flower for the question asked, opening and closing a little.
--- params: ink, hot; its largest reach, from the centre.
-local BLOOM = ui.layer_shader([[
-fn layer(input:LayerInput)->vec4<f32> {
- let at=vec2(input.size.x*.5,input.size.y*.47); let d=input.p-at;
- let open=.92+sin(input.time*1.8)*.08;
- let head=zgx_sample(at+d/open);
- let r=length(d);
- if head.a>.01 && head.r>.02 { return vec4(input.params[1].rgb,head.a*(.45+.55*head.g)); }
- let own=input.color;
- return vec4(input.params[0].rgb,own.a*.6*step(own.r,.02));
-}
-]], { fps = parts.FPS })
-
-function M.Ask(): Node
-	return parts.Moving {
-		layer = true,
-		shader = BLOOM,
+-- A flower for the question asked: half open while it waits, all open once allowed, shut when refused.
+M.Ask = ui.component(function(props: { answer: (() -> string?)? }): Node
+	local still = motion.reduced_now()
+	local open = ui.use_state(if still then 0.56 else 0)
+	local now = ui.use_state(6.4)
+	local function answer(): string?
+		return if props.answer then props.answer() else nil
+	end
+	ui.effect(function()
+		local said = answer()
+		local want = if said == "allow" then 1 elseif said == "refuse" then 0.16 else 0.56
+		if motion.reduced_now() then
+			open:set(want)
+		else
+			anime.animate(open, { value = want, duration = 2400, ease = "out(5)" })
+		end
+	end)
+	ui.every(40, function()
+		if ui.window.active:peek() ~= false and not motion.reduced_now() then
+			now:set(now:peek() + 0.04 * (if motion.calm:peek() then motion.CALM else 1))
+		end
+	end)
+	return ui.canvas {
 		w = 104,
 		h = 92,
 		shrink = 0,
-		params = function(): { any }
-			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), parts.ZERO, parts.ZERO }
+		aria_hidden = true,
+		pointer_events = "none",
+		draw = function(c: any, w: number, h: number)
+			local t, said = now:get(), answer()
+			local o = open:get() + (if said == nil then math.sin(t * 1.8) * 0.05 else 0)
+			local ink, hot = ui.theme.get("text.primary") :: string, ui.theme.get("zeron.hot.bg") :: string
+			local text = { size = 10, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
+			local x0, y0, reach = w / 2, h * 0.47, math.min(w, h) * 0.5 * o
+			local function put(ch: string, x: number, y: number, color: string, light: number)
+				text.color = string.format("%s%02x", string.sub(color, 1, 7), math.clamp(math.floor(light * 255 + 0.5), 0, 255))
+				c:text(ch, x, y, text)
+			end
+			local y = y0 + 4
+			while y < h do
+				put("|", x0 + math.sin(y * 0.1) * 1.5, y, ink, 0.6)
+				y += 8
+			end
+			for i = 0, 229 do
+				local a, q = i * 2.39996, math.sqrt(i / 230)
+				if q <= 0.5 + 0.5 * math.abs(math.cos(a * 2.5 + t * 0.12)) then
+					put(
+						if q < 0.3 then "o" elseif q < 0.7 then "*" else "+",
+						x0 + math.cos(a) * q * reach,
+						y0 + math.sin(a) * q * reach * 0.94,
+						if said == nil or q < 0.3 then hot else ink,
+						if said == "refuse" then 0.5 else 0.5 + 0.5 * (1 - q)
+					)
+				end
+			end
 		end,
-		parts.Drawn(function(c: any, w: number, h: number)
-				local text = { size = 10, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
-				local x0, y0, reach = w / 2, h * 0.47, h * 0.3
-				text.color = parts.told(0, 0, 0)
-				local y = y0 + 4
-				while y < h do
-					c:text("|", x0 + math.sin(y * 0.1) * 1.5, y, text)
-					y += 8
-				end
-				for i = 0, 229 do
-					local a, q = i * 2.39996, math.sqrt(i / 230)
-					if q <= 0.5 + 0.5 * math.abs(math.cos(a * 2.5)) then
-						text.color = parts.told(1, 1 - q, 0)
-						c:text(if q < 0.3 then "o" elseif q < 0.7 then "*" else "+", x0 + math.cos(a) * q * reach, y0 + math.sin(a) * q * reach * 0.94, text)
-					end
-				end
-			end),
 	}
-end
+end)
 
 -- Grass that grows with the voice: the taller, the louder. Its tips flower when it is loud.
 -- params: ink, hot; how loud it is, from 0 to 1.
@@ -413,20 +436,25 @@ local GRASS = ui.shader([[
 fn fill(input:FillInput)->vec4<f32> {
  let ink=input.params[0]; let hot=input.params[1]; let loud=input.params[2].x; let t=input.time;
  let n=floor(input.size.x/6.4); let m=floor(input.size.y/7.);
- let i=floor(input.p.x/6.4); if i>=n { return vec4(0.); }
+ let mine=floor(input.p.x/6.4); let j=floor((input.size.y-input.p.y)/7.); var out=vec4(0.);
+ // A blade leans over its neighbours as it grows.
+ for(var b=-1;b<=1;b++) {
+ let i=mine+f32(b); if i<0. || i>=n { continue; }
  let u=i/n*2.-1.;
- let v=min(1.,abs(sin(t*3.3+i*.31)*cos(t*1.7-i*.17))*1.5)*(1.-u*u*.8)*loud;
+ let v=abs(sin(t*3.3+i*.31)*cos(t*1.7-i*.17))*(1.-u*u*.8)*loud;
  let k=1.+round(v*(m-1.));
- let j=floor((input.size.y-input.p.y)/7.); if j>=k { return vec4(0.); }
+ if j>=k { continue; }
  let top=j>=k-1.;
- let at=vec2((i+.5)*6.4+sin(t*2.+i*.4)*j*.4,input.size.y-3.5-j*7.);
+ let at=vec2((i+.5)*6.4+sin(t*2.+i*.4)*j*.7,input.size.y-3.5-j*7.);
  let d=input.p-at; var a=0.;
  if top && k>1.5 {
   for(var q=0;q<3;q++) { let g=f32(q)*1.0472; let w=vec2(cos(g),sin(g)); let x=clamp(dot(d,w),-2.1,2.1); a=max(a,clamp(.5-(length(d-w*x)-.4)*input.scale,0.,1.)); }
  } else if top { a=clamp(.5-(length(d-vec2(0.,1.5))-.75)*input.scale,0.,1.); }
  else { a=clamp(.5-(length(vec2(d.x,max(abs(d.y)-2.4,0.)))-.5)*input.scale,0.,1.); }
  let lit=select(ink.rgb,hot.rgb,top && v>.6);
- return vec4(lit,a*min(1.,.4+v*.6));
+ let c=vec4(lit,a*min(1.,.4+v*.6)); if c.a>out.a { out=c; }
+ }
+ return out;
 }
 ]], { fps = parts.FPS })
 
@@ -521,13 +549,14 @@ end)
 
 -- A new bot: one stem that grows as it is described. `full`: how far, from 0 to 1.
 M.Seed = ui.component(function(props: { full: () -> number }): Node
+	local box = ui.ref()
 	local grown = ui.use_state(if motion.reduced_now() then 0.3 + 0.82 * props.full() else 0)
 	ui.effect(function()
 		local to = 0.3 + 0.82 * props.full()
 		if motion.reduced_now() then
 			grown:set(to)
 		else
-			anime.animate(grown, { value = to, duration = 900, ease = "out(3)" })
+			anime.animate(grown, { value = to, duration = GROWTH, ease = SLOWER })
 		end
 	end)
 	return parts.Moving {
@@ -535,8 +564,9 @@ M.Seed = ui.component(function(props: { full: () -> number }): Node
 		shader = GROVE,
 		w_full = true,
 		h = 200,
+		ref = box,
 		params = function(): { any }
-			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), { grown:get(), -1, 0, 0 }, parts.ZERO }
+			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), { grown:get(), 0, 0.3, 0 }, { 0, 0, 0, if grown:get() > 0.8 then (box.width or 0) / 2 else 0 } }
 		end,
 		parts.Drawn(function(c: any, w: number, h: number)
 			stem(c, 0, w / 2, h - 1, w / 2, h * 0.3, { s = 7, every = 5, leaves = 9, bend = 0.04, flowers = true })
@@ -551,7 +581,8 @@ function M.Bot(size: number, seed: number?): Node
 	for y = 0, 6 do
 		for x = 0, 6 do
 			if (x - 3) ^ 2 + (y - 3) ^ 2 <= 10.5 then
-				table.insert(dots, { (x + 0.5) * s, (y + 0.5) * s, (0.16 + 0.27 * parts.hash(x + y * 7, 90 + (seed or 0))) * s })
+				-- Large and small by turns, never two alike side by side.
+				table.insert(dots, { (x + 0.5) * s, (y + 0.5) * s, (0.29 + 0.135 * math.sin(#dots * 2.4 + (seed or 0) * 3)) * s })
 			end
 		end
 	end
@@ -583,8 +614,8 @@ end
 local VINE = ui.shader([[
 fn along(y:f32,t:f32)->f32 { return 14.+sin(y*.021+1.)*5.+sin(t*.8+y*.01)*1.2; }
 fn fill(input:FillInput)->vec4<f32> {
- let ink=input.params[0]; let hot=input.params[1]; let work=input.params[2].x; let start=input.params[2].y;
- let t=input.time; let h=input.size.y; let end=h-work*14.;
+ let ink=input.params[0]; let hot=input.params[1]; let work=input.params[2].x; let start=input.params[2].y; let upto=input.params[2].z-start;
+ let t=input.time; let h=input.size.y; let end=h-work*8.;
  let rows=max(1.,round(h/9.8)); let pitch=h/rows; let here=floor(input.p.y/pitch);
  var bar=0.;
  // A character a row, longer than the row: upright, or leaning once the branch turns.
@@ -597,12 +628,15 @@ fn fill(input:FillInput)->vec4<f32> {
  }
  let at=(here+.5)*pitch;
  let wave=(t*130.)%(h+260.);
- var out=vec4(ink.rgb,bar*(.5+work*exp(-pow((at-wave)/34.,2.))*.5)*step(at,end));
- if work>.5 {
-  let endx=along(end+start,t);
+ var out=vec4(ink.rgb,bar*(.5+work*exp(-pow((at-wave)/34.,2.))*.5)*step(at,min(end,upto)));
+ if work>.5 && upto>0. {
+  let foot=min(end,upto); let endx=along(foot+start,t);
   for(var i=0;i<9;i++) {
    let g=f32(i)*2.4+t*.4; let r=sqrt(f32(i)/9.)*(6.+sin(t*2.)*1.6);
-   let b=clamp(.5-(length(input.p-vec2(endx+cos(g)*r,end+sin(g)*r*.8))-1.2)*input.scale,0.,1.);
+   let d=input.p-vec2(endx+cos(g)*r,foot+sin(g)*r*.8); var b=0.;
+   // * o + by turns.
+   if i%3==1 { b=clamp(.5-(abs(length(d)-2.2)-.5)*input.scale,0.,1.); }
+   else { for(var j=0;j<3;j++) { if i%3==2 && j==2 { break; } let e=f32(j)*select(1.0472,1.5708,i%3==2)+select(1.5708,0.,i%3==2); let u=vec2(cos(e),sin(e)); let x=clamp(dot(d,u),-2.5,2.5); b=max(b,clamp(.5-(length(d-u*x)-.45)*input.scale,0.,1.)); } }
    if b>0. { out=vec4(hot.rgb,max(b*.95,out.a)); }
   }
  }
@@ -610,7 +644,7 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]], { fps = parts.FPS })
 
-function M.Along(working: () -> boolean, from: () -> number): Node
+function M.Along(working: () -> boolean, from: () -> number, upto: () -> number): Node
 	-- One clock for every message, so that their branches join.
 	return parts.Moving {
 		class = "theme-along",
@@ -619,7 +653,7 @@ function M.Along(working: () -> boolean, from: () -> number): Node
 		h_full = true,
 		phase = (ui.now() / 1000) % 600,
 		params = function(): { any }
-			return { "$text.primary", "$zeron.hot.bg", { if working() then 1 else 0, from(), 0, 0 }, parts.ZERO }
+			return { "$text.primary", "$zeron.hot.bg", { if working() then 1 else 0, from(), upto(), 0 }, parts.ZERO }
 		end,
 	}
 end
@@ -633,11 +667,12 @@ function M.Knot(seed: number): Node
 		draw = function(c: any, _w: number, h: number)
 			local text = { size = 13, font = "Geist Mono", align = "center", baseline = "middle", color = "$text.primary" }
 			local y = h / 2
+			text.color = string.format("%s%02x", string.sub(ui.theme.get("text.primary") :: string, 1, 7), 178)
 			c:text("-", 8, y, text)
 			c:text("-", 15, y - 1, text)
 			for i = 0, 10 do
 				local a, d = parts.hash(i + seed * 13, 71) * 6.283, math.sqrt(parts.hash(i + seed * 13, 72)) * 8
-				text.color = if parts.hash(i, 73) > 0.4 then "$text.primary" else "$text.secondary"
+				text.color = string.format("%s%02x", string.sub(ui.theme.get("text.primary") :: string, 1, 7), math.floor((0.4 + parts.hash(i, 73) * 0.6) * 255))
 				c:text(({ "*", "&", "%", "o", "+" })[i % 5 + 1], 27 + math.cos(a) * d, y - 1 + math.sin(a) * d * 0.8, text)
 			end
 		end,

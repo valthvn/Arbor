@@ -4127,7 +4127,9 @@
     "ask": {
       "say": "Or say what to change…",
       "refuse": "Refuse",
-      "always_task": "Always for this task"
+      "always_task": "Always for this task",
+      "allowed": "Allowed",
+      "refused": "Refused"
     },
     "start": {
       "split": "Fix the login bug, write its tests, then update the changelog",
@@ -4201,6 +4203,14 @@
     },
     "files_to_review": "{n, plural, one {1 file to review} other {# files to review}}",
     "wants": "wants to run {command}",
-    "working_for": "working for {time}"
+    "working_for": "working for {time}",
+    "step": {
+      "read": "{n, plural, one {Read 1 file} other {Read # files}}",
+      "read_one": "Read {what}",
+      "change": "{n, plural, one {Changed 1 file} other {Changed # files}}",
+      "change_one": "Changed {what}",
+      "run": "{n, plural, one {Ran 1 command} other {Ran # commands}}",
+      "run_one": "Ran {what}"
+    }
   }
 }

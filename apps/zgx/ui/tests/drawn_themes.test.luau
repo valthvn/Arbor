@@ -54,10 +54,12 @@ end)
 
 test("a new message goes to Lead, or to one agent, whose choices then show", function()
 	local app = open(nil, "coppice")
-	-- What an agent alone would need is Lead's to choose.
-	expect(app:tree("#composer-toolbar"):find('button "Model"[^\n]*hidden') ~= nil).to_be(true)
+	expect(app:has('#chat-who >> role:radio "Lead"')).to_be(true)
+	-- What is chosen there is for one agent, or for the tasks Lead makes.
+	expect(app:tree("#composer-toolbar"):find('button "Model"[^\n]*hidden') == nil).to_be(true)
 	app:click('#chat-who >> role:radio "Solo"')
 	app:frames(20)
+	expect(app:state("chat_who")).to_be("solo")
 	expect(app:tree("#composer-toolbar"):find('button "Model"[^\n]*hidden') == nil).to_be(true)
 end)
 
@@ -73,7 +75,7 @@ test("a question carries the theme's sign, and allowing it is the one thing in i
 	local app = open("review", "pharos")
 	expect(app:has("#theme-ask")).to_be(true)
 	expect(app:has('role:button "Allow"')).to_be(true)
-	expect(app:has('role:button "Deny"')).to_be(true)
+	expect(app:has('role:button "Refuse"')).to_be(true)
 end)
 
 test("choosing a theme wears it at once, always in the dark, and there is no other look to go back to", function()

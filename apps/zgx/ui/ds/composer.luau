@@ -1,3 +1,4 @@
+local motion = require("@self/motion")
 local Button = require("@self/button")
 local Icon = require("@self/icon")
 local control = require("@self/control")
@@ -953,8 +954,30 @@ return ui.component(function(props: Props): Node
 	local function question(): ask.Question?
 		return if props.question then props.question:get() else nil
 	end
+	-- In a drawn theme an answer given shows for a moment, though it has already gone.
+	local writing = ui.use_state(false)
+	local answered = ui.use_state(nil :: { approval: ask.Approval, answer: string }?)
 	local function approval(): ask.Approval?
+		local held = answered:get()
+		if held then
+			return held.approval
+		end
 		return if props.approval then props.approval:get() else nil
+	end
+	local function answering(answer: string, tell: (() -> ())?)
+		local now = if props.approval then props.approval:peek() else nil
+		if answered:peek() then
+			return
+		end
+		if now and theme_art.on() and not motion.reduced_now() then
+			answered:set({ approval = now, answer = answer })
+			ui.after(1000, function()
+				answered:set(nil)
+			end)
+		end
+		if tell then
+			tell()
+		end
 	end
 	local function asking(): boolean
 		return question() ~= nil or approval() ~= nil
@@ -1729,8 +1752,10 @@ return ui.component(function(props: Props): Node
 			local q = question()
 			if q then
 				return `question:{q.text}:{q.page or 1}:{if q.multi then 1 else 0}`
-			elseif approval() then
-				return "approval"
+			end
+			local a = approval()
+			if a then
+				return `approval:{a.title or ""}:{a.command or ""}`
 			end
 			return nil
 		end, function(key: string): Node
@@ -1752,8 +1777,20 @@ return ui.component(function(props: Props): Node
 				can_always = function(): boolean
 					return read(props.can_always :: any) == true
 				end,
-				on_approve = props.on_approve,
-				on_deny = props.on_deny,
+				answer = function(): string?
+					local held = answered:get()
+					return if held then held.answer else nil
+				end,
+				on_approve = function(scope: "once" | "always")
+					answering("allow", function()
+						if props.on_approve then
+							props.on_approve(scope)
+						end
+					end)
+				end,
+				on_deny = function()
+					answering("refuse", props.on_deny)
+				end,
 				on_say = props.on_say,
 			}
 		end, {
@@ -1997,12 +2034,14 @@ return ui.component(function(props: Props): Node
 				on_change = if spoken then spoken.on_change else nil,
 				on_focus = function()
 					m.on_focus(true)
+					writing:set(true)
 					if spoken and spoken.on_focus then
 						spoken.on_focus()
 					end
 				end,
 				on_blur = function()
 					m.on_focus(false)
+					writing:set(false)
 					if spoken and spoken.on_blur then
 						spoken.on_blur()
 					end
@@ -2213,13 +2252,13 @@ return ui.component(function(props: Props): Node
 			bottom = presented(function(g) return g.controls.trailing.bottom end),
 			h = presented(function(g) return g.controls.trailing.height end),
 			items = "center",
-			gap = "$space.2",
+			gap = if theme_art.on() then "$space.1" else "$space.2",
 			ui.show(asking, ask_controls()),
 			ui.show(function()
 				return not asking()
 			end, ui.row {
 				items = "center",
-				gap = "$space.2",
+				gap = if theme_art.on() then "$space.1" else "$space.2",
 				if spoken then spoken.mic() else mic,
 				ui.show(stopping, stop_button),
 				ui.show(function()
@@ -2245,14 +2284,16 @@ return ui.component(function(props: Props): Node
 		local left: { Child } = {}
 		local who = props.who
 		local function solo_only(): boolean
-			return who ~= nil and who.lead()
+			return who ~= nil and who.lead() and not theme_art.on()
 		end
 		local drawn = theme_art.on()
 		table.insert(left, ui.row {
 			on_resize = measure(model_w, "w"),
 			items = "center",
 			shrink = 0,
-			if who and not drawn then who.node else nil,
+			if who and not drawn then ui.show(function(): boolean
+				return not theme_art.on()
+			end, who.node) else nil,
 			ui.row { items = "center", shrink = 0, hidden = if drawn then nil else solo_only, model },
 		})
 		if access then
@@ -2640,7 +2681,9 @@ return ui.component(function(props: Props): Node
 				pointer_events = "none",
 				rounded = "$zeron.composer.radius",
 				border = 1,
-				border_color = "$zeron.composer.edge",
+				border_color = function(): string
+					return if writing:get() and theme_art.on() then "$zeron.edge.strong" else "$zeron.composer.edge"
+				end,
 				bg = function()
 					return if material.see_through() then "$zeron.composer.tint" else "$zeron.composer.solid"
 				end,

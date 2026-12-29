@@ -196,7 +196,7 @@ local Agent = ui.component(function(_props: {}): Node
 		min_h = 0,
 		ui.column {
 			w_full = true,
-			px = "$space.5",
+			px = ui.raw(20, "the drawn themes' inset"),
 			pt = "$space.1",
 			pb = "$space.4",
 			ui.show(function(): boolean

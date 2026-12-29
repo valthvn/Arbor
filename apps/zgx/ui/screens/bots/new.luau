@@ -208,7 +208,7 @@ local function ask(under: Node?): Node
 				),
 				ui.row {
 					w_full = true,
-					gap = "$space.5",
+					gap = ui.raw(20, "the drawn themes' inset"),
 					flex_wrap = under ~= nil,
 					items = "start",
 					block(ui.t("bots.form.name"), ds.TextField { value = fields.name, name = ui.t("bots.form.name"), placeholder = ui.t("theme.new_bot.name_hint"), size = "lg", w_full = true }, { id = "bot-new-name", grow = 1, basis = 0, min_w = if under then 220 else 0 }),
@@ -268,9 +268,9 @@ local function preview(beside: boolean): Node
 			end, nil, { w_full = true }),
 			ui.column {
 				w_full = true,
-				px = if beside then "$space.5" else 0,
+				px = if beside then ui.raw(20, "the drawn themes' inset") else 0,
 				pt = ui.raw(18, "under its drawing"),
-				pb = "$space.5",
+				pb = ui.raw(20, "the drawn themes' inset"),
 				gap = ui.raw(18, "between its parts"),
 				ui.column {
 					w_full = true,

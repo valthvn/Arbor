@@ -46,6 +46,8 @@ export type ApprovalProps = {
 	on_approve: ((scope: "once" | "always") -> ())?,
 	on_deny: (() -> ())?,
 	on_say: ((text: string) -> ())?,
+	-- What was just answered, while that still shows.
+	answer: (() -> string?)?,
 }
 
 local function head(kind: string | () -> string, page: string?, on_close: (() -> ())?, close_hint: (() -> string)?): Node
@@ -280,6 +282,10 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 			words:set("")
 		end
 	end
+	-- Nothing more to do here once it is answered.
+	local function left_to_do(): number
+		return if props.answer and props.answer() then 0 else 1
+	end
 	local notes: { Node } = {}
 	if a.detail then
 		table.insert(notes, ui.text { a.detail, literal = true, wrap = true, text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.secondary" })
@@ -295,12 +301,12 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 		role = "group",
 		label = locale.t("ds.composer_ask.approval"),
 		relative = true,
-		ui.div { id = "theme-ask", absolute = true, right = 17, top = 5, pointer_events = "none", art.Ask() },
+		ui.div { id = "theme-ask", absolute = true, right = 17, top = 5, pointer_events = "none", art.Ask { answer = props.answer } },
 		ui.column {
 			w_full = true,
 			min_h = 100,
 			justify = "center",
-			pl = "$space.5",
+			pl = ui.raw(19, "level with the words of the box"),
 			pr = ui.raw(art.ask_w + 40, "beside the theme's own sign"),
 			py = "$space.3",
 			gap = "$space.1",
@@ -314,9 +320,24 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 				weight = "$font.weight.medium",
 				color = "$text.primary",
 			},
+			if props.answer then ui.show(function(): boolean
+				return (props.answer :: any)() ~= nil
+			end, ui.text {
+				function(): string
+					return locale.s(if (props.answer :: any)() == "refuse" then "theme.ask.refused" else "theme.ask.allowed")
+				end,
+				role = "status",
+				literal = true,
+				text_size = "$font.size.md",
+				line_height = 20,
+				color = "$text.secondary",
+			}) else nil,
 			if a.command
 				then ui.scroll {
 					w_full = true,
+					hidden = function(): boolean
+						return props.answer ~= nil and props.answer() ~= nil
+					end,
 					max_h = 132,
 					SelectionMenu { w_full = true, ui.text {
 						a.command,
@@ -331,8 +352,8 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 				else nil,
 			table.unpack(notes),
 		},
-		if a["until"] then ui.row { px = "$space.5", pb = "$space.2", deadline(a["until"]) } else nil,
-		ui.div { h = 1, mx = "$space.5", bg = "$zeron.page.edge" },
+		if a["until"] then ui.row { px = ui.raw(19, "level with the words of the box"), pb = "$space.2", opacity = left_to_do, deadline(a["until"]) } else nil,
+		ui.div { h = 1, mx = ui.raw(19, "level with the words of the box"), bg = "$zeron.page.edge" },
 		if props.on_say
 			then ui.input {
 				id = "ask-say",
@@ -342,7 +363,7 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 				w_full = true,
 				h = 48,
 				rounded = 0,
-				px = "$space.5",
+				px = ui.raw(19, "level with the words of the box"),
 				pb = ui.raw(2, "a little over its middle, as the box to write in"),
 				border = 0,
 				focus = { border = 0, outline = 0 },
@@ -362,6 +383,10 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 		ui.row {
 			w_full = true,
 			h = 54,
+			opacity = left_to_do,
+			pointer_events = function(): string
+				return if left_to_do() == 1 then "auto" else "none"
+			end,
 			px = ui.raw(7, "as the box to write in"),
 			pt = ui.raw(6, "as the box to write in"),
 			gap = "$space.1",
