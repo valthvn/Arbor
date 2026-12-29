@@ -35,8 +35,8 @@ pub fn written_by_zeron(templates: &Path, id: &str) -> Option<String> {
     let key = manifest[MARK].as_str().filter(|k| !k.is_empty())?;
     let base = format!("theme-{key}");
     let at_its_id = id == base || id.strip_prefix(&format!("{base}-")).is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()));
-    let palette = std::fs::read_to_string(dir.join(FILE)).ok().and_then(|t| zeron_theme::luau_data::parse(&t));
-    (at_its_id && manifest["author"] == "Helm" && palette.is_some()).then(|| key.to_string())
+    let palette = std::fs::read_to_string(dir.join(FILE)).ok().and_then(|t| arbor_theme::luau_data::parse(&t));
+    (at_its_id && manifest["author"] == "Arbor" && palette.is_some()).then(|| key.to_string())
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -53,12 +53,12 @@ pub fn retire(templates: &Path, data_dir: &Path) -> Retired {
             && let Some(theme) = crate::themes::find_builtin(&key)
             && let Err(error) = crate::themes::save_choice(data_dir, &crate::themes::choice_of(&theme))
         {
-            eprintln!("zeron-zgx: the theme {key} wasn't kept: {error}");
+            eprintln!("arbor-desktop: the theme {key} wasn't kept: {error}");
         }
         match live::set_active(templates, live::BUILTIN) {
             Ok(_) => out.moved_from = Some(key),
             Err(error) => {
-                eprintln!("zeron-zgx: the theme template {active} is still in use: {error}");
+                eprintln!("arbor-desktop: the theme template {active} is still in use: {error}");
                 return out;
             }
         }
@@ -70,7 +70,7 @@ pub fn retire(templates: &Path, data_dir: &Path) -> Retired {
         if written_by_zeron(templates, &id).is_some() {
             match std::fs::remove_dir_all(templates.join(&id)) {
                 Ok(()) => out.removed.push(id),
-                Err(error) => eprintln!("zeron-zgx: the theme template {id} wasn't removed: {error}"),
+                Err(error) => eprintln!("arbor-desktop: the theme template {id} wasn't removed: {error}"),
             }
         }
     }
@@ -100,7 +100,7 @@ mod tests {
         write(
             templates,
             &format!("{id}/zeron-template.json"),
-            &format!(r#"{{ "id": "{id}", "name": "{key}", "description": "Its colours on Helm's interface.", "author": "Helm", "version": "0.2.131", "zeron_version": "0.2.131", "builtin_theme": "{key}" }}"#),
+            &format!(r#"{{ "id": "{id}", "name": "{key}", "description": "Its colours on Arbor's interface.", "author": "Arbor", "version": "0.2.131", "zeron_version": "0.2.131", "builtin_theme": "{key}" }}"#),
         );
         write(templates, &format!("{id}/theme.luau"), "-- Its colours.\nreturn {\n\tname = \"Theme\",\n\tdark = { background = \"#282828\" },\n}\n");
     }

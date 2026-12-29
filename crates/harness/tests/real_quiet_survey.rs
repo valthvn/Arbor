@@ -3,8 +3,8 @@ use std::time::Duration;
 use futures::StreamExt;
 use tokio::sync::{mpsc, oneshot};
 
-use zeron_harness::{AcpHarness, CancellationToken, Harness, RunControls, SteerMessage};
-use zeron_proto::{
+use arbor_harness::{AcpHarness, CancellationToken, Harness, RunControls, SteerMessage};
+use arbor_proto::{
     AgentEvent, DoneStatus, RunRequest, UserInputAnswer, UserInputQuestion,
 };
 
@@ -198,7 +198,7 @@ async fn real_all_harnesses_quiet_survey() {
         ("devin", || Box::new(AcpHarness::devin())),
         ("grok", || Box::new(AcpHarness::grok())),
         ("hermes", || Box::new(AcpHarness::hermes())),
-        ("pi", || Box::new(zeron_harness::PiHarness::new())),
+        ("pi", || Box::new(arbor_harness::PiHarness::new())),
     ];
     let mut failures: Vec<String> = Vec::new();
     for (name, ctor) in agents {

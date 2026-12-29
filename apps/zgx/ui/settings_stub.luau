@@ -36,8 +36,8 @@ local engine: { [string]: any } = {
 	GetCommitCredit = { enabled = false },
 	GetWorktreeSettings = {
 		settings = { useCustomDirectory = false },
-		defaultDirectory = "~/.helm-ade/worktrees",
-		effectiveDirectory = "~/.helm-ade/worktrees",
+		defaultDirectory = "~/.arbor/worktrees",
+		effectiveDirectory = "~/.arbor/worktrees",
 	},
 	GetTitleSettings = {},
 	GetNativeSubagents = { switchable = { "claude-code" }, off = {} },
@@ -273,7 +273,7 @@ stub.invoke = function(name: string, arg: any?)
 end
 stub.open_files = function(_opts: any): any
 	log("open_files")
-	return settled({ { path = "assets/favicons/zeron.png", name = "helm-ade.png", size = 1, type = "image/png" } })
+	return settled({ { path = "assets/favicons/zeron.png", name = "arbor.png", size = 1, type = "image/png" } })
 end
 
 local agents = require("@account/agents")

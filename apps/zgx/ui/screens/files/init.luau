@@ -531,7 +531,7 @@ local Folder = ui.component(function(props: Props): Node
 		if ok then
 			return built
 		end
-		print(`zeron-zgx: the files pane didn't build: {built}`)
+		print(`arbor-desktop: the files pane didn't build: {built}`)
 		return ds.EmptyState {
 			icon = "danger-triangle",
 			size = "sm",

@@ -1,8 +1,8 @@
 //! Bots, Routines and the memory tools a Bot calls for itself.
 
 use super::*;
-use zeron_proto::bots::When;
-use zeron_proto::{HarnessId, ReasoningLevel};
+use arbor_proto::bots::When;
+use arbor_proto::{HarnessId, ReasoningLevel};
 
 #[derive(Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -155,7 +155,7 @@ impl EngineRpc {
     }
 
     fn bot_chat(&self) -> Result<String, RpcError> {
-        let zeron_rpc::Caller::Agent { chat: Some(chat) } = zeron_rpc::caller() else {
+        let arbor_rpc::Caller::Agent { chat: Some(chat) } = arbor_rpc::caller() else {
             return Err(failed(
                 "A Bot's tools are available only while that Bot is running",
             ));

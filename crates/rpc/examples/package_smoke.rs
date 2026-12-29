@@ -1,12 +1,12 @@
-//! Starts an installed Helm on a machine that has never run it and has the fake agent finish a task.
+//! Starts an installed Arbor on a machine that has never run it and has the fake agent finish a task.
 //!
-//! `package_smoke <helm-ade> <headless|window> [command to run while it is still open…]`
+//! `package_smoke <arbor> <headless|window> [command to run while it is still open…]`
 
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use zeron_rpc::{RpcClient, connect_ipc, methods};
+use arbor_rpc::{RpcClient, connect_ipc, methods};
 
 const STARTS_WITHIN: Duration = Duration::from_secs(120);
 const FINISHES_WITHIN: Duration = Duration::from_secs(90);
@@ -19,7 +19,7 @@ async fn connect(port: u16, data_dir: &Path, app: &mut Child) -> Outcome<RpcClie
     let deadline = Instant::now() + STARTS_WITHIN;
     loop {
         if let Some(status) = app.try_wait().map_err(|err| err.to_string())? {
-            return Err(format!("Helm closed on its own: {status}"));
+            return Err(format!("Arbor closed on its own: {status}"));
         }
         match connect_ipc(port, Some(data_dir)).await {
             Ok(client) => return Ok(client),
@@ -82,11 +82,11 @@ async fn complete_a_task(client: &RpcClient, project: &Path) -> Outcome {
     let mut transcript = Vec::new();
     let finished = async {
         while let Some(update) = updates.recv().await {
-            let frame: zeron_doc::TranscriptFrame = serde_json::from_value(update).map_err(|err| err.to_string())?;
-            zeron_doc::apply_transcript_frame(&mut transcript, frame).map_err(|err| err.to_string())?;
-            let reply = transcript.iter().find(|entry: &&zeron_doc::SessionMessageEntry| {
-                entry.role == zeron_doc::MessageRole::Assistant
-                    && entry.status == Some(zeron_doc::MessageStatus::Complete)
+            let frame: arbor_doc::TranscriptFrame = serde_json::from_value(update).map_err(|err| err.to_string())?;
+            arbor_doc::apply_transcript_frame(&mut transcript, frame).map_err(|err| err.to_string())?;
+            let reply = transcript.iter().find(|entry: &&arbor_doc::SessionMessageEntry| {
+                entry.role == arbor_doc::MessageRole::Assistant
+                    && entry.status == Some(arbor_doc::MessageStatus::Complete)
             });
             if let Some(reply) = reply {
                 let reply = serde_json::to_string(reply).map_err(|err| err.to_string())?;
@@ -115,9 +115,9 @@ async fn exercise(app: &mut Child, port: u16, root: &Path, while_open: &[String]
         }
     }
     if let Some(status) = app.try_wait().map_err(|err| err.to_string())? {
-        return Err(format!("Helm closed on its own: {status}"));
+        return Err(format!("Arbor closed on its own: {status}"));
     }
-    println!("PASS: Helm is still running");
+    println!("PASS: Arbor is still running");
     // The answer may be lost with the engine.
     let _ = client.call(methods::STOP_ENGINE, serde_json::json!({})).await;
     Ok(())
@@ -127,7 +127,7 @@ async fn exercise(app: &mut Child, port: u16, root: &Path, while_open: &[String]
 async fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [exe, mode, while_open @ ..] = args.as_slice() else {
-        eprintln!("usage: package_smoke <helm-ade> <headless|window> [command…]");
+        eprintln!("usage: package_smoke <arbor> <headless|window> [command…]");
         std::process::exit(2);
     };
     let root = tempfile::tempdir().expect("a scratch folder");
@@ -137,9 +137,9 @@ async fn main() {
         command.arg("headless");
     }
     let mut app = command
-        .env("HELM_ADE_DATA_DIR", root.path().join("data"))
-        .env("HELM_ADE_IPC_PORT", port.to_string())
-        .env("HELM_ADE_AUTO_UPDATE", "0")
+        .env("ARBOR_DATA_DIR", root.path().join("data"))
+        .env("ARBOR_IPC_PORT", port.to_string())
+        .env("ARBOR_AUTO_UPDATE", "0")
         .stdin(Stdio::null())
         .spawn()
         .unwrap_or_else(|err| panic!("couldn't start {exe}: {err}"));

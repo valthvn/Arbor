@@ -12,7 +12,7 @@ const W: f32 = 1400.;
 const H: f32 = 860.;
 
 fn ui() -> PathBuf {
-    std::env::var_os("HELM_ADE_ZGX_TEST_UI")
+    std::env::var_os("ARBOR_ZGX_TEST_UI")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui"))
 }
@@ -450,10 +450,10 @@ fn zeron_v2_is_installed_as_zeron_s_and_runs_one_page() {
     let listed = live::installed(&t);
     let ids: Vec<&str> = listed.iter().map(|i| i.id.as_str()).collect();
     assert_eq!(&ids[..2], [live::BUILTIN, "zeron-v2"]);
-    assert_eq!((listed[0].name.as_str(), listed[1].name.as_str()), ("Helm v3", "Helm v2"));
-    assert_eq!(listed[1].description, "The single-page layout from before Helm v3.");
+    assert_eq!((listed[0].name.as_str(), listed[1].name.as_str()), ("Arbor v3", "Arbor v2"));
+    assert_eq!(listed[1].description, "The single-page layout from before Arbor v3.");
     assert!(listed[1].official.is_some() && !listed[1].out_of_date);
-    assert!(preview::trusted_at(&t, "zeron-v2", &root.join("approvals.json")), "no consent asked of Helm's own");
+    assert!(preview::trusted_at(&t, "zeron-v2", &root.join("approvals.json")), "no consent asked of Arbor's own");
     assert!(official::verified(&t.join("zeron-v2")).is_some());
 
     let live_dir = compose(&t, live::BUILTIN);
@@ -1091,7 +1091,7 @@ fn toggle_cost(app: &mut TestApp) -> (u64, f64, f64) {
 }
 
 #[test]
-#[ignore = "a measurement: cargo test --bin zeron-zgx panel_toggle_over_visuals -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --bin arbor-desktop panel_toggle_over_visuals -- --ignored --nocapture"]
 fn panel_toggle_over_visuals_measured() {
     let root = scratch("toggle-v2");
     let t = root.join("templates");
@@ -1264,7 +1264,7 @@ fn costs(fixture: &Path, count: usize) -> String {
 }
 
 #[test]
-#[ignore = "a measurement: cargo test --release --bin zeron-zgx costs_of_v2_inset_and_v3 -- --ignored --nocapture"]
+#[ignore = "a measurement: cargo test --release --bin arbor-desktop costs_of_v2_inset_and_v3 -- --ignored --nocapture"]
 fn costs_of_v2_inset_and_v3_measured() {
     let root = scratch("costs");
     let t = root.join("templates");
@@ -1684,7 +1684,7 @@ fn split_of(app: &mut TestApp, ids: &[&str]) {
 }
 
 #[test]
-#[ignore = "a measurement: ZGX_PROFILE=1 cargo test --release --bin zeron-zgx live_reflow_measured -- --ignored --nocapture"]
+#[ignore = "a measurement: ZGX_PROFILE=1 cargo test --release --bin arbor-desktop live_reflow_measured -- --ignored --nocapture"]
 fn live_reflow_measured() {
     const IDS: [&str; 6] = ["a1", "a2", "a3", "b1", "b2", "m1"];
     let root = scratch("reflow");
@@ -1862,7 +1862,7 @@ fn live_reflow_traced() {
 }
 
 #[test]
-#[ignore = "a diagnosis: cargo test --release --bin zeron-zgx measures_per_width_change -- --ignored --nocapture"]
+#[ignore = "a diagnosis: cargo test --release --bin arbor-desktop measures_per_width_change -- --ignored --nocapture"]
 fn measures_per_width_change() {
     let dir = scratch("measures");
     let para = "A paragraph long enough to wrap over a few lines at any of these widths, so its text lays out as a real reply's does, with more after it.";

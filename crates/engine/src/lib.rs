@@ -3,10 +3,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use async_trait::async_trait;
-pub use zeron_proto::{EngineInfo, HarnessId, WorkspaceScope};
-use zeron_rpc::{RpcError, RpcReply, RpcService, methods};
+pub use arbor_proto::{EngineInfo, HarnessId, WorkspaceScope};
+use arbor_rpc::{RpcError, RpcReply, RpcService, methods};
 
-use zeron_store::DocsStore;
+use arbor_store::DocsStore;
 
 pub mod acp_registry;
 pub mod agent_accounts;
@@ -22,7 +22,7 @@ pub fn build_id() -> &'static str {
             .ok()
             .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
             .map_or(0, |d| d.as_secs());
-        format!("{}.{built}", env!("HELM_ADE_GIT_COMMIT"))
+        format!("{}.{built}", env!("ARBOR_GIT_COMMIT"))
     })
 }
 
@@ -117,20 +117,20 @@ pub use workspace_host::{
     DEFAULT_ORG_ID, DEFAULT_USER_ID, WORKSPACE_DOC_ID, WorkspaceHost, WorkspaceHostConfig,
 };
 pub use workspace_search::WorkspaceSearch;
-pub use zeron_preview::Scope as PreviewScope;
+pub use arbor_preview::Scope as PreviewScope;
 
 pub(crate) const LEGACY_UNKNOWN_DEVICE_NAME: &str = "unknown-device";
 
 #[derive(Debug, thiserror::Error)]
 pub enum EngineError {
     #[error("doc: {0}")]
-    Doc(#[from] zeron_doc::DocError),
+    Doc(#[from] arbor_doc::DocError),
     #[error("journal: {0}")]
     Journal(#[from] run_journal::JournalError),
     #[error("store: {0}")]
-    Store(#[from] zeron_store::StoreError),
+    Store(#[from] arbor_store::StoreError),
     #[error("harness: {0}")]
-    Harness(#[from] zeron_harness::HarnessError),
+    Harness(#[from] arbor_harness::HarnessError),
     #[error("io: {0}")]
     Io(#[from] std::io::Error),
     #[error("{0}")]
@@ -150,7 +150,7 @@ pub struct EngineConfig {
     pub data_dir: PathBuf,
     pub ipc_port: u16,
     pub default_harness: HarnessId,
-    /// Where to look for releases instead of Helm's own; tests point it at themselves.
+    /// Where to look for releases instead of Arbor's own; tests point it at themselves.
     pub releases_url: String,
 }
 
@@ -176,7 +176,7 @@ pub struct EngineCore {
     pub terminals: Terminals,
     pub commands: commands::Commands,
     pub project_actions: ProjectActionsStore,
-    pub previews: zeron_preview::PreviewService,
+    pub previews: arbor_preview::PreviewService,
     pub change_requests: CheckoutChangeRequests,
     pub diff_sync: CheckoutDiffSync,
     pub spaces_sync: SpacesSync,
@@ -191,8 +191,8 @@ pub struct EngineCore {
     pub memory: memory::Memory,
     pub quota: quota::Quota,
     pub bots: bots::Bots,
-    updater: std::sync::Mutex<Option<zeron_update::Updater>>,
-    _agent_ledger: zeron_harness::process::registry::Attachment,
+    updater: std::sync::Mutex<Option<arbor_update::Updater>>,
+    _agent_ledger: arbor_harness::process::registry::Attachment,
     _instance_lock: InstanceLock,
 }
 
@@ -202,8 +202,8 @@ impl EngineCore {
         registry: Arc<HarnessRegistry>,
         default_harness: HarnessId,
     ) -> Result<Self, EngineError> {
-        let org_id = env_or("HELM_ADE_ORG_ID", DEFAULT_ORG_ID);
-        let user_id = env_or("HELM_ADE_USER_ID", DEFAULT_USER_ID);
+        let org_id = env_or("ARBOR_ORG_ID", DEFAULT_ORG_ID);
+        let user_id = env_or("ARBOR_USER_ID", DEFAULT_USER_ID);
         let profile = EngineProfile::named(data_dir, &org_id, &user_id);
         Self::assemble_with_profile(profile, registry, default_harness)
     }
@@ -228,8 +228,8 @@ impl EngineCore {
         let data_dir = profile.device_root();
         std::fs::create_dir_all(data_dir)?;
         update_trial::refuse_mid_update(data_dir)?;
-        let agent_ledger = zeron_harness::process::registry::attach(data_dir);
-        zeron_harness::process::registry::sweep_in_background(data_dir);
+        let agent_ledger = arbor_harness::process::registry::attach(data_dir);
+        arbor_harness::process::registry::sweep_in_background(data_dir);
         let device_id = load_or_create_device_id(data_dir)?;
         registry.load_prefs(data_dir);
         let store = Arc::new(DocsStore::open(profile.store_root())?);
@@ -243,7 +243,7 @@ impl EngineCore {
                 default_harness,
             },
         );
-        let holds_work = zeron_update::transaction::in_trial();
+        let holds_work = arbor_update::transaction::in_trial();
         if holds_work {
             doc_host.hold_work();
         }
@@ -291,7 +291,7 @@ impl EngineCore {
         let mcp_servers = mcp_servers::McpServers::new(&profile);
         sessions.set_mcp_servers(mcp_servers.clone());
         if let Some(bin_dir) = managed::ensure_cli_shim(data_dir) {
-            zeron_harness::set_zeron_cli_bin_dir(bin_dir);
+            arbor_harness::set_zeron_cli_bin_dir(bin_dir);
             sessions.set_cli_shim_ready(true);
         } else {
             sessions.set_cli_shim_ready(false);
@@ -351,7 +351,7 @@ impl EngineCore {
         commands.follow_chats(workspace.watch_chats());
         let project_actions = ProjectActionsStore::open(profile.store_root())?;
         doc_host.set_project_action_runtime(project_actions.clone(), terminals.clone());
-        let previews = zeron_preview::PreviewService::new(
+        let previews = arbor_preview::PreviewService::new(
             profile.store_root().join("previews.json"),
             device_id.clone(),
             local_device_name(&device_id),
@@ -447,7 +447,7 @@ impl EngineCore {
         })
     }
 
-    pub fn update_quiescence(&self) -> zeron_update::QuiescentCheck {
+    pub fn update_quiescence(&self) -> arbor_update::QuiescentCheck {
         let sessions = self.sessions.clone();
         let terminals = self.terminals.clone();
         let commands = self.commands.clone();
@@ -458,14 +458,14 @@ impl EngineCore {
         })
     }
 
-    pub fn set_updater(&self, updater: zeron_update::Updater) {
+    pub fn set_updater(&self, updater: arbor_update::Updater) {
         *self
             .updater
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(updater);
     }
 
-    pub fn updater(&self) -> Option<zeron_update::Updater> {
+    pub fn updater(&self) -> Option<arbor_update::Updater> {
         self.updater
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -604,12 +604,12 @@ impl Engine {
         Ok(EngineInfo {
             device_id: load_or_create_device_id(&config.data_dir)?,
             workspace_scope: WorkspaceScope::Local,
-            cursor_sdk_version: Some(zeron_harness::CursorHarness::sdk_version().into()),
+            cursor_sdk_version: Some(arbor_harness::CursorHarness::sdk_version().into()),
             capabilities: {
-                let mut capabilities = zeron_proto::capabilities::current();
+                let mut capabilities = arbor_proto::capabilities::current();
                 if desktop_notify::enabled() {
                     capabilities
-                        .push(zeron_proto::capabilities::DESKTOP_NOTIFICATIONS_V1.to_string());
+                        .push(arbor_proto::capabilities::DESKTOP_NOTIFICATIONS_V1.to_string());
                 }
                 capabilities
             },
@@ -642,7 +642,7 @@ impl Engine {
         let preview_device = core.device_id.clone();
         let preview_terminals = core.terminals.clone();
         let preview_sessions = core.sessions.clone();
-        let projects = Arc::new(move || zeron_preview::Scope {
+        let projects = Arc::new(move || arbor_preview::Scope {
             chats: preview_chats
                 .borrow()
                 .iter()
@@ -650,7 +650,7 @@ impl Engine {
                 .filter_map(|chat| Some((chat.id.clone(), std::path::PathBuf::from(chat.cwd.clone()?))))
                 .collect(),
             terminals: preview_terminals.chats(),
-            reserved_ports: zeron_harness::agent_ports::reserved(),
+            reserved_ports: arbor_harness::agent_ports::reserved(),
             live: preview_sessions.active_count() > 0 || preview_terminals.any_open(),
         });
         {
@@ -659,7 +659,7 @@ impl Engine {
             let mut terminals = core.terminals.watch_opened();
             let mut chats = core.workspace.watch_chats();
             let device = core.device_id.clone();
-            let folders = move |chats: &[zeron_proto::Chat]| -> Vec<(String, Option<String>)> {
+            let folders = move |chats: &[arbor_proto::Chat]| -> Vec<(String, Option<String>)> {
                 chats
                     .iter()
                     .filter(|chat| chat.device_id == device)
@@ -686,12 +686,12 @@ impl Engine {
         tokio::task::yield_now().await;
         core.previews.start(projects).await?;
         let quiescent = core.update_quiescence();
-        zeron_update::channel::set_data_dir(&config.data_dir);
-        let updater = zeron_update::Updater::spawn(config.releases_url.clone(), Some(quiescent));
-        updater.follow_wakes(zeron_store::wake::subscribe());
+        arbor_update::channel::set_data_dir(&config.data_dir);
+        let updater = arbor_update::Updater::spawn(config.releases_url.clone(), Some(quiescent));
+        updater.follow_wakes(arbor_store::wake::subscribe());
         let version_change_docs = core.doc_host.downgrade();
         let version_change_registry = core.workspace.downgrade();
-        zeron_update::set_before_restart(move || {
+        arbor_update::set_before_restart(move || {
             let (Some(version_change_docs), Some(version_change_registry)) =
                 (version_change_docs.upgrade(), version_change_registry.upgrade())
             else {
@@ -703,7 +703,7 @@ impl Engine {
         });
         core.set_updater(updater);
         tracing::info!(device_id = %core.device_id, "engine core assembled");
-        zeron_harness::acp::prewarm_managed_adapters();
+        arbor_harness::acp::prewarm_managed_adapters();
 
         let notifier = desktop_notify::enabled()
             .then(|| desktop_notify::spawn(&core, config.data_dir.clone()));
@@ -734,14 +734,14 @@ impl Engine {
         runtime
             .core()
             .sessions
-            .set_ipc_token_file(zeron_rpc::ipc_auth::agent_token_path(&config.data_dir));
+            .set_ipc_token_file(arbor_rpc::ipc_auth::agent_token_path(&config.data_dir));
         if let Err(err) = runtime
             .core()
             .sessions
             .serve_mcp_endpoint(runtime.core().rpc_service())
             .await
         {
-            tracing::warn!(error = %err, "agent MCP endpoint not served; agents get `helm-ade mcp`");
+            tracing::warn!(error = %err, "agent MCP endpoint not served; agents get `arbor mcp`");
         }
         runtime.core().sessions.set_ipc_port(config.ipc_port);
         update_trial::prove_and_commit(runtime.core(), &config);
@@ -751,7 +751,7 @@ impl Engine {
 
         tokio::select! {
             result = shutdown_signal() => {
-                zeron_update::transaction::note_trial_interrupted();
+                arbor_update::transaction::note_trial_interrupted();
                 result?
             }
             requested = stop_rx.recv() => {
@@ -772,8 +772,8 @@ fn watch_store_corruption(store: PathBuf) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         loop {
             tokio::time::sleep(std::time::Duration::from_secs(2)).await;
-            if zeron_store::corruption_seen() {
-                zeron_store::request_store_check(&store);
+            if arbor_store::corruption_seen() {
+                arbor_store::request_store_check(&store);
                 tracing::error!("the docs store is damaged; it's rebuilt on the next start");
                 return;
             }
@@ -800,12 +800,12 @@ async fn shutdown_signal() -> std::io::Result<()> {
 pub async fn serve_ipc(
     port: u16,
     data_dir: &Path,
-    service: std::sync::Arc<dyn zeron_rpc::RpcService>,
+    service: std::sync::Arc<dyn arbor_rpc::RpcService>,
 ) -> std::io::Result<tokio::task::JoinHandle<()>> {
-    let tokens = zeron_rpc::ipc_auth::issue_tokens(data_dir)?;
+    let tokens = arbor_rpc::ipc_auth::issue_tokens(data_dir)?;
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
     tracing::info!(port, "IPC server listening");
-    Ok(tokio::spawn(zeron_rpc::serve_ws_listener_scoped(
+    Ok(tokio::spawn(arbor_rpc::serve_ws_listener_scoped(
         listener, service, tokens,
     )))
 }
@@ -813,7 +813,7 @@ pub async fn serve_ipc(
 fn local_device_name(device_id: &str) -> String {
     select_local_device_name(
         [
-            std::env::var("HELM_ADE_DEVICE_NAME").ok(),
+            std::env::var("ARBOR_DEVICE_NAME").ok(),
             native_friendly_device_name(),
             std::env::var("HOSTNAME").ok(),
             gethostname::gethostname().into_string().ok(),

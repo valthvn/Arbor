@@ -10,12 +10,12 @@ use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::{Notify, RwLock, mpsc, oneshot};
 
-use zeron_harness::process::{ChildStdin, Command as HarnessCommand, Stdio as HarnessStdio, owned};
-use zeron_mcp::pool::{
+use arbor_harness::process::{ChildStdin, Command as HarnessCommand, Stdio as HarnessStdio, owned};
+use arbor_mcp::pool::{
     ExternalMcpPool, PoolFuture, PooledCallResult, PooledServerInfo, PooledToolSchema,
     PooledToolSummary, SessionScope, summarize_description,
 };
-use zeron_proto::{McpAuthKind, McpServerStatus, McpServerView, McpTransport};
+use arbor_proto::{McpAuthKind, McpServerStatus, McpServerView, McpTransport};
 
 use super::gateway::canonical_bearer;
 use super::{McpServers, ResolvedUpstream};
@@ -627,7 +627,7 @@ struct StdioWriteItem {
     bytes: Vec<u8>,
     deadline: Instant,
     claim: Arc<AtomicU8>,
-    revocation: Option<Arc<zeron_mcp::pool::GrantRevocation>>,
+    revocation: Option<Arc<arbor_mcp::pool::GrantRevocation>>,
     ack: Option<oneshot::Sender<Result<(), String>>>,
 }
 
@@ -737,7 +737,7 @@ impl McpClientPool {
             }))
             .connect_timeout(Duration::from_secs(30))
             .pool_idle_timeout(Duration::from_secs(120))
-            .user_agent(concat!("helm-ade/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("arbor/", env!("CARGO_PKG_VERSION")))
             .build()
             .map_err(|e| format!("failed to construct MCP pool HTTP client: {e}"));
 
@@ -987,7 +987,7 @@ impl PoolInner {
         transport: McpTransport,
     ) -> Result<CatalogSlotLease, String> {
         if self.is_shutdown() {
-            return Err("Helm MCP pool has shut down".to_owned());
+            return Err("Arbor MCP pool has shut down".to_owned());
         }
         let key = SessionKey {
             server_id: server_id.to_owned(),
@@ -1017,7 +1017,7 @@ impl PoolInner {
         transport: McpTransport,
     ) -> Result<SessionSlotLease, String> {
         if self.is_shutdown() {
-            return Err("Helm MCP pool has shut down".to_owned());
+            return Err("Arbor MCP pool has shut down".to_owned());
         }
         let key = SessionKey {
             server_id: server_id.to_owned(),
@@ -1043,7 +1043,7 @@ impl PoolInner {
     fn servers(&self) -> Result<Arc<McpServers>, String> {
         self.servers
             .upgrade()
-            .ok_or_else(|| "Helm MCP servers manager has shut down".to_owned())
+            .ok_or_else(|| "Arbor MCP servers manager has shut down".to_owned())
     }
 
     fn is_ready(view: &McpServerView) -> bool {
@@ -1069,7 +1069,7 @@ impl PoolInner {
         };
         if !view.enabled {
             return Err(format!(
-                "MCP server '{}' is disabled in Helm",
+                "MCP server '{}' is disabled in Arbor",
                 display_name(&view)
             ));
         }
@@ -1117,7 +1117,7 @@ impl PoolInner {
                 .collect();
             return if available.is_empty() {
                 Err(format!(
-                    "MCP server '{needle}' not found (no connected MCP servers configured in Helm)"
+                    "MCP server '{needle}' not found (no connected MCP servers configured in Arbor)"
                 ))
             } else {
                 Err(format!(
@@ -1129,21 +1129,21 @@ impl PoolInner {
 
         if !view.enabled {
             return Err(format!(
-                "MCP server '{}' is disabled in Helm",
+                "MCP server '{}' is disabled in Arbor",
                 display_name(&view)
             ));
         }
         if !Self::is_ready(&view) {
             let why = match view.status {
-                McpServerStatus::NeedsAuth => "needs sign-in in Helm (Settings → MCP)",
+                McpServerStatus::NeedsAuth => "needs sign-in in Arbor (Settings → MCP)",
                 McpServerStatus::Authorizing => "sign-in is still in progress in the browser",
                 McpServerStatus::ReauthRequired => {
-                    "needs re-authentication in Helm (Settings → MCP)"
+                    "needs re-authentication in Arbor (Settings → MCP)"
                 }
                 McpServerStatus::Error => view
                     .last_error
                     .as_deref()
-                    .unwrap_or("is in an error state in Helm"),
+                    .unwrap_or("is in an error state in Arbor"),
                 _ => "is not ready",
             };
             return Err(format!("MCP server '{}' {why}", display_name(&view)));
@@ -1597,7 +1597,7 @@ impl PoolInner {
             })?
             .map_err(|err| {
                 RpcFailure::Definitive(format!(
-                    "MCP server '{server_id}' needs re-authentication in Helm (Settings → MCP): {err}"
+                    "MCP server '{server_id}' needs re-authentication in Arbor (Settings → MCP): {err}"
                 ))
             })?;
 
@@ -1620,7 +1620,7 @@ impl PoolInner {
         }
         if resp.status() == reqwest::StatusCode::UNAUTHORIZED {
             return Err(RpcFailure::Definitive(format!(
-                "MCP server '{server_id}' rejected its credentials (HTTP 401); sign in again in Helm (Settings → MCP)"
+                "MCP server '{server_id}' rejected its credentials (HTTP 401); sign in again in Arbor (Settings → MCP)"
             )));
         }
 
@@ -1905,7 +1905,7 @@ impl PoolInner {
             .map_err(|_| format!("MCP SSE server '{server_id}' OAuth refresh timed out"))?
             .map_err(|err| {
                 format!(
-                    "MCP server '{server_id}' needs re-authentication in Helm (Settings → MCP): {err}"
+                    "MCP server '{server_id}' needs re-authentication in Arbor (Settings → MCP): {err}"
                 )
             })?;
             if !binding.matches(&upstream) {
@@ -1929,7 +1929,7 @@ impl PoolInner {
         }
         if resp.status() == reqwest::StatusCode::UNAUTHORIZED {
             return Err(format!(
-                "MCP server '{server_id}' rejected its credentials (HTTP 401); sign in again in Helm (Settings → MCP)"
+                "MCP server '{server_id}' rejected its credentials (HTTP 401); sign in again in Arbor (Settings → MCP)"
             ));
         }
         if !resp.status().is_success() {
@@ -2160,7 +2160,7 @@ impl PoolInner {
             })?
             .map_err(|err| {
                 RpcFailure::Definitive(format!(
-                    "MCP server '{server_id}' needs re-authentication in Helm (Settings → MCP): {err}"
+                    "MCP server '{server_id}' needs re-authentication in Arbor (Settings → MCP): {err}"
                 ))
             })?;
 
@@ -2222,7 +2222,7 @@ impl PoolInner {
 
         if resp.status() == reqwest::StatusCode::UNAUTHORIZED {
             return Err(RpcFailure::Definitive(format!(
-                "MCP server '{server_id}' rejected its credentials (HTTP 401); sign in again in Helm (Settings → MCP)"
+                "MCP server '{server_id}' rejected its credentials (HTTP 401); sign in again in Arbor (Settings → MCP)"
             )));
         }
         if !resp.status().is_success() {
@@ -2299,7 +2299,7 @@ impl PoolInner {
             .local_server(server_id)
             .ok_or_else(|| format!("local stdio MCP server '{server_id}' not found"))?;
         if !server.enabled {
-            return Err(format!("MCP server '{server_id}' is disabled in Helm"));
+            return Err(format!("MCP server '{server_id}' is disabled in Arbor"));
         }
         if server.transport != McpTransport::Stdio {
             return Err(format!("MCP server '{server_id}' is no longer a stdio server"));
@@ -2317,7 +2317,7 @@ impl PoolInner {
             .iter()
             .find(|(k, _)| k.eq_ignore_ascii_case("PATH"))
             .map(|(_, v)| OsStr::new(v.as_str()));
-        let composed_path = zeron_harness::composed_child_path(server_path_override);
+        let composed_path = arbor_harness::composed_child_path(server_path_override);
         let exe = resolve_stdio_executable(
             command,
             composed_path.as_deref(),
@@ -2333,7 +2333,7 @@ impl PoolInner {
 
         cmd.env_clear();
         apply_safe_stdio_baseline_env(&mut cmd);
-        zeron_harness::compose_child_path(&mut cmd, &exe);
+        arbor_harness::compose_child_path(&mut cmd, &exe);
         if let Some(merged_path) = merge_path_with_exe_and_override(&exe, server_path_override) {
             cmd.env("PATH", merged_path);
         }
@@ -2933,7 +2933,7 @@ impl ExternalMcpPool for McpClientPool {
         let scope = scope.clone();
         Box::pin(async move {
             if inner.is_shutdown() {
-                return Err("Helm MCP pool has shut down".to_owned());
+                return Err("Arbor MCP pool has shut down".to_owned());
             }
             let needle = search
                 .as_deref()
@@ -3027,7 +3027,7 @@ impl ExternalMcpPool for McpClientPool {
         let scope = scope.clone();
         Box::pin(async move {
             if inner.is_shutdown() {
-                return Err("Helm MCP pool has shut down".to_owned());
+                return Err("Arbor MCP pool has shut down".to_owned());
             }
             let view = inner.resolve_server(&server)?;
             let server_name = display_name(&view).to_owned();
@@ -3074,7 +3074,7 @@ impl ExternalMcpPool for McpClientPool {
         let scope = scope.clone();
         Box::pin(async move {
             if inner.is_shutdown() {
-                return Err("Helm MCP pool has shut down".to_owned());
+                return Err("Arbor MCP pool has shut down".to_owned());
             }
             let view = inner.resolve_server(&server)?;
             let slot = inner.lease_session(&view.id, &scope, view.transport)?;
@@ -3373,7 +3373,7 @@ async fn stdio_write_notification(
     server_id: &str,
     sess: &StdioSession,
     payload: &Value,
-    revocation: Option<&Arc<zeron_mcp::pool::GrantRevocation>>,
+    revocation: Option<&Arc<arbor_mcp::pool::GrantRevocation>>,
     deadline: Instant,
 ) -> Result<(), String> {
     let mut bytes = serde_json::to_vec(payload).map_err(|e| format!("serialize JSON-RPC: {e}"))?;
@@ -3429,7 +3429,7 @@ async fn stdio_request_raw(
     sess: &StdioSession,
     id: u64,
     payload: &Value,
-    revocation: Option<&Arc<zeron_mcp::pool::GrantRevocation>>,
+    revocation: Option<&Arc<arbor_mcp::pool::GrantRevocation>>,
     deadline: Instant,
 ) -> Result<Value, RpcFailure> {
     if !sess.alive.load(Ordering::Acquire) {
@@ -3640,7 +3640,7 @@ fn merge_path_with_exe_and_override(
     let extra = (!prefix.is_empty())
         .then(|| std::env::join_paths(&prefix).ok())
         .flatten();
-    zeron_harness::composed_child_path(extra.as_deref())
+    arbor_harness::composed_child_path(extra.as_deref())
 }
 
 fn resolve_stdio_executable(
@@ -4323,7 +4323,7 @@ mod tests {
     use super::*;
 
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
-    use zeron_proto::UpsertMcpServerRequest;
+    use arbor_proto::UpsertMcpServerRequest;
 
     use crate::profile::EngineProfile;
 
@@ -5440,7 +5440,7 @@ done
     async fn cancelled_queued_stdio_write_never_reaches_child_stdin() {
         let (writer_tx, writer_rx) = mpsc::channel::<StdioWriteItem>(4);
         let (_proto_tx, proto_rx) = mpsc::channel::<StdioWriteItem>(4);
-        let revocation = zeron_mcp::pool::GrantRevocation::new();
+        let revocation = arbor_mcp::pool::GrantRevocation::new();
         let claim = Arc::new(AtomicU8::new(WRITE_QUEUED));
         let (ack_tx, ack_rx) = oneshot::channel();
         let claim_hook = claim.clone();
@@ -5476,7 +5476,7 @@ done
         let mut stdout = BufReader::new(child.stdout.take().unwrap());
         let alive = Arc::new(AtomicBool::new(true));
         let pending: PendingMap = Arc::new(Mutex::new(HashMap::new()));
-        let live_revocation = zeron_mcp::pool::GrantRevocation::new();
+        let live_revocation = arbor_mcp::pool::GrantRevocation::new();
         let live_claim = Arc::new(AtomicU8::new(WRITE_QUEUED));
         let (ack2_tx, ack2_rx) = oneshot::channel();
         writer_tx

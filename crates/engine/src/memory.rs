@@ -90,7 +90,7 @@ fn words(line: &str) -> &str {
 
 /// Whether a line may hold a password, a key or the like. Says yes when in doubt.
 fn may_hold_a_secret(line: &str) -> bool {
-    if zeron_proto::redact::redact_output(line) != line || line.contains("PRIVATE KEY") {
+    if arbor_proto::redact::redact_output(line) != line || line.contains("PRIVATE KEY") {
         return true;
     }
     let lower = line.to_lowercase();

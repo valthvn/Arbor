@@ -84,9 +84,9 @@ the first todo.
 ## Testing
 
 ```sh
-cargo test --locked -p zeron-proto todo_item_tests
-cargo test --locked -p zeron-harness            # normalizers: claude, opencode, acp, codex, cursor
-cargo test --locked -p zeron-doc todo
+cargo test --locked -p arbor-proto todo_item_tests
+cargo test --locked -p arbor-harness            # normalizers: claude, opencode, acp, codex, cursor
+cargo test --locked -p arbor-doc todo
 cargo test --locked -p zeron-ui --lib todo_panel
 ```
 

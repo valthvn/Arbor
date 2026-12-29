@@ -35,7 +35,7 @@ do
 	if ok then
 		Terminal = found
 	else
-		print(`zeron-zgx: the panel's terminals didn't load: {found}`)
+		print(`arbor-desktop: the panel's terminals didn't load: {found}`)
 	end
 end
 
@@ -50,7 +50,7 @@ do
 		Lanes = found
 		lanes_card = (require :: any)("@app/screens/chat/lanes")
 	else
-		print(`zeron-zgx: the panel's side chats didn't load: {found}`)
+		print(`arbor-desktop: the panel's side chats didn't load: {found}`)
 	end
 end
 
@@ -72,7 +72,7 @@ do
 	if ok then
 		Browser = found
 	else
-		print(`zeron-zgx: the panel's browser didn't load: {found}`)
+		print(`arbor-desktop: the panel's browser didn't load: {found}`)
 	end
 end
 
@@ -85,7 +85,7 @@ do
 	if ok then
 		Home = found
 	else
-		print(`zeron-zgx: the panel's home didn't load: {found}`)
+		print(`arbor-desktop: the panel's home didn't load: {found}`)
 	end
 end
 
@@ -1220,7 +1220,7 @@ M.Panel = ui.component(function(props: Props): Node
 		if ok then
 			return built
 		end
-		print(`zeron-zgx: a panel tab didn't build: {built}`)
+		print(`arbor-desktop: a panel tab didn't build: {built}`)
 		return ds.EmptyState {
 			icon = "danger-triangle",
 			size = "sm",

@@ -87,10 +87,10 @@ sends.
 ## Testing
 
 ```sh
-cargo test --locked -p zeron-harness background      # BackgroundWork, Claude roster joins
-cargo test --locked -p zeron-harness --test claude background_shells
-cargo test --locked -p zeron-harness --test codex background
-cargo test --locked -p zeron-doc background_processes
+cargo test --locked -p arbor-harness background      # BackgroundWork, Claude roster joins
+cargo test --locked -p arbor-harness --test claude background_shells
+cargo test --locked -p arbor-harness --test codex background
+cargo test --locked -p arbor-doc background_processes
 cargo test --locked -p zeron-ui --lib background_tray -- --test-threads=1
 ```
 

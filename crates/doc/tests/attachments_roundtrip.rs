@@ -1,9 +1,9 @@
-use zeron_doc::{SessionCommandEntry, SessionCommandPayload, SessionCommandStatus, SessionDoc};
+use arbor_doc::{SessionCommandEntry, SessionCommandPayload, SessionCommandStatus, SessionDoc};
 
 #[test]
 fn run_request_attachments_survive_command_round_trip() {
     let doc = SessionDoc::init("chat-1").unwrap();
-    let request = zeron_proto::RunRequest {
+    let request = arbor_proto::RunRequest {
         mcp: None,
         prompt: "p".into(),
         harness: None,

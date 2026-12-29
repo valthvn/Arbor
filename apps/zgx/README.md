@@ -1,9 +1,9 @@
-# Helm in zgx
+# Arbor in zgx
 
-Helm's desktop app, built on [zgx](https://zgx.zeron.sh). The interface is
+Arbor's desktop app, built on [zgx](https://zgx.zeron.sh). The interface is
 Luau (`ui/`): it hot-reloads as it is saved, keeping its state, so most work
 never rebuilds Rust. The Rust host (`src/main.rs`) makes windows, registers
-fonts, answers the scripts' actions, and speaks to a Helm engine
+fonts, answers the scripts' actions, and speaks to a Arbor engine
 (`src/engine/`), which owns this machine's agents and plugins.
 
 Subsystem guides: [Composer](docs/composer.md) · [Plugins](docs/plugins.md) ·
@@ -11,14 +11,14 @@ Subsystem guides: [Composer](docs/composer.md) · [Plugins](docs/plugins.md) ·
 
 ## Running it
 
-Dev builds keep their data in `~/.helm-ade-staging`, apart from the installed
-app's `~/.helm-ade`. Release packages build with `--features beta`, which uses
-`~/.helm-ade` and port `27754` (see `dist/README.md`). There is no account and
+Dev builds keep their data in `~/.arbor-staging`, apart from the installed
+app's `~/.arbor`. Release packages build with `--features beta`, which uses
+`~/.arbor` and port `27754` (see `dist/README.md`). There is no account and
 no server: the engine always runs its local profile.
 
 You need Rust 1.85 or newer (edition 2024). The app builds and ships on macOS
 (Apple silicon, macOS 13+), Linux (x86_64 and aarch64), and Windows (x86_64).
-It lives in `apps/zgx` in `valthvn/helm`.
+It lives in `apps/zgx` in `valthvn/arbor`.
 
 On macOS you also need Zig 0.16 (`brew install zig@0.16`): Ghostty draws the
 panel's terminals there (`zgx-desktop`'s `ghostty` feature), and zgx builds it
@@ -27,7 +27,7 @@ cached in `~/Library/Caches/zgx-ghostty` for every checkout. Without Zig 0.16
 the build stops and says so (`ZIG` points it at another Zig executable).
 
 ```sh
-cargo build -p zeron --bin helm-ade-engine   # at the repository root
+cargo build -p zeron --bin arbor-engine   # at the repository root
 cd apps/zgx
 cargo run --release -- gallery            # the workbench: every component and demo
 ```
@@ -56,7 +56,7 @@ cargo run --release                 # setup the first time, the main window afte
 cargo run --release -- onboarding   # setup, in its window
 cargo run --release -- main         # the main window: sessions, chats, files
 cargo run --release -- gallery      # the design system, dark and light side by side
-HELM_ADE_ZGX_STEP=voice cargo run --release -- onboarding
+ARBOR_ZGX_STEP=voice cargo run --release -- onboarding
 cargo run --release -- gallery --inspect   # devtools for `zgx inspect` / its MCP
 ```
 
@@ -68,30 +68,30 @@ finishing setup opens it too.
 Sign-in, Your agents and Connect GitHub are the engine's, over its local
 IPC: the engine keeps the session (zgx keeps none of its own), finds the
 agents and runs their sign-ins, and runs GitHub's device flow. Dev builds use
-the staging engine, port 27971 with its data in `~/.helm-ade-staging`
+the staging engine, port 27971 with its data in `~/.arbor-staging`
 (`scripts/staging-app.sh`'s): one already running is used as it is,
-otherwise zgx starts `target/debug/helm-ade-engine` from this checkout's root
-(`cargo build -p zeron --bin helm-ade-engine` there first), detached, against
+otherwise zgx starts `target/debug/arbor-engine` from this checkout's root
+(`cargo build -p zeron --bin arbor-engine` there first), detached, against
 zgx's edge and sign-in client. Signing in restarts it once, to sync. Dev builds
 never touch the production engine unless explicitly requested
-(`HELM_ADE_ZGX_ENGINE_PRODUCTION=1`): ports 27754/27755, `~/.helm-ade`,
-`~/.comet-native`, and `%LOCALAPPDATA%\Helm` are refused by default.
+(`ARBOR_ZGX_ENGINE_PRODUCTION=1`): ports 27754/27755, `~/.arbor`,
+`~/.comet-native`, and `%LOCALAPPDATA%\Arbor` are refused by default.
 
 ```sh
-HELM_ADE_ZGX_ENGINE_PORT=27881 HELM_ADE_ZGX_ENGINE_DATA=/tmp/zgx-engine \
-HELM_ADE_ZGX_ENGINE_HOME=/tmp/zgx-home \
+ARBOR_ZGX_ENGINE_PORT=27881 ARBOR_ZGX_ENGINE_DATA=/tmp/zgx-engine \
+ARBOR_ZGX_ENGINE_HOME=/tmp/zgx-home \
   cargo run --release -- onboarding     # an engine of its own, throwaway
 ```
 
-`HELM_ADE_ZGX_ENGINE_HOME` gives the engine zgx starts a home of its own
+`ARBOR_ZGX_ENGINE_HOME` gives the engine zgx starts a home of its own
 (`HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`), so the agents' logins it reads
-and writes are that folder's, not this machine's. `HELM_ADE_ZGX_ENGINE_BIN` picks
-another engine; `HELM_ADE_ZGX_ENGINE_SPAWN=0` only uses one that's running.
-`HELM_ADE_ZGX_NO_BROWSER=1` opens no browser for a sign-in (a path instead
+and writes are that folder's, not this machine's. `ARBOR_ZGX_ENGINE_BIN` picks
+another engine; `ARBOR_ZGX_ENGINE_SPAWN=0` only uses one that's running.
+`ARBOR_ZGX_NO_BROWSER=1` opens no browser for a sign-in (a path instead
 writes the page there, for a test rig). See `src/engine/manager.rs`.
-`HELM_ADE_ZGX_MOCK=1` offers the engine's mock agent in the model picker
-(`src/chat.rs`), to run a chat without a paid one; `HELM_ADE_MOCK_DELAY_MS`
-and `HELM_ADE_MOCK_REPEAT` on the engine it starts pace and lengthen its replies.
+`ARBOR_ZGX_MOCK=1` offers the engine's mock agent in the model picker
+(`src/chat.rs`), to run a chat without a paid one; `ARBOR_MOCK_DELAY_MS`
+and `ARBOR_MOCK_REPEAT` on the engine it starts pace and lengthen its replies.
 
 This is a Cargo workspace of its own (not a member of the root workspace). zgx
 builds against patched crates (`winit`, `wgpu-hal`, `accesskit_*`), and a git
@@ -157,7 +157,7 @@ zgx's design guide has three layers, and this follows them:
 
 1. **Values live in the theme.** Colours, type, radii and spacing are
    tokens: the standard ones (`$text.secondary`, `$space.3`, `$radius.lg`) set
-   by `themes/*.json`, and Helm's own under `zeron.*`, declared in
+   by `themes/*.json`, and Arbor's own under `zeron.*`, declared in
    `tokens.luau` in terms of standard ones so any theme styles them. To try a
    palette, edit the JSON; every window restyles without reloading scripts.
 2. **Components turn tokens into styles** with `ui.variants` (shadcn's
@@ -248,7 +248,7 @@ audit; each line names the mistake it keeps out):
 
 - **A component:** run the gallery, edit `ds/*.luau` or a theme file, and
   save. Both themes update side by side.
-- **A step:** `HELM_ADE_ZGX_STEP=<step> … onboarding`. The step is kept across
+- **A step:** `ARBOR_ZGX_STEP=<step> … onboarding`. The step is kept across
   saves, so edit its module and watch it change in place.
 - **A variant of a component:** add an option to its recipe's axis, try it in
   the gallery, then keep it or delete it.
@@ -271,67 +271,67 @@ audit; each line names the mistake it keeps out):
 **The app loads only those snapshots** (`src/plugins`):
 - Each gets the zgx grants its permissions map to (`src/plugins/grants.rs`).
 - Plugins place nodes by selector (`#id`, `.class`, a role and name). The elements are mapped in `src/plugins/elements.rs`, which agents read through `describe_elements`.
-- What a plugin reads of Helm comes as ids where it's placed, plus records the app keeps for it alone, holding only what its grants allow (`src/plugins/records.rs`): `sessions.read`, `messages.read`, `profile.read`, `account.email` and `files.read`.
+- What a plugin reads of Arbor comes as ids where it's placed, plus records the app keeps for it alone, holding only what its grants allow (`src/plugins/records.rs`): `sessions.read`, `messages.read`, `profile.read`, `account.email` and `files.read`.
 - An edit never runs before the engine has checked it again. Your own plugins are re-signed as they're saved, so they reload at once.
 - Allowing happens in a window of its own with no plugins (`ui/consent.luau`).
 
-**Templates are whole interfaces**, like WordPress themes. Each is a folder, `<data>/templates/<id>/`, holding `zeron-template.json` and any part of Helm's UI (`app.luau`, `screens/`, `ds/`, `assets/`…). A file it leaves out is Helm's own.
-- One template is in use at a time. The default, "Helm v3" (id `zeron`), is always there. "Helm v2" (id `zeron-v2`), the single-page layout from before v3, is Helm's too: its files are `ui/templates/zeron-v2/`, installed into `<data>/templates/zeron-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`zeron_v2_is_in_step_with_the_default`).
-- Settings → Templates lists them as Plugins lists plugins: Installed (the default and Helm v2, built in, first) and Yours, a row each with Use and a ⋯ menu (its folder, Duplicate, Delete), and New template (a copy of Helm's own).
-- One is out of date when it was made for another version of Helm: its manifest's `zeron_version` against this build's (the root workspace's version, which `build.rs` hands zgx as `HELM_ADE_VERSION`). A save to Helm's own while developing never makes one out of date; `template_status` still names the files whose Helm original changed.
-- Agents make and change them through Helm's MCP server: `list_templates`, `create_template`, `use_template`, `template_status`, `delete_template` and `describe_app`.
+**Templates are whole interfaces**, like WordPress themes. Each is a folder, `<data>/templates/<id>/`, holding `zeron-template.json` and any part of Arbor's UI (`app.luau`, `screens/`, `ds/`, `assets/`…). A file it leaves out is Arbor's own.
+- One template is in use at a time. The default, "Arbor v3" (id `zeron`), is always there. "Arbor v2" (id `zeron-v2`), the single-page layout from before v3, is Arbor's too: its files are `ui/templates/zeron-v2/`, installed into `<data>/templates/zeron-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`zeron_v2_is_in_step_with_the_default`).
+- Settings → Templates lists them as Plugins lists plugins: Installed (the default and Arbor v2, built in, first) and Yours, a row each with Use and a ⋯ menu (its folder, Duplicate, Delete), and New template (a copy of Arbor's own).
+- One is out of date when it was made for another version of Arbor: its manifest's `zeron_version` against this build's (the root workspace's version, which `build.rs` hands zgx as `ARBOR_VERSION`). A save to Arbor's own while developing never makes one out of date; `template_status` still names the files whose Arbor original changed.
+- Agents make and change them through Arbor's MCP server: `list_templates`, `create_template`, `use_template`, `template_status`, `delete_template` and `describe_app`.
 
 **Themes are colours, apart from templates** (`src/themes.rs`, `ui/screens/themes/`, `ui/ds/palettes.luau`).
-- Settings → Themes lists Helm's built-in themes (crates/theme: each family's light and dark together, any other variant alone), each template's own `theme.luau` (read as data), and VS Code themes you import (a `.json` or an extension's folder, by Import theme or dropped on the page; rename and remove). Settings → Appearance has a quick pick for each scheme.
-- You choose one theme for light and one for dark, kept in `<data>/theme-choice.json`. `ds/palettes` wears them as the window's two themes (`theme-light`, `theme-dark`) over whichever template runs. A scheme with nothing chosen wears the running template's own theme, else Helm's.
+- Settings → Themes lists Arbor's built-in themes (crates/theme: each family's light and dark together, any other variant alone), each template's own `theme.luau` (read as data), and VS Code themes you import (a `.json` or an extension's folder, by Import theme or dropped on the page; rename and remove). Settings → Appearance has a quick pick for each scheme.
+- You choose one theme for light and one for dark, kept in `<data>/theme-choice.json`. `ds/palettes` wears them as the window's two themes (`theme-light`, `theme-dark`) over whichever template runs. A scheme with nothing chosen wears the running template's own theme, else Arbor's.
 - A theme is data, so it needs no consent and can't run code.
-- The catalogue (what's listed, the library, the choice, palettes and what the window moves to keep them legible) is `zeron_theme::catalog`, shared with the engine. Agents read, make, change, delete and wear themes with Helm's MCP tools (`list_themes`, `get_theme`, `create_theme`, `update_theme`, `delete_theme`, `use_theme`; guide: `docs/themes.md`). The engine tells the window after each change (`WatchThemes`), and the window reads the files again: a theme changed while it's worn restyles in place.
-- Built-in themes were templates once (`theme-<key>`). Each launch moves anyone on one to the default template with that theme chosen, and deletes only the folders shaped exactly as Helm wrote them (`src/plugins/retired_themes.rs`).
+- The catalogue (what's listed, the library, the choice, palettes and what the window moves to keep them legible) is `zeron_theme::catalog`, shared with the engine. Agents read, make, change, delete and wear themes with Arbor's MCP tools (`list_themes`, `get_theme`, `create_theme`, `update_theme`, `delete_theme`, `use_theme`; guide: `docs/themes.md`). The engine tells the window after each change (`WatchThemes`), and the window reads the files again: a theme changed while it's worn restyles in place.
+- Built-in themes were templates once (`theme-<key>`). Each launch moves anyone on one to the default template with that theme chosen, and deletes only the folders shaped exactly as Arbor wrote them (`src/plugins/retired_themes.rs`).
 
 **How the window runs one** (`src/plugins/live.rs`):
-- The main window always runs from `<data>/templates/.live/`: Helm's own (`.helm-ade/`, copied from `ui/`) with the template in use laid over it.
+- The main window always runs from `<data>/templates/.live/`: Arbor's own (`.arbor/`, copied from `ui/`) with the template in use laid over it.
 - Switching, or saving a template's file, rewrites only the files that differ, and the window reloads in place. A module's state is kept wherever both have the file.
 - These are never a template's: `screens/plugins/`, `screens/templates/`, `account/`, `.luaurc`, and the consent window, which always runs from `ui/`.
 - The main window's errors and devtools sources name `.live/…` files. Other windows, and `zgx test ui`, still run `ui/`.
 
 **When a template fails:**
-- A file that fails (at load, at build or later) falls back to Helm's own for that module alone, with one notice.
-- If its `app.luau` fails, the whole window goes back to Helm's own and the template shows as broken.
+- A file that fails (at load, at build or later) falls back to Arbor's own for that module alone, with one notice.
+- If its `app.luau` fails, the whole window goes back to Arbor's own and the template shows as broken.
 - Saving the file again retries it.
-- **The way back from any template:** View → **Use Helm v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Helm v3" in the command palette, and Revert in a preview's toast), `helm-ade template use zeron`, or launching with `--zeron-template`.
+- **The way back from any template:** View → **Use Arbor v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Arbor v3" in the command palette, and Revert in a preview's toast), `arbor template use zeron`, or launching with `--zeron-template`.
 
 **Plugins layer on whatever template is in use.** One that aims at an element the template dropped (its id or class) says "Not shown in this template" on the Plugins page. That check is static: only literal selectors are seen. A placed node that needs what its place doesn't give draws nothing, and its row says why.
 
-**When a plugin fails** (at load, at build, or later), Helm goes on without it, with the window's state kept (`src/plugins/recovery.rs`).
+**When a plugin fails** (at load, at build, or later), Arbor goes on without it, with the window's state kept (`src/plugins/recovery.rs`).
 
 **Examples and how to write one:** `plugins-dev/README.md`.
 
 ```sh
-helm-ade plugin new my-plugin          # yours, signed; edit init.luau and it reloads
-helm-ade plugin sign <id-or-path>      # sign one you wrote as yours
-helm-ade plugin verify <path>          # who made it, and whether it changed
-HELM_ADE_ZGX_REVIEW=<id> …  main       # (dev) that plugin's consent window at launch, with devtools
-HELM_ADE_ZGX_PLUGIN_LOG=1 …            # (dev) tool calls and answers
-helm-ade template list|use <id>|create <id> [--from F]|status <id>|delete <id>
+arbor plugin new my-plugin          # yours, signed; edit init.luau and it reloads
+arbor plugin sign <id-or-path>      # sign one you wrote as yours
+arbor plugin verify <path>          # who made it, and whether it changed
+ARBOR_ZGX_REVIEW=<id> …  main       # (dev) that plugin's consent window at launch, with devtools
+ARBOR_ZGX_PLUGIN_LOG=1 …            # (dev) tool calls and answers
+arbor template list|use <id>|create <id> [--from F]|status <id>|delete <id>
 ```
 
 ## Packaging and updates
 
 Release builds compile with `--features beta` (which enables production-only
 endpoints, `zeron` app identity, and managed engine lifecycle) and ship `ui/`
-and `plugins-builtin/` beside the binary so templates inherit from Helm's
+and `plugins-builtin/` beside the binary so templates inherit from Arbor's
 packaged scripts:
 
-- **macOS:** `scripts/package-zgx-macos.sh` builds `Helm.app` with
-  `Contents/MacOS/helm-ade`, `Contents/MacOS/Helm Engine`, and
+- **macOS:** `scripts/package-zgx-macos.sh` builds `Arbor.app` with
+  `Contents/MacOS/arbor`, `Contents/MacOS/Arbor Engine`, and
   `Contents/Resources/{ui,plugins-builtin}` (requires macOS 13+).
 - **Linux:** `ZGX_VERSION=… ZGX_ENGINE=… scripts/package-linux.sh` packages
-  `helm-ade`, `helm-ade-engine`, `ui/`, and `plugins-builtin/`.
+  `arbor`, `arbor-engine`, `ui/`, and `plugins-builtin/`.
 - **Windows:** `scripts/package-windows.ps1 -ReleasesUrl … -ZgxVersion … -ZgxEngine …`
-  packages `helm-ade.exe` with `beta/<version>/{ui,plugins-builtin,engine/helm-ade.exe}`.
+  packages `arbor.exe` with `beta/<version>/{ui,plugins-builtin,engine/arbor.exe}`.
 
 Packaged builds manage the installed engine (`src/engine/manager.rs`), handle
-`helm-ade://` links including clicked desktop notification banners
+`arbor://` links including clicked desktop notification banners
 (`src/links.rs`), and self-update across release channels via `crates/update`
 (`src/about.rs`). See [`dist/README.md`](../../dist/README.md) for full
 packaging commands and release artifacts.

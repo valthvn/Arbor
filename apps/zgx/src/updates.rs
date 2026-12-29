@@ -1,7 +1,7 @@
 use std::{cell::{Cell, RefCell}, collections::BTreeMap, rc::Rc, time::Duration};
 
 use serde_json::{Value as Json, json};
-use zeron_proto::{HarnessId, HarnessUpdateFailureKind, HarnessUpdatePhase as Phase, HarnessUpdateStatus};
+use arbor_proto::{HarnessId, HarnessUpdateFailureKind, HarnessUpdatePhase as Phase, HarnessUpdateStatus};
 use zgx_script::{ScriptHost, Shared, Value};
 
 use crate::auth::text;
@@ -90,7 +90,7 @@ impl Updates {
         self.connected.set(false);
         self.watch.borrow_mut().take();
         self.retries.set(self.retries.get() + 1);
-        eprintln!("zeron-zgx: updates: the engine stopped answering: {why}");
+        eprintln!("arbor-desktop: updates: the engine stopped answering: {why}");
         let wait = (1u64 << self.retries.get().min(5)).min(RETRY_MOST_SECS);
         self.publish();
         let me = self.clone();
@@ -109,7 +109,7 @@ impl Updates {
             Ok(_) => Ok(Value::Nil),
             Err(error) => {
                 let error = error.to_string();
-                eprintln!("zeron-zgx: updates: {method}: {error}");
+                eprintln!("arbor-desktop: updates: {method}: {error}");
                 Err(error)
             }
         }

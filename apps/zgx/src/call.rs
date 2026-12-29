@@ -1,10 +1,10 @@
-//! The call with Nemo (zeron_voice::call) for the interface: `call.call` starts it, mutes it and hangs up, `nemo.call`
+//! The call with Nemo (arbor_voice::call) for the interface: `call.call` starts it, mutes it and hangs up, `nemo.call`
 //! says where it is and what was heard.
 
 use std::{cell::RefCell, path::PathBuf, rc::Rc};
 
 use serde_json::{Value as Json, json};
-use zeron_voice::call::{Call, Event};
+use arbor_voice::call::{Call, Event};
 use zgx_desktop::WindowContext;
 use zgx_script::{ScriptHost, Shared, Value};
 
@@ -65,13 +65,13 @@ impl Service {
         if self.line.is_some() {
             return Ok(());
         }
-        let models = (self.models.as_ref()).ok_or("Helm's data folder isn't known")?;
+        let models = (self.models.as_ref()).ok_or("Arbor's data folder isn't known")?;
         let dir = model_dir(models, args)?;
-        let away = zeron_voice::cloud::listens();
-        if !away && !zeron_voice::cpu_supported() {
-            return Err(zeron_voice::CPU_UNSUPPORTED.into());
+        let away = arbor_voice::cloud::listens();
+        if !away && !arbor_voice::cpu_supported() {
+            return Err(arbor_voice::CPU_UNSUPPORTED.into());
         }
-        if !away && !zeron_voice::installed(&dir) {
+        if !away && !arbor_voice::installed(&dir) {
             return Err("no_model".into());
         }
         let device = args["device"].as_str().filter(|s| !s.is_empty());
@@ -108,7 +108,7 @@ impl Service {
                 }
                 Event::Words(words) => {
                     self.waiting = self.waiting.saturating_sub(1);
-                    let words = zeron_voice::words::put_right(&words);
+                    let words = arbor_voice::words::put_right(&words);
                     if !words.is_empty() {
                         said = true;
                         self.n += 1;
@@ -217,7 +217,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost, speech: Rc<Speech>) {
             changed.send(());
         }) {
             Ok(call) => Ok(Box::new(call) as Box<dyn Line>),
-            Err(_) if zeron_voice::busy() => Err("busy".into()),
+            Err(_) if arbor_voice::busy() => Err("busy".into()),
             Err(error) => Err(error.to_string()),
         }
     };
@@ -236,7 +236,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost, speech: Rc<Speech>) {
             match args["op"].as_str() {
                 Some("start") => {
                     // What a service did while dictating isn't news in this call.
-                    let _ = zeron_voice::cloud::stopped_listening();
+                    let _ = arbor_voice::cloud::stopped_listening();
                     me.service.borrow_mut().start(&args)?;
                 }
                 Some("mute") => me.service.borrow_mut().mute(args["on"] == true),
@@ -256,7 +256,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost, speech: Rc<Speech>) {
             if me.service.borrow_mut().follow() {
                 speech.hush();
             }
-            if let Some(service) = zeron_voice::cloud::stopped_listening() {
+            if let Some(service) = arbor_voice::cloud::stopped_listening() {
                 speech.owe(service);
             }
             me.publish();

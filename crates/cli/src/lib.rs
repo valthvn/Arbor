@@ -11,18 +11,18 @@ pub use logging::{RotatingLog, init_logging, long_running_setup, open_log_file};
 
 #[derive(Parser)]
 #[command(
-    name = "helm-ade",
+    name = "arbor",
     version,
     about = "Run your coding agents from one place"
 )]
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
-    #[arg(value_name = "URL", help = "Open a Helm conversation URL.")]
+    #[arg(value_name = "URL", help = "Open a Arbor conversation URL.")]
     open_url: Option<String>,
     #[arg(
         long,
-        help = "Open with Helm's own interface, whatever template is in use (as holding Alt, or ⌥ on a Mac, as Helm opens does)."
+        help = "Open with Arbor's own interface, whatever template is in use (as holding Alt, or ⌥ on a Mac, as Arbor opens does)."
     )]
     safe_mode: bool,
     #[cfg(windows)]
@@ -36,7 +36,7 @@ enum Command {
     Headless,
     #[command(
         hide = true,
-        about = "The desktop app's background engine (`helm-ade-engine` where it ships separately): started by the app, it keeps sessions running with the app closed."
+        about = "The desktop app's background engine (`arbor-engine` where it ships separately): started by the app, it keeps sessions running with the app closed."
     )]
     Engine,
     #[command(about = "Show the data folder and the engine's status.")]
@@ -45,33 +45,33 @@ enum Command {
     #[command(about = "Trigger an Appshot in the running headed instance (desktop shortcut fallback).")]
     Appshot,
     #[command(
-        about = "Serve the Helm MCP (Model Context Protocol) server on stdin/stdout, proxying to the running engine's IPC. Agents use it to create, read, and message chats. Logs go to stderr; stdout is the protocol.",
-        long_about = "Serve the Helm MCP (Model Context Protocol) server on stdin/stdout, proxying to the running engine's IPC. Agents use it to create, read, and message chats. Logs go to stderr; stdout is the protocol.\n\nWith a subcommand, manage the other MCP servers Helm gives agents (Linear, Notion, your own…) through the running Helm, as Settings → MCP does."
+        about = "Serve the Arbor MCP (Model Context Protocol) server on stdin/stdout, proxying to the running engine's IPC. Agents use it to create, read, and message chats. Logs go to stderr; stdout is the protocol.",
+        long_about = "Serve the Arbor MCP (Model Context Protocol) server on stdin/stdout, proxying to the running engine's IPC. Agents use it to create, read, and message chats. Logs go to stderr; stdout is the protocol.\n\nWith a subcommand, manage the other MCP servers Arbor gives agents (Linear, Notion, your own…) through the running Arbor, as Settings → MCP does."
     )]
     Mcp {
         #[command(subcommand)]
         command: Option<McpCommand>,
     },
     #[command(
-        about = "Call Helm's own agent tools statelessly (`list`, `schema`, `call`) from an agent shell using `HELM_ADE_RUN_FILE` (or `HELM_ADE_MCP_URL` + token)."
+        about = "Call Arbor's own agent tools statelessly (`list`, `schema`, `call`) from an agent shell using `ARBOR_RUN_FILE` (or `ARBOR_MCP_URL` + token)."
     )]
     Tool {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    #[command(about = "Make, sign, check and list plugins (through the running Helm).")]
+    #[command(about = "Make, sign, check and list plugins (through the running Arbor).")]
     Plugin {
         #[command(subcommand)]
         command: PluginCommand,
     },
     #[command(
-        about = "List, make, use and delete templates: whole replacements of Helm's interface (through the running Helm). `helm-ade template use zeron` puts Helm's own back."
+        about = "List, make, use and delete templates: whole replacements of Arbor's interface (through the running Arbor). `arbor template use zeron` puts Arbor's own back."
     )]
     Template {
         #[command(subcommand)]
         command: TemplateCommand,
     },
-    #[command(about = "Manage `helm-ade headless` as a background service (launchd / systemd --user).")]
+    #[command(about = "Manage `arbor headless` as a background service (launchd / systemd --user).")]
     Daemon {
         #[command(subcommand)]
         command: DaemonCommand,
@@ -109,7 +109,7 @@ enum DaemonCommand {
 
 #[derive(Subcommand)]
 pub enum PluginCommand {
-    #[command(about = "Make a new plugin in Helm's plugins folder, signed as you.")]
+    #[command(about = "Make a new plugin in Arbor's plugins folder, signed as you.")]
     New {
         #[arg(help = "Its id: lowercase letters, digits and dashes.")]
         id: String,
@@ -126,19 +126,19 @@ pub enum PluginCommand {
     Sign { target: String },
     #[command(about = "Check a plugin folder's signature and who made it.")]
     Verify { path: String },
-    #[command(about = "List the plugins Helm knows.")]
+    #[command(about = "List the plugins Arbor knows.")]
     List,
     #[command(
         about = "Save a plugin as one signed .zeron-plugin file to share (attach it to a GitHub release, or send it): anyone installs it from that file or its link. Your own plugin is signed again first."
     )]
     Export {
-        #[arg(help = "The plugin's id (`helm-ade plugin list` names them).")]
+        #[arg(help = "The plugin's id (`arbor plugin list` names them).")]
         id: String,
         #[arg(
             long,
             value_name = "PATH",
             value_parser = absolute_path,
-            help = "Where to save it: a folder, or a file ending .zeron-plugin (defaults to Helm's plugin-exports folder)."
+            help = "Where to save it: a folder, or a file ending .zeron-plugin (defaults to Arbor's plugin-exports folder)."
         )]
         to: Option<std::path::PathBuf>,
     },
@@ -153,19 +153,19 @@ fn absolute_path(text: &str) -> Result<std::path::PathBuf, String> {
 
 #[derive(Subcommand)]
 pub enum TemplateCommand {
-    #[command(about = "List the templates on this device, Helm's own first.")]
+    #[command(about = "List the templates on this device, Arbor's own first.")]
     List,
     #[command(
-        about = "Run Helm's window with a template. `helm-ade template use zeron` puts Helm's own back, even with Helm closed."
+        about = "Run Arbor's window with a template. `arbor template use zeron` puts Arbor's own back, even with Arbor closed."
     )]
     Use { id: String },
-    #[command(about = "Make a new template: a full copy of Helm's interface to rewrite.")]
+    #[command(about = "Make a new template: a full copy of Arbor's interface to rewrite.")]
     Create {
         #[arg(help = "Its id: lowercase letters, digits and dashes.")]
         id: String,
         #[arg(long, help = "Its name (defaults to the id).")]
         name: Option<String>,
-        #[arg(long, help = "A template to start from (defaults to Helm's own).")]
+        #[arg(long, help = "A template to start from (defaults to Arbor's own).")]
         from: Option<String>,
     },
     #[command(about = "Show a template's errors, out-of-date files and what it inherits.")]
@@ -180,11 +180,11 @@ pub enum McpCommand {
         about = "List the servers, by service: each account, the name agents see it by, whether it's signed in and where it's kept. Then the ones there are to add."
     )]
     List {
-        #[arg(long, help = "Print the running Helm's whole list (servers and the ones to add) as JSON.")]
+        #[arg(long, help = "Print the running Arbor's whole list (servers and the ones to add) as JSON.")]
         json: bool,
     },
     #[command(
-        about = "Add a server: one of Helm's by its id (`helm-ade mcp list` names them), a remote one by its address (`--url`), or one this device runs (`--command`). One that signs in in the browser starts its sign-in."
+        about = "Add a server: one of Arbor's by its id (`arbor mcp list` names them), a remote one by its address (`--url`), or one this device runs (`--command`). One that signs in in the browser starts its sign-in."
     )]
     Add(McpAdd),
     #[command(about = "Sign in to a server in the browser (Ctrl-C cancels).")]
@@ -234,7 +234,7 @@ pub enum McpCommand {
 #[derive(clap::Args, Debug, PartialEq, Eq)]
 #[command(group(clap::ArgGroup::new("server").required(true).args(["preset", "url", "command"])))]
 pub struct McpAdd {
-    #[arg(value_name = "ID", help = "One of Helm's servers, by id (`linear`, `notion`, …).")]
+    #[arg(value_name = "ID", help = "One of Arbor's servers, by id (`linear`, `notion`, …).")]
     pub preset: Option<String>,
     #[arg(
         long,
@@ -398,25 +398,25 @@ pub fn run(version: &'static str, engines: Engines) -> Launch {
     if engines == Engines::Helper && cli.command.as_ref().is_some_and(Command::runs_engine) {
         #[cfg(windows)]
         if matches!(&cli.command, Some(Command::Headless) | Some(Command::Engine)) {
-            zeron_update::windows::cleanup_previous_image();
+            arbor_update::windows::cleanup_previous_image();
         }
         let exe = match std::env::current_exe() {
             Ok(exe) => exe,
             Err(error) => return Launch::Done(Err(error.into())),
         };
-        let error = zeron_launch::exec_helper(&exe, std::env::args_os().skip(1));
+        let error = arbor_launch::exec_helper(&exe, std::env::args_os().skip(1));
         return Launch::Done(Err(anyhow::anyhow!("couldn't start the engine: {error}")));
     }
     #[cfg(windows)]
     if let Some(pid) = cli.wait_for_exit {
-        if let Err(error) = zeron_update::windows::wait_for_exit(pid) {
+        if let Err(error) = arbor_update::windows::wait_for_exit(pid) {
             return Launch::Done(Err(error));
         }
     } else if matches!(
         &cli.command,
         None | Some(Command::Headless) | Some(Command::Engine)
     ) {
-        zeron_update::windows::cleanup_previous_image();
+        arbor_update::windows::cleanup_previous_image();
     }
     let long_running = matches!(&cli.command, None | Some(Command::Headless));
     let mode = if cli.command.is_some() {
@@ -483,7 +483,7 @@ pub fn run(version: &'static str, engines: Engines) -> Launch {
                 .map_err(anyhow::Error::from)
                 .and_then(|runtime| runtime.block_on(update_cli::update("", check))),
         ),
-        Some(Command::UpdateWatchdog) => Launch::Done(zeron_update::transaction::run_watchdog()),
+        Some(Command::UpdateWatchdog) => Launch::Done(arbor_update::transaction::run_watchdog()),
         Some(Command::Daemon { command }) => Launch::Done(match command {
             DaemonCommand::Install => daemon::install(&paths::data_dir()),
             DaemonCommand::Uninstall => daemon::uninstall(),
@@ -555,12 +555,12 @@ pub fn subcommand_paths(version: &'static str) -> Vec<Vec<String>> {
 }
 
 pub fn help_for(version: &'static str, path: &[String]) -> String {
-    let argv = std::iter::once("helm-ade".to_owned())
+    let argv = std::iter::once("arbor".to_owned())
         .chain(path.iter().cloned())
         .chain(std::iter::once("--help".to_owned()));
     match command(version).try_get_matches_from(argv) {
         Err(help) if help.kind() == clap::error::ErrorKind::DisplayHelp => help.render().to_string(),
-        other => panic!("helm-ade {} --help didn't print help: {other:?}", path.join(" ")),
+        other => panic!("arbor {} --help didn't print help: {other:?}", path.join(" ")),
     }
 }
 
@@ -601,7 +601,7 @@ mod tests {
     #[test]
     fn engine_commands_are_the_ones_that_run_the_engine() {
         let parse = |args: &[&str]| {
-            let argv = std::iter::once("helm-ade").chain(args.iter().copied());
+            let argv = std::iter::once("arbor").chain(args.iter().copied());
             Cli::from_arg_matches(&command("0.0.0").try_get_matches_from(argv).unwrap())
                 .unwrap()
                 .command
@@ -626,7 +626,7 @@ mod tests {
     #[test]
     fn plugin_export_takes_a_full_path() {
         let export = |args: &[&str]| {
-            let argv = ["helm-ade", "plugin", "export"].into_iter().chain(args.iter().copied());
+            let argv = ["arbor", "plugin", "export"].into_iter().chain(args.iter().copied());
             match Cli::from_arg_matches(&command("0.0.0").try_get_matches_from(argv).unwrap())
                 .unwrap()
                 .command
@@ -646,14 +646,14 @@ mod tests {
         assert_eq!(export(&["focus", "--to", full]).1, Some(std::path::PathBuf::from(full)));
         assert!(
             command("0.0.0")
-                .try_get_matches_from(["helm-ade", "plugin", "export", "focus", "--to", ""])
+                .try_get_matches_from(["arbor", "plugin", "export", "focus", "--to", ""])
                 .is_err()
         );
-        assert!(command("0.0.0").try_get_matches_from(["helm-ade", "plugin", "export"]).is_err());
+        assert!(command("0.0.0").try_get_matches_from(["arbor", "plugin", "export"]).is_err());
     }
 
     fn mcp(args: &[&str]) -> Result<Option<McpCommand>, clap::Error> {
-        let argv = ["helm-ade", "mcp"].into_iter().chain(args.iter().copied());
+        let argv = ["arbor", "mcp"].into_iter().chain(args.iter().copied());
         match Cli::from_arg_matches(&command("0.0.0").try_get_matches_from(argv)?)?.command {
             Some(Command::Mcp { command }) => Ok(command),
             _ => panic!("not mcp"),
@@ -684,7 +684,7 @@ mod tests {
         );
         assert!(mcp(&["remove"]).is_err());
         let parse = |args: &[&str]| {
-            let argv = ["helm-ade", "mcp"].into_iter().chain(args.iter().copied());
+            let argv = ["arbor", "mcp"].into_iter().chain(args.iter().copied());
             Cli::from_arg_matches(&command("0.0.0").try_get_matches_from(argv).unwrap()).unwrap().command.unwrap()
         };
         assert!(parse(&[]).runs_engine());
@@ -736,7 +736,7 @@ mod tests {
             &["linear", "--", "-y"],
             &["--url", "https://x.dev", "--name", "X", "--client-secret-env", "S"],
         ] {
-            assert!(add(bad).is_err(), "helm-ade mcp add {bad:?} parsed");
+            assert!(add(bad).is_err(), "arbor mcp add {bad:?} parsed");
         }
     }
 
@@ -757,6 +757,6 @@ mod tests {
     #[test]
     fn the_version_is_the_build_s() {
         let version = command("0.2.136-beta.1").render_version();
-        assert_eq!(version.trim(), "helm-ade 0.2.136-beta.1");
+        assert_eq!(version.trim(), "arbor 0.2.136-beta.1");
     }
 }

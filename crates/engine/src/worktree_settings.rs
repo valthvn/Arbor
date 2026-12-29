@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
 
-use zeron_proto::{WorktreeSettings, WorktreeSettingsStatus};
+use arbor_proto::{WorktreeSettings, WorktreeSettingsStatus};
 
 use crate::EngineError;
 
@@ -81,7 +81,7 @@ impl WorktreePreferences {
     ) -> Result<WorktreeSettingsStatus, EngineError> {
         if self.environment_override.is_some() {
             return Err(EngineError::Other(
-                "Worktree location is controlled by HELM_ADE_WORKTREES_DIR on this device".into(),
+                "Worktree location is controlled by ARBOR_WORKTREES_DIR on this device".into(),
             ));
         }
         if next.use_custom_directory {
@@ -124,7 +124,7 @@ impl WorktreePreferences {
 fn validate_directory(value: &str) -> Result<PathBuf, EngineError> {
     let value = value.trim();
     let home = crate::repos::home_dir();
-    let path = zeron_proto::device_paths::expand_home(value, &home.to_string_lossy())
+    let path = arbor_proto::device_paths::expand_home(value, &home.to_string_lossy())
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(value));
     if !path.is_absolute() {

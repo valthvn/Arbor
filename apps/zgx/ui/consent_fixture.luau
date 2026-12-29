@@ -114,7 +114,7 @@ local PLUGINS: { [string]: any } = {
 	wide = {
 		id = "wide",
 		name = "Composer kit",
-		version = "✓ Helm",
+		version = "✓ Arbor",
 		hash = "wide-1",
 		status = "pending",
 		author = { kind = "you" },

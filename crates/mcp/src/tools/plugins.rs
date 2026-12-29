@@ -4,7 +4,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
-use zeron_rpc::{RpcError, methods};
+use arbor_rpc::{RpcError, methods};
 
 use super::{ToolDef, Tools, parse};
 
@@ -90,7 +90,7 @@ impl PluginTools {
                     name => name,
                 };
                 let origin =
-                    format!("(From the {plugin} plugin. Works while Helm is open on {device}.)");
+                    format!("(From the {plugin} plugin. Works while Arbor is open on {device}.)");
                 let description = match tool.description.trim() {
                     "" => origin,
                     text => format!("{text} {origin}"),
@@ -133,7 +133,7 @@ fn plain(error: RpcError) -> String {
     match error {
         RpcError::Failed(message) => message,
         RpcError::UnknownMethod(_) => {
-            "This Helm doesn't run plugins yet; update Helm to use them.".into()
+            "This Arbor doesn't run plugins yet; update Arbor to use them.".into()
         }
         other => other.to_string(),
     }
@@ -143,7 +143,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
     vec![
         ToolDef {
             name: CREATE_PLUGIN,
-            description: "Create a Helm plugin on this computer: a folder with a manifest (zeron-plugin.json), init.luau to edit, and zeron.luau, the SDK. Helm signs it as yours and loads it, and re-signs and reloads it as you save; the person allows once, in Helm, any permissions it asks for. `id` is lowercase letters, digits and dashes (2-40). `permissions` are what the plugin may do (ui.add, ui.change, ui.replace, profile.read, sessions.read, messages.read, account.email, files.read, panel.tabs, pages.add, github, github.write, navigate, compose, draft, network, clipboard, files, web, windows, tools, devices, native, commands: with a manifest `commands` list of programs it runs, as you). The reply links the authoring guide (`guide`): read it before writing.",
+            description: "Create a Arbor plugin on this computer: a folder with a manifest (zeron-plugin.json), init.luau to edit, and zeron.luau, the SDK. Arbor signs it as yours and loads it, and re-signs and reloads it as you save; the person allows once, in Arbor, any permissions it asks for. `id` is lowercase letters, digits and dashes (2-40). `permissions` are what the plugin may do (ui.add, ui.change, ui.replace, profile.read, sessions.read, messages.read, account.email, files.read, panel.tabs, pages.add, github, github.write, navigate, compose, draft, network, clipboard, files, web, windows, tools, devices, native, commands: with a manifest `commands` list of programs it runs, as you). The reply links the authoring guide (`guide`): read it before writing.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -157,12 +157,12 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: LIST_PLUGINS,
-            description: "Helm plugins on this computer: id, name, status (on, off, pending review, tampered, broken), who made it, and its folder.",
+            description: "Arbor plugins on this computer: id, name, status (on, off, pending review, tampered, broken), who made it, and its folder.",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
             name: PLUGIN_STATUS,
-            description: "Where a Helm plugin's UI landed, to check your work without a person: its status (on, off, pending review, tampered, broken, and why), what it was allowed, and, from Helm's window on this computer, each zeron.place it made (its selector, how, how many elements it matched and their boxes in the window), what its row in Settings says (a node that needs what its place doesn't give, places this template doesn't have, an error that stopped it) and its pages. With snapshot: true, also a PNG of the window cut to around its nodes (the whole window when none shows): read the file at `snapshot` to look. Edit the plugin, save, and ask again.",
+            description: "Where a Arbor plugin's UI landed, to check your work without a person: its status (on, off, pending review, tampered, broken, and why), what it was allowed, and, from Arbor's window on this computer, each zeron.place it made (its selector, how, how many elements it matched and their boxes in the window), what its row in Settings says (a node that needs what its place doesn't give, places this template doesn't have, an error that stopped it) and its pages. With snapshot: true, also a PNG of the window cut to around its nodes (the whole window when none shows): read the file at `snapshot` to look. Edit the plugin, save, and ask again.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -174,7 +174,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: INSTALL_PLUGIN,
-            description: "Install someone's Helm plugin from a .zeron-plugin file (`path`) or a link (`url`): a link to a .zeron-plugin file, a GitHub release (…/releases/latest or …/releases/tag/<tag>, its .zeron-plugin asset), or a git repository (owner/repo, its GitHub page, …/tree/<branch>/<folder>, or any https git URL; `ref` a branch or tag, `folder` where the plugin is in it). Helm checks the signature over every file first: an unsigned or changed plugin is refused. Whatever you install waits for the person to allow it in Helm's window, which shows who signed it and what it asks: you can't allow it for them (`waiting` says so). Installing over a plugin already installed is an update, and only when the same key signed both.",
+            description: "Install someone's Arbor plugin from a .zeron-plugin file (`path`) or a link (`url`): a link to a .zeron-plugin file, a GitHub release (…/releases/latest or …/releases/tag/<tag>, its .zeron-plugin asset), or a git repository (owner/repo, its GitHub page, …/tree/<branch>/<folder>, or any https git URL; `ref` a branch or tag, `folder` where the plugin is in it). Arbor checks the signature over every file first: an unsigned or changed plugin is refused. Whatever you install waits for the person to allow it in Arbor's window, which shows who signed it and what it asks: you can't allow it for them (`waiting` says so). Installing over a plugin already installed is an update, and only when the same key signed both.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -187,7 +187,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: UPDATE_PLUGIN,
-            description: "Check whether a plugin installed from someone else has a newer version at the source it came from (its file, link, release or repository): its version and what it changes in what the plugin asks (`added`, `removed`); without an id, check every installed plugin. Installing an update is the person's, in Helm (Settings → Plugins): you can't update it for them, so tell them what you found.",
+            description: "Check whether a plugin installed from someone else has a newer version at the source it came from (its file, link, release or repository): its version and what it changes in what the plugin asks (`added`, `removed`); without an id, check every installed plugin. Installing an update is the person's, in Arbor (Settings → Plugins): you can't update it for them, so tell them what you found.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -198,7 +198,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: EXPORT_PLUGIN,
-            description: "Share a Helm plugin: save it as one signed .zeron-plugin file that anyone can install (install_plugin, or Settings → Plugins), e.g. to attach to a GitHub release. Your own plugin is signed again first, so the file matches its folder as it is now; someone else's keeps their signature. It's saved in Helm's plugin-exports folder as <id>-<version>.zeron-plugin (an earlier export of that version there is replaced). Returns the file's `path` and its size in `bytes`. To save it somewhere else, the person runs `helm-ade plugin export <id> --to <path>`.",
+            description: "Share a Arbor plugin: save it as one signed .zeron-plugin file that anyone can install (install_plugin, or Settings → Plugins), e.g. to attach to a GitHub release. Your own plugin is signed again first, so the file matches its folder as it is now; someone else's keeps their signature. It's saved in Arbor's plugin-exports folder as <id>-<version>.zeron-plugin (an earlier export of that version there is replaced). Returns the file's `path` and its size in `bytes`. To save it somewhere else, the person runs `arbor plugin export <id> --to <path>`.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -209,30 +209,30 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: DESCRIBE_ELEMENTS,
-            description: "Where a Helm plugin can place its nodes: Helm's named elements, each with its selector (#id or .class), where it is in words, what it is, what it provides to what's placed in it (session, message, file, project, panel; everything has profile, appearance and route), whether the window running now has it (a template may rename or leave out elements), and whether it's stable (kept across Helm's updates and by every template: place by those where you can). Place with zeron.place { at = \"<selector>\", before | after | replace = function() return <node> end }; selectors also take `#a >> .b` (inside) and role:button \"Name\". In the built node read what's provided with zeron.context(name) (nil where absent) or zeron.need(name) (it draws nothing there, and Settings says why). Records hold only what the plugin was allowed: sessions.read, messages.read, profile.read, account.email, files.read (without it a file is an id of the plugin's own, never its path). The reply links the plugin authoring guide (`guide`).",
+            description: "Where a Arbor plugin can place its nodes: Arbor's named elements, each with its selector (#id or .class), where it is in words, what it is, what it provides to what's placed in it (session, message, file, project, panel; everything has profile, appearance and route), whether the window running now has it (a template may rename or leave out elements), and whether it's stable (kept across Arbor's updates and by every template: place by those where you can). Place with zeron.place { at = \"<selector>\", before | after | replace = function() return <node> end }; selectors also take `#a >> .b` (inside) and role:button \"Name\". In the built node read what's provided with zeron.context(name) (nil where absent) or zeron.need(name) (it draws nothing there, and Settings says why). Records hold only what the plugin was allowed: sessions.read, messages.read, profile.read, account.email, files.read (without it a file is an id of the plugin's own, never its path). The reply links the plugin authoring guide (`guide`).",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
             name: LIST_TEMPLATES,
-            description: "Helm's templates on this computer. A template is a whole copy of Helm's interface (its Luau app: app.luau, screens/, ds/, assets/) that you can rewrite; it inherits Helm's own for any file it lacks. Each one's id, name, folder, whether it's the one in use, and its status: ok, errors (some files fall back to Helm's own; template_status says why), out_of_date (made for another version of Helm: Helm has updated since; template_status names the files whose Helm original changed) or broken. Helm's own comes first. One installed from someone's package (import_template) has `imported` (who signed it); packages waiting for the person to allow them are under `pending`.",
+            description: "Arbor's templates on this computer. A template is a whole copy of Arbor's interface (its Luau app: app.luau, screens/, ds/, assets/) that you can rewrite; it inherits Arbor's own for any file it lacks. Each one's id, name, folder, whether it's the one in use, and its status: ok, errors (some files fall back to Arbor's own; template_status says why), out_of_date (made for another version of Arbor: Arbor has updated since; template_status names the files whose Arbor original changed) or broken. Arbor's own comes first. One installed from someone's package (import_template) has `imported` (who signed it); packages waiting for the person to allow them are under `pending`.",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
             name: CREATE_TEMPLATE,
-            description: "Make a new template on this computer: a whole copy of Helm's interface (or of another template, with `from`) in its own folder, to rewrite. Returns its folder, its files and a short map of the app. Delete any file to inherit Helm's own. While Helm is open and the template is in use (use_template), each edit shows live as you save it. A file with an error falls back to Helm's own for that file, and template_status says why. `id` is lowercase letters, digits and dashes (2-40). The reply links the authoring guide (`guide`): read it before writing.",
+            description: "Make a new template on this computer: a whole copy of Arbor's interface (or of another template, with `from`) in its own folder, to rewrite. Returns its folder, its files and a short map of the app. Delete any file to inherit Arbor's own. While Arbor is open and the template is in use (use_template), each edit shows live as you save it. A file with an error falls back to Arbor's own for that file, and template_status says why. `id` is lowercase letters, digits and dashes (2-40). The reply links the authoring guide (`guide`): read it before writing.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
                     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,39}$", "description": "The template's id and folder name, e.g. midnight." },
                     "name": { "type": "string", "description": "Its display name, e.g. Midnight." },
-                    "from": { "type": "string", "description": "A template to start from, from list_templates (default zeron, Helm's own)." }
+                    "from": { "type": "string", "description": "A template to start from, from list_templates (default zeron, Arbor's own)." }
                 },
                 "required": ["id", "name"]
             }),
         },
         ToolDef {
             name: USE_TEMPLATE,
-            description: "Run Helm's window with a template: it switches live while Helm is open. `zeron` is Helm's own interface. Only templates installed on this computer can be used. Unless the person has kept this template in Helm, it runs as a preview (`preview`): Helm shows them a bar to Keep or Revert it, and holds back what only a kept template may do until they keep it. You can't keep it for them; ask them to look.",
+            description: "Run Arbor's window with a template: it switches live while Arbor is open. `zeron` is Arbor's own interface. Only templates installed on this computer can be used. Unless the person has kept this template in Arbor, it runs as a preview (`preview`): Arbor shows them a bar to Keep or Revert it, and holds back what only a kept template may do until they keep it. You can't keep it for them; ask them to look.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -243,7 +243,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: TEMPLATE_STATUS,
-            description: "How a template is doing: whether it's in use, the error that broke it (root_error), the files with errors (each falls back to Helm's own, with the error), the files out of date (Helm's own has changed since they were copied), how many files it has, and how many it inherits from Helm.",
+            description: "How a template is doing: whether it's in use, the error that broke it (root_error), the files with errors (each falls back to Arbor's own, with the error), the files out of date (Arbor's own has changed since they were copied), how many files it has, and how many it inherits from Arbor.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -254,7 +254,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: DELETE_TEMPLATE,
-            description: "Delete a template: its folder is set aside in the templates folder's .removed. Deleting the one in use switches the window back to Helm's own. Helm's own can't be deleted.",
+            description: "Delete a template: its folder is set aside in the templates folder's .removed. Deleting the one in use switches the window back to Arbor's own. Arbor's own can't be deleted.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -265,12 +265,12 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: DESCRIBE_APP,
-            description: "What Helm's interface is made of, to find your way in a template: its screens (each one's module, file, what it draws, and the elements it names: #ids and .classes, which plugins place by; keep them to keep plugins working) and a short map of the app's folders. For where plugins can place in the window running now, use describe_elements. The reply links the template authoring guide (`guide`).",
+            description: "What Arbor's interface is made of, to find your way in a template: its screens (each one's module, file, what it draws, and the elements it names: #ids and .classes, which plugins place by; keep them to keep plugins working) and a short map of the app's folders. For where plugins can place in the window running now, use describe_elements. The reply links the template authoring guide (`guide`).",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
             name: EXPORT_TEMPLATE,
-            description: "Share a template: save it as one signed .zeron-template file, signed with this computer's key. It holds the template's own files and its preview; the files no template may replace (screens/plugins, screens/templates, account/, .luaurc) are left out. Helm's own can't be exported. It's saved in Helm's exports folder (an earlier export of it there is replaced). Returns the file's path, how many files it holds and the key that signed it.",
+            description: "Share a template: save it as one signed .zeron-template file, signed with this computer's key. It holds the template's own files and its preview; the files no template may replace (screens/plugins, screens/templates, account/, .luaurc) are left out. Arbor's own can't be exported. It's saved in Arbor's exports folder (an earlier export of it there is replaced). Returns the file's path, how many files it holds and the key that signed it.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -281,7 +281,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: IMPORT_TEMPLATE,
-            description: "Install a template from a .zeron-template file (`path`) or a link (`url`: to a .zeron-template file, or a GitHub repository or release with one; a template from a link is checked there for updates). Helm checks its signature over every file first: an unsigned or changed package is refused. One signed on this computer installs at once (using it still runs as a preview until the person keeps it). Anyone else's waits for the person: a template runs as Helm's own code with all its powers, so they must allow it in Helm's window (Templates shows it waiting, with who signed it); you can't allow it for them. The reply says which: `installed` (its id), or `pending` with `needs_consent`. Files no template may replace are never installed (`ignored` names them). list_templates shows it once installed.",
+            description: "Install a template from a .zeron-template file (`path`) or a link (`url`: to a .zeron-template file, or a GitHub repository or release with one; a template from a link is checked there for updates). Arbor checks its signature over every file first: an unsigned or changed package is refused. One signed on this computer installs at once (using it still runs as a preview until the person keeps it). Anyone else's waits for the person: a template runs as Arbor's own code with all its powers, so they must allow it in Arbor's window (Templates shows it waiting, with who signed it); you can't allow it for them. The reply says which: `installed` (its id), or `pending` with `needs_consent`. Files no template may replace are never installed (`ignored` names them). list_templates shows it once installed.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -440,14 +440,14 @@ impl Tools {
             "files": scaffold_files(dir).await,
             "status": item.get("status"),
             "hint": format!(
-                "Edit {dir}/init.luau; Helm re-signs and reloads it as you save. Use {dir}/zeron.luau's helpers."
+                "Edit {dir}/init.luau; Arbor re-signs and reloads it as you save. Use {dir}/zeron.luau's helpers."
             ),
         });
         if let Some(guide) = item.get("guide").and_then(Value::as_str) {
             reply["guide"] = json!(guide);
             reply["guide_summary"] = item.get("guide_summary").cloned().unwrap_or(Value::Null);
             reply["hint"] = json!(format!(
-                "Read {guide} first (how to write a plugin, with examples). Then edit {dir}/init.luau; Helm re-signs and reloads it as you save. Check it with plugin_status (snapshot: true)."
+                "Read {guide} first (how to write a plugin, with examples). Then edit {dir}/init.luau; Arbor re-signs and reloads it as you save. Check it with plugin_status (snapshot: true)."
             ));
         }
         Ok(reply)
@@ -482,7 +482,7 @@ impl Tools {
         let mut reply = self.zeron.call_rpc(method, params).await.map_err(plain)?;
         if method == methods::USE_TEMPLATE && reply["preview"] == json!(true) {
             reply["next"] = json!(
-                "Unless the person has kept this template, Helm runs it as a preview with a bar to Keep or Revert it. Ask them to look; you can't keep it for them."
+                "Unless the person has kept this template, Arbor runs it as a preview with a bar to Keep or Revert it. Ask them to look; you can't keep it for them."
             );
         }
         Ok(reply)
@@ -506,7 +506,7 @@ impl Tools {
         let mut reply = self.zeron.call_rpc(method, params).await.map_err(plain)?;
         if reply["needs_consent"] == json!(true) {
             reply["next"] = json!(
-                "It's waiting for the person to allow it in Helm (Templates shows it, with who signed it). Ask them to look; you can't allow it for them."
+                "It's waiting for the person to allow it in Arbor (Templates shows it, with who signed it). Ask them to look; you can't allow it for them."
             );
         }
         Ok(reply)
@@ -594,7 +594,7 @@ impl Tools {
             .map_err(plain)?;
         if reply["updates"].as_array().is_some_and(|u| !u.is_empty()) {
             reply["next"] = json!(
-                "To install an update, the person updates the plugin in Helm (Settings → Plugins); you can't update it for them. Tell them what you found."
+                "To install an update, the person updates the plugin in Arbor (Settings → Plugins); you can't update it for them. Tell them what you found."
             );
         }
         Ok(reply)
@@ -648,7 +648,7 @@ fn installed(reply: Value) -> Value {
     }
     if reply["waiting"] == json!(true) {
         out["next"] = json!(
-            "It's waiting for the person to allow it in Helm (a notice asks them, and Settings → Plugins shows who signed it and what it asks). Ask them to look; you can't allow it for them."
+            "It's waiting for the person to allow it in Arbor (a notice asks them, and Settings → Plugins shows who signed it and what it asks). Ask them to look; you can't allow it for them."
         );
     }
     out
@@ -683,7 +683,7 @@ mod tests {
     use async_trait::async_trait;
     use futures::StreamExt;
     use std::sync::{Arc, Mutex};
-    use zeron_rpc::{RpcReply, RpcService, memory_client};
+    use arbor_rpc::{RpcReply, RpcService, memory_client};
 
     fn tools_reply(names: &[&str]) -> Value {
         json!({
@@ -731,7 +731,7 @@ mod tests {
                 methods::NEW_PLUGIN => RpcReply::Value(json!({
                     "id": params["id"], "name": params["name"], "dir": "/nowhere/plugins/focus",
                     "status": "on", "own": true,
-                    "guide": "/nowhere/docs/plugins.md", "guide_summary": "How to write a Helm plugin.",
+                    "guide": "/nowhere/docs/plugins.md", "guide_summary": "How to write a Arbor plugin.",
                 })),
                 methods::LIST_PLUGINS => RpcReply::Value(json!({
                     "dirs": { "plugins": "/d/plugins", "templates": "/d/templates" },
@@ -744,7 +744,7 @@ mod tests {
                 methods::LIST_TEMPLATES => RpcReply::Value(json!({
                     "dir": "/d/templates", "active": "zeron",
                     "templates": [
-                        { "id": "zeron", "name": "Helm", "builtin": true, "active": true, "status": "ok", "dir": "/d/templates/.helm-ade" },
+                        { "id": "zeron", "name": "Arbor", "builtin": true, "active": true, "status": "ok", "dir": "/d/templates/.arbor" },
                         { "id": "midnight", "name": "Midnight", "builtin": false, "active": false, "status": "errors",
                           "error": "ds/tokens.luau: boom", "dir": "/d/templates/midnight" },
                     ],
@@ -776,7 +776,7 @@ mod tests {
                     })),
                     Some("/x/bad.zeron-template") => {
                         return Err(RpcError::Failed(
-                            "This template was changed after it was signed, so Helm won't install it.".into(),
+                            "This template was changed after it was signed, so Arbor won't install it.".into(),
                         ));
                     }
                     _ => RpcReply::Value(json!({
@@ -1052,7 +1052,7 @@ mod tests {
             .expect("plugin tool listed");
         assert_eq!(
             plugin.description,
-            "Count words in a text (From the Word Count plugin. Works while Helm is open on Studio.)"
+            "Count words in a text (From the Word Count plugin. Works while Arbor is open on Studio.)"
         );
         assert_eq!(plugin.input_schema["required"], json!(["text"]));
         assert_eq!(listed.len(), tools.list().len() + 1);
@@ -1095,7 +1095,7 @@ mod tests {
     #[tokio::test]
     async fn a_plugin_tool_error_is_the_engine_message_and_an_is_error_result() {
         let engine = Arc::new(Engine {
-            call_error: Some("Open Helm on Studio to use count_words"),
+            call_error: Some("Open Arbor on Studio to use count_words"),
             ..Engine::default()
         });
         let tools = tools_for(engine, None);
@@ -1104,7 +1104,7 @@ mod tests {
                 .call("word_count__count_words", json!({}))
                 .await
                 .unwrap_err(),
-            "Open Helm on Studio to use count_words"
+            "Open Arbor on Studio to use count_words"
         );
         let reply = crate::jsonrpc::handle_request(
             &tools,
@@ -1116,7 +1116,7 @@ mod tests {
         assert_eq!(reply["result"]["isError"], true);
         assert_eq!(
             reply["result"]["content"][0]["text"],
-            "Open Helm on Studio to use count_words"
+            "Open Arbor on Studio to use count_words"
         );
     }
 
@@ -1139,7 +1139,7 @@ mod tests {
         );
         assert_eq!(
             created["hint"],
-            "Read /nowhere/docs/plugins.md first (how to write a plugin, with examples). Then edit /nowhere/plugins/focus/init.luau; Helm re-signs and reloads it as you save. Check it with plugin_status (snapshot: true)."
+            "Read /nowhere/docs/plugins.md first (how to write a plugin, with examples). Then edit /nowhere/plugins/focus/init.luau; Arbor re-signs and reloads it as you save. Check it with plugin_status (snapshot: true)."
         );
         assert_eq!(created["guide"], "/nowhere/docs/plugins.md");
         {

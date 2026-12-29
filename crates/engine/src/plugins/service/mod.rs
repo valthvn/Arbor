@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value as Json, json};
-use zeron_plugin_guard::net;
+use arbor_plugin_guard::net;
 
 pub use vm::{Described, Failure, Kind, Limits};
 use vm::{Done, Ops, Spec, Vm};
@@ -445,7 +445,7 @@ impl Services {
         timeout: Duration,
     ) -> Result<Json, Refusal> {
         if self.inner.closed.load(Ordering::SeqCst) {
-            return Err(Refusal::new(reason::OFF, "Helm is stopping"));
+            return Err(Refusal::new(reason::OFF, "Arbor is stopping"));
         }
         let slot = self.slot(&plan.plugin);
         {
@@ -574,7 +574,7 @@ impl Services {
         self.inner.closed.store(true, Ordering::SeqCst);
         let slots: Vec<Arc<Slot>> = lock(&self.inner.slots).drain().map(|(_, s)| s).collect();
         for slot in slots {
-            retire(&slot, "Helm is stopping");
+            retire(&slot, "Arbor is stopping");
         }
     }
 }

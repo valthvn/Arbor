@@ -12,8 +12,8 @@ use portable_pty::{CommandBuilder, native_pty_system};
 mod windows;
 use tokio::sync::{mpsc, watch};
 
-use zeron_doc::TERMINAL_OUTPUT_BATCH_MS;
-use zeron_proto::{TerminalActivity, TerminalEvent, TerminalSession, TerminalStatus};
+use arbor_doc::TERMINAL_OUTPUT_BATCH_MS;
+use arbor_proto::{TerminalActivity, TerminalEvent, TerminalSession, TerminalStatus};
 
 mod program_status;
 mod replies;
@@ -253,7 +253,7 @@ impl Terminals {
         self.inner.opened_tx.subscribe()
     }
 
-    pub(crate) fn refresh_seen(&self, chats: &[zeron_proto::Chat]) {
+    pub(crate) fn refresh_seen(&self, chats: &[arbor_proto::Chat]) {
         let mut changed = false;
         for session in lock(&self.inner.sessions).values() {
             let mut session = lock(session);
@@ -368,8 +368,8 @@ impl Terminals {
         let id = new_id();
         let mut environment = environment.clone();
         environment.insert(
-            zeron_proto::ORIGIN_ENV.to_owned(),
-            zeron_proto::terminal_origin(&id),
+            arbor_proto::ORIGIN_ENV.to_owned(),
+            arbor_proto::terminal_origin(&id),
         );
         let environment = &environment;
 
@@ -378,8 +378,8 @@ impl Terminals {
         #[cfg(not(windows))]
         let (initial_script, bootstrap) = if let Some(command) = command {
             let (suffix, source) = match shell_name.as_str() {
-                "fish" => (".fish", "source \"$HELM_ADE_ACTION_SCRIPT\"\r"),
-                _ => (".sh", ". \"$HELM_ADE_ACTION_SCRIPT\"\r"),
+                "fish" => (".fish", "source \"$ARBOR_ACTION_SCRIPT\"\r"),
+                _ => (".sh", ". \"$ARBOR_ACTION_SCRIPT\"\r"),
             };
             let mut script = tempfile::Builder::new()
                 .prefix("zeron-action-")
@@ -409,12 +409,12 @@ impl Terminals {
             cmd.cwd(cwd);
             cmd.env("TERM", "xterm-256color");
             cmd.env("COLORTERM", "truecolor");
-            cmd.env("TERM_PROGRAM", "Helm");
+            cmd.env("TERM_PROGRAM", "Arbor");
             for (name, value) in environment {
                 cmd.env(name, value);
             }
             if let Some(script) = initial_script.as_ref() {
-                cmd.env("HELM_ADE_ACTION_SCRIPT", script.path());
+                cmd.env("ARBOR_ACTION_SCRIPT", script.path());
             }
             let child = pair
                 .slave
@@ -855,7 +855,7 @@ async fn reaper_task(inner: Weak<TerminalsInner>) {
     let Some(mut opened) = inner.upgrade().map(|inner| inner.opened_tx.subscribe()) else {
         return;
     };
-    let mut tick = zeron_store::wake::beat_interval(REAPER_INTERVAL);
+    let mut tick = arbor_store::wake::beat_interval(REAPER_INTERVAL);
     loop {
         opened.borrow_and_update();
         let Some(none) = inner
@@ -889,7 +889,7 @@ mod windows_tests {
 
     use base64::Engine as _;
     use base64::engine::general_purpose::STANDARD as BASE64;
-    use zeron_proto::TerminalEvent;
+    use arbor_proto::TerminalEvent;
 
     use super::Terminals;
 

@@ -1,9 +1,9 @@
-use zeron_rpc::{connect_ws, ipc_auth};
+use arbor_rpc::{connect_ws, ipc_auth};
 
 fn data_dir() -> Option<std::path::PathBuf> {
-    std::env::var_os("HELM_ADE_DATA_DIR")
+    std::env::var_os("ARBOR_DATA_DIR")
         .map(std::path::PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|home| std::path::Path::new(&home).join(".helm-ade")))
+        .or_else(|| std::env::var_os("HOME").map(|home| std::path::Path::new(&home).join(".arbor")))
 }
 
 #[tokio::main]

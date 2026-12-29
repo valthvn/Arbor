@@ -15,7 +15,7 @@ concurrency:
 env:
   NEXTEST_PROFILE: ci
   # 20 is the fewest that reach every kind of step in hotkeys_tests.rs.
-  HELM_ADE_STRESS_ROUNDS: '21'
+  ARBOR_STRESS_ROUNDS: '21'
   LUAU_CXXFLAGS: -DNDEBUG
 
 jobs:
@@ -32,11 +32,11 @@ jobs:
           cache: engine
       - name: Core and end-to-end tests
         run: |
-          scripts/ci/test-core.sh -p zeron \
+          scripts/ci/test-core.sh -p arbor \
             --test background_engine --test cli --test e2e \
             --test update_transaction
       - name: Check the full workspace
-        run: cargo check --locked --workspace --features zeron-harness/native-fixture
+        run: cargo check --locked --workspace --features arbor-harness/native-fixture
 
   desktop:
     name: Desktop app
@@ -52,7 +52,7 @@ jobs:
           workspace: apps/zgx -> target
       - name: Build the app
         working-directory: apps/zgx
-        run: cargo build --locked --bin zeron-zgx
+        run: cargo build --locked --bin arbor-desktop
       - name: Unit tests
         run: scripts/ci/test-zgx.sh rust
       - name: Integration tests

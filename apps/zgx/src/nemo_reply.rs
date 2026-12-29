@@ -22,7 +22,7 @@ struct Follow {
     reports: Shared,
 }
 
-/// How the messages Helm writes to Nemo are named (zeron_engine's delegation.rs and nemo_approvals.rs).
+/// How the messages Arbor writes to Nemo are named (arbor_engine's delegation.rs and nemo_approvals.rs).
 const FROM_HELM: [&str; 2] = ["delegated-", "answered-"];
 
 thread_local! {

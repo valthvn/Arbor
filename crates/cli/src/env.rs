@@ -1,5 +1,5 @@
 pub fn ipc_port_from_env() -> u16 {
-    ipc_port_from(std::env::var("HELM_ADE_IPC_PORT").ok().as_deref())
+    ipc_port_from(std::env::var("ARBOR_IPC_PORT").ok().as_deref())
 }
 
 pub fn ipc_port_from(value: Option<&str>) -> u16 {

@@ -136,7 +136,7 @@ pub fn review(bridge: &Rc<Bridge>, pending: &str) {
     let window = bridge.windows.open(options(), move |cx| {
         let Some(bridge) = weak.upgrade() else { return };
         let host = host(cx, &bridge, names.clone(), slot.clone(), gen_.clone(), last_.clone());
-        crate::serve_sheet(cx, host, "template_consent.luau", crate::dev::switch("HELM_ADE_ZGX_TEMPLATE_REVIEW").is_some());
+        crate::serve_sheet(cx, host, "template_consent.luau", crate::dev::switch("ARBOR_ZGX_TEMPLATE_REVIEW").is_some());
         cx.on_closed(move || {
             OPEN.with(|open| open.borrow_mut().take());
         });
@@ -204,7 +204,7 @@ fn host(
                         super::preview::approve(&id, &hash)
                     })
             };
-            eprintln!("zeron-zgx: templates: {id} {}", if allow { "kept" } else { "not kept (Not now)" });
+            eprintln!("arbor-desktop: templates: {id} {}", if allow { "kept" } else { "not kept (Not now)" });
             match kept {
                 Ok(()) => {
                     if let Some(b) = weak.upgrade() {
@@ -222,7 +222,7 @@ fn host(
             return;
         }
         let name = arg.field("pending").map(text).unwrap_or_default();
-        eprintln!("zeron-zgx: templates: {name} {}", if allow { "allowed" } else { "not allowed (Not now)" });
+        eprintln!("arbor-desktop: templates: {name} {}", if allow { "allowed" } else { "not allowed (Not now)" });
         generation.set(generation.get() + 1);
         out.set(record(last.borrow().as_ref(), true, None));
         let (weak, window, out, pending, generation, last) =
@@ -232,7 +232,7 @@ fn host(
             if allow {
                 match engine::get().call("ReviewTemplate", json!({ "pending": name, "hash": hash })).await {
                     Ok(reply) => params["review"] = reply["review"].clone(),
-                    Err(error) => eprintln!("zeron-zgx: templates: no review for {name}: {error}"),
+                    Err(error) => eprintln!("arbor-desktop: templates: no review for {name}: {error}"),
                 }
             }
             let result = engine::get().call("DecideTemplate", params).await;
@@ -241,7 +241,7 @@ fn host(
                 && let Some(root) = super::templates_root()
                 && let Err(error) = super::preview::approve(id, &super::preview::digest(&root.join(id)))
             {
-                eprintln!("zeron-zgx: templates: {id} installed, not kept: {error}");
+                eprintln!("arbor-desktop: templates: {id} installed, not kept: {error}");
             }
             if let Some(b) = weak.upgrade() {
                 b.look();
@@ -260,7 +260,7 @@ fn host(
 
 fn said(error: &str) -> String {
     match error {
-        "offline" | "closed" => "Helm isn't running right now. Try again in a moment.".into(),
+        "offline" | "closed" => "Arbor isn't running right now. Try again in a moment.".into(),
         other => other.to_string(),
     }
 }

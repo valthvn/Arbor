@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use zeron_doc::{MessagePart, MessageRole, MessageStatus, SessionCommandPayload};
-use zeron_proto::{
+use arbor_doc::{MessagePart, MessageRole, MessageStatus, SessionCommandPayload};
+use arbor_proto::{
     Chat, CohortDisposition, CompletionWake, DelegatedInput, DelegatedStatus, DelegatedTask, DelegatedTaskView,
     DelegationBaseline, DelegationMode, DeliveryState, DoneStatus, HarnessId, Session, SessionStatus, WaitingKind,
     WaitingOn, WakeItem, WakeKind, WakeNotice, delegation,
@@ -237,7 +237,7 @@ impl Delegations {
                 unreachable: task.is_open()
                     && task.status != DelegatedStatus::Queued
                     && row_of(sessions, &task)
-                        .is_none_or(|row| zeron_proto::view::session_stale(row, now)),
+                        .is_none_or(|row| arbor_proto::view::session_stale(row, now)),
                 task,
             })
             .collect()
@@ -293,7 +293,7 @@ impl Delegations {
 
     pub fn stop_parent(&self, parent: &str, current_turn: Option<&str>) -> Vec<DelegatedTask> {
         // Cutting Nemo short stops what it was saying, not the tasks under way.
-        if zeron_proto::nemo::is_nemo_chat(parent) {
+        if arbor_proto::nemo::is_nemo_chat(parent) {
             return Vec::new();
         }
         let held = current_turn.is_some()
@@ -334,7 +334,7 @@ impl Delegations {
 
     pub fn waiting_on(&self, parent: &str) -> Option<Vec<WaitingOn>> {
         // Nemo stays free to talk while tasks run: it is told of them, it doesn't wait on them.
-        if zeron_proto::nemo::is_nemo_chat(parent) {
+        if arbor_proto::nemo::is_nemo_chat(parent) {
             return None;
         }
         let state = lock(&self.inner.state);
@@ -446,7 +446,7 @@ pub fn baseline_of(sessions: &[Session], chat: &Chat) -> DelegationBaseline {
 
 fn evidence(task: &DelegatedTask, row: Option<&Session>, now: DateTime<Utc>) -> Option<DelegatedStatus> {
     let row = row?;
-    if zeron_proto::view::session_stale(row, now) {
+    if arbor_proto::view::session_stale(row, now) {
         return None;
     }
     let outcome = row
@@ -456,7 +456,7 @@ fn evidence(task: &DelegatedTask, row: Option<&Session>, now: DateTime<Utc>) -> 
         SessionStatus::Working => Some(DelegatedStatus::Running),
         SessionStatus::AwaitingInput => Some(DelegatedStatus::AwaitingInput),
         SessionStatus::Errored => (outcome.is_some() || task.saw_active).then_some(DelegatedStatus::Failed),
-        SessionStatus::Idle if row.waiting.is_some() => zeron_proto::view::waiting(Some(row), now)
+        SessionStatus::Idle if row.waiting.is_some() => arbor_proto::view::waiting(Some(row), now)
             .is_some()
             .then_some(DelegatedStatus::Running),
         SessionStatus::Idle => {
@@ -492,7 +492,7 @@ impl Supervisor {
         let mut rows = self.workspace.merged_sessions_watch(self.sessions.watch_sessions());
         let mut chats = self.workspace.watch_chats();
         let mut changed = self.tasks.inner.changed.subscribe();
-        let mut wake = zeron_store::wake::subscribe();
+        let mut wake = arbor_store::wake::subscribe();
         let mut known: HashSet<String> = HashSet::new();
         self.redeliver().await;
         loop {
@@ -691,7 +691,7 @@ impl Supervisor {
         let Some((request_id, questions)) = open_question(&self.doc_host, &task.child_chat_id) else {
             return false;
         };
-        if zeron_proto::is_approval(&questions) {
+        if arbor_proto::is_approval(&questions) {
             return true;
         }
         if task.input.as_ref().is_some_and(|input| input.request_id == request_id) {
@@ -740,7 +740,7 @@ impl Supervisor {
         if !results.is_empty() {
             let latest = results.iter().map(|t| t.settled_at.unwrap_or(t.updated_at)).max();
             let since = latest.map_or(timing.coalesce, |at| (Utc::now() - at).to_std().unwrap_or_default());
-            let coalesce = if zeron_proto::nemo::is_nemo_chat(parent) {
+            let coalesce = if arbor_proto::nemo::is_nemo_chat(parent) {
                 timing.coalesce * NEMO_COALESCE
             } else {
                 timing.coalesce
@@ -794,10 +794,10 @@ impl Supervisor {
                     .filter(|t| t.status == DelegatedStatus::Failed && row_of(&rows, t).is_some_and(Session::paused_for_quota))
                     .map(|t| t.task_id.as_str())
                     .collect();
-                results_body(&tasks, &open, &paused, zeron_proto::nemo::is_nemo_chat(parent))
+                results_body(&tasks, &open, &paused, arbor_proto::nemo::is_nemo_chat(parent))
             }
             WakeKind::Question => {
-                questions_body(&self.doc_host, &tasks, zeron_proto::nemo::is_nemo_chat(parent))
+                questions_body(&self.doc_host, &tasks, arbor_proto::nemo::is_nemo_chat(parent))
             }
         };
         let text = delegation::wake_message(&notice, &body);
@@ -884,7 +884,7 @@ fn plural(n: usize, one: &str, many: &str) -> String {
 fn results_body(tasks: &[DelegatedTask], open: &[&DelegatedTask], paused: &HashSet<&str>, nemo: bool) -> String {
     let read = if nemo { "read_task" } else { "read_chat" };
     let mut body = format!(
-        "{} you delegated settled. This is Helm, not the person: nobody wrote this message. \
+        "{} you delegated settled. This is Arbor, not the person: nobody wrote this message. \
          Each result below is the child chat's own final reply, quoted.\n",
         plural(tasks.len(), "task", "tasks")
     );
@@ -935,11 +935,11 @@ fn results_body(tasks: &[DelegatedTask], open: &[&DelegatedTask], paused: &HashS
 
 fn questions_body(doc_host: &DocHost, tasks: &[DelegatedTask], nemo: bool) -> String {
     let mut body = if nemo {
-        "A task asks something before it can go on. This is Helm, not the person. Answer with answer_task if you \
+        "A task asks something before it can go on. This is Arbor, not the person. Answer with answer_task if you \
          already know from the person; otherwise ask them in plain words and end your turn (they may answer it in the \
          task themselves).\n"
     } else {
-        "A chat you delegated to asks something before it can go on. This is Helm, not the person. \
+        "A chat you delegated to asks something before it can go on. This is Arbor, not the person. \
                     Answer with respond_to_input if you can from what you know; if only the person can, ask them \
                     in your reply and end your turn (they may answer it in that chat themselves).\n"
     }
@@ -1023,7 +1023,7 @@ fn read_reply(doc_host: &DocHost, task: &DelegatedTask) -> Reply {
     }
 }
 
-fn open_question(doc_host: &DocHost, chat: &str) -> Option<(String, Vec<zeron_proto::UserInputQuestion>)> {
+fn open_question(doc_host: &DocHost, chat: &str) -> Option<(String, Vec<arbor_proto::UserInputQuestion>)> {
     let entries = doc_host.open(chat).ok()?.doc().read_entries_shared().ok()?;
     entries.iter().rev().flat_map(|e| e.parts.iter().rev()).find_map(|part| match part {
         MessagePart::Input {
@@ -1038,7 +1038,7 @@ fn open_question(doc_host: &DocHost, chat: &str) -> Option<(String, Vec<zeron_pr
 
 /// Asks for something only the person can allow: its parent isn't told.
 pub(crate) fn asks_leave(doc_host: &DocHost, chat: &str) -> bool {
-    open_question(doc_host, chat).is_some_and(|(_, questions)| zeron_proto::is_approval(&questions))
+    open_question(doc_host, chat).is_some_and(|(_, questions)| arbor_proto::is_approval(&questions))
 }
 
 /// Whether the request `request` of `chat` is its agent asking leave to act, not a choice to make.
@@ -1050,7 +1050,7 @@ pub(crate) fn is_leave(doc_host: &DocHost, chat: &str, request: &str) -> bool {
         .is_some_and(|entries| {
             entries.iter().flat_map(|e| e.parts.iter()).any(|part| {
                 matches!(part, MessagePart::Input { request_id, questions, .. }
-                    if request_id == request && zeron_proto::is_approval(questions))
+                    if request_id == request && arbor_proto::is_approval(questions))
             })
         })
 }
@@ -1212,10 +1212,10 @@ mod tests {
         idle.last_completed_turn = Some("after".into());
         assert_eq!(evidence(&task, Some(&idle), now), Some(DelegatedStatus::Completed));
         idle.last_completed_turn = Some("before".into());
-        idle.waiting = Some(zeron_proto::SessionWaiting { since: now, on: vec![] });
+        idle.waiting = Some(arbor_proto::SessionWaiting { since: now, on: vec![] });
         assert_eq!(evidence(&task, Some(&idle), now), Some(DelegatedStatus::Running));
         idle.waiting = None;
-        idle.last_turn_outcome = Some(zeron_proto::NativeTurnOutcome {
+        idle.last_turn_outcome = Some(arbor_proto::NativeTurnOutcome {
             status: DoneStatus::Interrupted,
             finished_at: now,
             resumes: false,
@@ -1228,7 +1228,7 @@ mod tests {
         task.baseline.last_outcome_at = Some(now);
         assert_eq!(evidence(&task, Some(&idle), now), None);
         let mut errored = row(SessionStatus::Errored);
-        errored.last_turn_outcome = Some(zeron_proto::NativeTurnOutcome {
+        errored.last_turn_outcome = Some(arbor_proto::NativeTurnOutcome {
             status: DoneStatus::Errored,
             finished_at: now + chrono::Duration::seconds(1),
             resumes: false,
@@ -1303,7 +1303,7 @@ mod tests {
         .expect("parent enters waiting");
 
         let old = Utc::now()
-            - chrono::Duration::milliseconds(zeron_proto::view::SESSION_HEARTBEAT_MS + 5_000);
+            - chrono::Duration::milliseconds(arbor_proto::view::SESSION_HEARTBEAT_MS + 5_000);
         core.sessions.set_updated_at_for_tests("parent", old);
 
         let churn_workspace = core.workspace.clone();
@@ -1338,7 +1338,7 @@ mod tests {
         let parent = core.sessions.session_status("parent").unwrap();
         assert!(parent.waiting.is_some());
         assert!(
-            zeron_proto::view::waiting(Some(&parent), Utc::now()).is_some(),
+            arbor_proto::view::waiting(Some(&parent), Utc::now()).is_some(),
             "parent waiting row remains fresh"
         );
         churn.abort();

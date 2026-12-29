@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use zeron_proto::{
+use arbor_proto::{
     McpAuthKind, McpChange, McpRequestStatus, McpRequestView, McpTransport,
     RequestMcpChangeParams, UpsertMcpServerRequest,
 };
@@ -22,9 +22,9 @@ impl McpServers {
     ) -> Result<McpRequestView, String> {
         if self.windows.load(std::sync::atomic::Ordering::Acquire) == 0 {
             return Err(
-                "No Helm window is open on this device to ask the person in. Ask them to add or \
+                "No Arbor window is open on this device to ask the person in. Ask them to add or \
                  change it in Settings → MCP on their computer (it syncs here), or with \
-                 `helm-ade mcp` in a terminal."
+                 `arbor mcp` in a terminal."
                     .into(),
             );
         }
@@ -318,7 +318,7 @@ fn forget_answered(requests: &mut Vec<McpRequestView>) {
 
 #[cfg(test)]
 mod tests {
-    use zeron_proto::{McpChange, McpRequestStatus, RequestMcpChangeParams};
+    use arbor_proto::{McpChange, McpRequestStatus, RequestMcpChangeParams};
 
     use super::MAX_PENDING;
     use crate::mcp_servers::McpServers;
@@ -332,7 +332,7 @@ mod tests {
     }
 
     fn window(mgr: &McpServers) -> futures::stream::BoxStream<'static, serde_json::Value> {
-        mgr.watch_stream(zeron_rpc::Caller::Local)
+        mgr.watch_stream(arbor_rpc::Caller::Local)
     }
 
     fn ask(change: McpChange) -> RequestMcpChangeParams {
@@ -371,7 +371,7 @@ mod tests {
     #[tokio::test]
     async fn another_device_is_no_one_to_ask_and_reads_no_key() {
         use futures::StreamExt;
-        use zeron_proto::{McpAuthKind, McpTransport, UpsertMcpServerRequest};
+        use arbor_proto::{McpAuthKind, McpTransport, UpsertMcpServerRequest};
         let (_dir, mgr) = manager();
         mgr.upsert_server(UpsertMcpServerRequest {
             name: "Keyed".into(),
@@ -391,7 +391,7 @@ mod tests {
         })
         .await
         .unwrap();
-        let agent = zeron_rpc::Caller::Agent { chat: None };
+        let agent = arbor_rpc::Caller::Agent { chat: None };
         let mut theirs = mgr.watch_stream(agent.clone());
         theirs.next().await.unwrap();
         assert!(mgr.request_change(ask(add_preset("linear", None))).await.is_err(), "an agent isn't a window");
@@ -454,7 +454,7 @@ mod tests {
     async fn requests_that_cant_be_asked_are_refused() {
         let (_dir, mgr) = manager();
         let _window = window(&mgr);
-        let custom = |url: &str, auth: Option<zeron_proto::McpAuthKind>| McpChange::Add {
+        let custom = |url: &str, auth: Option<arbor_proto::McpAuthKind>| McpChange::Add {
             preset: None,
             name: Some("Acme".into()),
             url: Some(url.into()),
@@ -464,7 +464,7 @@ mod tests {
             account_label: None,
         };
         for change in [
-            custom("https://mcp.acme.test/mcp", Some(zeron_proto::McpAuthKind::Bearer)),
+            custom("https://mcp.acme.test/mcp", Some(arbor_proto::McpAuthKind::Bearer)),
             custom("http://mcp.acme.test/mcp", None),
             add_preset("no-such-preset", None),
             add_preset("linear", Some("two\nlines")),

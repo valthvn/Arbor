@@ -1,6 +1,6 @@
-# Helm
+# Arbor
 
-An agentic development environment where one voice-driven character runs a person's coding agents for them.
+A local-first agentic development environment where one voice- and text-driven orchestrator runs a person's coding agents for them.
 
 ## Language
 
@@ -11,8 +11,8 @@ The single lead agent the person talks to, by voice or text. It starts **Tasks**
 _Avoid_: Assistant, main agent
 
 **Nemo**:
-The character that embodies the **Orchestrator** on screen and in voice: a ship's captain.
-_Avoid_: Avatar, mascot, Helm (that is the app)
+The character that embodies the **Orchestrator** on screen and in voice.
+_Avoid_: Avatar, mascot, Arbor (that is the app)
 
 **Agent**:
 A coding agent that carries out a **Task**, running on one of the person's own AI subscriptions.

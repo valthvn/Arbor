@@ -5,14 +5,14 @@ use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 
-use zeron_doc::{CommandBasedOn, SessionCommandEntry, SessionCommandPayload, SessionCommandStatus};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_doc::{CommandBasedOn, SessionCommandEntry, SessionCommandPayload, SessionCommandStatus};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, ChatConfig, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SessionStatus, SteeringMode,
 };
-use zeron_rpc::methods;
+use arbor_rpc::methods;
 
 const VIEWER: &str = "viewer-device";
 
@@ -182,7 +182,7 @@ fn queue_run_with(
 async fn the_workspace_rows_follow_what_the_interface_asks() {
     let dir = tempfile::tempdir().unwrap();
     let core = assemble(dir.path(), "dev-a");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let mutate = |params: serde_json::Value| client.call(methods::MUTATE, params);
 
     mutate(serde_json::json!({
@@ -242,14 +242,14 @@ async fn the_workspace_rows_follow_what_the_interface_asks() {
     mutate(serde_json::json!({ "op": "setSpaceAccess", "spaceId": "space-1", "access": "supervised" }))
         .await
         .expect("set a project's level");
-    assert_eq!(space().access, Some(zeron_proto::AccessMode::Supervised));
+    assert_eq!(space().access, Some(arbor_proto::AccessMode::Supervised));
     for bad in [
         serde_json::json!({ "op": "setSpaceAccess", "spaceId": "space-1", "access": "everything" }),
         serde_json::json!({ "op": "setSpaceAccess", "spaceId": "nope", "access": "supervised" }),
     ] {
         assert!(mutate(bad).await.is_err());
     }
-    assert_eq!(space().access, Some(zeron_proto::AccessMode::Supervised));
+    assert_eq!(space().access, Some(arbor_proto::AccessMode::Supervised));
 
     mutate(serde_json::json!({ "op": "renameDevice", "deviceId": "dev-a", "name": "My laptop" }))
         .await
@@ -301,7 +301,7 @@ async fn a_projectless_claim_makes_no_space_and_survives_a_restart() {
         let row = core.workspace.chat("projectless").unwrap().unwrap();
         assert_eq!(row.device_id, "dev-a");
         assert_eq!(row.space_id, None);
-        assert!(zeron_proto::projectless::is_scratch_cwd(row.cwd.as_deref().unwrap()));
+        assert!(arbor_proto::projectless::is_scratch_cwd(row.cwd.as_deref().unwrap()));
         assert_eq!(core.workspace.read_chats().unwrap().len(), 1);
         assert!(core.workspace.read_spaces().unwrap().is_empty());
     };
@@ -318,7 +318,7 @@ async fn a_projectless_claim_makes_no_space_and_survives_a_restart() {
 async fn claim_resolves_a_worktree_cwd_to_the_repo_root_space() {
     let dir = tempfile::tempdir().unwrap();
     let core = assemble(dir.path(), "dev-a");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
 
     let repo = tempfile::tempdir().unwrap();
     let root = repo.path().join("proj");
@@ -459,7 +459,7 @@ async fn chat_config_selects_the_run_harness() {
         || {
             handle.doc().read_entries().unwrap_or_default().iter().any(|e| {
                 e.parts.iter().any(
-                    |p| matches!(p, zeron_doc::MessagePart::Text { text, .. } if text == "From cursor"),
+                    |p| matches!(p, arbor_doc::MessagePart::Text { text, .. } if text == "From cursor"),
                 )
             })
         },
@@ -472,13 +472,13 @@ async fn chat_config_selects_the_run_harness() {
 
 #[tokio::test]
 async fn legacy_workspace_doc_migrates_instantly_on_first_boot() {
-    use zeron_proto::{Chat, Device, Session, Space};
+    use arbor_proto::{Chat, Device, Session, Space};
 
     let dir_a = tempfile::tempdir().unwrap();
     let org_dir = dir_a.path().join("orgs").join("dev-org").join("dev-user");
     {
-        let store = zeron_store::DocsStore::open(&org_dir).expect("open store");
-        let legacy = zeron_doc::WorkspaceDoc::new();
+        let store = arbor_store::DocsStore::open(&org_dir).expect("open store");
+        let legacy = arbor_doc::WorkspaceDoc::new();
         let now = chrono::Utc::now();
         legacy
             .upsert_device(&Device {
@@ -569,10 +569,10 @@ async fn legacy_workspace_doc_migrates_instantly_on_first_boot() {
 
     a.shutdown().await;
 
-    let store = zeron_store::DocsStore::open(&org_dir).expect("reopen store");
+    let store = arbor_store::DocsStore::open(&org_dir).expect("reopen store");
     assert!(
         store
-            .load_snapshot(zeron_doc::REGISTRY_DOC_ID)
+            .load_snapshot(arbor_doc::REGISTRY_DOC_ID)
             .expect("load registry snapshot")
             .is_some(),
         "registry snapshot persisted"
@@ -642,7 +642,7 @@ async fn a_repositorys_name_and_icon_are_the_same_on_every_copy() {
     )
     .await;
 
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     for change in [
         serde_json::json!({ "op": "renameSpace", "spaceId": "copy-a", "name": "Flint" }),
         serde_json::json!({ "op": "setSpaceIcon", "spaceId": "copy-b", "icon": { "emoji": "🚀" } }),
@@ -671,7 +671,7 @@ async fn a_repositorys_name_and_icon_are_the_same_on_every_copy() {
 async fn remove_device_retires_an_old_device_and_refuses_this_one() {
     let dir = tempfile::tempdir().unwrap();
     let core = assemble(dir.path(), "dev-a");
-    core.workspace.upsert_device_row(&zeron_proto::Device {
+    core.workspace.upsert_device_row(&arbor_proto::Device {
         id: "dev-old".into(),
         name: "old computer".into(),
         platform: "linux".into(),
@@ -681,7 +681,7 @@ async fn remove_device_retires_an_old_device_and_refuses_this_one() {
         cursor_sdk_version: None,
         capabilities: Vec::new(),
     });
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     client
         .call(
             methods::MUTATE,

@@ -66,15 +66,15 @@ impl Notice {
         let (body, tone, stays) = match reason {
             preview::SafeReason::Held => (
                 if cfg!(target_os = "macos") {
-                    "You held ⌥ as Helm opened. Pick a template in Settings → Templates to use it again."
+                    "You held ⌥ as Arbor opened. Pick a template in Settings → Templates to use it again."
                 } else {
-                    "You held Alt as Helm opened. Pick a template in Settings → Templates to use it again."
+                    "You held Alt as Arbor opened. Pick a template in Settings → Templates to use it again."
                 },
                 Tone::Neutral,
                 false,
             ),
             preview::SafeReason::Crashed => (
-                "Your template closed Helm twice as it opened. Pick it again in Settings → Templates once it's fixed.",
+                "Your template closed Arbor twice as it opened. Pick it again in Settings → Templates once it's fixed.",
                 Tone::Warning,
                 true,
             ),
@@ -98,7 +98,7 @@ const NOTICE_FOR: std::time::Duration = std::time::Duration::from_secs(12);
 const MAX: usize = 3;
 
 pub fn notice(notice: Notice) {
-    eprintln!("zeron-zgx: notice: {}: {}", notice.title, notice.body);
+    eprintln!("arbor-desktop: notice: {}: {}", notice.title, notice.body);
     let Some(signal) = NOTICES.with(|n| n.borrow().clone()) else { return };
     let id = NEXT.with(|n| {
         n.set(n.get() + 1);
@@ -132,7 +132,7 @@ pub fn view(cx: &mut WindowContext, locale: zgx::reactive::Signal<zgx_script::Va
 }
 
 pub fn dev_toasts(cx: &mut WindowContext) -> Option<View> {
-    if !cfg!(debug_assertions) || std::env::var_os("HELM_ADE_ZGX_HOST_TOASTS").is_none() {
+    if !cfg!(debug_assertions) || std::env::var_os("ARBOR_ZGX_HOST_TOASTS").is_none() {
         return None;
     }
     preview::set(Some(preview::Preview { id: "inset".into(), name: "Inset".into() }));
@@ -237,14 +237,14 @@ fn in_words_of(language: &str, english: &str) -> String {
                 "Opened with the default interface" => "Ouvert avec l’interface par défaut",
                 "A task switched the template. You didn't choose it here." => "Une tâche a changé de gabarit. Tu ne l’as pas choisi ici.",
                 "The template changed without you choosing it here." => "Le gabarit a changé sans que tu le choisisses ici.",
-                "You held Alt as Helm opened. Pick a template in Settings → Templates to use it again." => {
-                    "Tu maintenais Alt à l’ouverture de Helm. Choisis un gabarit dans Réglages → Gabarits pour le retrouver."
+                "You held Alt as Arbor opened. Pick a template in Settings → Templates to use it again." => {
+                    "Tu maintenais Alt à l’ouverture de Arbor. Choisis un gabarit dans Réglages → Gabarits pour le retrouver."
                 }
-                "You held ⌥ as Helm opened. Pick a template in Settings → Templates to use it again." => {
-                    "Tu maintenais ⌥ à l’ouverture de Helm. Choisis un gabarit dans Réglages → Gabarits pour le retrouver."
+                "You held ⌥ as Arbor opened. Pick a template in Settings → Templates to use it again." => {
+                    "Tu maintenais ⌥ à l’ouverture de Arbor. Choisis un gabarit dans Réglages → Gabarits pour le retrouver."
                 }
-                "Your template closed Helm twice as it opened. Pick it again in Settings → Templates once it's fixed." => {
-                    "Ton gabarit a fermé Helm deux fois à l’ouverture. Choisis-le de nouveau dans Réglages → Gabarits une fois corrigé."
+                "Your template closed Arbor twice as it opened. Pick it again in Settings → Templates once it's fixed." => {
+                    "Ton gabarit a fermé Arbor deux fois à l’ouverture. Choisis-le de nouveau dans Réglages → Gabarits une fois corrigé."
                 }
                 _ => english,
             }
@@ -444,7 +444,7 @@ fn toasts(runtime: &zgx::reactive::Runtime, locale: zgx::reactive::Signal<zgx_sc
         },
     );
     component(move |_| {
-        modal("Helm", shown)
+        modal("Arbor", shown)
             .top_layer()
             .autofocus(false)
             .p(0.)

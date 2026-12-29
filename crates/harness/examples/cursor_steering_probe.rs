@@ -1,8 +1,8 @@
 use futures::StreamExt;
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
-use zeron_harness::{CancellationToken, CursorHarness, Harness, RunControls, SteerMessage};
-use zeron_proto::{AgentEvent, DoneStatus, RunRequest};
+use arbor_harness::{CancellationToken, CursorHarness, Harness, RunControls, SteerMessage};
+use arbor_proto::{AgentEvent, DoneStatus, RunRequest};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

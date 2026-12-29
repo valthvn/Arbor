@@ -1,5 +1,5 @@
 //! Tasks whose subscription ran out. A paused task keeps its worktree and its conversation and nothing goes on by itself:
-//! the person has it carried on, by its own agent or another, now or once the quota is back. Helm never changes the
+//! the person has it carried on, by its own agent or another, now or once the quota is back. Arbor never changes the
 //! account an agent is signed in to.
 
 use std::collections::BTreeMap;
@@ -9,8 +9,8 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use zeron_proto::bots::is_bot_chat;
-use zeron_proto::{AgentAccountsSnapshot, Chat, ChatConfig, HarnessId, Session, nemo::is_lead_chat};
+use arbor_proto::bots::is_bot_chat;
+use arbor_proto::{AgentAccountsSnapshot, Chat, ChatConfig, HarnessId, Session, nemo::is_lead_chat};
 
 use crate::delegation::{self, NewTask};
 use crate::{AgentAccounts, DocHost, EngineError, HarnessRegistry, SessionsEngine, WorkspaceHost};
@@ -47,7 +47,7 @@ pub struct Continue {
     pub harness: Option<HarnessId>,
     #[serde(default)]
     pub model: Option<String>,
-    /// When to go on, for a quota whose return Helm doesn't know.
+    /// When to go on, for a quota whose return Arbor doesn't know.
     #[serde(default)]
     pub at: Option<DateTime<Utc>>,
 }
@@ -66,7 +66,7 @@ pub struct Elsewhere {
 pub struct Paused {
     pub harness: HarnessId,
     pub name: String,
-    /// When the subscription comes back, if Helm knows.
+    /// When the subscription comes back, if Arbor knows.
     pub back_at: Option<DateTime<Utc>>,
     /// When the task goes on by itself, if the person chose to wait.
     pub waits_until: Option<DateTime<Utc>>,
@@ -222,7 +222,7 @@ impl Quota {
                         self.paused(&p.chat_id)
                             .await?
                             .and_then(|paused| paused.back_at)
-                            .ok_or_else(|| refuse("Helm doesn't know when this subscription comes back: say when to go on"))?
+                            .ok_or_else(|| refuse("Arbor doesn't know when this subscription comes back: say when to go on"))?
                             + MARGIN
                     }
                 };

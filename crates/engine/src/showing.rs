@@ -6,9 +6,9 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use tokio::sync::watch;
-use zeron_preview::catalog::Catalog;
-use zeron_proto::nemo::{Shown, Showing, is_lead_chat};
-use zeron_proto::{Chat, DoneStatus, PreviewService, Session, SessionStatus};
+use arbor_preview::catalog::Catalog;
+use arbor_proto::nemo::{Shown, Showing, is_lead_chat};
+use arbor_proto::{Chat, DoneStatus, PreviewService, Session, SessionStatus};
 
 use crate::EngineError;
 use crate::nemo::Nemo;
@@ -74,7 +74,7 @@ pub(crate) fn file(task: &Chat, nemo: &Nemo, path: &str, line: Option<u32>) -> R
     Ok(Shown { path: Some(path), line: line.filter(|line| *line > 0), ..of_task(Showing::File, task, nemo) })
 }
 
-pub(crate) fn page(previews: &zeron_preview::PreviewService, title: &str, html: String) -> Result<Shown, EngineError> {
+pub(crate) fn page(previews: &arbor_preview::PreviewService, title: &str, html: String) -> Result<Shown, EngineError> {
     let snapshot = previews.catalog().snapshot();
     if let Some(error) = snapshot.error {
         return Err(refuse(format!("pages can't be shown now: {error}")));

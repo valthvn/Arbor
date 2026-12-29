@@ -590,13 +590,13 @@ fn a_sessions_copy_menu_copies_and_says_so() {
     assert!(app.wait_until(|app| app.find("role:menuitem \"Task ID\"").is_some()));
     assert!(app.find("role:menuitem \"Agent's own ID\"").is_none(), "no harness id, none offered");
     app.frames(20);
-    app.click("role:menuitem \"Helm task link\"");
+    app.click("role:menuitem \"Arbor task link\"");
     assert!(
-        app.wait_until(|app| app.desktop.as_ref().unwrap().clipboard().starts_with("helm-ade://open/chat/a3?workspace=")),
-        "the Helm link: {:?}",
+        app.wait_until(|app| app.desktop.as_ref().unwrap().clipboard().starts_with("arbor://open/chat/a3?workspace=")),
+        "the Arbor link: {:?}",
         app.desktop.as_ref().unwrap().clipboard()
     );
-    assert!(app.wait_until(|app| app.find("\"Helm task link copied\"").is_some()), "said so");
+    assert!(app.wait_until(|app| app.find("\"Arbor task link copied\"").is_some()), "said so");
 }
 
 #[test]

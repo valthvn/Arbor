@@ -1,7 +1,7 @@
 use futures::StreamExt;
 use tokio::sync::mpsc;
-use zeron_harness::{CancellationToken, Harness, OpencodeHarness, RunControls};
-use zeron_proto::{AgentEvent, RunRequest};
+use arbor_harness::{CancellationToken, Harness, OpencodeHarness, RunControls};
+use arbor_proto::{AgentEvent, RunRequest};
 
 #[tokio::main]
 async fn main() {
@@ -68,7 +68,7 @@ async fn main() {
                         .into_iter()
                         .map(|question| {
                             eprintln!("PERMISSION Yes (once): {}", question.question);
-                            zeron_proto::UserInputAnswer {
+                            arbor_proto::UserInputAnswer {
                                 question_id: question.id,
                                 labels: vec!["Yes".into()],
                             }
@@ -133,9 +133,9 @@ async fn main() {
     };
     eprintln!("--- done: {status:?} text={text:?} tools={tools}");
     match status {
-        Some(zeron_proto::DoneStatus::Completed)
+        Some(arbor_proto::DoneStatus::Completed)
             if !expect_interrupt && !text.trim().is_empty() => {}
-        Some(zeron_proto::DoneStatus::Interrupted) if expect_interrupt => {}
+        Some(arbor_proto::DoneStatus::Interrupted) if expect_interrupt => {}
         _ => std::process::exit(1),
     }
 }

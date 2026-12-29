@@ -49,7 +49,7 @@ local function quietly(): (any) -> ()
 	return function() end
 end
 
--- The agents Helm vouches for, in the order they are shown; the others are there to be tried.
+-- The agents Arbor vouches for, in the order they are shown; the others are there to be tried.
 local VOUCHED = { ["claude-code"] = 1, codex = 2 }
 function M.experimental(id: string): boolean
 	return VOUCHED[id] == nil

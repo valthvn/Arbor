@@ -1,6 +1,6 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zeron_rpc::{RpcError, methods};
+use arbor_rpc::{RpcError, methods};
 
 use super::{ToolDef, Tools};
 
@@ -174,13 +174,13 @@ mod tests {
     }
 
     #[async_trait::async_trait]
-    impl zeron_rpc::RpcService for Engine {
+    impl arbor_rpc::RpcService for Engine {
         async fn handle(
             &self,
             method: &str,
             params: Value,
-        ) -> Result<zeron_rpc::RpcReply, RpcError> {
-            use zeron_rpc::RpcReply;
+        ) -> Result<arbor_rpc::RpcReply, RpcError> {
+            use arbor_rpc::RpcReply;
             if method.contains("Command") {
                 self.calls
                     .lock()
@@ -218,7 +218,7 @@ mod tests {
             ..Default::default()
         };
         Tools::new(Arc::new(Zeron::with_client(
-            zeron_rpc::memory_client(engine),
+            arbor_rpc::memory_client(engine),
             origin,
         )))
     }

@@ -312,6 +312,6 @@ mod tests {
             right("le site de la boulangeri martin"),
             "le site de la Boulangerie Martin"
         );
-        assert_eq!(added("\n = rien\nHelm = , elme ,"), [["Helm", "elme"]]);
+        assert_eq!(added("\n = rien\nArbor = , elme ,"), [["Arbor", "elme"]]);
     }
 }

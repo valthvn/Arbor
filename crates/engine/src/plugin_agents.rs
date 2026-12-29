@@ -2,8 +2,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use futures::future::BoxFuture;
-use zeron_doc::SessionCommandPayload;
-use zeron_proto::{AgentAccount, AgentAccountsSnapshot, Chat, ChatConfig, HarnessId, Model, Session, SessionStatus, UserInputAnswer};
+use arbor_doc::SessionCommandPayload;
+use arbor_proto::{AgentAccount, AgentAccountsSnapshot, Chat, ChatConfig, HarnessId, Model, Session, SessionStatus, UserInputAnswer};
 
 use crate::agent_accounts::AgentAccounts;
 use crate::plugins::agents::{AgentHost, Delivery, NewChat, Pin};
@@ -149,7 +149,7 @@ impl AgentHost for EngineAgentHost {
         if crate::delegation::is_leave(&self.doc_host, chat, request) {
             return Err("That chat asks the person's leave for this: only they can give it".into());
         }
-        let payload = SessionCommandPayload::RespondInput { request_id: request.to_owned(), answers, by: Some(zeron_proto::AnsweredBy::Agent) };
+        let payload = SessionCommandPayload::RespondInput { request_id: request.to_owned(), answers, by: Some(arbor_proto::AnsweredBy::Agent) };
         self.doc_host.queue_command(chat, payload).map_err(|e| e.to_string())
     }
 

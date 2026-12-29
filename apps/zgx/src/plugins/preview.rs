@@ -275,7 +275,7 @@ impl Switch {
         before_reload();
         let finished = match host.reload() {
             Ok(()) if relaid => Finished::Settled,
-            Ok(()) => Finished::Failed { error: "the template's files weren't laid again: Helm's own loaded".into(), lifted: true },
+            Ok(()) => Finished::Failed { error: "the template's files weren't laid again: Arbor's own loaded".into(), lifted: true },
             Err(error) => Finished::Failed { error, lifted: true },
         };
         owe(finished != Finished::Settled);
@@ -298,8 +298,8 @@ pub fn refuse_plugin(action: &str) -> Result<(), String> {
 }
 
 fn refusal(p: &Preview, action: &str) -> String {
-    eprintln!("zeron-zgx: preview: {action} refused while {} isn't kept", p.id);
-    format!("{}{IS_A_PREVIEW}. Keep it first, or go back to Helm v3.", p.name)
+    eprintln!("arbor-desktop: preview: {action} refused while {} isn't kept", p.id);
+    format!("{}{IS_A_PREVIEW}. Keep it first, or go back to Arbor v3.", p.name)
 }
 
 pub fn refuse_aloud(action: &str) -> bool {
@@ -409,7 +409,7 @@ pub fn read_at_launch() {
     let on = held || crashed || safe_path().is_some_and(|p| p.is_file());
     if held || crashed {
         let key = if cfg!(target_os = "macos") { "⌥ held at launch" } else { "Alt held at launch" };
-        eprintln!("zeron-zgx: safe mode ({})", if held { key } else { "the template crashed Helm twice" });
+        eprintln!("arbor-desktop: safe mode ({})", if held { key } else { "the template crashed Arbor twice" });
         let _ = write_safe(true);
         LAUNCH_REASON.store(if held { 1 } else { 2 }, Ordering::Relaxed);
     }
@@ -447,7 +447,7 @@ fn write_safe(on: bool) -> std::io::Result<()> {
 pub fn enter_safe() {
     SAFE.store(true, Ordering::Relaxed);
     if let Err(error) = write_safe(true) {
-        eprintln!("zeron-zgx: safe mode isn't remembered: {error}");
+        eprintln!("arbor-desktop: safe mode isn't remembered: {error}");
     }
     close_template_terminals();
 }
@@ -470,7 +470,7 @@ fn close_template_terminals() {
         crate::engine::get().spawn(async move {
             let params = serde_json::json!({ "terminalId": id });
             if let Err(error) = crate::engine::get().call("CloseTerminal", params).await {
-                eprintln!("zeron-zgx: safe mode: a template's terminal didn't close: {error}");
+                eprintln!("arbor-desktop: safe mode: a template's terminal didn't close: {error}");
             }
         });
     }
@@ -521,12 +521,12 @@ fn option_held() -> bool {
     }
     const VK_MENU: i32 = 0x12;
     let down = unsafe { GetAsyncKeyState(VK_MENU) } < 0;
-    down || std::env::var_os("HELM_ADE_SAFE_MODE").is_some()
+    down || std::env::var_os("ARBOR_SAFE_MODE").is_some()
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
 fn option_held() -> bool {
-    std::env::var_os("HELM_ADE_SAFE_MODE").is_some() || x11_alt_held()
+    std::env::var_os("ARBOR_SAFE_MODE").is_some() || x11_alt_held()
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]
@@ -820,16 +820,16 @@ error("fails as it loads")"#;
         let (loads, refused) = (window.count("loaded"), window.count("refused"));
         assert_eq!(window.finish(Switch::begin(None, false), true, true, QUIET), Finished::Settled);
         assert_eq!(current(), None);
-        assert_eq!(window.count("loaded"), loads + 1, "Helm's own ran once: its load under the preview loaded nothing");
+        assert_eq!(window.count("loaded"), loads + 1, "Arbor's own ran once: its load under the preview loaded nothing");
         assert_eq!(window.count("refused"), refused, "nothing of it refused, so nothing said of it");
         assert_eq!(window.count("plugin.x.load"), 1, "answered as itself");
         assert_eq!((window.count("old_followed"), window.count("plugin.x.run")), (0, 0), "the preview's effects had nothing to follow, nor anything answered");
         window.app.frames(1);
-        assert!(window.app.tree().contains("\"next\"") && !window.app.tree().contains("\"asking\""), "the next frame is Helm's own");
+        assert!(window.app.tree().contains("\"next\"") && !window.app.tree().contains("\"asking\""), "the next frame is Arbor's own");
         let refused = window.count("refused");
         window.preview_is_gone();
-        assert_eq!(window.count("refused"), refused, "Helm's own is refused nothing");
-        assert!(window.keeps_its_width(), "what Helm's own keeps is kept: {}", window.state("width_read"));
+        assert_eq!(window.count("refused"), refused, "Arbor's own is refused nothing");
+        assert!(window.keeps_its_width(), "what Arbor's own keeps is kept: {}", window.state("width_read"));
         assert!(window.laid.borrow().is_empty(), "laid nothing else");
 
         window.lay(ASKING);
@@ -863,7 +863,7 @@ error("fails as it loads")"#;
             window.lay(NEXT_OWN);
             assert_eq!(window.finish(Switch::begin(going.clone(), true), true, true, NEXT_OWN), Finished::Settled);
             assert_eq!(window.count("plugin.x.run"), 0, "{going:?}: nothing it asked was answered");
-            assert_eq!(window.count("old_followed"), 0, "{going:?}: Helm's own, under the preview, moved nothing");
+            assert_eq!(window.count("old_followed"), 0, "{going:?}: Arbor's own, under the preview, moved nothing");
             assert_eq!(window.laid.borrow().clone(), vec![Lay::ZeronsOwn, Lay::Next]);
             assert_eq!(window.count("plugin.x.load"), if going.is_some() { 0 } else { 1 }, "{going:?}");
             window.preview_is_gone_unless(going.is_some());
@@ -1136,7 +1136,7 @@ return ui.column { ui.text { "its app" } }"#;
             write(&self.root.join(id), "zeron-template.json", &format!(r#"{{"id":"{id}","name":"{id}"}}"#));
             write(&self.root.join(id), "app.luau", app);
             if across {
-                write(&self.root.join(id), "screens/shell/sidebar.luau/x.luau", "-- across Helm's");
+                write(&self.root.join(id), "screens/shell/sidebar.luau/x.luau", "-- across Arbor's");
             }
         }
 
@@ -1152,8 +1152,8 @@ return ui.column { ui.text { "its app" } }"#;
         w.app.frames(2);
         w.template("b", true);
         let switch = Switch::begin(Some(named("b")), true);
-        assert!(!w.lay("b"), "fails across Helm's file");
-        assert_eq!(*w.laid.borrow(), live::Laid::default(), "unknown, not Helm's own");
+        assert!(!w.lay("b"), "fails across Arbor's file");
+        assert_eq!(*w.laid.borrow(), live::Laid::default(), "unknown, not Arbor's own");
         assert_eq!(w.live_app(), ITS_APP, "its app was written");
         assert_eq!(now(switch.finish(false, true, false, &w.app.host, |_| std::future::ready(false))), Finished::NotLaid);
         w.app.host.reload_if_changed();
@@ -1244,7 +1244,7 @@ return ui.column { ui.text { "kept" } }"#;
         assert!(super::super::lays_again(true, &overlay, Some(&official), "x"), "approved: laid again");
         assert!(!super::super::lays_again(false, &overlay, Some(&official), "x"), "no preview standing");
         let zerons_app = live::Overlay { template: "x".into(), from_template: ["screens/a.luau".to_string()].into() };
-        assert!(!super::super::lays_again(true, &zerons_app, Some(&official), "x"), "Helm's app: one lay-down");
+        assert!(!super::super::lays_again(true, &zerons_app, Some(&official), "x"), "Arbor's app: one lay-down");
     }
 
     fn now_or_block<T>(f: impl std::future::Future<Output = T>) -> T {
@@ -1511,7 +1511,7 @@ return ui.column { P {} }"#;
         live::set_active(&templates, "agent-made").unwrap();
         let id = live::active(&templates);
         assert_eq!(id, "agent-made");
-        assert!(!trusted_at(&templates, &id, &approvals), "never approved in Helm's window");
+        assert!(!trusted_at(&templates, &id, &approvals), "never approved in Arbor's window");
         set((!trusted_at(&templates, &id, &approvals)).then(|| Preview { id: id.clone(), name: "Sleek".into() }));
         assert!(refuse("terminal.start").is_err() && refuse("projects.save_image").is_err() && refuse("plugins.install").is_err());
         write(&templates, "mine/zeron-template.json", r#"{"id":"mine"}"#);

@@ -1,6 +1,6 @@
 use loro::{LoroDoc, ToJson};
-use zeron_doc::SessionDoc;
-use zeron_store::DocsStore;
+use arbor_doc::SessionDoc;
+use arbor_store::DocsStore;
 
 fn load_doc(store: &DocsStore, doc_id: &str) -> LoroDoc {
     let bytes = store

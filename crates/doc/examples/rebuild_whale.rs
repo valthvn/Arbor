@@ -1,6 +1,6 @@
 use loro::LoroDoc;
-use zeron_doc::rebuild::{doc_epoch, rebuild_thin_doc};
-use zeron_doc::schema::SessionDoc;
+use arbor_doc::rebuild::{doc_epoch, rebuild_thin_doc};
+use arbor_doc::schema::SessionDoc;
 
 fn main() {
     let path = std::env::args()

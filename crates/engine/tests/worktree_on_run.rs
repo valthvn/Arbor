@@ -7,10 +7,10 @@ use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 
-use zeron_doc::{MessageRole, MessageStatus, SessionCommandPayload, SessionMessageEntry};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_doc::{MessageRole, MessageStatus, SessionCommandPayload, SessionMessageEntry};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ProjectActionDraft, ProjectActionIcon,
     ReasoningLevel, RunRequest, SteeringMode, WorktreeSpec,
 };
@@ -201,10 +201,10 @@ async fn check_worktree_setup_and_reuse(use_project_symlink: bool, test_setup: b
             true,
         )
         .expect("create project");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     client
         .call(
-            zeron_rpc::methods::SET_WORKTREE_SETTINGS,
+            arbor_rpc::methods::SET_WORKTREE_SETTINGS,
             serde_json::json!({
                 "useCustomDirectory": true,
                 "customDirectory": worktrees_root,
@@ -215,12 +215,12 @@ async fn check_worktree_setup_and_reuse(use_project_symlink: bool, test_setup: b
     if test_setup {
         client
         .call(
-            zeron_rpc::methods::UPSERT_PROJECT_ACTION,
+            arbor_rpc::methods::UPSERT_PROJECT_ACTION,
             serde_json::json!({
                 "spaceId": "space-worktree-run",
                 "action": ProjectActionDraft {
                     name: "Setup".into(),
-                    command: "printf '%s' \"$HELM_ADE_PROJECT_ROOT\" > setup-project-root; printf '%s' \"$HELM_ADE_WORKTREE_PATH\" > setup-worktree-path; printf setup > setup-marker".into(),
+                    command: "printf '%s' \"$ARBOR_PROJECT_ROOT\" > setup-project-root; printf '%s' \"$ARBOR_WORKTREE_PATH\" > setup-worktree-path; printf setup > setup-marker".into(),
                     icon: ProjectActionIcon::Configure,
                     run_on_worktree_create: true,
                 }
@@ -232,7 +232,7 @@ async fn check_worktree_setup_and_reuse(use_project_symlink: bool, test_setup: b
 
     client
         .call(
-            zeron_rpc::methods::MUTATE,
+            arbor_rpc::methods::MUTATE,
             serde_json::json!({
                 "op": "createChat",
                 "chatId": CHAT,
@@ -308,7 +308,7 @@ async fn check_worktree_setup_and_reuse(use_project_symlink: bool, test_setup: b
     let next_root = tmp_path.join("new-worktree-location");
     client
         .call(
-            zeron_rpc::methods::SET_WORKTREE_SETTINGS,
+            arbor_rpc::methods::SET_WORKTREE_SETTINGS,
             serde_json::json!({
                 "useCustomDirectory": true,
                 "customDirectory": next_root,
@@ -350,12 +350,12 @@ async fn check_worktree_setup_and_reuse(use_project_symlink: bool, test_setup: b
 
     assert_eq!(std::fs::read_dir(&next_root).unwrap().count(), 0);
     let nested =
-        zeron_proto::device_paths::child_folder(&next_root.to_string_lossy(), "Carpeta 日本語");
+        arbor_proto::device_paths::child_folder(&next_root.to_string_lossy(), "Carpeta 日本語");
     std::fs::create_dir(&nested).unwrap();
     assert!(std::path::Path::new(&nested).is_dir());
     let listing = core.repos.list_folders(Some(nested.clone())).await.unwrap();
     assert!(same_file::is_same_file(&listing.path, &nested).unwrap());
-    let parent = zeron_proto::device_paths::parent_folder(&listing.path).unwrap();
+    let parent = arbor_proto::device_paths::parent_folder(&listing.path).unwrap();
     let listing = core.repos.list_folders(Some(parent)).await.unwrap();
     assert!(
         listing
@@ -367,7 +367,7 @@ async fn check_worktree_setup_and_reuse(use_project_symlink: bool, test_setup: b
     let next_chat = "chat-after-location-change";
     client
         .call(
-            zeron_rpc::methods::MUTATE,
+            arbor_rpc::methods::MUTATE,
             serde_json::json!({
                 "op": "createChat", "chatId": next_chat, "deviceId": core.device_id,
             }),
@@ -449,13 +449,13 @@ async fn worktree_location_supports_long_windows_files() {
     .unwrap();
     git(&repo, &["config", "core.longpaths", "false"]);
     let destination = root.join("a".repeat(210 - root.to_string_lossy().encode_utf16().count()));
-    let repos = zeron_engine::Repos::with_worktrees_root(
+    let repos = arbor_engine::Repos::with_worktrees_root(
         &root.join("settings"),
         "test-device",
         root.join("default"),
     );
     repos
-        .set_worktree_settings(zeron_proto::WorktreeSettings {
+        .set_worktree_settings(arbor_proto::WorktreeSettings {
             use_custom_directory: true,
             custom_directory: Some(destination.to_string_lossy().into_owned()),
         })
@@ -511,7 +511,7 @@ async fn worktree_location_rejects_unlaunchable_windows_destinations() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().canonicalize().unwrap();
     let default_root = root.join("default");
-    let repos = zeron_engine::Repos::with_worktrees_root(
+    let repos = arbor_engine::Repos::with_worktrees_root(
         &root.join("settings"),
         "test",
         default_root.clone(),
@@ -522,7 +522,7 @@ async fn worktree_location_rejects_unlaunchable_windows_destinations() {
     }
     let previous = repos.worktree_settings();
     let error = repos
-        .set_worktree_settings(zeron_proto::WorktreeSettings {
+        .set_worktree_settings(arbor_proto::WorktreeSettings {
             use_custom_directory: true,
             custom_directory: Some(destination.to_string_lossy().into_owned()),
         })
@@ -555,7 +555,7 @@ async fn worktree_location_rejects_unlaunchable_windows_destinations() {
     );
     let near_limit = root.join("a".repeat(250 - root.to_string_lossy().encode_utf16().count()));
     repos
-        .set_worktree_settings(zeron_proto::WorktreeSettings {
+        .set_worktree_settings(arbor_proto::WorktreeSettings {
             use_custom_directory: true,
             custom_directory: Some(near_limit.to_string_lossy().into_owned()),
         })

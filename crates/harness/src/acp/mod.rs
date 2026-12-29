@@ -22,7 +22,7 @@ use futures::stream::BoxStream;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
-use zeron_proto::{
+use arbor_proto::{
     AccessMode, AgentEvent, DoneStatus, HarnessId, Model, ModelOption, ModelOptionChoice,
     ReasoningLevel, RunRequest, SlashCommand, SteeringMode, UserInputAnswer, UserInputQuestion,
 };
@@ -260,7 +260,7 @@ fn devin_spec() -> AcpAgentSpec {
     }
 }
 
-fn registry_spec(agent: zeron_proto::RegistryAgent, name: &str) -> AcpAgentSpec {
+fn registry_spec(agent: arbor_proto::RegistryAgent, name: &str) -> AcpAgentSpec {
     AcpAgentSpec {
         id: HarnessId::Registry(agent),
         display_name: Box::leak(name.to_owned().into_boxed_str()),
@@ -1947,7 +1947,7 @@ async fn report_lines(
     let mut lines = crate::lossy_lines::lossy_lines(stream);
     while let Ok(Some(line)) = lines.next_line().await {
         tracing::debug!(
-            target: "zeron_harness::acp",
+            target: "arbor_harness::acp",
             "sign-in output: {}",
             crate::redact::redact_output(&line)
         );
@@ -2002,12 +2002,12 @@ pub fn prewarm_managed_adapters() {
         handle.spawn(async move {
             match crate::adapter_install::ensure_installed(pin, bin_name, display_name).await {
                 Ok(entry) => tracing::info!(
-                    target: "zeron_harness::adapter_install",
+                    target: "arbor_harness::adapter_install",
                     adapter = %entry.display(),
                     "prewarmed {display_name} ACP adapter"
                 ),
                 Err(e) => tracing::warn!(
-                    target: "zeron_harness::adapter_install",
+                    target: "arbor_harness::adapter_install",
                     "prewarm of the {display_name} ACP adapter failed: {e}"
                 ),
             }
@@ -2047,7 +2047,7 @@ pub struct AcpHarness {
 
 struct WarmAgent {
     cwd: String,
-    mcp: Option<zeron_proto::McpServer>,
+    mcp: Option<arbor_proto::McpServer>,
     env: std::collections::BTreeMap<String, String>,
     access: Option<AccessMode>,
     spawned: Spawned,
@@ -2184,7 +2184,7 @@ impl AcpHarness {
         Self::with_spec(hermes_spec())
     }
 
-    pub fn registry(agent: zeron_proto::RegistryAgent, name: &str) -> Self {
+    pub fn registry(agent: arbor_proto::RegistryAgent, name: &str) -> Self {
         Self::with_spec(registry_spec(agent, name))
     }
 
@@ -2336,7 +2336,7 @@ impl AcpHarness {
         );
         env.insert(ANTIGRAVITY_FORCE_FILE_TOKEN_STORAGE_ENV.into(), "1".into());
         env.insert("AGY_CLI_DISABLE_AUTO_UPDATE".into(), "1".into());
-        env.insert("HELM_ADE_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
+        env.insert("ARBOR_ANTIGRAVITY_THOUGHTS_PROXY".into(), "0".into());
 
         let (_guards, mut child, stderr_tail, sign_in_prompted) = self
             .spawn_agent(None, false, &[], None, &env, false, None)
@@ -2539,7 +2539,7 @@ impl AcpHarness {
                 let mut lines = crate::lossy_lines::lossy_lines(stderr);
                 while let Ok(Some(line)) = lines.next_line().await {
                     tracing::debug!(
-                        target: "zeron_harness::acp",
+                        target: "arbor_harness::acp",
                         "sign-in stderr: {}",
                         crate::redact::redact_output(&line)
                     );
@@ -2609,7 +2609,7 @@ impl AcpHarness {
         let (exe, args) = self.resolve_program(false).await?;
         let openers = env
             .iter()
-            .find(|(k, _)| k == "HELM_ADE_LOGIN_URL_FILE")
+            .find(|(k, _)| k == "ARBOR_LOGIN_URL_FILE")
             .and_then(|(_, file)| login_openers(Path::new(file)));
         let command = |extra: &[String], extra_env: &[(String, String)]| {
             let mut cmd = Command::new(&exe);
@@ -3172,7 +3172,7 @@ impl AcpHarness {
                             .await
                             {
                                 tracing::warn!(
-                                    target: "zeron_harness::adapter_install",
+                                    target: "arbor_harness::adapter_install",
                                     "background adapter install failed: {e}"
                                 );
                             }
@@ -3283,7 +3283,7 @@ impl AcpHarness {
         cwd: Option<&str>,
         block_on_install: bool,
         extra_args: &[String],
-        _mcp: Option<&zeron_proto::McpServer>,
+        _mcp: Option<&arbor_proto::McpServer>,
         run_env: &std::collections::BTreeMap<String, String>,
         enable_thoughts_proxy: bool,
         access: Option<AccessMode>,
@@ -3361,7 +3361,7 @@ impl AcpHarness {
             tokio::spawn(async move {
                 let mut lines = crate::lossy_lines::lossy_lines(stderr);
                 while let Ok(Some(line)) = lines.next_line().await {
-                    tracing::debug!(target: "zeron_harness::acp", "stderr: {line}");
+                    tracing::debug!(target: "arbor_harness::acp", "stderr: {line}");
                     tail.push(&line);
                     if is_sign_in_prompt(harness, &line) {
                         prompted.cancel();
@@ -3602,7 +3602,7 @@ fn split_provider_label(model: &mut Model) {
         .join(" ");
     let provider_name = if known == spelled { written.to_owned() } else { known };
     model.label = name.to_owned();
-    model.provider = Some(zeron_proto::ModelProvider {
+    model.provider = Some(arbor_proto::ModelProvider {
         id: pid.to_owned(),
         name: provider_name,
     });
@@ -3998,7 +3998,7 @@ impl Harness for AcpHarness {
     async fn skills(
         &self,
         cwd: &std::path::Path,
-    ) -> Result<Option<Vec<zeron_proto::invocation::Skill>>, HarnessError> {
+    ) -> Result<Option<Vec<arbor_proto::invocation::Skill>>, HarnessError> {
         if self.id() == HarnessId::Fx {
             return crate::skills::discover(self.id(), cwd).await.map(Some);
         }
@@ -4014,7 +4014,7 @@ impl Harness for AcpHarness {
             }
             Err(error) => {
                 tracing::debug!(
-                    target: "zeron_harness::acp",
+                    target: "arbor_harness::acp",
                     harness = ?self.id(),
                     %error,
                     "command discovery failed during skill scan; returning local skills only"
@@ -4126,7 +4126,7 @@ impl Harness for AcpHarness {
                 Some(w.spawned)
             }
             Some(w) => {
-                tracing::info!(target: "zeron_harness::acp", key, "warm start not used; starting afresh");
+                tracing::info!(target: "arbor_harness::acp", key, "warm start not used; starting afresh");
                 spawn_retire(w, self.kill_grace);
                 None
             }
@@ -4336,7 +4336,7 @@ fn initialize_params(harness: HarnessId) -> Value {
         "protocolVersion": 1,
         "clientInfo": {
             "name": "zeron",
-            "title": "Helm",
+            "title": "Arbor",
             "version": env!("CARGO_PKG_VERSION"),
         },
         "clientCapabilities": capabilities,
@@ -4412,7 +4412,7 @@ fn cancel_params(harness: HarnessId, session_id: &str) -> Value {
 }
 
 #[cfg(test)]
-fn acp_mcp_servers(mcp: Option<&zeron_proto::McpServer>) -> Vec<Value> {
+fn acp_mcp_servers(mcp: Option<&arbor_proto::McpServer>) -> Vec<Value> {
     acp_session_mcp_servers(mcp, &[], false)
 }
 
@@ -4423,8 +4423,8 @@ fn takes_http_mcp(init: &Value) -> bool {
 }
 
 fn acp_session_mcp_servers(
-    mcp: Option<&zeron_proto::McpServer>,
-    extras: &[zeron_proto::McpServer],
+    mcp: Option<&arbor_proto::McpServer>,
+    extras: &[arbor_proto::McpServer],
     http: bool,
 ) -> Vec<Value> {
     let pairs = |map: &std::collections::BTreeMap<String, String>| {
@@ -5000,7 +5000,7 @@ fn handle_server_request(
             Vec::new()
         }
         _ => {
-            tracing::debug!(target: "zeron_harness::acp", "unhandled server request: {method}");
+            tracing::debug!(target: "arbor_harness::acp", "unhandled server request: {method}");
             client.respond_error(&id, -32601, &format!("unsupported method: {method}"));
             Vec::new()
         }
@@ -5382,7 +5382,7 @@ async fn open_session(
             && resume_suggests_load(harness, e)
         {
             tracing::debug!(
-                target: "zeron_harness::acp",
+                target: "arbor_harness::acp",
                 "session/resume suggested session/load ({e}); retrying with session/load"
             );
             restored = tokio::time::timeout(
@@ -5407,7 +5407,7 @@ async fn open_session(
             }
             Err(e) => {
                 tracing::debug!(
-                    target: "zeron_harness::acp",
+                    target: "arbor_harness::acp",
                     "{method} failed (starting fresh): {e}"
                 );
                 fallback = Some((resume.clone(), e));
@@ -5948,13 +5948,13 @@ fn track_open_tools(
         AgentEvent::ToolCall { id, .. }
             if opens_tool
                 && !id.is_empty()
-                && id != zeron_proto::LIVE_PLAN_TOOL_ID
+                && id != arbor_proto::LIVE_PLAN_TOOL_ID
                 && !closed_tools.contains(id) =>
         {
             open_tools.insert(id.clone());
         }
         AgentEvent::ToolResult { id, .. }
-            if !id.is_empty() && id != zeron_proto::LIVE_PLAN_TOOL_ID =>
+            if !id.is_empty() && id != arbor_proto::LIVE_PLAN_TOOL_ID =>
         {
             closed_tools.insert(id.clone());
             open_tools.remove(id);
@@ -6163,7 +6163,7 @@ async fn select_session_config(
                         )));
                     }
                     tracing::debug!(
-                        target: "zeron_harness::acp",
+                        target: "arbor_harness::acp",
                         "session/set_config_option {config_id}={payload} rejected (agent default runs): {e}"
                     );
                 }
@@ -6399,7 +6399,7 @@ async fn run_session(session: Session) {
                     None => e.to_string(),
                 },
             };
-            tracing::warn!(target: "zeron_harness::acp", %error, "agent setup failed");
+            tracing::warn!(target: "arbor_harness::acp", %error, "agent setup failed");
             let _ = event_tx
                 .send(Ok(AgentEvent::Done {
                     status: DoneStatus::Errored,
@@ -6462,7 +6462,7 @@ async fn run_session(session: Session) {
     let mut prompt_seq: u64 = 1;
     let mut current_prompt_id = prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
     let mut completed_prompts: VecDeque<String> = VecDeque::new();
-    let prompt_stall: Option<Duration> = match std::env::var("HELM_ADE_ACP_PROMPT_STALL_MS")
+    let prompt_stall: Option<Duration> = match std::env::var("ARBOR_ACP_PROMPT_STALL_MS")
         .ok()
         .and_then(|v| v.parse::<u64>().ok())
     {
@@ -6825,7 +6825,7 @@ async fn run_session(session: Session) {
                             for ev in events {
                                 let attributable = match &ev {
                                     AgentEvent::ToolCall { id, .. } => {
-                                        if id == zeron_proto::LIVE_PLAN_TOOL_ID {
+                                        if id == arbor_proto::LIVE_PLAN_TOOL_ID {
                                             true
                                         } else if opens_tool {
                                             let is_new = !carried_over_tools.contains(id)
@@ -6840,7 +6840,7 @@ async fn run_session(session: Session) {
                                         }
                                     }
                                     AgentEvent::ToolResult { id, .. } => {
-                                        id == zeron_proto::LIVE_PLAN_TOOL_ID
+                                        id == arbor_proto::LIVE_PLAN_TOOL_ID
                                             || current_prompt_tools.contains(id)
                                     }
                                     _ => true,
@@ -7186,12 +7186,12 @@ async fn run_session(session: Session) {
                             .and_then(Value::as_str);
                         let tool_belongs_to_current = match update_kind {
                             Some("tool_call") => tool_call_id.is_some_and(|id| {
-                                id == zeron_proto::LIVE_PLAN_TOOL_ID
+                                id == arbor_proto::LIVE_PLAN_TOOL_ID
                                     || (!carried_over_tools.contains(id)
                                         && !closed_tools.contains(id))
                             }),
                             Some("tool_call_update") => tool_call_id.is_some_and(|id| {
-                                id == zeron_proto::LIVE_PLAN_TOOL_ID
+                                id == arbor_proto::LIVE_PLAN_TOOL_ID
                                     || current_prompt_tools.contains(id)
                             }),
                             _ => false,
@@ -7270,7 +7270,7 @@ async fn run_session(session: Session) {
                     for ev in events {
                         let attributable = match &ev {
                             AgentEvent::ToolCall { id, .. } => {
-                                if id == zeron_proto::LIVE_PLAN_TOOL_ID {
+                                if id == arbor_proto::LIVE_PLAN_TOOL_ID {
                                     true
                                 } else if opens_tool {
                                     let is_new = !carried_over_tools.contains(id)
@@ -7284,7 +7284,7 @@ async fn run_session(session: Session) {
                                 }
                             }
                             AgentEvent::ToolResult { id, .. } => {
-                                id == zeron_proto::LIVE_PLAN_TOOL_ID
+                                id == arbor_proto::LIVE_PLAN_TOOL_ID
                                     || current_prompt_tools.contains(id)
                             }
                             _ => true,
@@ -7544,7 +7544,7 @@ async fn run_session(session: Session) {
                         .to_owned(),
                     Err(e) => {
                         tracing::debug!(
-                            target: "zeron_harness::acp",
+                            target: "arbor_harness::acp",
                             "_session/steering failed (redelivering): {e}"
                         );
                         "promptRequired".to_owned()
@@ -7635,7 +7635,7 @@ async fn run_session(session: Session) {
                         == Some("noRunningTurn")
                     {
                         tracing::warn!(
-                            target: "zeron_harness::acp",
+                            target: "arbor_harness::acp",
                             "steering answered noRunningTurn with a prompt \
                              outstanding; arming starved-turn recovery"
                         );
@@ -7817,7 +7817,7 @@ async fn run_session(session: Session) {
             ), if starve_deadline.is_some() && turn.is_some() && !interrupted => {
                 starve_deadline = None;
                 tracing::warn!(
-                    target: "zeron_harness::acp",
+                    target: "arbor_harness::acp",
                     "prompt response missing past turn-end evidence; settling \
                      the dead turn (and promoting any queued steer)"
                 );
@@ -8104,7 +8104,7 @@ async fn run_session(session: Session) {
                                     .is_none_or(|settled| last_update_at > settled + OWN_TAIL)))
                     {
                         tracing::info!(
-                            target: "zeron_harness::acp",
+                            target: "arbor_harness::acp",
                             "steer into a self-continuing session; cancelling \
                              the unowned turn before prompting"
                         );
@@ -8331,7 +8331,7 @@ async fn run_session(session: Session) {
                 stop_deadline = None;
                 if turn.is_some() && stopping {
                     tracing::warn!(
-                        target: "zeron_harness::acp",
+                        target: "arbor_harness::acp",
                         "{agent_name} did not settle a stopped turn within {}s; retiring the process",
                         stop_timeout.as_secs()
                     );
@@ -8352,7 +8352,7 @@ async fn run_session(session: Session) {
                 preempt_deadline = None;
                 if turn.is_some() && preempt_sent {
                     tracing::warn!(
-                        target: "zeron_harness::acp",
+                        target: "arbor_harness::acp",
                         "{agent_name} did not settle a steer-preempt cancel within {}s; retiring the process",
                         stop_timeout.as_secs()
                     );
@@ -8411,7 +8411,7 @@ async fn run_session(session: Session) {
                     && antigravity_has_active_background_task(&request.env, &session_id).await
                 {
                     tracing::debug!(
-                        target: "zeron_harness::acp",
+                        target: "arbor_harness::acp",
                         %session_id,
                         "deferring Antigravity prompt-stall watchdog while a background task is active"
                     );
@@ -8601,13 +8601,13 @@ mod tests {
 
     #[test]
     fn windows_browser_suppression_quotes_the_executable_path() {
-        let command = windows_noop_browser(Path::new(r"C:\Program Files\Helm\helm-ade.exe"))
+        let command = windows_noop_browser(Path::new(r"C:\Program Files\Arbor\arbor.exe"))
             .expect("browser command");
         assert_eq!(
             command,
-            r#""C:\\Program Files\\Helm\\helm-ade.exe" --noop-browser %s"#
+            r#""C:\\Program Files\\Arbor\\arbor.exe" --noop-browser %s"#
         );
-        for path in [r"C:\semi;colon\helm-ade.exe", r"C:\percent%s\helm-ade.exe"] {
+        for path in [r"C:\semi;colon\arbor.exe", r"C:\percent%s\arbor.exe"] {
             assert!(windows_noop_browser(Path::new(path)).is_err());
         }
     }
@@ -9148,7 +9148,7 @@ mod tests {
     #[cfg(any(unix, windows))]
     #[test]
     fn antigravity_launches_the_newest_trusted_install_and_prunes_the_rest() {
-        let Ok(adapters) = std::env::var("HELM_ADE_TEST_AGY_ADAPTERS") else {
+        let Ok(adapters) = std::env::var("ARBOR_TEST_AGY_ADAPTERS") else {
             let root = tempfile::tempdir().unwrap();
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args([
@@ -9156,10 +9156,10 @@ mod tests {
                     "acp::tests::antigravity_launches_the_newest_trusted_install_and_prunes_the_rest",
                     "--nocapture",
                 ])
-                .env("HELM_ADE_ADAPTERS_DIR", root.path())
-                .env("HELM_ADE_TEST_AGY_ADAPTERS", root.path())
+                .env("ARBOR_ADAPTERS_DIR", root.path())
+                .env("ARBOR_TEST_AGY_ADAPTERS", root.path())
                 .env("PATH", root.path().join("bin"))
-                .env("HELM_ADE_NO_LOGIN_SHELL", "1")
+                .env("ARBOR_NO_LOGIN_SHELL", "1")
                 .env_remove("ANTIGRAVITY_ACP_EXECUTABLE")
                 .output()
                 .unwrap();
@@ -9282,7 +9282,7 @@ mod tests {
 
     #[tokio::test]
     async fn antigravity_live_release_is_refused_when_it_misreports_its_version() {
-        if std::env::var_os("HELM_ADE_TEST_AGY_LIVE_SIGNED").is_none() {
+        if std::env::var_os("ARBOR_TEST_AGY_LIVE_SIGNED").is_none() {
             return;
         }
         let pin = antigravity_archive().unwrap();
@@ -10678,11 +10678,11 @@ mod mcp_injection_tests {
     #[test]
     fn acp_mcp_servers_spell_env_as_name_value_pairs_and_default_empty() {
         assert!(acp_mcp_servers(None).is_empty());
-        let mcp = zeron_proto::McpServer {
+        let mcp = arbor_proto::McpServer {
             name: "zeron".into(),
-            command: "/opt/zeron/helm-ade".into(),
+            command: "/opt/zeron/arbor".into(),
             args: vec!["mcp".into()],
-            env: [("HELM_ADE_IPC_PORT".to_owned(), "27754".to_owned())]
+            env: [("ARBOR_IPC_PORT".to_owned(), "27754".to_owned())]
                 .into_iter()
                 .collect(),
             http: None,
@@ -10692,22 +10692,22 @@ mod mcp_injection_tests {
             servers,
             vec![json!({
                 "name": "zeron",
-                "command": "/opt/zeron/helm-ade",
+                "command": "/opt/zeron/arbor",
                 "args": ["mcp"],
-                "env": [{ "name": "HELM_ADE_IPC_PORT", "value": "27754" }],
+                "env": [{ "name": "ARBOR_IPC_PORT", "value": "27754" }],
             })]
         );
     }
     #[test]
     fn acp_session_mcp_servers_list_plugin_servers_after_zeron() {
-        let zeron = zeron_proto::McpServer {
+        let zeron = arbor_proto::McpServer {
             name: "zeron".into(),
-            command: "/opt/zeron/helm-ade".into(),
+            command: "/opt/zeron/arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
         };
-        let extra = zeron_proto::McpServer {
+        let extra = arbor_proto::McpServer {
             name: "plugin-focus".into(),
             command: "/data/plugins/.loaded/focus/0123/bin/server".into(),
             args: vec![],
@@ -10731,12 +10731,12 @@ mod mcp_injection_tests {
 
     #[test]
     fn zeron_s_server_is_http_only_where_the_agent_takes_it() {
-        let zeron = zeron_proto::McpServer {
+        let zeron = arbor_proto::McpServer {
             name: "zeron".into(),
-            command: "/opt/zeron/helm-ade-engine".into(),
+            command: "/opt/zeron/arbor-engine".into(),
             args: vec!["mcp-proxy".into()],
-            env: [("HELM_ADE_MCP_TOKEN".to_owned(), "t".to_owned())].into_iter().collect(),
-            http: Some(zeron_proto::McpHttp {
+            env: [("ARBOR_MCP_TOKEN".to_owned(), "t".to_owned())].into_iter().collect(),
+            http: Some(arbor_proto::McpHttp {
                 url: "http://127.0.0.1:4321/mcp".into(),
                 headers: [("Authorization".to_owned(), "Bearer t".to_owned())]
                     .into_iter()
@@ -10748,7 +10748,7 @@ mod mcp_injection_tests {
         assert_eq!(http[0]["url"], "http://127.0.0.1:4321/mcp");
         assert_eq!(http[0]["headers"], json!([{ "name": "Authorization", "value": "Bearer t" }]));
         let stdio = acp_session_mcp_servers(Some(&zeron), &[], false);
-        assert_eq!(stdio[0]["command"], "/opt/zeron/helm-ade-engine");
+        assert_eq!(stdio[0]["command"], "/opt/zeron/arbor-engine");
         assert_eq!(stdio[0]["args"], json!(["mcp-proxy"]));
         assert!(stdio[0].get("type").is_none());
         let init = json!({ "agentCapabilities": { "mcpCapabilities": { "http": true } } });
@@ -10766,7 +10766,7 @@ mod mcp_injection_tests {
         }));
         assert!(is_turn_progress_event(&AgentEvent::ToolCall {
             id: "t1".into(),
-            call: zeron_proto::ToolCall::Exec {
+            call: arbor_proto::ToolCall::Exec {
                 command: "ls".into(),
             },
         }));

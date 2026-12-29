@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use zeron_proto::{RunRequest, UserInputAnswer};
+use arbor_proto::{RunRequest, UserInputAnswer};
 
 use crate::constants::COMMAND_DEFAULT_TTL_MS;
 
@@ -45,7 +45,7 @@ pub enum SessionCommandPayload {
         answers: Vec<UserInputAnswer>,
         /// Whose word it is, stamped by the engine on what an agent sends. None is the person.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        by: Option<zeron_proto::AnsweredBy>,
+        by: Option<arbor_proto::AnsweredBy>,
     },
     /// The person takes back what they allowed for the Task with their answer to this request.
     #[serde(rename_all = "camelCase")]

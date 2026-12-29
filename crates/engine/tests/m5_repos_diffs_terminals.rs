@@ -8,16 +8,16 @@ use std::os::unix::ffi::OsStringExt;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 
-use zeron_engine::{
+use arbor_engine::{
     EngineCore, HarnessRegistry, Repos, Terminals, capture_commit_diff, capture_diff,
     capture_diff_against, capture_turn_diff, discard_working_tree, merge_base, read_diff_file_text,
     snapshot_tree, working_diff_base,
 };
-use zeron_proto::{
+use arbor_proto::{
     CreateWorktreeOutcome, GitHistoryRefKind, ProjectActionDraft, ProjectActionIcon,
     ProjectActionRun, TerminalEvent,
 };
-use zeron_rpc::methods;
+use arbor_rpc::methods;
 
 async fn git(cwd: &Path, args: &[&str]) {
     let output = tokio::process::Command::new("git")
@@ -71,7 +71,7 @@ fn assemble(dir: &Path) -> EngineCore {
     EngineCore::assemble(
         dir,
         Arc::new(HarnessRegistry::new()),
-        zeron_proto::HarnessId::Mock,
+        arbor_proto::HarnessId::Mock,
     )
     .expect("engine assembles")
 }
@@ -315,12 +315,12 @@ async fn repository_identity_spans_worktrees_and_clones() {
     .await;
     git(
         &shallow,
-        &["remote", "set-url", "origin", "https://GitHub.com/ZeronSH/Helm.git"],
+        &["remote", "set-url", "origin", "https://GitHub.com/ZeronSH/Arbor.git"],
     )
     .await;
     assert_eq!(
         repos.repository_identity(&shallow).await.unwrap(),
-        "github.com/valthvn/helm"
+        "github.com/valthvn/arbor"
     );
 
     let empty = temp.path().join("empty");
@@ -953,7 +953,7 @@ async fn discard_working_tree_removes_untracked_symlinks_without_following_them(
 
 #[tokio::test]
 async fn git_status_preserves_index_changes_even_when_head_diff_is_empty() {
-    use zeron_proto::GitFileState::*;
+    use arbor_proto::GitFileState::*;
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("repo");
     init_repo(&root).await;
@@ -1063,7 +1063,7 @@ async fn git_status_for_a_project_keeps_its_checkout_scanned() {
     }
     core.diff_sync.reconcile_now().await;
     assert!(core.diff_sync.tracked_checkouts().is_empty());
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let mut stream = client
         .subscribe_checked(
             methods::WATCH_WORKSPACE_GIT_STATUS,
@@ -1074,7 +1074,7 @@ async fn git_status_for_a_project_keeps_its_checkout_scanned() {
     let status = tokio::time::timeout(Duration::from_secs(15), async {
         loop {
             let value = stream.recv().await.expect("stream alive");
-            let frame: zeron_proto::WorkspaceGitStatusFrame =
+            let frame: arbor_proto::WorkspaceGitStatusFrame =
                 serde_json::from_value(value).unwrap();
             if let Some(status) = frame.status {
                 return status;
@@ -1104,7 +1104,7 @@ async fn checkout_diff_watch_naming_a_chat_keeps_it_scanned() {
     core.workspace
         .create_chat("chat", Some("space"), None, None, None)
         .unwrap();
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let _everything = client
         .subscribe(methods::WATCH_CHECKOUT_DIFFS, serde_json::Value::Null)
         .await
@@ -1122,7 +1122,7 @@ async fn checkout_diff_watch_naming_a_chat_keeps_it_scanned() {
     let files = tokio::time::timeout(Duration::from_secs(15), async {
         loop {
             let value = named.recv().await.expect("stream alive");
-            let diffs: Vec<zeron_proto::CheckoutDiff> = serde_json::from_value(value).unwrap();
+            let diffs: Vec<arbor_proto::CheckoutDiff> = serde_json::from_value(value).unwrap();
             if let Some(diff) = diffs.first() {
                 return diff.files.clone();
             }
@@ -1135,7 +1135,7 @@ async fn checkout_diff_watch_naming_a_chat_keeps_it_scanned() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn git_status_stream_is_scoped_deduplicated_and_resets_after_commit() {
-    use zeron_proto::CheckoutGitStatus;
+    use arbor_proto::CheckoutGitStatus;
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("repo");
     let other = tmp.path().join("other");
@@ -1156,19 +1156,19 @@ async fn git_status_stream_is_scoped_deduplicated_and_resets_after_commit() {
             .unwrap();
     }
     core.diff_sync.reconcile_now().await;
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let params = serde_json::json!({"chatId": "chat"});
     let mut stream = client
         .subscribe_checked(methods::WATCH_WORKSPACE_GIT_STATUS, params.clone())
         .await
         .unwrap();
-    async fn next(stream: &mut zeron_rpc::RpcSubscription) -> CheckoutGitStatus {
+    async fn next(stream: &mut arbor_rpc::RpcSubscription) -> CheckoutGitStatus {
         tokio::time::timeout(Duration::from_secs(15), async {
             loop {
                 let value = stream.recv().await.expect("stream alive");
                 assert!(value.get("patch").is_none());
                 if let Some(status) =
-                    serde_json::from_value::<zeron_proto::WorkspaceGitStatusFrame>(value)
+                    serde_json::from_value::<arbor_proto::WorkspaceGitStatusFrame>(value)
                         .unwrap()
                         .status
                 {
@@ -1225,10 +1225,10 @@ async fn git_status_stream_is_scoped_deduplicated_and_resets_after_commit() {
 
     git(&root, &["add", "a.txt"]).await;
     let staged = next(&mut stream).await;
-    assert_eq!(staged.files[0].index, zeron_proto::GitFileState::Modified);
+    assert_eq!(staged.files[0].index, arbor_proto::GitFileState::Modified);
     assert_eq!(
         staged.files[0].worktree,
-        zeron_proto::GitFileState::Unchanged
+        arbor_proto::GitFileState::Unchanged
     );
     git(&root, &["commit", "-m", "done"]).await;
     let clean = next(&mut stream).await;
@@ -1331,7 +1331,7 @@ async fn diff_file_text_returns_both_checked_sources() {
     assert!(!pair.binary);
     assert!(!pair.truncated);
 
-    let escape = zeron_proto::DiffFileSummary {
+    let escape = arbor_proto::DiffFileSummary {
         path: "../outside.txt".into(),
         old_path: None,
         status: "modified".into(),
@@ -1432,7 +1432,7 @@ async fn diff_capture_truncates_at_patch_cap() {
     let snapshot = capture_diff(&repos, &repo_dir).await.expect("capture");
     assert!(snapshot.truncated, "patch cap hit");
     assert!(snapshot.patch.len() <= 3 * 1024 * 1024 + 64);
-    assert!(snapshot.patch.contains("# Helm diff truncated"));
+    assert!(snapshot.patch.contains("# Arbor diff truncated"));
     let (statuses, complete) = snapshot.git_status.unwrap();
     assert!(complete, "patch truncation must not truncate Git status");
     assert_eq!(statuses.len(), 1);
@@ -1629,7 +1629,7 @@ async fn checkout_file_diff_text_rpc_fits_the_default_worker_stack() {
     let snapshot = capture_diff(&core.repos, &repo_dir)
         .await
         .expect("diff snapshot");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
 
     let response = client
         .call(
@@ -1644,7 +1644,7 @@ async fn checkout_file_diff_text_rpc_fits_the_default_worker_stack() {
         )
         .await
         .expect("GetCheckoutFileDiffText");
-    let response: zeron_proto::CheckoutFileDiffText =
+    let response: arbor_proto::CheckoutFileDiffText =
         serde_json::from_value(response).expect("typed response");
     assert_eq!(response.old_text.as_deref(), Some("one\ntwo\n"));
     assert_eq!(response.new_text.as_deref(), Some("one\ntwo edited\n"));
@@ -1675,7 +1675,7 @@ async fn checkout_file_diff_text_rpc_reads_pinned_commit_sources() {
     let snapshot = capture_commit_diff(&core.repos, &repo_dir, &sha)
         .await
         .expect("commit snapshot");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
 
     let response = client
         .call(
@@ -1691,7 +1691,7 @@ async fn checkout_file_diff_text_rpc_reads_pinned_commit_sources() {
         )
         .await
         .expect("GetCheckoutFileDiffText");
-    let response: zeron_proto::CheckoutFileDiffText =
+    let response: arbor_proto::CheckoutFileDiffText =
         serde_json::from_value(response).expect("typed response");
     assert_eq!(response.old_text.as_deref(), Some("one\ntwo\n"));
     assert_eq!(
@@ -1830,7 +1830,7 @@ async fn project_actions_crud_preserves_saved_actions_with_invalid_imports() {
             true,
         )
         .unwrap();
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let path = project.join("zeron.json");
     std::fs::create_dir(&path).unwrap();
     let listed = client
@@ -1943,8 +1943,8 @@ async fn project_actions_run_in_fresh_host_resolved_terminals() {
                 name: "Environment".into(),
                 command: concat!(
                     "printf 'ROOT=%s|WT=%s|CWD=%s\\n' ",
-                    "\"$HELM_ADE_PROJECT_ROOT\" ",
-                    "\"${HELM_ADE_WORKTREE_PATH-unset}\" ",
+                    "\"$ARBOR_PROJECT_ROOT\" ",
+                    "\"${ARBOR_WORKTREE_PATH-unset}\" ",
                     "\"$PWD\""
                 )
                 .into(),
@@ -1954,7 +1954,7 @@ async fn project_actions_run_in_fresh_host_resolved_terminals() {
         )
         .expect("save Action");
     let action_id = snapshot.actions[0].id.clone();
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
 
     let run = client
         .call_as::<ProjectActionRun>(
@@ -2111,9 +2111,9 @@ async fn project_actions_run_in_fresh_host_resolved_terminals() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn rpc_dispatch_for_m5_methods() {
     let tmp = tempfile::tempdir().expect("tempdir");
-    unsafe { std::env::set_var("HELM_ADE_WORKTREES_DIR", tmp.path().join("worktrees")) };
+    unsafe { std::env::set_var("ARBOR_WORKTREES_DIR", tmp.path().join("worktrees")) };
     let core = assemble(&tmp.path().join("data"));
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
 
     let created = client
         .call(methods::CREATE_REPO, serde_json::json!({ "name": "demo" }))
@@ -2136,19 +2136,19 @@ async fn rpc_dispatch_for_m5_methods() {
     let mine = client
         .call(
             methods::CREATE_REPO,
-            serde_json::json!({ "name": "Mon été", "parent": tmp.path().join("Helm") }),
+            serde_json::json!({ "name": "Mon été", "parent": tmp.path().join("Arbor") }),
         )
         .await
         .expect("CreateRepo in a folder that isn't there yet");
     assert_eq!(mine["name"], "Mon-été");
     let mine = PathBuf::from(mine["path"].as_str().expect("project path"));
-    assert!(mine.ends_with("Helm/Mon-été"));
+    assert!(mine.ends_with("Arbor/Mon-été"));
     git(&mine, &["worktree", "add", "-b", "task", "../task"]).await;
     assert!(
         client
             .call(
                 methods::CREATE_REPO,
-                serde_json::json!({ "name": "Mon été", "parent": tmp.path().join("Helm") }),
+                serde_json::json!({ "name": "Mon été", "parent": tmp.path().join("Arbor") }),
             )
             .await
             .is_err(),
@@ -2250,7 +2250,7 @@ async fn rpc_dispatch_for_m5_methods() {
                 command: concat!(
                     "sleep 2; ",
                     "printf 'ROOT=%s\\nWT=%s\\nCWD=%s\\n' ",
-                    "\"$HELM_ADE_PROJECT_ROOT\" \"$HELM_ADE_WORKTREE_PATH\" \"$PWD\" ",
+                    "\"$ARBOR_PROJECT_ROOT\" \"$ARBOR_WORKTREE_PATH\" \"$PWD\" ",
                     "| tee .zeron-setup-env"
                 )
                 .into(),

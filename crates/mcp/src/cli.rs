@@ -29,16 +29,16 @@ fn next_rpc_id() -> String {
 
 const MCP_USAGE: &str = "\
 Usage:
-  helm-ade mcp servers [--json]
-  helm-ade mcp tools [<server>] [--search <query>] [--refresh] [--json]
-  helm-ade mcp schema <server> <tool> [--json]
-  helm-ade mcp call <server> <tool> [<json_args>] [--stdin] [--json]";
+  arbor mcp servers [--json]
+  arbor mcp tools [<server>] [--search <query>] [--refresh] [--json]
+  arbor mcp schema <server> <tool> [--json]
+  arbor mcp call <server> <tool> [<json_args>] [--stdin] [--json]";
 
 const TOOL_USAGE: &str = "\
 Usage:
-  helm-ade tool list [--search <query>] [--json]
-  helm-ade tool schema <name> [--json]
-  helm-ade tool call <name> [<json_args>] [--stdin] [--json]";
+  arbor tool list [--search <query>] [--json]
+  arbor tool schema <name> [--json]
+  arbor tool call <name> [<json_args>] [--stdin] [--json]";
 
 pub fn try_fast_path() -> Option<anyhow::Result<()>> {
     let mut os_args = std::env::args_os().skip(1);
@@ -151,16 +151,16 @@ impl std::fmt::Debug for ClientEndpoint {
 
 impl ClientEndpoint {
     fn from_env() -> anyhow::Result<Self> {
-        if let Ok(path) = std::env::var(zeron_proto::McpServer::RUN_FILE_ENV)
+        if let Ok(path) = std::env::var(arbor_proto::McpServer::RUN_FILE_ENV)
             && !path.trim().is_empty()
         {
             return Self::from_run_file(path.trim());
         }
-        let url = std::env::var(zeron_proto::McpServer::URL_ENV).map_err(|_| {
+        let url = std::env::var(arbor_proto::McpServer::URL_ENV).map_err(|_| {
             anyhow::anyhow!(
-                "neither {} nor {} is set — run this from a Helm agent session (or use `helm-ade mcp list` to manage configured servers)",
-                zeron_proto::McpServer::RUN_FILE_ENV,
-                zeron_proto::McpServer::URL_ENV,
+                "neither {} nor {} is set — run this from a Arbor agent session (or use `arbor mcp list` to manage configured servers)",
+                arbor_proto::McpServer::RUN_FILE_ENV,
+                arbor_proto::McpServer::URL_ENV,
             )
         })?;
         let token = read_token_from_env()?;
@@ -171,13 +171,13 @@ impl ClientEndpoint {
         let raw = std::fs::read_to_string(path).map_err(|err| {
             anyhow::anyhow!(
                 "could not read {} ({path}): {err}",
-                zeron_proto::McpServer::RUN_FILE_ENV
+                arbor_proto::McpServer::RUN_FILE_ENV
             )
         })?;
         let val: Value = serde_json::from_str(raw.trim()).map_err(|err| {
             anyhow::anyhow!(
                 "invalid JSON in {} ({path}): {err}",
-                zeron_proto::McpServer::RUN_FILE_ENV
+                arbor_proto::McpServer::RUN_FILE_ENV
             )
         })?;
         let url = val
@@ -186,7 +186,7 @@ impl ClientEndpoint {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .ok_or_else(|| {
-                anyhow::anyhow!("{} missing `url`", zeron_proto::McpServer::RUN_FILE_ENV)
+                anyhow::anyhow!("{} missing `url`", arbor_proto::McpServer::RUN_FILE_ENV)
             })?;
         let token = val
             .get("token")
@@ -194,7 +194,7 @@ impl ClientEndpoint {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .ok_or_else(|| {
-                anyhow::anyhow!("{} missing `token`", zeron_proto::McpServer::RUN_FILE_ENV)
+                anyhow::anyhow!("{} missing `token`", arbor_proto::McpServer::RUN_FILE_ENV)
             })?;
         let mut ep = Self::parse(url, token.to_owned())?;
         #[cfg(unix)]
@@ -256,7 +256,7 @@ impl ClientEndpoint {
     ) -> anyhow::Result<(u16, Value)> {
         let payload = body.unwrap_or("");
         let mut head = format!(
-            "{method} {path} HTTP/1.1\r\nHost: {}:{}\r\nAuthorization: Bearer {}\r\nAccept: application/json\r\nX-Helm-Cli: 1\r\nConnection: close\r\n",
+            "{method} {path} HTTP/1.1\r\nHost: {}:{}\r\nAuthorization: Bearer {}\r\nAccept: application/json\r\nX-Arbor-Cli: 1\r\nConnection: close\r\n",
             self.host, self.port, self.token
         );
         if body.is_some() {
@@ -268,7 +268,7 @@ impl ClientEndpoint {
         #[cfg(unix)]
         if let Some(ref sock_path) = self.socket {
             let mut stream = std::os::unix::net::UnixStream::connect(sock_path).map_err(|e| {
-                anyhow::anyhow!("could not connect to Helm local MCP socket: {e}")
+                anyhow::anyhow!("could not connect to Arbor local MCP socket: {e}")
             })?;
             let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
             let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
@@ -286,7 +286,7 @@ impl ClientEndpoint {
             .next()
             .ok_or_else(|| anyhow::anyhow!("could not resolve loopback MCP endpoint"))?;
         let mut stream = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT)
-            .map_err(|e| anyhow::anyhow!("could not connect to Helm MCP endpoint: {e}"))?;
+            .map_err(|e| anyhow::anyhow!("could not connect to Arbor MCP endpoint: {e}"))?;
         let _ = stream.set_nodelay(true);
         let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
         let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
@@ -484,13 +484,13 @@ fn parse_sse_response(raw: &str, expected_id: Option<&Value>) -> anyhow::Result<
 }
 
 fn read_token_from_env() -> anyhow::Result<String> {
-    if let Ok(path) = std::env::var(zeron_proto::McpServer::TOKEN_FILE_ENV)
+    if let Ok(path) = std::env::var(arbor_proto::McpServer::TOKEN_FILE_ENV)
         && !path.trim().is_empty()
     {
         let raw = std::fs::read_to_string(path.trim()).map_err(|err| {
             anyhow::anyhow!(
                 "could not read {} ({path}): {err}",
-                zeron_proto::McpServer::TOKEN_FILE_ENV
+                arbor_proto::McpServer::TOKEN_FILE_ENV
             )
         })?;
         let token = raw.trim().to_owned();
@@ -498,7 +498,7 @@ fn read_token_from_env() -> anyhow::Result<String> {
             return Ok(token);
         }
     }
-    if let Ok(token) = std::env::var(zeron_proto::McpServer::TOKEN_ENV) {
+    if let Ok(token) = std::env::var(arbor_proto::McpServer::TOKEN_ENV) {
         let token = token.trim().to_owned();
         if !token.is_empty() {
             return Ok(token);
@@ -506,8 +506,8 @@ fn read_token_from_env() -> anyhow::Result<String> {
     }
     anyhow::bail!(
         "neither {} nor {} is set",
-        zeron_proto::McpServer::TOKEN_FILE_ENV,
-        zeron_proto::McpServer::TOKEN_ENV
+        arbor_proto::McpServer::TOKEN_FILE_ENV,
+        arbor_proto::McpServer::TOKEN_ENV
     );
 }
 
@@ -820,7 +820,7 @@ fn check_http_status(status: u16, value: &Value) -> anyhow::Result<()> {
     }
     if status == 401 {
         anyhow::bail!(
-            "unauthorized (HTTP 401): this run's MCP token expired or the Helm engine restarted"
+            "unauthorized (HTTP 401): this run's MCP token expired or the Arbor engine restarted"
         );
     }
     let msg = value
@@ -868,7 +868,7 @@ fn exec_mcp(
                 .transpose()?
                 .unwrap_or_default();
             if servers.is_empty() {
-                writeln!(out, "No MCP servers configured in Helm.")?;
+                writeln!(out, "No MCP servers configured in Arbor.")?;
                 return Ok(());
             }
             for s in servers {
@@ -917,7 +917,7 @@ fn exec_mcp(
                         search = Some(other["--search=".len()..].to_owned());
                     }
                     other if other.starts_with('-') => {
-                        anyhow::bail!("unknown option for `helm-ade mcp tools`: {other}");
+                        anyhow::bail!("unknown option for `arbor mcp tools`: {other}");
                     }
                     pos => {
                         if server.is_some() {
@@ -966,13 +966,13 @@ fn exec_mcp(
                 match arg.as_str() {
                     "--json" => as_json = true,
                     other if other.starts_with('-') => {
-                        anyhow::bail!("unknown option for `helm-ade mcp schema`: {other}");
+                        anyhow::bail!("unknown option for `arbor mcp schema`: {other}");
                     }
                     pos => positionals.push(pos),
                 }
             }
             if positionals.len() != 2 {
-                anyhow::bail!("usage: helm-ade mcp schema <server> <tool> [--json]");
+                anyhow::bail!("usage: arbor mcp schema <server> <tool> [--json]");
             }
             let body = json!({ "server": positionals[0], "tool": positionals[1] }).to_string();
             let (status, val) = endpoint.request("POST", "/mcp/pool/schema", Some(&body))?;
@@ -1002,13 +1002,13 @@ fn exec_mcp(
                     "--json" => as_json = true,
                     "--stdin" => use_stdin = true,
                     other if other.starts_with('-') => {
-                        anyhow::bail!("unknown option for `helm-ade mcp call`: {other}");
+                        anyhow::bail!("unknown option for `arbor mcp call`: {other}");
                     }
                     pos => positionals.push(pos),
                 }
             }
             if positionals.len() < 2 || positionals.len() > 3 {
-                anyhow::bail!("usage: helm-ade mcp call <server> <tool> [<json_args>] [--stdin] [--json]");
+                anyhow::bail!("usage: arbor mcp call <server> <tool> [<json_args>] [--stdin] [--json]");
             }
             let arguments = parse_call_arguments(positionals.get(2).copied(), use_stdin, stdin_override)?;
             let body = json!({
@@ -1029,7 +1029,7 @@ fn exec_mcp(
             let result: PooledCallResult = serde_json::from_value(val)?;
             write_call_result(&result.content, result.structured_content.as_ref(), result.is_error, out, err_out)
         }
-        other => anyhow::bail!("unknown `helm-ade mcp` subcommand: {other}\n{MCP_USAGE}"),
+        other => anyhow::bail!("unknown `arbor mcp` subcommand: {other}\n{MCP_USAGE}"),
     }
 }
 
@@ -1070,7 +1070,7 @@ fn exec_tool(
                     other if other.starts_with("--search=") => {
                         search = Some(other["--search=".len()..].to_owned());
                     }
-                    other => anyhow::bail!("unknown option for `helm-ade tool list`: {other}"),
+                    other => anyhow::bail!("unknown option for `arbor tool list`: {other}"),
                 }
                 i += 1;
             }
@@ -1117,7 +1117,7 @@ fn exec_tool(
                 return Ok(());
             }
             if filtered.is_empty() {
-                writeln!(out, "No matching Helm tools found.")?;
+                writeln!(out, "No matching Arbor tools found.")?;
                 return Ok(());
             }
             for tool in filtered {
@@ -1139,7 +1139,7 @@ fn exec_tool(
                 match arg.as_str() {
                     "--json" => as_json = true,
                     other if other.starts_with('-') => {
-                        anyhow::bail!("unknown option for `helm-ade tool schema`: {other}");
+                        anyhow::bail!("unknown option for `arbor tool schema`: {other}");
                     }
                     pos => {
                         if target.is_some() {
@@ -1149,7 +1149,7 @@ fn exec_tool(
                     }
                 }
             }
-            let name = target.ok_or_else(|| anyhow::anyhow!("usage: helm-ade tool schema <name> [--json]"))?;
+            let name = target.ok_or_else(|| anyhow::anyhow!("usage: arbor tool schema <name> [--json]"))?;
             let req_id = Value::String(next_rpc_id());
             let rpc_body = json!({
                 "jsonrpc": "2.0",
@@ -1181,7 +1181,7 @@ fn exec_tool(
                             .is_some_and(|n| n.eq_ignore_ascii_case(name))
                     })
                 })
-                .ok_or_else(|| anyhow::anyhow!("Helm tool '{name}' not found"))?;
+                .ok_or_else(|| anyhow::anyhow!("Arbor tool '{name}' not found"))?;
             let enriched = crate::tools::enrich_tool_schema(found.clone());
             if as_json {
                 writeln!(out, "{}", serde_json::to_string_pretty(&enriched)?)?;
@@ -1210,13 +1210,13 @@ fn exec_tool(
                     "--json" => as_json = true,
                     "--stdin" => use_stdin = true,
                     other if other.starts_with('-') => {
-                        anyhow::bail!("unknown option for `helm-ade tool call`: {other}");
+                        anyhow::bail!("unknown option for `arbor tool call`: {other}");
                     }
                     pos => positionals.push(pos),
                 }
             }
             if positionals.is_empty() || positionals.len() > 2 {
-                anyhow::bail!("usage: helm-ade tool call <name> [<json_args>] [--stdin] [--json]");
+                anyhow::bail!("usage: arbor tool call <name> [<json_args>] [--stdin] [--json]");
             }
             let mut arguments =
                 parse_call_arguments(positionals.get(1).copied(), use_stdin, stdin_override)?;
@@ -1256,7 +1256,7 @@ fn exec_tool(
             let is_error = result.get("isError").and_then(Value::as_bool).unwrap_or(false);
             write_call_result(&content, structured, is_error, out, err_out)
         }
-        other => anyhow::bail!("unknown `helm-ade tool` subcommand: {other}\n{TOOL_USAGE}"),
+        other => anyhow::bail!("unknown `arbor tool` subcommand: {other}\n{TOOL_USAGE}"),
     }
 }
 
@@ -1373,7 +1373,7 @@ mod tests {
     use std::sync::Arc;
 
     use async_trait::async_trait;
-    use zeron_rpc::{RpcError, RpcReply, RpcService, memory_client, methods};
+    use arbor_rpc::{RpcError, RpcReply, RpcService, memory_client, methods};
 
     use crate::http::{McpHttpServer, ToolsFactory};
     use crate::pool::{ExternalMcpPool, PoolFuture};
@@ -1513,7 +1513,7 @@ mod tests {
     async fn fast_path_cli_drives_pool_and_zeron_tools_and_revokes_on_grant_drop() {
         let engine = Arc::new(FakeEngine);
         let factory: ToolsFactory = Arc::new(move |origin: &Origin| {
-            let service = zeron_rpc::agent_service(
+            let service = arbor_rpc::agent_service(
                 engine.clone(),
                 origin.chat_id.clone().unwrap_or_default(),
             );
@@ -1636,7 +1636,7 @@ mod tests {
 
     #[tokio::test]
     async fn run_file_and_compact_bridge_expose_two_mcp_tools_while_cli_keeps_full_catalog() {
-        let env_name = zeron_proto::McpServer::RUN_FILE_ENV;
+        let env_name = arbor_proto::McpServer::RUN_FILE_ENV;
         assert!(!env_name.contains("KEY"));
         assert!(!env_name.contains("SECRET"));
         assert!(!env_name.contains("TOKEN"));
@@ -1645,7 +1645,7 @@ mod tests {
         let pool: Arc<dyn crate::pool::ExternalMcpPool> = Arc::new(FakePool);
         let factory_pool = pool.clone();
         let factory: ToolsFactory = Arc::new(move |origin: &Origin| {
-            let service = zeron_rpc::agent_service(
+            let service = arbor_rpc::agent_service(
                 engine.clone(),
                 origin.chat_id.clone().unwrap_or_default(),
             );
@@ -1799,7 +1799,7 @@ mod tests {
                 chat_id: Some("chat-restricted".into()),
                 device_id: Some("dev-1".into()),
                 compact_bridge: true,
-                access: zeron_proto::AccessMode::Supervised,
+                access: arbor_proto::AccessMode::Supervised,
                 allow_external_pool_calls: false,
                 ..Default::default()
             })
@@ -1854,7 +1854,7 @@ mod tests {
         let pool: Arc<dyn crate::pool::ExternalMcpPool> = Arc::new(FakePool);
         let factory_pool = pool.clone();
         let factory: ToolsFactory = Arc::new(move |origin: &Origin| {
-            let service = zeron_rpc::agent_service(
+            let service = arbor_rpc::agent_service(
                 engine.clone(),
                 origin.chat_id.clone().unwrap_or_default(),
             );
@@ -1874,7 +1874,7 @@ mod tests {
                 chat_id: Some("bot-1".into()),
                 device_id: Some("dev-1".into()),
                 compact_bridge: true,
-                access: zeron_proto::AccessMode::FullAccess,
+                access: arbor_proto::AccessMode::FullAccess,
                 allow_external_pool_calls: true,
                 ..Default::default()
             })

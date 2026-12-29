@@ -6,8 +6,8 @@ use std::time::Duration;
 use futures::StreamExt;
 use tokio::sync::{mpsc, oneshot};
 
-use zeron_harness::{AcpHarness, CancellationToken, Harness, RunControls};
-use zeron_proto::{AgentEvent, DoneStatus, RunRequest};
+use arbor_harness::{AcpHarness, CancellationToken, Harness, RunControls};
+use arbor_proto::{AgentEvent, DoneStatus, RunRequest};
 
 fn fixture_path() -> PathBuf {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -25,7 +25,7 @@ fn fixture_path() -> PathBuf {
 #[tokio::test]
 async fn silent_agent_errors_via_the_prompt_stall_watchdog() {
     unsafe {
-        std::env::set_var("HELM_ADE_ACP_PROMPT_STALL_MS", "700");
+        std::env::set_var("ARBOR_ACP_PROMPT_STALL_MS", "700");
     }
     let (_steer_tx, steer_rx) = mpsc::channel(8);
     let token = CancellationToken::new();

@@ -5,19 +5,19 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>Helm</string>
+    <string>Arbor</string>
     <key>CFBundleExecutable</key>
-    <string>helm-ade</string>
+    <string>arbor</string>
     <key>CFBundleIconFile</key>
-    <string>helm-ade.icns</string>
+    <string>arbor.icns</string>
     <key>CFBundleIconName</key>
-    <string>Helm</string>
+    <string>Arbor</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.valthvn.helm-ade</string>
+    <string>io.github.valthvn.arbor</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Helm</string>
+    <string>Arbor</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -30,17 +30,17 @@
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>io.github.valthvn.helm-ade.conversation</string>
+            <string>io.github.valthvn.arbor.conversation</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>helm-ade</string>
+                <string>arbor</string>
             </array>
         </dict>
     </array>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Helm uses your microphone for on-device dictation and for voice sessions you start. Voice sessions stream your audio to OpenAI through your ChatGPT-authenticated Codex account.</string>
+    <string>Arbor uses your microphone for on-device dictation and for voice sessions you start. Voice sessions stream your audio to OpenAI through your ChatGPT-authenticated Codex account.</string>
     <key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
     <true/>
     <key>NSHighResolutionCapable</key>

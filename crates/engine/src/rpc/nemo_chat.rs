@@ -1,8 +1,8 @@
 //! Opening Nemo's conversation, and choosing the brain of the next one.
 
 use super::*;
-use zeron_proto::nemo::{Brain, BrainSettings, CHAT_PREFIX, CHAT_TITLE, NemoChat, Showing, can_be_brain};
-use zeron_proto::{Chat};
+use arbor_proto::nemo::{Brain, BrainSettings, CHAT_PREFIX, CHAT_TITLE, NemoChat, Showing, can_be_brain};
+use arbor_proto::{Chat};
 
 #[derive(Debug, Default, serde::Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -171,7 +171,7 @@ impl EngineRpc {
             }
         }
         .map_err(failed)?;
-        if nemo.show(shown) { Ok(()) } else { Err(failed("Helm's window isn't open, so there is nowhere to show it")) }
+        if nemo.show(shown) { Ok(()) } else { Err(failed("Arbor's window isn't open, so there is nowhere to show it")) }
     }
 
     fn memory(&self) -> Result<&crate::memory::Memory, RpcError> {
@@ -260,7 +260,7 @@ impl EngineRpc {
                 None,
                 Some(&self.engine_info.device_id),
                 Some(config_of(&brain)),
-                Some(zeron_proto::projectless::scratch_cwd(&chat_id, chrono::Utc::now())),
+                Some(arbor_proto::projectless::scratch_cwd(&chat_id, chrono::Utc::now())),
             )
             .map_err(failed)?;
         self.workspace.rename_chat(&chat_id, CHAT_TITLE).map_err(failed)?;

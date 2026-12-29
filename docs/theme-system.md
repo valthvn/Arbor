@@ -1,12 +1,12 @@
 # Theme system
 
-Helm ships one look of its own, light and dark, with a choice of accent. The
+Arbor ships one look of its own, light and dark, with a choice of accent. The
 desktop app has no gallery and installs no other theme: what follows describes
-the `zeron-theme` crate, which still compiles palettes and is kept as it came
+the `arbor-theme` crate, which still compiles palettes and is kept as it came
 from Zeron.
 
 Zeron themes are complete, source-neutral `ThemeVariant` values owned by the
-`zeron-theme` crate. Runtime components consume only Zeron semantic roles. VS
+`arbor-theme` crate. Runtime components consume only Zeron semantic roles. VS
 Code workbench ids and TextMate selectors stop at the source compiler.
 
 ## Runtime model
@@ -124,13 +124,13 @@ activated only after the updated library is persisted successfully. The library 
 `{data_dir}/theme-library.json` and is loaded before the first palette is
 installed.
 
-The `zeron-theme-import` development tool exposes the same single-file adapter
+The `arbor-theme-import` development tool exposes the same single-file adapter
 for built-in curation:
 
 Example:
 
 ```bash
-cargo run -p zeron-theme --bin zeron-theme-import -- \
+cargo run -p arbor-theme --bin arbor-theme-import -- \
   --input /path/to/theme.json \
   --output /tmp/theme.zeron.json \
   --report /tmp/theme.report.json \

@@ -5,9 +5,7 @@ members = [
     "crates/voice-media",
     "crates/voice-session",
     "crates/orb",
-    "crates/term",
     "crates/theme",
-    "crates/audio",
     "crates/proto",
     "crates/preview",
     "crates/preview-label",
@@ -25,7 +23,7 @@ members = [
     "crates/visual-gpu",
     "crates/zatex",
     "crates/plugin-guard",
-    "apps/zeron",
+    "apps/arbor",
 ]
 
 [workspace.package]
@@ -35,25 +33,25 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-zeron-voice-session = { path = "crates/voice-session" }
-zeron-orb = { path = "crates/orb" }
-zeron-voice-media = { path = "crates/voice-media" }
-zeron-proto = { path = "crates/proto" }
-zeron-preview = { path = "crates/preview" }
-zeron-preview-label = { path = "crates/preview-label" }
-zeron-doc = { path = "crates/doc" }
-zeron-store = { path = "crates/store" }
-zeron-harness = { path = "crates/harness" }
-zeron-engine = { path = "crates/engine" }
-zeron-rpc = { path = "crates/rpc" }
-zeron-update = { path = "crates/update" }
-zeron-cli = { path = "crates/cli" }
-zeron-launch = { path = "crates/launch" }
-zeron-notify = { path = "crates/notify" }
-zeron-theme = { path = "crates/theme" }
-zeron-mcp = { path = "crates/mcp" }
-zeron-visual = { path = "crates/visual" }
-zeron-plugin-guard = { path = "crates/plugin-guard" }
+arbor-voice-session = { path = "crates/voice-session" }
+arbor-orb = { path = "crates/orb" }
+arbor-voice-media = { path = "crates/voice-media" }
+arbor-proto = { path = "crates/proto" }
+arbor-preview = { path = "crates/preview" }
+arbor-preview-label = { path = "crates/preview-label" }
+arbor-doc = { path = "crates/doc" }
+arbor-store = { path = "crates/store" }
+arbor-harness = { path = "crates/harness" }
+arbor-engine = { path = "crates/engine" }
+arbor-rpc = { path = "crates/rpc" }
+arbor-update = { path = "crates/update" }
+arbor-cli = { path = "crates/cli" }
+arbor-launch = { path = "crates/launch" }
+arbor-notify = { path = "crates/notify" }
+arbor-theme = { path = "crates/theme" }
+arbor-mcp = { path = "crates/mcp" }
+arbor-visual = { path = "crates/visual" }
+arbor-plugin-guard = { path = "crates/plugin-guard" }
 
 loro = "1.17"
 
@@ -116,8 +114,8 @@ debug = true
 [profile.dev-debug.package."*"]
 debug = true
 
-[profile.dev.package.zeron-visual]
+[profile.dev.package.arbor-visual]
 opt-level = 3
 
-[profile.dev.package.zeron-visual-gpu]
+[profile.dev.package.arbor-visual-gpu]
 opt-level = 3

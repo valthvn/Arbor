@@ -94,7 +94,7 @@ sessions.now:set(now);
 	return settled(if trouble:peek() == "closed" then nil else { path = "/home/ada/menu", git = true })
 end;
 (projects :: any).fresh = function(name: string)
-	return if name == "taken" then settled(nil, "Already exists: /home/ada/Helm/taken") else settled({ path = `/home/ada/Helm/{name}`, name = name })
+	return if name == "taken" then settled(nil, "Already exists: /home/ada/Arbor/taken") else settled({ path = `/home/ada/Arbor/{name}`, name = name })
 end;
 (projects :: any).create = function(device: string, path: string, git: boolean)
 	did:push(`create:{device}:{path}:{tostring(git)}`)

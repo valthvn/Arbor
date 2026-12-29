@@ -5,8 +5,8 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tokio::sync::{mpsc, oneshot};
-use zeron_harness::{AcpHarness, CancellationToken, Harness, RunControls};
-use zeron_proto::{AgentEvent, DoneStatus, HarnessId, RunRequest};
+use arbor_harness::{AcpHarness, CancellationToken, Harness, RunControls};
+use arbor_proto::{AgentEvent, DoneStatus, HarnessId, RunRequest};
 
 #[test]
 fn managed_process_protocol_progresses_with_one_blocking_worker() {
@@ -17,9 +17,9 @@ fn managed_process_protocol_progresses_with_one_blocking_worker() {
         .unwrap();
     runtime.block_on(async {
         use tokio::io::{AsyncBufReadExt, AsyncWriteExt};
-        use zeron_harness::process::Stdio;
+        use arbor_harness::process::Stdio;
         let mut command =
-            zeron_harness::process::Command::new(env!("CARGO_BIN_EXE_harness-native-fixture"));
+            arbor_harness::process::Command::new(env!("CARGO_BIN_EXE_harness-native-fixture"));
         command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -47,12 +47,12 @@ fn managed_process_protocol_progresses_with_one_blocking_worker() {
 async fn output_captures_both_streams_with_default_or_null_stdio() {
     for null_streams in [false, true] {
         let mut command =
-            zeron_harness::process::Command::new(env!("CARGO_BIN_EXE_harness-native-fixture"));
+            arbor_harness::process::Command::new(env!("CARGO_BIN_EXE_harness-native-fixture"));
         command.arg("--capture-output");
         if null_streams {
             command
-                .stdout(zeron_harness::process::Stdio::null())
-                .stderr(zeron_harness::process::Stdio::null());
+                .stdout(arbor_harness::process::Stdio::null())
+                .stderr(arbor_harness::process::Stdio::null());
         }
         let output = tokio::time::timeout(Duration::from_secs(5), command.output())
             .await
@@ -68,7 +68,7 @@ struct ProcessHandle(*mut std::ffi::c_void);
 
 #[tokio::test]
 async fn native_launch_matches_tokio_argv_environment_cwd_and_path() {
-    use zeron_harness::process::{Command, Stdio};
+    use arbor_harness::process::{Command, Stdio};
     let dir = tempfile::tempdir().unwrap();
     let exe = fixture(dir.path());
     let arguments = [
@@ -98,10 +98,10 @@ async fn native_launch_matches_tokio_argv_environment_cwd_and_path() {
             .current_dir(dir.path())
             .env("PATH", dir.path())
             .env("zeron_launch_marker", "old")
-            .env("HELM_ADE_LAUNCH_MARKER", "new 日本語")
-            .env("HELM_ADE_LAUNCH_REMOVED", "old")
+            .env("ARBOR_LAUNCH_MARKER", "new 日本語")
+            .env("ARBOR_LAUNCH_REMOVED", "old")
             .env_remove("zeron_launch_removed")
-            .env("HELM_ADE_ä_KEY", "unicode value")
+            .env("ARBOR_ä_KEY", "unicode value")
             .stdin(Stdio::null());
         baseline
             .arg("--launch-report")
@@ -109,10 +109,10 @@ async fn native_launch_matches_tokio_argv_environment_cwd_and_path() {
             .current_dir(dir.path())
             .env("PATH", dir.path())
             .env("zeron_launch_marker", "old")
-            .env("HELM_ADE_LAUNCH_MARKER", "new 日本語")
-            .env("HELM_ADE_LAUNCH_REMOVED", "old")
+            .env("ARBOR_LAUNCH_MARKER", "new 日本語")
+            .env("ARBOR_LAUNCH_REMOVED", "old")
             .env_remove("zeron_launch_removed")
-            .env("HELM_ADE_ä_KEY", "unicode value")
+            .env("ARBOR_ä_KEY", "unicode value")
             .stdin(std::process::Stdio::null())
             .creation_flags(0x08000000)
             .kill_on_drop(true);
@@ -134,7 +134,7 @@ async fn native_launch_matches_tokio_argv_environment_cwd_and_path() {
 
 #[tokio::test]
 async fn invalid_launch_inputs_fail_without_starting_a_child() {
-    use zeron_harness::process::Command;
+    use arbor_harness::process::Command;
     let exe = env!("CARGO_BIN_EXE_harness-native-fixture");
     for command in [
         Command::new(exe).arg("NUL\0argument"),
@@ -400,13 +400,13 @@ async fn cooperative_cancel_also_cleans_up_descendants() {
 #[tokio::test]
 async fn process_exit_drains_buffered_output_despite_inherited_descendant_pipes() {
     let dir = tempfile::tempdir().unwrap();
-    let mut command = zeron_harness::process::Command::new(fixture(dir.path()));
+    let mut command = arbor_harness::process::Command::new(fixture(dir.path()));
     command
         .arg("--output-tree")
         .current_dir(dir.path())
-        .stdin(zeron_harness::process::Stdio::null())
-        .stdout(zeron_harness::process::Stdio::piped())
-        .stderr(zeron_harness::process::Stdio::piped());
+        .stdin(arbor_harness::process::Stdio::null())
+        .stdout(arbor_harness::process::Stdio::piped())
+        .stderr(arbor_harness::process::Stdio::piped());
     let mut child = command.spawn().unwrap();
     let mut stdout = child.stdout.take().unwrap();
     let mut stderr = child.stderr.take().unwrap();
@@ -431,7 +431,7 @@ async fn process_exit_drains_buffered_output_despite_inherited_descendant_pipes(
 
 #[test]
 fn batch_override_helper() {
-    let Some(file) = std::env::var_os("HELM_ADE_TEST_BATCH_ARGS_FILE") else {
+    let Some(file) = std::env::var_os("ARBOR_TEST_BATCH_ARGS_FILE") else {
         return;
     };
     let argv: Vec<String> = std::env::args().collect();
@@ -458,8 +458,8 @@ async fn batch_overrides_launch_through_cmd() {
     .unwrap();
     let harnesses: Vec<Box<dyn Harness>> = vec![
         Box::new(AcpHarness::grok().with_executable(script.clone())),
-        Box::new(zeron_harness::ClaudeHarness::new().with_executable(script.clone())),
-        Box::new(zeron_harness::CodexHarness::new().with_executable(script)),
+        Box::new(arbor_harness::ClaudeHarness::new().with_executable(script.clone())),
+        Box::new(arbor_harness::CodexHarness::new().with_executable(script)),
     ];
     for harness in harnesses {
         let expected_prefix: Vec<String> = match harness.id() {
@@ -474,7 +474,7 @@ async fn batch_overrides_launch_through_cmd() {
             other => panic!("unexpected harness: {other:?}"),
         };
         let _ = std::fs::remove_file(&received);
-        unsafe { std::env::set_var("HELM_ADE_TEST_BATCH_ARGS_FILE", &received) };
+        unsafe { std::env::set_var("ARBOR_TEST_BATCH_ARGS_FILE", &received) };
         let (_steer, steering) = mpsc::channel(1);
         let controls = RunControls {
             realtime: None,
@@ -536,7 +536,7 @@ async fn batch_overrides_launch_through_cmd() {
             "{} let a prompt through a shell interpretation",
             harness.display_name()
         );
-        unsafe { std::env::remove_var("HELM_ADE_TEST_BATCH_ARGS_FILE") };
+        unsafe { std::env::remove_var("ARBOR_TEST_BATCH_ARGS_FILE") };
     }
 }
 
@@ -582,7 +582,7 @@ async fn application_exit_without_destructors_kills_owned_processes() {
 
 #[tokio::test]
 async fn batch_arguments_resist_shell_interpretation() {
-    use zeron_harness::process::Command;
+    use arbor_harness::process::Command;
     let dir = tempfile::tempdir().unwrap();
     let script = dir.path().join("shim 日本語 Ħ &!.cmd");
     std::fs::write(
@@ -601,8 +601,8 @@ async fn batch_arguments_resist_shell_interpretation() {
         "quote\"here",
         "trailing \\",
         "slashes\\\\\"quote",
-        "%HELM_ADE_BATCH_ATTACK%",
-        "!HELM_ADE_BATCH_ATTACK!",
+        "%ARBOR_BATCH_ATTACK%",
+        "!ARBOR_BATCH_ATTACK!",
         "a\"&echo injected>injected.txt&rem \"b",
         "& | < > ^ ( )",
         "{\"model\":\"a&b\"}",
@@ -613,7 +613,7 @@ async fn batch_arguments_resist_shell_interpretation() {
             Command::new(&script)
                 .arg(arg)
                 .current_dir(dir.path())
-                .env("HELM_ADE_BATCH_ATTACK", "EXPANDED&echo injected>injected.txt")
+                .env("ARBOR_BATCH_ATTACK", "EXPANDED&echo injected>injected.txt")
                 .output(),
         )
         .await
@@ -651,10 +651,10 @@ async fn batch_arguments_resist_shell_interpretation() {
 #[tokio::test]
 async fn batch_executable_path_rejects_percent_expansion() {
     let dir = tempfile::tempdir().unwrap();
-    let script = dir.path().join("shim%HELM_ADE_BATCH_NAME%.cmd");
+    let script = dir.path().join("shim%ARBOR_BATCH_NAME%.cmd");
     std::fs::write(&script, "@exit /b 0\r\n").unwrap();
     assert_eq!(
-        zeron_harness::process::Command::new(&script)
+        arbor_harness::process::Command::new(&script)
             .spawn()
             .unwrap_err()
             .kind(),

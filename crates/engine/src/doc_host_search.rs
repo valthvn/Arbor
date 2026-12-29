@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde::Serialize;
-use zeron_doc::{MessagePart, MessageRole, SessionDoc};
-use zeron_proto::Chat;
+use arbor_doc::{MessagePart, MessageRole, SessionDoc};
+use arbor_proto::Chat;
 
 use super::DocHost;
 
@@ -61,8 +61,8 @@ fn said_in(bytes: &[u8]) -> Option<Vec<Said>> {
                     }
                 }
                 let text: String = text.chars().take(MOST_CHARS).collect();
-                // What Helm sends a Bot or an agent by itself wasn't said by anyone.
-                let ours = entry.role == MessageRole::User && text.trim_start().starts_with("[Helm ");
+                // What Arbor sends a Bot or an agent by itself wasn't said by anyone.
+                let ours = entry.role == MessageRole::User && text.trim_start().starts_with("[Arbor ");
                 (!ours && !text.trim().is_empty()).then(|| Said {
                     id: entry.id.clone(),
                     mine: entry.role == MessageRole::User,

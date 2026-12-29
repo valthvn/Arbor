@@ -53,7 +53,7 @@ end)
 
 test("what isn't known is said to be, and there is no wait to offer", function()
 	local app = open("fixture.quota_unknown")
-	expect(says(app, "Helm doesn't know when its quota is back.")).to_be(true)
+	expect(says(app, "Arbor doesn't know when its quota is back.")).to_be(true)
 	expect(says(app, "Continue with Claude Code (quota unknown)")).to_be(true)
 	expect(app:has("#quota-wait")).to_be(false)
 	app:click("#quota-again")

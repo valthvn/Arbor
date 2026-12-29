@@ -5,16 +5,16 @@ use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 
-use zeron_doc::{
+use arbor_doc::{
     MessagePart, MessageRole, MessageStatus, SessionCommandPayload, SessionDoc, SessionMessageEntry,
 };
-use zeron_engine::{EngineCore, HarnessRegistry, RunJournal};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::{
+use arbor_engine::{EngineCore, HarnessRegistry, RunJournal};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest,
     SteeringMode,
 };
-use zeron_store::DocsStore;
+use arbor_store::DocsStore;
 
 const CHAT: &str = "chat-restart";
 
@@ -539,7 +539,7 @@ async fn persistent_session_serves_multiple_turns_on_one_child() {
 struct SwitchableCredential(Arc<Mutex<String>>);
 
 #[async_trait]
-impl zeron_engine::registry::RunEnvironment for SwitchableCredential {
+impl arbor_engine::registry::RunEnvironment for SwitchableCredential {
     async fn prepare(
         &self,
         _harness: HarnessId,
@@ -605,7 +605,7 @@ async fn a_switched_credential_replaces_the_parked_session() {
 struct DecidedWhilePreparing(Arc<Mutex<Option<String>>>);
 
 #[async_trait]
-impl zeron_engine::registry::RunEnvironment for DecidedWhilePreparing {
+impl arbor_engine::registry::RunEnvironment for DecidedWhilePreparing {
     async fn prepare(
         &self,
         _harness: HarnessId,
@@ -985,9 +985,9 @@ async fn a_revived_turn_waits_for_the_port_its_zeron_tools_dial() {
     let zeron = revived
         .mcp
         .as_ref()
-        .expect("the revived run carries Helm's MCP server");
+        .expect("the revived run carries Arbor's MCP server");
     assert_eq!(
-        zeron.env.get("HELM_ADE_IPC_PORT").map(String::as_str),
+        zeron.env.get("ARBOR_IPC_PORT").map(String::as_str),
         Some("27699")
     );
     core.shutdown().await;
@@ -1320,7 +1320,7 @@ async fn real_claude_remembers_codeword_across_engine_restart() {
     let assemble_real = || {
         EngineCore::assemble(
             &dir,
-            Arc::new(zeron_engine::default_registry()),
+            Arc::new(arbor_engine::default_registry()),
             HarnessId::ClaudeCode,
         )
         .expect("engine core assembles")

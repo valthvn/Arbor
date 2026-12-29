@@ -3,8 +3,8 @@ use std::path::PathBuf;
 
 use anyhow::{Context as _, Result};
 use clap::{Parser, ValueEnum};
-use zeron_theme::Appearance;
-use zeron_theme::vscode::{ImportOptions, import_file};
+use arbor_theme::Appearance;
+use arbor_theme::vscode::{ImportOptions, import_file};
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum AppearanceArg {
@@ -22,7 +22,7 @@ impl From<AppearanceArg> for Appearance {
 }
 
 #[derive(Debug, Parser)]
-#[command(about = "Convert a VS Code JSON/JSONC color theme into a complete Helm theme draft.")]
+#[command(about = "Convert a VS Code JSON/JSONC color theme into a complete Arbor theme draft.")]
 struct Args {
     #[arg(long)]
     input: PathBuf,

@@ -533,7 +533,7 @@ pub fn install(host: &ScriptHost) {
             }
 
             if let Err(error) = open_sign_in(&auth_url) {
-                eprintln!("zeron-zgx: mcp: the browser didn't open: {error}");
+                eprintln!("arbor-desktop: mcp: the browser didn't open: {error}");
                 if !flow_id.is_empty() {
                     let _ = engine::get()
                         .call("CancelMcpAuth", json!({ "flowId": flow_id }))

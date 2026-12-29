@@ -5,8 +5,8 @@ use std::time::{Duration, Instant};
 use anyhow::Context;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use zeron_doc::{SessionCommandPayload, TranscriptWindow};
-use zeron_proto::{
+use arbor_doc::{SessionCommandPayload, TranscriptWindow};
+use arbor_proto::{
     AccessMode, Chat, ChatConfig, HarnessId, ReasoningLevel, RunRequest, Session, SessionStatus,
     Space, UserInputAnswer,
 };
@@ -123,12 +123,12 @@ fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: COMPUTER_STATS,
-            description: "This computer's stats: OS (name, version, kernel, architecture), CPU (model, physical and logical cores), memory (total and available bytes), storage (the volumes holding Helm's data and the home folder, plus every local volume: mount point, filesystem, total/available/used bytes), GPU names where the platform says them cheaply, uptime, load average (Unix), battery, and the Helm engine version. Any field is null when the computer can't say. Reports are cached for 5 s.",
+            description: "This computer's stats: OS (name, version, kernel, architecture), CPU (model, physical and logical cores), memory (total and available bytes), storage (the volumes holding Arbor's data and the home folder, plus every local volume: mount point, filesystem, total/available/used bytes), GPU names where the platform says them cheaply, uptime, load average (Unix), battery, and the Arbor engine version. Any field is null when the computer can't say. Reports are cached for 5 s.",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
             name: "list_projects",
-            description: "Projects: the folders Helm works in. Use ids when names or paths repeat.",
+            description: "Projects: the folders Arbor works in. Use ids when names or paths repeat.",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
@@ -355,7 +355,7 @@ fn compact_bridge_catalog() -> Vec<ToolDef> {
     vec![
         ToolDef {
             name: ZERON_DISCOVER,
-            description: "Discover Helm tools (chats, commands, visuals, themes, plugins) or connected external MCP server tools, or inspect one tool's full inputSchema. Pass `tool` (plus `server` for external MCP) for full schema; otherwise lists/searches compact summaries.",
+            description: "Discover Arbor tools (chats, commands, visuals, themes, plugins) or connected external MCP server tools, or inspect one tool's full inputSchema. Pass `tool` (plus `server` for external MCP) for full schema; otherwise lists/searches compact summaries.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -369,7 +369,7 @@ fn compact_bridge_catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: ZERON_CALL,
-            description: "Call a Helm tool or connected external MCP server tool. Use `zeron_discover` first if unsure of parameters.",
+            description: "Call a Arbor tool or connected external MCP server tool. Use `zeron_discover` first if unsure of parameters.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -430,7 +430,7 @@ inside your turn instead.";
 const SHOW_IMAGE_DESCRIPTION: &str = "\
 Show an image file (a screenshot, a rendered chart or diagram, a photo) inline in this chat, above \
 your final text reply; call it before writing that reply, once per image, in the order they should \
-appear. PNG, JPEG, WebP, or GIF, at most 10 MB and 4096 pixels on a side. Helm copies the file \
+appear. PNG, JPEG, WebP, or GIF, at most 10 MB and 4096 pixels on a side. Arbor copies the file \
 into the chat, so it stays visible after the file changes or is deleted. The reader \
 already sees the image, so the reply should not announce or describe it: add only what the image \
 doesn't show.";
@@ -438,7 +438,7 @@ doesn't show.";
 const SHOW_VISUAL_DESCRIPTION: &str = "\
 Show an interactive Luau visual (chart, table, dashboard, diagram, 2D canvas, 3D scene, or GPU shader) \
 inline in this chat above your final reply; call before writing that reply and don't restate it there. \
-For a plain image file use show_image. Call with `guide: true` (or run `helm-ade tool schema show_visual`) \
+For a plain image file use show_image. Call with `guide: true` (or run `arbor tool schema show_visual`) \
 on first use to read the full Luau API, theme tokens, and style rules; otherwise pass `script` and `title`.";
 
 pub(crate) const SHOW_VISUAL_GUIDE: &str = "\
@@ -448,10 +448,10 @@ than prose. The reader already sees it, so the reply should not announce, locate
 only what the visual doesn't say. To show an image file as it is (a screenshot, a photo), use \
 show_image instead.\n\
 \n\
-A visual is a Luau script (Lua 5.1 plus `+=`, `continue`, and `if` expressions). Helm runs it in a \
+A visual is a Luau script (Lua 5.1 plus `+=`, `continue`, and `if` expressions). Arbor runs it in a \
 sandbox (no I/O or network; math.random is seeded, so data is the same on every render) and renders \
-what it returns with Helm's own native interface. Build data and state at the top level, then return \
-a view function. Helm calls the view again after every handler, so handlers just assign to state:\n\
+what it returns with Arbor's own native interface. Build data and state at the top level, then return \
+a view function. Arbor calls the view again after every handler, so handlers just assign to state:\n\
 \n\
 local s = ui.state { metric = \"p95\" }\n\
 local data = { { region = \"us-east\", p95 = 182, p99 = 240 }, { region = \"eu-west\", p95 = 140, p99 = 210 } }\n\
@@ -465,7 +465,7 @@ return function()\n\
   }\n\
 end\n\
 \n\
-Helm runs the script before showing it (setup, render, every draw, and each tab, toggle, slider, and \
+Arbor runs the script before showing it (setup, render, every draw, and each tab, toggle, slider, and \
 button once) and returns the first error with its line; fix it and call again.\n\
 \n\
 Nodes are props tables: children are the array part, strings are plain text, nil and false children \
@@ -503,7 +503,7 @@ radians clockwise from 3 o'clock), g:text(x, y, str, { size, color, weight, alig
 effects with it); t is seconds, and animate = true redraws every frame while visible.\n\
 - ui.scene { height = 320, draw = function(s, t) ... end, orbit = true, spin = 0.3 (turntable \
 radians per second), camera = { yaw = 0.6, pitch = 0.45, zoom = 1 }, animate = bool }: real 3D, y up, \
-rendered on the GPU with depth, soft shadows from a key light, and bloom. Helm frames the camera on \
+rendered on the GPU with depth, soft shadows from a key light, and bloom. Arbor frames the camera on \
 your geometry and the reader drags to orbit. Solids (box, sphere, cylinder, surface, mesh) take \
 material props: roughness (0 mirror to 1 matte), metal (0-1), glow (emits its color and blooms; \
 use for lamps, beams, highlights), glass = true (refracts what's behind it; ior = 1.5, dispersion \
@@ -572,7 +572,7 @@ Style, enforced: layout nodes have no fill, border, shadow, padding, or font pro
 of the reply, not a widget, so lay content directly on the chat with type, spacing, and alignment: no \
 cards, tiles, boxed panels, banners, or canvas backgrounds. Stats are a row of plain ui.stat figures; \
 a chart is a plain heading, then the chart; separate sections with gap or one ui.rule. Text renders \
-in Helm's interface font at the reader's text size: body for most text, sm and xs for labels and \
+in Arbor's interface font at the reader's text size: body for most text, sm and xs for labels and \
 notes, lg and xl for headings, 2xl for a headline figure. The width is the reply column (about 720px, \
 as narrow as 360px), so lay out fluidly with grow, wrap, and grid, and give charts, canvases, and \
 scenes heights of 160-420px.";
@@ -592,7 +592,7 @@ async fn read_visual_assets(
     cwd: Option<&str>,
 ) -> anyhow::Result<serde_json::Map<String, Value>> {
     use base64::Engine as _;
-    use zeron_proto::{
+    use arbor_proto::{
         VISUAL_MAX_ASSET_BYTES as MAX_ASSET_BYTES, VISUAL_MAX_ASSETS as MAX_ASSETS,
         VISUAL_MAX_TOTAL_ASSET_BYTES as MAX_TOTAL_ASSET_BYTES,
         valid_visual_asset_name as valid_name,
@@ -655,7 +655,7 @@ async fn read_visual_assets(
 
 async fn read_image(path: &str, cwd: Option<&str>) -> anyhow::Result<Vec<u8>> {
     use tokio::io::AsyncReadExt as _;
-    use zeron_proto::IMAGE_MAX_BYTES;
+    use arbor_proto::IMAGE_MAX_BYTES;
     let resolved = resolve_tool_path(path, cwd);
     let too_large = || anyhow::anyhow!("{path} is over {} MB", IMAGE_MAX_BYTES / (1024 * 1024));
     let metadata = tokio::fs::metadata(&resolved)
@@ -880,11 +880,11 @@ fn status_of(session: Option<&Session>) -> (String, Option<i64>) {
         return ("idle".into(), None);
     };
     let age = chrono::Utc::now() - session.updated_at;
-    let label = match zeron_proto::view::effective_indicator(Some(session), chrono::Utc::now()) {
-        zeron_proto::view::Indicator::Working => "working",
-        zeron_proto::view::Indicator::AwaitingInput => "awaitingInput",
-        zeron_proto::view::Indicator::Errored => "errored",
-        zeron_proto::view::Indicator::None => "idle",
+    let label = match arbor_proto::view::effective_indicator(Some(session), chrono::Utc::now()) {
+        arbor_proto::view::Indicator::Working => "working",
+        arbor_proto::view::Indicator::AwaitingInput => "awaitingInput",
+        arbor_proto::view::Indicator::Errored => "errored",
+        arbor_proto::view::Indicator::None => "idle",
     };
     (label.into(), Some(age.num_seconds().max(0)))
 }
@@ -897,7 +897,7 @@ fn summarize_chat(chat: &Chat, spaces: &[Space], sessions: &[Session]) -> Value 
     let session = session_for(sessions, chat);
     let (_, status_age) = status_of(session.as_ref());
     let now = chrono::Utc::now();
-    let status = zeron_proto::view::display_status(chat, session.as_ref(), now);
+    let status = arbor_proto::view::display_status(chat, session.as_ref(), now);
     json!({
         "id": chat.id,
         "title": chat.title,
@@ -916,10 +916,10 @@ fn summarize_chat(chat: &Chat, spaces: &[Space], sessions: &[Session]) -> Value 
         "childKind": chat.child_kind,
         "status": status,
         "sessionStatus": session.as_ref().map(|s| s.status),
-        "statusStale": session.as_ref().is_some_and(|s| zeron_proto::view::session_stale(s, now)),
+        "statusStale": session.as_ref().is_some_and(|s| arbor_proto::view::session_stale(s, now)),
         "lastTurnOutcome": session.as_ref().and_then(|s| s.last_turn_outcome),
         "terminalActivity": session.as_ref().and_then(|s| s.terminal_activity.as_ref()),
-        "waitingOn": zeron_proto::view::waiting(session.as_ref(), now).map(|w| &w.on),
+        "waitingOn": arbor_proto::view::waiting(session.as_ref(), now).map(|w| &w.on),
         "statusAgeSecs": status_age,
         "lastMessageAt": chat.last_message_at,
         "lastMessagePreview": chat.last_message_preview,
@@ -1169,7 +1169,7 @@ impl Tools {
                 if !self.has(name) {
                     return Err(format!("{name} isn't available to a Bot"));
                 }
-                let badge = zeron_proto::delegation::badge(&zeron_proto::ToolCall::Mcp {
+                let badge = arbor_proto::delegation::badge(&arbor_proto::ToolCall::Mcp {
                     server: "zeron".into(),
                     tool: name.to_owned(),
                     input: Some(args.clone()),
@@ -1196,7 +1196,7 @@ impl Tools {
             }
             ZERON_CALL => Box::pin(self.zeron_call_outcome(args, from_cli, peer_pid)).await,
             _ => {
-                let badge = zeron_proto::delegation::badge(&zeron_proto::ToolCall::Mcp {
+                let badge = arbor_proto::delegation::badge(&arbor_proto::ToolCall::Mcp {
                     server: "zeron".into(),
                     tool: name.to_owned(),
                     input: Some(args.clone()),
@@ -1314,7 +1314,7 @@ impl Tools {
                 .iter()
                 .find(|t| t.name == target)
                 .or_else(|| all.iter().find(|t| t.name.eq_ignore_ascii_case(target)))
-                .ok_or_else(|| format!("Helm tool '{target}' not found"))?;
+                .ok_or_else(|| format!("Arbor tool '{target}' not found"))?;
             let out = serde_json::to_value(found).map_err(|e| e.to_string())?;
             return Ok(enrich_tool_schema(out));
         }
@@ -1411,7 +1411,7 @@ impl Tools {
             return Err(format!("call `{tool}` directly rather than recursively"));
         }
         if !self.has(&tool) && !is_plugin_tool_name(&tool) {
-            return Err(format!("unknown Helm tool: {tool}"));
+            return Err(format!("unknown Arbor tool: {tool}"));
         }
         Box::pin(self.call_mcp_with_source(&tool, arguments, from_cli, peer_pid)).await
     }
@@ -1499,7 +1499,7 @@ impl Tools {
     }
 
     async fn computer_stats(&self) -> anyhow::Result<Value> {
-        self.zeron.call(zeron_rpc::methods::DEVICE_STATS, json!({})).await
+        self.zeron.call(arbor_rpc::methods::DEVICE_STATS, json!({})).await
     }
 
     async fn list_projects(&self) -> anyhow::Result<Value> {
@@ -1623,7 +1623,7 @@ impl Tools {
                 Some(key) => Some(self.zeron.resolve_chat(key).await?.id),
                 None => self.zeron.origin().chat_id.clone(),
             }
-            .filter(|parent| !zeron_proto::nemo::is_lead_chat(parent))
+            .filter(|parent| !arbor_proto::nemo::is_lead_chat(parent))
         };
         anyhow::ensure!(
             !matches!(args.kind, Some(ChatKind::Side | ChatKind::Subagent)) || parent_chat_id.is_some(),
@@ -1639,7 +1639,7 @@ impl Tools {
         let mut ceiling = AccessMode::FullAccess;
         let mut own: Option<Chat> = None;
         if let Some(origin) = self.zeron.origin().chat_id.as_deref()
-            && !zeron_proto::nemo::is_lead_chat(origin)
+            && !arbor_proto::nemo::is_lead_chat(origin)
         {
             let origin = self.zeron.resolve_chat(origin).await?;
             anyhow::ensure!(
@@ -1790,8 +1790,8 @@ impl Tools {
         if let Some(parent) = &parent_chat_id {
             mutate["parentChatId"] = json!(parent);
             mutate["childKind"] = json!(match kind {
-                ChatKind::Side => zeron_proto::ChildKind::Side,
-                _ => zeron_proto::ChildKind::Subagent,
+                ChatKind::Side => arbor_proto::ChildKind::Side,
+                _ => arbor_proto::ChildKind::Subagent,
             });
         }
         if let Some(branch) = args
@@ -1810,7 +1810,7 @@ impl Tools {
             .map(str::to_owned)
             .or_else(|| inherited.as_ref().and_then(|own| own.cwd.clone()));
         if space.is_none() && cwd.is_none() {
-            cwd = Some(zeron_proto::projectless::scratch_cwd(
+            cwd = Some(arbor_proto::projectless::scratch_cwd(
                 &chat_id,
                 chrono::Utc::now(),
             ));
@@ -1877,8 +1877,8 @@ impl Tools {
                 harness_session_harness: None,
                 parent_chat_id: parent_chat_id.clone(),
                 child_kind: match kind {
-                    ChatKind::Side => Some(zeron_proto::ChildKind::Side),
-                    ChatKind::Subagent => Some(zeron_proto::ChildKind::Subagent),
+                    ChatKind::Side => Some(arbor_proto::ChildKind::Side),
+                    ChatKind::Subagent => Some(arbor_proto::ChildKind::Subagent),
                     ChatKind::Chat => None,
                 },
                 space_id: space.as_ref().map(|s| s.id.clone()),
@@ -1891,7 +1891,7 @@ impl Tools {
             let worktree = space
                 .as_ref()
                 .filter(|s| self.is_nemo() && s.git_detected)
-                .map(|s| zeron_proto::WorktreeSpec {
+                .map(|s| arbor_proto::WorktreeSpec {
                     repo_path: s.path.clone(),
                     base: "HEAD".into(),
                     space_id: Some(s.id.clone()),
@@ -2089,7 +2089,7 @@ impl Tools {
             .origin()
             .chat_id
             .clone()
-            .context("show_visual only works from an agent Helm launched in a chat")?;
+            .context("show_visual only works from an agent Arbor launched in a chat")?;
         if args.guide {
             return Ok(json!({ "guide": SHOW_VISUAL_GUIDE }));
         }
@@ -2104,7 +2104,7 @@ impl Tools {
         let shown = self
             .zeron
             .call(
-                zeron_rpc::methods::PUBLISH_VISUAL,
+                arbor_rpc::methods::PUBLISH_VISUAL,
                 json!({
                     "chatId": chat_id,
                     "title": args.title,
@@ -2126,7 +2126,7 @@ impl Tools {
             .origin()
             .chat_id
             .clone()
-            .context("show_image only works from an agent Helm launched in a chat")?;
+            .context("show_image only works from an agent Arbor launched in a chat")?;
         let cwd = self.zeron.origin().cwd.as_deref();
         let bytes = read_image(&args.path, cwd).await?;
         let name = std::path::Path::new(&args.path)
@@ -2136,7 +2136,7 @@ impl Tools {
         let shown = self
             .zeron
             .call(
-                zeron_rpc::methods::PUBLISH_IMAGE,
+                arbor_rpc::methods::PUBLISH_IMAGE,
                 json!({
                     "chatId": chat_id,
                     "name": name,
@@ -2156,12 +2156,12 @@ impl Tools {
             .origin()
             .chat_id
             .clone()
-            .context("wait_on_background only works from an agent Helm launched in a chat")?;
+            .context("wait_on_background only works from an agent Arbor launched in a chat")?;
         let waiting = args.waiting.unwrap_or(true);
         let marked = self
             .zeron
             .call(
-                zeron_rpc::methods::AWAIT_BACKGROUND,
+                arbor_rpc::methods::AWAIT_BACKGROUND,
                 json!({ "chatId": chat_id, "taskIds": args.task_ids, "waiting": waiting }),
             )
             .await?;
@@ -2249,7 +2249,7 @@ impl Tools {
             }
             _ => short(origin_id).to_owned(),
         };
-        zeron_proto::agent_messages::agent_message(&label, origin_id, text)
+        arbor_proto::agent_messages::agent_message(&label, origin_id, text)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -2262,7 +2262,7 @@ impl Tools {
         text: String,
         mode: &str,
         new_message_id: String,
-        worktree: Option<zeron_proto::WorktreeSpec>,
+        worktree: Option<arbor_proto::WorktreeSpec>,
     ) -> anyhow::Result<Delivered> {
         let harness = chat
             .config
@@ -2451,22 +2451,22 @@ impl Tools {
             pending_input = view.info.pending_input.map(|p| json!(p));
             replies = render_entries(&view.entries, RenderOptions::default())
                 .into_iter()
-                .filter(|m| m.role == zeron_doc::MessageRole::Assistant)
+                .filter(|m| m.role == arbor_doc::MessageRole::Assistant)
                 .collect();
             if !expect_turn
                 || outcome != TurnOutcome::Completed
                 || replies
                     .iter()
-                    .any(|m| m.status != Some(zeron_doc::MessageStatus::Streaming))
+                    .any(|m| m.status != Some(arbor_doc::MessageStatus::Streaming))
             {
                 break;
             }
         }
         let now = chrono::Utc::now();
-        let status = zeron_proto::view::display_status(chat, session.as_ref(), now);
+        let status = arbor_proto::view::display_status(chat, session.as_ref(), now);
         let stale = session
             .as_ref()
-            .is_some_and(|s| zeron_proto::view::session_stale(s, now));
+            .is_some_and(|s| arbor_proto::view::session_stale(s, now));
         let mut turn = json!({
             "outcome": outcome,
             "status": status,
@@ -2514,7 +2514,7 @@ mod tests {
     use async_trait::async_trait;
     use futures::StreamExt;
     use std::sync::Mutex;
-    use zeron_rpc::{RpcError, RpcReply, RpcService, memory_client, methods};
+    use arbor_rpc::{RpcError, RpcReply, RpcService, memory_client, methods};
 
     #[derive(Default)]
     struct World {
@@ -2974,9 +2974,9 @@ mod tests {
         let start = SHOW_VISUAL_GUIDE.find("local s = ui.state").unwrap();
         let end = start
             + SHOW_VISUAL_GUIDE[start..]
-                .find("\n\nHelm runs the script")
+                .find("\n\nArbor runs the script")
                 .unwrap();
-        let report = zeron_visual::check(&SHOW_VISUAL_GUIDE[start..end], 1).unwrap();
+        let report = arbor_visual::check(&SHOW_VISUAL_GUIDE[start..end], 1).unwrap();
         assert_eq!(report.interactions, 2, "both tabs");
     }
 
@@ -3004,7 +3004,7 @@ mod tests {
             },
         );
         assert!(inside.has("show_visual"));
-        for name in zeron_visual::TOKEN_NAMES {
+        for name in arbor_visual::TOKEN_NAMES {
             assert!(SHOW_VISUAL_GUIDE.contains(name), "{name}");
         }
         let guide = inside
@@ -3087,7 +3087,7 @@ mod tests {
         let huge = dir.path().join("huge.png");
         std::fs::File::create(&huge)
             .unwrap()
-            .set_len(zeron_proto::IMAGE_MAX_BYTES as u64 + 1)
+            .set_len(arbor_proto::IMAGE_MAX_BYTES as u64 + 1)
             .unwrap();
         let error = inside
             .call("show_image", json!({ "path": huge.to_string_lossy() }))
@@ -3159,7 +3159,7 @@ mod tests {
         assert_eq!(params["command"]["kind"], "run");
         let prompt = params["command"]["request"]["prompt"].as_str().unwrap();
         assert!(
-            prompt.starts_with("[Message from Helm chat Beta (chat-bet)"),
+            prompt.starts_with("[Message from Arbor chat Beta (chat-bet)"),
             "{prompt}"
         );
         assert!(prompt.ends_with("please review"));
@@ -4661,7 +4661,7 @@ mod tests {
             "connected external server must be named in instructions: {instructions}"
         );
         assert!(
-            instructions.contains("helm-ade mcp"),
+            instructions.contains("arbor mcp"),
             "CLI instructions must be included: {instructions}"
         );
 

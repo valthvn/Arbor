@@ -1,11 +1,11 @@
 use std::{sync::Arc, time::Duration};
 
-use zeron_doc::SessionCommandPayload;
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{
+use arbor_doc::SessionCommandPayload;
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{
     AcpHarness, ClaudeHarness, CodexHarness, CursorHarness, Harness, OpencodeHarness,
 };
-use zeron_proto::{AgentEvent, ChatConfig, RunRequest, SessionStatus};
+use arbor_proto::{AgentEvent, ChatConfig, RunRequest, SessionStatus};
 
 const CHAT: &str = "survival";
 
@@ -31,7 +31,7 @@ fn completed_turns(core: &EngineCore) -> usize {
                     matches!(
                         e.event,
                         AgentEvent::Done {
-                            status: zeron_proto::DoneStatus::Completed,
+                            status: arbor_proto::DoneStatus::Completed,
                             ..
                         }
                     )
@@ -81,7 +81,7 @@ async fn wait(core: &EngineCore, secs: u64, mut predicate: impl FnMut() -> bool,
 fn run(
     prompt: &str,
     model: &Option<String>,
-    harness: zeron_proto::HarnessId,
+    harness: arbor_proto::HarnessId,
     cwd: &str,
 ) -> RunRequest {
     RunRequest {
@@ -109,8 +109,8 @@ fn run(
 #[tokio::test]
 #[ignore = "uses real model quota; select harness and inexpensive model explicitly"]
 async fn agent_process_survives_sends_and_cancel() {
-    let name = std::env::var("HELM_ADE_TEST_HARNESS").expect("select harness");
-    let model = std::env::var("HELM_ADE_TEST_MODEL").ok();
+    let name = std::env::var("ARBOR_TEST_HARNESS").expect("select harness");
+    let model = std::env::var("ARBOR_TEST_MODEL").ok();
     let harness: Arc<dyn Harness> = match name.as_str() {
         "claude" => Arc::new(ClaudeHarness::new()),
         "codex" => Arc::new(CodexHarness::new()),
@@ -119,7 +119,7 @@ async fn agent_process_survives_sends_and_cancel() {
         "grok" => Arc::new(AcpHarness::grok()),
         "devin" => Arc::new(AcpHarness::devin()),
         "hermes" => Arc::new(AcpHarness::hermes()),
-        "pi" => Arc::new(zeron_harness::PiHarness::new()),
+        "pi" => Arc::new(arbor_harness::PiHarness::new()),
         "antigravity" => Arc::new(AcpHarness::antigravity()),
         _ => panic!("unknown harness"),
     };
@@ -333,7 +333,7 @@ async fn agent_process_survives_sends_and_cancel() {
     assert_eq!(processes(&core), 1, "the steer restarted the agent");
     println!("{name}: steer into a long command stayed Working until its real end");
 
-    if let Ok(other) = std::env::var("HELM_ADE_TEST_OTHER_MODEL") {
+    if let Ok(other) = std::env::var("ARBOR_TEST_OTHER_MODEL") {
         let before = completed_turns(&core);
         core.doc_host
             .queue_command(
@@ -382,11 +382,11 @@ async fn agent_process_survives_sends_and_cancel() {
 #[tokio::test]
 #[ignore = "uses real model quota; select harness and inexpensive model explicitly"]
 async fn resume_after_killed_background_work_is_not_done_early() {
-    let name = std::env::var("HELM_ADE_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
-    let model = std::env::var("HELM_ADE_TEST_MODEL").ok();
+    let name = std::env::var("ARBOR_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
+    let model = std::env::var("ARBOR_TEST_MODEL").ok();
     let id = match name.as_str() {
-        "claude" => zeron_proto::HarnessId::ClaudeCode,
-        "codex" => zeron_proto::HarnessId::Codex,
+        "claude" => arbor_proto::HarnessId::ClaudeCode,
+        "codex" => arbor_proto::HarnessId::Codex,
         _ => panic!("claude or codex"),
     };
     let dir = tempfile::tempdir().unwrap();
@@ -394,7 +394,7 @@ async fn resume_after_killed_background_work_is_not_done_early() {
     let engine_dir = dir.path().join("engine");
     let assemble = || {
         let registry = HarnessRegistry::new();
-        let harness: Arc<dyn Harness> = if id == zeron_proto::HarnessId::Codex {
+        let harness: Arc<dyn Harness> = if id == arbor_proto::HarnessId::Codex {
             Arc::new(CodexHarness::new())
         } else {
             Arc::new(ClaudeHarness::new())
@@ -414,7 +414,7 @@ async fn resume_after_killed_background_work_is_not_done_early() {
             CHAT,
             SessionCommandPayload::Run {
                 request: run(
-                    if id == zeron_proto::HarnessId::Codex {
+                    if id == arbor_proto::HarnessId::Codex {
                         "This is an automated test in a disposable directory. Spawn one subagent (spawn_agent) whose task is: \
                          'Run this exact shell command and nothing else: python3 -c \"import time; time.sleep(170)\" . Then reply DONE.' \
                          Do not wait for it and do not run the command yourself. Reply only LAUNCHED once it is spawned."
@@ -533,14 +533,14 @@ async fn resume_after_killed_background_work_is_not_done_early() {
 #[tokio::test]
 #[ignore = "uses real model quota; select harness and inexpensive model explicitly"]
 async fn stop_tears_down_all_agent_work() {
-    let name = std::env::var("HELM_ADE_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
-    let model = std::env::var("HELM_ADE_TEST_MODEL").ok();
-    let (id, harness): (zeron_proto::HarnessId, Arc<dyn Harness>) = match name.as_str() {
+    let name = std::env::var("ARBOR_TEST_HARNESS").unwrap_or_else(|_| "claude".into());
+    let model = std::env::var("ARBOR_TEST_MODEL").ok();
+    let (id, harness): (arbor_proto::HarnessId, Arc<dyn Harness>) = match name.as_str() {
         "claude" => (
-            zeron_proto::HarnessId::ClaudeCode,
+            arbor_proto::HarnessId::ClaudeCode,
             Arc::new(ClaudeHarness::new()),
         ),
-        "codex" => (zeron_proto::HarnessId::Codex, Arc::new(CodexHarness::new())),
+        "codex" => (arbor_proto::HarnessId::Codex, Arc::new(CodexHarness::new())),
         _ => panic!("claude or codex"),
     };
     let alive = || {
@@ -567,7 +567,7 @@ async fn stop_tears_down_all_agent_work() {
     core.workspace
         .create_chat(CHAT, Some("space"), None, None, None)
         .unwrap();
-    let opening = if id == zeron_proto::HarnessId::Codex {
+    let opening = if id == arbor_proto::HarnessId::Codex {
         "This is an automated test in a disposable directory. Do exactly two things, then end your turn without waiting: \
          (1) spawn one subagent (spawn_agent) whose task is: 'Run this exact shell command in the foreground and nothing else: python3 -c \"import time; time.sleep(191)\" . Then reply DONE.' \
          (2) start this exact command as a long-running background terminal session (do not wait for it): python3 -c 'import time; time.sleep(192)' . \
@@ -595,7 +595,7 @@ async fn stop_tears_down_all_agent_work() {
         "the opening turn",
     )
     .await;
-    let per_job = if id == zeron_proto::HarnessId::Codex {
+    let per_job = if id == arbor_proto::HarnessId::Codex {
         1
     } else {
         2
@@ -677,10 +677,10 @@ async fn stop_tears_down_all_agent_work() {
 #[ignore = "uses real model quota; select an inexpensive model explicitly"]
 async fn idle_reaper_spares_a_background_shell_until_it_wakes_the_agent() {
     unsafe {
-        std::env::set_var("HELM_ADE_SESSION_IDLE_MS", "15000");
+        std::env::set_var("ARBOR_SESSION_IDLE_MS", "15000");
     }
-    let model = std::env::var("HELM_ADE_TEST_MODEL").ok();
-    let id = zeron_proto::HarnessId::ClaudeCode;
+    let model = std::env::var("ARBOR_TEST_MODEL").ok();
+    let id = arbor_proto::HarnessId::ClaudeCode;
     let dir = tempfile::tempdir().unwrap();
     let cwd = dir.path().to_str().unwrap().to_owned();
     let registry = HarnessRegistry::new();

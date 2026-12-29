@@ -3,20 +3,20 @@ use std::process::Command;
 
 use anyhow::{Context, bail};
 
-const LAUNCHD_LABEL: &str = "io.github.valthvn.helm-ade";
-const SYSTEMD_UNIT: &str = "helm-ade.service";
+const LAUNCHD_LABEL: &str = "io.github.valthvn.arbor";
+const SYSTEMD_UNIT: &str = "arbor.service";
 
 const CAPTURED_ENV: &[&str] = &[
     "PATH",
-    "HELM_ADE_DATA_DIR",
-    "HELM_ADE_IPC_PORT",
-    "HELM_ADE_HARNESS",
-    "HELM_ADE_DEVICE_NAME",
+    "ARBOR_DATA_DIR",
+    "ARBOR_IPC_PORT",
+    "ARBOR_HARNESS",
+    "ARBOR_DEVICE_NAME",
     "RUST_LOG",
 ];
 
 pub fn install(data_dir: &Path) -> anyhow::Result<()> {
-    let exe = std::env::current_exe().context("resolving the Helm executable path")?;
+    let exe = std::env::current_exe().context("resolving the Arbor executable path")?;
     let env = captured_env();
     if cfg!(target_os = "macos") {
         let plist = launchd_plist_path()?;
@@ -46,7 +46,7 @@ pub fn install(data_dir: &Path) -> anyhow::Result<()> {
             "For start-at-boot without an active login session (VPS): loginctl enable-linger $USER"
         );
     } else {
-        bail!("helm-ade daemon is only supported on macOS (launchd) and Linux (systemd)");
+        bail!("arbor daemon is only supported on macOS (launchd) and Linux (systemd)");
     }
     println!(
         "Logs: {}",
@@ -84,7 +84,7 @@ pub fn uninstall() -> anyhow::Result<()> {
             Err(err) => return Err(err.into()),
         }
     } else {
-        bail!("helm-ade daemon is only supported on macOS (launchd) and Linux (systemd)");
+        bail!("arbor daemon is only supported on macOS (launchd) and Linux (systemd)");
     }
     Ok(())
 }
@@ -93,7 +93,7 @@ pub fn start() -> anyhow::Result<()> {
     if cfg!(target_os = "macos") {
         let plist = launchd_plist_path()?;
         if !plist.exists() {
-            bail!("not installed — run `helm-ade daemon install` first");
+            bail!("not installed — run `arbor daemon install` first");
         }
         let _ = run_quiet(
             "launchctl",
@@ -103,7 +103,7 @@ pub fn start() -> anyhow::Result<()> {
     } else if cfg!(target_os = "linux") {
         run("systemctl", &["--user", "start", SYSTEMD_UNIT])?;
     } else {
-        bail!("helm-ade daemon is only supported on macOS (launchd) and Linux (systemd)");
+        bail!("arbor daemon is only supported on macOS (launchd) and Linux (systemd)");
     }
     println!("Started.");
     Ok(())
@@ -115,7 +115,7 @@ pub fn stop() -> anyhow::Result<()> {
     } else if cfg!(target_os = "linux") {
         run("systemctl", &["--user", "stop", SYSTEMD_UNIT])?;
     } else {
-        bail!("helm-ade daemon is only supported on macOS (launchd) and Linux (systemd)");
+        bail!("arbor daemon is only supported on macOS (launchd) and Linux (systemd)");
     }
     println!("Stopped.");
     Ok(())
@@ -138,7 +138,7 @@ pub fn restart() -> anyhow::Result<()> {
         println!("Restarted.");
         Ok(())
     } else {
-        bail!("helm-ade daemon is only supported on macOS (launchd) and Linux (systemd)");
+        bail!("arbor daemon is only supported on macOS (launchd) and Linux (systemd)");
     }
 }
 
@@ -152,9 +152,9 @@ pub fn status() -> anyhow::Result<()> {
             println!(
                 "{LAUNCHD_LABEL}: not loaded{}",
                 if launchd_plist_path()?.exists() {
-                    " (installed — `helm-ade daemon start`)"
+                    " (installed — `arbor daemon start`)"
                 } else {
-                    " (not installed — `helm-ade daemon install`)"
+                    " (not installed — `arbor daemon install`)"
                 }
             );
             return Ok(());
@@ -178,7 +178,7 @@ pub fn status() -> anyhow::Result<()> {
             .context("running systemctl")?;
         Ok(())
     } else {
-        bail!("helm-ade daemon is only supported on macOS (launchd) and Linux (systemd)");
+        bail!("arbor daemon is only supported on macOS (launchd) and Linux (systemd)");
     }
 }
 
@@ -191,14 +191,14 @@ fn captured_env() -> Vec<(String, String)> {
 
 fn render_systemd_unit(exe: &Path, env: &[(String, String)]) -> String {
     let mut unit = String::from(
-        "[Unit]\nDescription=Helm headless engine\nAfter=network-online.target\nStartLimitIntervalSec=60\nStartLimitBurst=5\n\n[Service]\n",
+        "[Unit]\nDescription=Arbor headless engine\nAfter=network-online.target\nStartLimitIntervalSec=60\nStartLimitBurst=5\n\n[Service]\n",
     );
     for (key, value) in env {
         let value = value.replace('\\', "\\\\").replace('"', "\\\"");
         unit.push_str(&format!("Environment=\"{key}={value}\"\n"));
     }
     unit.push_str(&format!(
-        "ExecStart={} headless\nRestart=on-failure\nRestartSec=5\nEnvironmentFile=-%h/.helm-ade/env\n\n[Install]\nWantedBy=default.target\n",
+        "ExecStart={} headless\nRestart=on-failure\nRestartSec=5\nEnvironmentFile=-%h/.arbor/env\n\n[Install]\nWantedBy=default.target\n",
         systemd_exec_path(exe)
     ));
     unit
@@ -210,10 +210,10 @@ fn systemd_exec_path(exe: &Path) -> String {
 
 fn exec_path_for(exe: &Path, home: Option<&Path>) -> String {
     let installed = home
-        .map(|home| home.join(".helm-ade/app"))
+        .map(|home| home.join(".arbor/app"))
         .is_some_and(|app_root| exe.starts_with(app_root));
     if installed {
-        "%h/.helm-ade/app/current/helm-ade".to_string()
+        "%h/.arbor/app/current/arbor".to_string()
     } else {
         format!("{}", exe.display())
     }
@@ -334,23 +334,23 @@ mod tests {
     #[test]
     fn systemd_unit_shape() {
         let unit = render_systemd_unit(
-            Path::new("/usr/local/bin/helm-ade"),
+            Path::new("/usr/local/bin/arbor"),
             &[
                 ("PATH".into(), "/usr/bin:/bin".into()),
-                ("HELM_ADE_DEVICE_NAME".into(), "desk".into()),
+                ("ARBOR_DEVICE_NAME".into(), "desk".into()),
                 ("RUST_LOG".into(), "info,zeron=\"debug\"".into()),
             ],
         );
-        assert!(unit.contains("ExecStart=/usr/local/bin/helm-ade headless\n"));
+        assert!(unit.contains("ExecStart=/usr/local/bin/arbor headless\n"));
         assert!(unit.contains("Environment=\"PATH=/usr/bin:/bin\"\n"));
-        assert!(unit.contains("Environment=\"HELM_ADE_DEVICE_NAME=desk\"\n"));
+        assert!(unit.contains("Environment=\"ARBOR_DEVICE_NAME=desk\"\n"));
         assert!(unit.contains("Environment=\"RUST_LOG=info,zeron=\\\"debug\\\"\"\n"));
         assert!(unit.contains("StartLimitIntervalSec=60\n"));
         assert!(unit.contains("StartLimitBurst=5\n"));
         assert!(unit.contains("Restart=on-failure"));
         assert!(!unit.contains("session.json"));
         assert!(!unit.contains("ConditionPathExists"));
-        assert!(unit.contains("EnvironmentFile=-%h/.helm-ade/env"));
+        assert!(unit.contains("EnvironmentFile=-%h/.arbor/env"));
         assert!(unit.contains("WantedBy=default.target"));
     }
 
@@ -360,42 +360,42 @@ mod tests {
         assert!(!installer.contains("session.json"));
         assert!(installer.contains("StartLimitIntervalSec=60\n"));
         assert!(installer.contains("StartLimitBurst=5\n"));
-        assert!(installer.contains("systemctl --user enable helm-ade"));
-        assert!(installer.contains("systemctl --user restart helm-ade"));
+        assert!(installer.contains("systemctl --user enable arbor"));
+        assert!(installer.contains("systemctl --user restart arbor"));
     }
 
     #[test]
     fn installed_exe_uses_the_current_symlink() {
         assert_eq!(
             exec_path_for(
-                Path::new("/home/u/.helm-ade/app/0.3.0/helm-ade"),
+                Path::new("/home/u/.arbor/app/0.3.0/arbor"),
                 Some(Path::new("/home/u")),
             ),
-            "%h/.helm-ade/app/current/helm-ade"
+            "%h/.arbor/app/current/arbor"
         );
         assert_eq!(
             exec_path_for(
-                Path::new("/src/target/debug/helm-ade"),
+                Path::new("/src/target/debug/arbor"),
                 Some(Path::new("/home/u"))
             ),
-            "/src/target/debug/helm-ade"
+            "/src/target/debug/arbor"
         );
     }
 
     #[test]
     fn launchd_plist_shape() {
         let plist = render_launchd_plist(
-            Path::new("/Users/x/zeron & co/helm-ade"),
-            &[("HELM_ADE_DEVICE_NAME".into(), "a=1&b=2".into())],
-            Path::new("/Users/x/.helm-ade/daemon.log"),
+            Path::new("/Users/x/zeron & co/arbor"),
+            &[("ARBOR_DEVICE_NAME".into(), "a=1&b=2".into())],
+            Path::new("/Users/x/.arbor/daemon.log"),
         );
-        assert!(plist.contains("<key>Label</key><string>io.github.valthvn.helm-ade</string>"));
-        assert!(plist.contains("<string>/Users/x/zeron &amp; co/helm-ade</string>"));
+        assert!(plist.contains("<key>Label</key><string>io.github.valthvn.arbor</string>"));
+        assert!(plist.contains("<string>/Users/x/zeron &amp; co/arbor</string>"));
         assert!(plist.contains("<string>a=1&amp;b=2</string>"));
         assert!(plist.contains("<string>headless</string>"));
         assert!(plist.contains("<key>SuccessfulExit</key><false/>"));
         assert!(
-            plist.contains("<key>StandardOutPath</key><string>/Users/x/.helm-ade/daemon.log</string>")
+            plist.contains("<key>StandardOutPath</key><string>/Users/x/.arbor/daemon.log</string>")
         );
     }
 }

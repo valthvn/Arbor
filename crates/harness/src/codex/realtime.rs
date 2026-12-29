@@ -8,9 +8,9 @@ use std::{path::PathBuf, sync::atomic::Ordering, time::Duration};
 use tokio::sync::{broadcast, mpsc, oneshot};
 use tokio_util::sync::CancellationToken;
 type AudioAbort = Arc<Mutex<Option<(u64, CancellationToken)>>>;
-use zeron_proto::voice::*;
+use arbor_proto::voice::*;
 
-pub const ORCHESTRATOR_INSTRUCTIONS: &str = "This is a Helm voice session and you are the user's orchestrator. Use the Helm MCP tools to do the work: list and read chats, create new chats with the right agent and project, send them messages, check on their progress, and report back. Delegate coding and file changes to those chats instead of doing them yourself in this session. Keep spoken replies short and conversational.";
+pub const ORCHESTRATOR_INSTRUCTIONS: &str = "This is a Arbor voice session and you are the user's orchestrator. Use the Arbor MCP tools to do the work: list and read chats, create new chats with the right agent and project, send them messages, check on their progress, and report back. Delegate coding and file changes to those chats instead of doing them yourself in this session. Keep spoken replies short and conversational.";
 
 #[derive(Clone)]
 pub(super) struct ThreadContext {

@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
-use zeron_harness::{Harness, HarnessError, mock::MockHarness};
-use zeron_proto::{AccessMode, AgentEvent, DoneStatus, HarnessId, ReasoningLevel, SteeringMode};
+use arbor_harness::{Harness, HarnessError, mock::MockHarness};
+use arbor_proto::{AccessMode, AgentEvent, DoneStatus, HarnessId, ReasoningLevel, SteeringMode};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -59,16 +59,16 @@ pub fn descriptor_enabled(descriptor: &HarnessDescriptor) -> bool {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AccessLack {
     pub access: AccessMode,
-    /// The slug of a [`zeron_harness::access::Lacks`].
+    /// The slug of a [`arbor_harness::access::Lacks`].
     pub lacks: String,
 }
 
 fn access_lacks(id: HarnessId) -> Vec<AccessLack> {
     AccessMode::ALL
         .into_iter()
-        .filter_map(|access| match zeron_harness::access::support(id, access) {
-            zeron_harness::access::Support::Native(_) => None,
-            zeron_harness::access::Support::Lacks(lacks) => Some(AccessLack { access, lacks: lacks.slug().into() }),
+        .filter_map(|access| match arbor_harness::access::support(id, access) {
+            arbor_harness::access::Support::Native(_) => None,
+            arbor_harness::access::Support::Lacks(lacks) => Some(AccessLack { access, lacks: lacks.slug().into() }),
         })
         .collect()
 }
@@ -141,7 +141,7 @@ pub trait RunEnvironment: Send + Sync {
         &self,
         harness: HarnessId,
         chat_id: Option<&str>,
-        request: &mut zeron_proto::RunRequest,
+        request: &mut arbor_proto::RunRequest,
     ) -> Result<(), String>;
 
     async fn credential(&self, _harness: HarnessId, _chat_id: Option<&str>) -> Option<String> {
@@ -152,7 +152,7 @@ pub trait RunEnvironment: Send + Sync {
         &self,
         _harness: HarnessId,
         _credential: &str,
-        _windows: Vec<zeron_proto::AgentUsageWindow>,
+        _windows: Vec<arbor_proto::AgentUsageWindow>,
         _plan_label: Option<String>,
     ) {
     }
@@ -191,7 +191,7 @@ impl HarnessRegistry {
     pub async fn discover_models(
         &self,
         id: HarnessId,
-    ) -> Result<Vec<zeron_proto::Model>, HarnessError> {
+    ) -> Result<Vec<arbor_proto::Model>, HarnessError> {
         let lease = Arc::new(self.execution_lease(id).await);
         self.discover_models_with_lease(id, lease).await
     }
@@ -199,7 +199,7 @@ impl HarnessRegistry {
     pub async fn discover_catalog(
         &self,
         id: HarnessId,
-    ) -> Result<zeron_harness::ModelCatalog, HarnessError> {
+    ) -> Result<arbor_harness::ModelCatalog, HarnessError> {
         let lease = Arc::new(self.execution_lease(id).await);
         let harness = self.resolve(id)?;
         tokio::spawn(async move {
@@ -214,7 +214,7 @@ impl HarnessRegistry {
         &self,
         id: HarnessId,
         lease: Arc<tokio::sync::OwnedRwLockReadGuard<()>>,
-    ) -> Result<Vec<zeron_proto::Model>, HarnessError> {
+    ) -> Result<Vec<arbor_proto::Model>, HarnessError> {
         let harness = self.resolve(id)?;
         tokio::spawn(async move {
             let _lease = lease;
@@ -228,7 +228,7 @@ impl HarnessRegistry {
         &self,
         id: HarnessId,
         cwd: &Path,
-    ) -> Result<Vec<zeron_proto::SlashCommand>, HarnessError> {
+    ) -> Result<Vec<arbor_proto::SlashCommand>, HarnessError> {
         let cwd = cwd.to_owned();
         let lease = self.execution_lease(id).await;
         let harness = self.resolve(id)?;
@@ -246,7 +246,7 @@ impl HarnessRegistry {
         &self,
         id: HarnessId,
         cwd: &Path,
-    ) -> Result<Option<Vec<zeron_proto::invocation::Skill>>, HarnessError> {
+    ) -> Result<Option<Vec<arbor_proto::invocation::Skill>>, HarnessError> {
         let cwd = cwd.to_owned();
         let lease = self.execution_lease(id).await;
         let harness = self.resolve(id)?;
@@ -308,7 +308,7 @@ impl HarnessRegistry {
         &self,
         harness: HarnessId,
         chat_id: Option<&str>,
-        request: &mut zeron_proto::RunRequest,
+        request: &mut arbor_proto::RunRequest,
     ) -> Result<(), String> {
         for environment in self.environments() {
             environment.prepare(harness, chat_id, request).await?;
@@ -336,7 +336,7 @@ impl HarnessRegistry {
         &self,
         harness: HarnessId,
         credential: &str,
-        windows: Vec<zeron_proto::AgentUsageWindow>,
+        windows: Vec<arbor_proto::AgentUsageWindow>,
         plan_label: Option<String>,
     ) {
         for environment in self.environments() {
@@ -533,7 +533,7 @@ impl HarnessRegistry {
 
     pub fn set_title_settings(&self, mut settings: TitleSettings) -> Result<(), String> {
         if let Some(id) = settings.harness {
-            if !zeron_harness::supports_titles(id) || !self.enabled_set().contains(&id) {
+            if !arbor_harness::supports_titles(id) || !self.enabled_set().contains(&id) {
                 return Err("Choose an enabled harness that supports title generation".into());
             }
         } else if settings.model.is_some() {
@@ -546,7 +546,7 @@ impl HarnessRegistry {
     }
 
     pub fn native_subagents(&self, id: HarnessId) -> bool {
-        !(zeron_harness::switches_native_subagents(id) && self.native_subagents_off(id))
+        !(arbor_harness::switches_native_subagents(id) && self.native_subagents_off(id))
     }
 
     fn native_subagents_off(&self, id: HarnessId) -> bool {
@@ -558,14 +558,14 @@ impl HarnessRegistry {
         NativeSubagentSettings {
             switchable: registered
                 .into_iter()
-                .filter(|id| zeron_harness::switches_native_subagents(*id))
+                .filter(|id| arbor_harness::switches_native_subagents(*id))
                 .collect(),
             off: self.prefs().native_subagents_off.clone(),
         }
     }
 
     pub fn set_native_subagents(&self, id: HarnessId, on: bool) -> Result<(), String> {
-        if !zeron_harness::switches_native_subagents(id) {
+        if !arbor_harness::switches_native_subagents(id) {
             return Err(format!("{id:?} has no native subagents to turn off"));
         }
         {
@@ -581,7 +581,7 @@ impl HarnessRegistry {
     }
 
     pub fn code_mode(&self, id: HarnessId) -> bool {
-        zeron_harness::supports_code_mode(id)
+        arbor_harness::supports_code_mode(id)
             && self.prefs().code_mode_on.contains(&id)
     }
 
@@ -591,7 +591,7 @@ impl HarnessRegistry {
         CodeModeSettings {
             supported: registered
                 .into_iter()
-                .filter(|id| zeron_harness::supports_code_mode(*id))
+                .filter(|id| arbor_harness::supports_code_mode(*id))
                 .collect(),
             enabled: chosen
                 .into_iter()
@@ -601,7 +601,7 @@ impl HarnessRegistry {
     }
 
     pub fn set_code_mode(&self, id: HarnessId, on: bool) -> Result<(), String> {
-        if !zeron_harness::supports_code_mode(id) {
+        if !arbor_harness::supports_code_mode(id) {
             return Err(format!("{id:?} does not support Code Mode"));
         }
         {
@@ -617,7 +617,7 @@ impl HarnessRegistry {
     }
 
     pub fn zeron_mcp_only(&self, id: HarnessId) -> bool {
-        zeron_harness::supports_zeron_mcp_only(id)
+        arbor_harness::supports_zeron_mcp_only(id)
             && self.prefs().zeron_mcp_only_on.contains(&id)
     }
 
@@ -626,7 +626,7 @@ impl HarnessRegistry {
             .order()
             .iter()
             .copied()
-            .filter(|id| zeron_harness::supports_zeron_mcp_only(*id))
+            .filter(|id| arbor_harness::supports_zeron_mcp_only(*id))
             .collect();
         let chosen = self.prefs().zeron_mcp_only_on.clone();
         let on = chosen
@@ -637,7 +637,7 @@ impl HarnessRegistry {
     }
 
     pub fn set_zeron_mcp_only(&self, id: HarnessId, on: bool) -> Result<(), String> {
-        if !zeron_harness::supports_zeron_mcp_only(id) {
+        if !arbor_harness::supports_zeron_mcp_only(id) {
             return Err(format!("{id:?} can't hide its own MCP servers"));
         }
         {
@@ -666,7 +666,7 @@ impl HarnessRegistry {
         factory: Factory,
     ) {
         let id = descriptor.id;
-        descriptor.access_modes = zeron_harness::access::offered(id);
+        descriptor.access_modes = arbor_harness::access::offered(id);
         descriptor.access_lacks = access_lacks(id);
         if self
             .slots()
@@ -684,12 +684,12 @@ impl HarnessRegistry {
         }
     }
 
-    pub fn register_registry_agent(&self, record: &zeron_harness::acp_registry::Record) {
-        let Some(agent) = zeron_proto::RegistryAgent::new(&record.id) else {
+    pub fn register_registry_agent(&self, record: &arbor_harness::acp_registry::Record) {
+        let Some(agent) = arbor_proto::RegistryAgent::new(&record.id) else {
             return;
         };
         let name = record.name.clone();
-        let harness = zeron_harness::AcpHarness::registry(agent, &name);
+        let harness = arbor_harness::AcpHarness::registry(agent, &name);
         let descriptor = HarnessDescriptor {
             icon: record.icon_svg.clone(),
             ..describe(&harness)
@@ -697,9 +697,9 @@ impl HarnessRegistry {
         let id = descriptor.id;
         let slot = Slot::Lazy {
             descriptor,
-            installed: Box::new(move || zeron_harness::acp_registry::installed(agent)),
+            installed: Box::new(move || arbor_harness::acp_registry::installed(agent)),
             factory: Box::new(move || {
-                Ok(Arc::new(zeron_harness::AcpHarness::registry(agent, &name)) as Arc<dyn Harness>)
+                Ok(Arc::new(arbor_harness::AcpHarness::registry(agent, &name)) as Arc<dyn Harness>)
             }),
         };
         if self.slots().insert(id, slot).is_none() {
@@ -758,7 +758,7 @@ impl HarnessRegistry {
         self.order()
             .iter()
             .filter_map(|id| {
-                let shell_ready_before = zeron_harness::shell_env::has_snapshot();
+                let shell_ready_before = arbor_harness::shell_env::has_snapshot();
                 let mut descriptor = match slots.get(id) {
                     Some(Slot::Ready(harness)) => describe(harness.as_ref()),
                     Some(Slot::Lazy {
@@ -774,10 +774,10 @@ impl HarnessRegistry {
                 let allowed = auto_enabled(*id) && !disabled.contains(id);
                 let mut probe_retry_after_ms = None;
                 if !descriptor.installed && allowed {
-                    let retry_after = zeron_harness::shell_env::retry_after_ms();
+                    let retry_after = arbor_harness::shell_env::retry_after_ms();
                     if retry_after.is_none()
                         && !shell_ready_before
-                        && zeron_harness::shell_env::has_snapshot()
+                        && arbor_harness::shell_env::has_snapshot()
                     {
                         descriptor.installed = match slots.get(id) {
                             Some(Slot::Ready(harness)) => harness.installed(),
@@ -793,11 +793,11 @@ impl HarnessRegistry {
                     !descriptor.installed && allowed && probe_retry_after_ms.is_some();
                 descriptor.probe_retry_after_ms =
                     descriptor.probe_inconclusive.then_some(probe_retry_after_ms).flatten();
-                descriptor.can_install = zeron_harness::install::can_install(*id);
+                descriptor.can_install = arbor_harness::install::can_install(*id);
                 if descriptor.icon.is_none()
                     && let Some(agent) = id.registry()
                 {
-                    descriptor.icon = zeron_harness::acp_registry::record(agent).and_then(|r| r.icon_svg);
+                    descriptor.icon = arbor_harness::acp_registry::record(agent).and_then(|r| r.icon_svg);
                 }
                 Some(descriptor)
             })
@@ -806,7 +806,7 @@ impl HarnessRegistry {
 }
 
 pub fn default_registry() -> HarnessRegistry {
-    zeron_harness::shell_env::prewarm();
+    arbor_harness::shell_env::prewarm();
     let registry = HarnessRegistry::new();
     registry.register(Arc::new(MockHarness {
         script: vec![
@@ -818,7 +818,7 @@ pub fn default_registry() -> HarnessRegistry {
             },
             AgentEvent::ToolCall {
                 id: "mock-tool-1".into(),
-                call: zeron_proto::ToolCall::Exec {
+                call: arbor_proto::ToolCall::Exec {
                     command: "cargo test --workspace".into(),
                 },
             },
@@ -833,7 +833,7 @@ pub fn default_registry() -> HarnessRegistry {
             },
             AgentEvent::ToolCall {
                 id: "mock-tool-2".into(),
-                call: zeron_proto::ToolCall::Exec {
+                call: arbor_proto::ToolCall::Exec {
                     command: "git log -5 --oneline --decorate && git merge-base HEAD origin/main"
                         .into(),
                 },
@@ -881,8 +881,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: true,
         },
-        Box::new(|| zeron_harness::ClaudeHarness::new().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::ClaudeHarness::new()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::ClaudeHarness::new().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::ClaudeHarness::new()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -910,8 +910,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: true,
         },
-        Box::new(|| zeron_harness::CodexHarness::new().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::CodexHarness::new()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::CodexHarness::new().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::CodexHarness::new()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -930,8 +930,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::CursorHarness::new().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::CursorHarness::new()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::CursorHarness::new().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::CursorHarness::new()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -950,8 +950,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::AcpHarness::devin().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::AcpHarness::devin()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::AcpHarness::devin().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::AcpHarness::devin()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -974,8 +974,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::AcpHarness::grok().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::AcpHarness::grok()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::AcpHarness::grok().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::AcpHarness::grok()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -994,8 +994,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::AcpHarness::hermes().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::AcpHarness::hermes()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::AcpHarness::hermes().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::AcpHarness::hermes()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -1014,8 +1014,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::AcpHarness::fx().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::AcpHarness::fx()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::AcpHarness::fx().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::AcpHarness::fx()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -1034,8 +1034,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::PiHarness::new().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::PiHarness::new()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::PiHarness::new().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::PiHarness::new()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -1054,8 +1054,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::OmpHarness::new().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::OmpHarness::new()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::OmpHarness::new().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::OmpHarness::new()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -1080,8 +1080,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: true,
         },
-        Box::new(|| zeron_harness::OpencodeHarness::new().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::OpencodeHarness::new()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::OpencodeHarness::new().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::OpencodeHarness::new()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -1100,8 +1100,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::AcpHarness::antigravity().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::AcpHarness::antigravity()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::AcpHarness::antigravity().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::AcpHarness::antigravity()) as Arc<dyn Harness>)),
     );
     registry.register_lazy(
         HarnessDescriptor {
@@ -1120,8 +1120,8 @@ pub fn default_registry() -> HarnessRegistry {
             access_lacks: Vec::new(),
             supports_plan: false,
         },
-        Box::new(|| zeron_harness::MuseHarness::new().installed()),
-        Box::new(|| Ok(Arc::new(zeron_harness::MuseHarness::new()) as Arc<dyn Harness>)),
+        Box::new(|| arbor_harness::MuseHarness::new().installed()),
+        Box::new(|| Ok(Arc::new(arbor_harness::MuseHarness::new()) as Arc<dyn Harness>)),
     );
     registry
 }
@@ -1474,13 +1474,13 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn antigravity_detection_subprocess() {
-        let Ok(expected) = std::env::var("HELM_ADE_TEST_AGY_INSTALLED") else {
+        let Ok(expected) = std::env::var("ARBOR_TEST_AGY_INSTALLED") else {
             return;
         };
         let registry = HarnessRegistry::new();
         let data = tempfile::tempdir().unwrap();
         registry.load_prefs(data.path());
-        registry.register(Arc::new(zeron_harness::AcpHarness::antigravity()));
+        registry.register(Arc::new(arbor_harness::AcpHarness::antigravity()));
         let expected = expected == "true";
         assert_eq!(registry.descriptors()[0].installed, expected);
         assert_eq!(
@@ -1515,8 +1515,8 @@ mod tests {
                 .env("HOME", home.path())
                 .env("PATH", &bin)
                 .env_remove("ANTIGRAVITY_ACP_EXECUTABLE")
-                .env("HELM_ADE_NO_LOGIN_SHELL", "1")
-                .env("HELM_ADE_TEST_AGY_INSTALLED", installed.to_string())
+                .env("ARBOR_NO_LOGIN_SHELL", "1")
+                .env("ARBOR_TEST_AGY_INSTALLED", installed.to_string())
                 .output()
                 .unwrap();
             assert!(
@@ -1741,7 +1741,7 @@ mod title_tests {
         let registry = HarnessRegistry::new();
         registry.load_prefs(dir.path());
         registry.register(Arc::new(
-            zeron_harness::ClaudeHarness::new().with_executable(std::env::current_exe().unwrap()),
+            arbor_harness::ClaudeHarness::new().with_executable(std::env::current_exe().unwrap()),
         ));
         let settings = TitleSettings {
             harness: Some(HarnessId::ClaudeCode),
@@ -1810,20 +1810,20 @@ mod gate_tests {
         fn reasoning_levels(&self) -> &[ReasoningLevel] {
             &[]
         }
-        async fn models(&self) -> Result<Vec<zeron_proto::Model>, HarnessError> {
+        async fn models(&self) -> Result<Vec<arbor_proto::Model>, HarnessError> {
             self.started.notify_one();
             self.release.notified().await;
             Ok(vec![])
         }
-        async fn commands(&self) -> Result<Vec<zeron_proto::SlashCommand>, HarnessError> {
+        async fn commands(&self) -> Result<Vec<arbor_proto::SlashCommand>, HarnessError> {
             self.started.notify_one();
             self.release.notified().await;
             Ok(vec![])
         }
         async fn run(
             &self,
-            _: zeron_proto::RunRequest,
-            _: zeron_harness::RunControls,
+            _: arbor_proto::RunRequest,
+            _: arbor_harness::RunControls,
         ) -> Result<
             futures::stream::BoxStream<'static, Result<AgentEvent, HarnessError>>,
             HarnessError,
@@ -1958,13 +1958,13 @@ mod gate_tests {
                 &self,
                 harness: HarnessId,
                 _chat_id: Option<&str>,
-                request: &mut zeron_proto::RunRequest,
+                request: &mut arbor_proto::RunRequest,
             ) -> Result<(), String> {
                 request.env.insert("HARNESS".into(), format!("{harness:?}"));
                 Ok(())
             }
         }
-        let mut request: zeron_proto::RunRequest = serde_json::from_str(
+        let mut request: arbor_proto::RunRequest = serde_json::from_str(
             r#"{"prompt":"p","model":null,"reasoning":null,"cwd":".","sandbox":"workspace-write","resume":null}"#,
         )
         .unwrap();
@@ -1988,7 +1988,7 @@ mod gate_tests {
     #[tokio::test]
     async fn runs_carry_the_commit_credit_hooks() {
         let data = tempfile::tempdir().unwrap();
-        let mut request: zeron_proto::RunRequest = serde_json::from_str(
+        let mut request: arbor_proto::RunRequest = serde_json::from_str(
             r#"{"prompt":"p","model":null,"reasoning":null,"cwd":".","sandbox":"workspace-write","resume":null}"#,
         )
         .unwrap();

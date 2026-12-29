@@ -115,7 +115,7 @@ test("a Mac another device updated offers to reopen on the new version", functio
 	app:frames(10)
 	app:click("#updates-button")
 	app:frames(20)
-	expect(app:has('role:button "Restart · Helm"')).to_be(true)
+	expect(app:has('role:button "Restart · Arbor"')).to_be(true)
 end)
 
 test("the list scrolls under the head, which stays and takes its own presses", function()

@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use zeron_proto::{
+use arbor_proto::{
     ProjectAction, ProjectActionDraft, ProjectActionIcon, ProjectActionRun, ProjectActionsSnapshot,
 };
 
@@ -322,9 +322,9 @@ fn launch_project_action_with_environment(
     always_include_worktree: bool,
 ) -> Result<ProjectActionRun, EngineError> {
     let mut environment =
-        HashMap::from([("HELM_ADE_PROJECT_ROOT".to_string(), root_string(project_root))]);
+        HashMap::from([("ARBOR_PROJECT_ROOT".to_string(), root_string(project_root))]);
     if always_include_worktree || cwd != project_root {
-        environment.insert("HELM_ADE_WORKTREE_PATH".to_string(), root_string(cwd));
+        environment.insert("ARBOR_WORKTREE_PATH".to_string(), root_string(cwd));
     }
     let session = terminals.open_with_command(
         &root_string(cwd),
@@ -874,12 +874,12 @@ mod tests {
 
     #[tokio::test(flavor = "current_thread")]
     async fn project_actions_rpc_does_not_block_async_worker() {
-        use zeron_rpc::{RpcService, methods};
+        use arbor_rpc::{RpcService, methods};
         let temp = tempfile::tempdir().unwrap();
         let core = crate::EngineCore::assemble(
             temp.path(),
             Arc::new(crate::HarnessRegistry::new()),
-            zeron_proto::HarnessId::Mock,
+            arbor_proto::HarnessId::Mock,
         )
         .unwrap();
         core.workspace
@@ -971,7 +971,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn project_file_special_files_do_not_block() {
-        const CHILD_ENV: &str = "HELM_ADE_TEST_PROJECT_FILE_SPECIAL_FILES";
+        const CHILD_ENV: &str = "ARBOR_TEST_PROJECT_FILE_SPECIAL_FILES";
         if std::env::var_os(CHILD_ENV).is_some() {
             use std::os::unix::{ffi::OsStrExt, fs::symlink, net::UnixListener};
             let (_temp, store_root, project_root) = roots();

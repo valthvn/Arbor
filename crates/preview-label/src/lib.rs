@@ -164,8 +164,8 @@ mod tests {
         assert_eq!(label(&["node", "/w/node_modules/@scope/cli/bin/run.js"]), "@scope/cli");
         assert_eq!(label(&["npm", "run", "dev"]), "npm run dev");
         assert_eq!(label(&["cargo", "test", "-p", "x"]), "cargo test");
-        assert_eq!(label(&["/w/target/debug/deps/zeron_engine-0123456789abcdef", "--x"]), "cargo test zeron_engine");
-        assert_eq!(label(&["/usr/bin/helm-ade-engine", "serve", "--token", "abc"]), "helm-ade-engine");
+        assert_eq!(label(&["/w/target/debug/deps/arbor_engine-0123456789abcdef", "--x"]), "cargo test arbor_engine");
+        assert_eq!(label(&["/usr/bin/arbor-engine", "serve", "--token", "abc"]), "arbor-engine");
         assert_eq!(label(&[]), "");
         assert_eq!(label(&["node", "-p", "3000", "server.js"]), "node");
         assert_eq!(label(&["node", "--port", "3000", "server.js"]), "node server.js");

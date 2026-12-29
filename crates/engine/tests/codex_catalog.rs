@@ -1,7 +1,7 @@
 #![cfg(windows)]
 
-use zeron_engine::{EngineCore, registry::default_registry};
-use zeron_proto::HarnessId;
+use arbor_engine::{EngineCore, registry::default_registry};
+use arbor_proto::HarnessId;
 
 #[tokio::test]
 async fn catalog_child() {
@@ -15,9 +15,9 @@ async fn catalog_child() {
         HarnessId::Codex,
     )
     .expect("assemble isolated engine");
-    let client = zeron_rpc::memory_client(core.rpc_service());
+    let client = arbor_rpc::memory_client(core.rpc_service());
     let catalog = client
-        .call(zeron_rpc::methods::LIST_HARNESSES, serde_json::json!({}))
+        .call(arbor_rpc::methods::LIST_HARNESSES, serde_json::json!({}))
         .await
         .unwrap();
     let codex = catalog

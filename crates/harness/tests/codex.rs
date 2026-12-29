@@ -7,10 +7,10 @@ use std::time::Duration;
 use futures::StreamExt;
 use tokio::sync::{mpsc, oneshot};
 
-use zeron_harness::{
+use arbor_harness::{
     CancellationToken, CodexHarness, Harness, HarnessError, RunControls, SteerMessage,
 };
-use zeron_proto::{
+use arbor_proto::{
     AccessMode, AgentEvent, DoneStatus, HarnessId, ReasoningLevel, RunRequest,
     TodoItem, TodoStatus, ToolCall, UserInputAnswer, UserInputQuestion,
 };
@@ -459,7 +459,7 @@ async fn a_stale_turn_completion_never_settles_the_running_turn() {
 
 #[tokio::test]
 async fn a_stop_before_the_turn_is_announced_still_interrupts_it() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, _steer, _token) = controls("Yes");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -484,7 +484,7 @@ async fn a_stop_before_the_turn_is_announced_still_interrupts_it() {
 
 #[tokio::test]
 async fn open_commands_report_background_work_and_killed_ones_do_not() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls("Yes");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -537,7 +537,7 @@ async fn open_commands_report_background_work_and_killed_ones_do_not() {
 
 #[tokio::test]
 async fn a_background_command_is_listed_read_and_terminated() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, _steer, _token) = controls("Yes");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -635,7 +635,7 @@ async fn rejected_steer_falls_back_to_a_follow_up_turn() {
         .send(SteerMessage {
             prompt: format!(
                 "redirect please {}",
-                zeron_proto::invocation::Invocation::Skill {
+                arbor_proto::invocation::Invocation::Skill {
                     command: None,
                     name: "review".into(),
                     path: "/repo/followup/SKILL.md".into(),
@@ -989,7 +989,7 @@ async fn resume_falls_back_to_fresh_thread() {
                  starts a new one without its context."
             )
         );
-        assert_eq!(zeron_proto::run_errors::provider_problem(notices[0]), None);
+        assert_eq!(arbor_proto::run_errors::provider_problem(notices[0]), None);
         assert_eq!(
             events.last(),
             Some(&AgentEvent::Done {
@@ -1089,8 +1089,8 @@ async fn retry_notices_stay_out_of_the_transcript_and_the_final_error_lands_once
         "{error}"
     );
     assert_eq!(
-        zeron_proto::run_errors::provider_problem(error),
-        Some(zeron_proto::run_errors::ProviderProblem::LimitReached)
+        arbor_proto::run_errors::provider_problem(error),
+        Some(arbor_proto::run_errors::ProviderProblem::LimitReached)
     );
 }
 
@@ -1118,8 +1118,8 @@ async fn a_crash_after_a_final_error_reports_both() {
                 "{error}"
             );
             assert_eq!(
-                zeron_proto::run_errors::provider_problem(error),
-                Some(zeron_proto::run_errors::ProviderProblem::SignedOut)
+                arbor_proto::run_errors::provider_problem(error),
+                Some(arbor_proto::run_errors::ProviderProblem::SignedOut)
             );
         }
         other => panic!("expected an errored Done, got {other:?}"),
@@ -1979,7 +1979,7 @@ async fn real_image_generation_smoke() {
 
 #[tokio::test]
 async fn native_commands_use_rpc_operations_and_render_results() {
-    let selected_review = zeron_proto::invocation::Invocation::Command {
+    let selected_review = arbor_proto::invocation::Invocation::Command {
         name: "review".into(),
     }
     .link();
@@ -2021,7 +2021,7 @@ async fn native_commands_use_rpc_operations_and_render_results() {
 
 #[tokio::test]
 async fn compact_requires_existing_session_and_commands_reject_attachments() {
-    let selected_compact = zeron_proto::invocation::Invocation::Command {
+    let selected_compact = arbor_proto::invocation::Invocation::Command {
         name: "compact".into(),
     }
     .link();
@@ -2082,7 +2082,7 @@ async fn native_command_during_a_turn_waits_for_its_boundary() {
 
 #[tokio::test]
 async fn native_skill_and_file_references_survive_initial_and_steered_turns() {
-    use zeron_proto::invocation::{Invocation, harness_prompt};
+    use arbor_proto::invocation::{Invocation, harness_prompt};
     let initial = Invocation::Skill {
         command: None,
         name: "review".into(),
@@ -2107,7 +2107,7 @@ async fn native_skill_and_file_references_survive_initial_and_steered_turns() {
     let raw = format!(
         "scenario:native-skills {} {}",
         initial.link(),
-        zeron_proto::file_mentions::local_file_link("src/lib.rs", false)
+        arbor_proto::file_mentions::local_file_link("src/lib.rs", false)
     );
     let events = run_to_end(
         &harness(),
@@ -2246,7 +2246,7 @@ async fn a_model_change_sent_mid_turn_takes_effect_in_its_own_turn() {
 
 #[tokio::test]
 async fn a_stopped_turn_keeps_the_app_server_for_the_next_prompt() {
-    use zeron_harness::TurnControl;
+    use arbor_harness::TurnControl;
     let (mut controls, steer, _token) = controls("Yes");
     let turn = TurnControl::default();
     controls.turn = turn.clone();
@@ -2317,7 +2317,7 @@ async fn idle_voice_runtime_has_no_initial_turn_and_preserves_mcp() {
         .with_graces(Duration::from_millis(10), Duration::from_millis(100));
     let mut req = request("must never be submitted");
     req.cwd = dir.path().display().to_string();
-    req.mcp = Some(zeron_proto::McpServer {
+    req.mcp = Some(arbor_proto::McpServer {
         name: "zeron".into(),
         command: "zeron".into(),
         args: vec!["mcp".into()],
@@ -2325,7 +2325,7 @@ async fn idle_voice_runtime_has_no_initial_turn_and_preserves_mcp() {
         http: None,
     });
     let (mut controls, steer, token) = controls("Yes");
-    let (voice, bridge, _events) = zeron_harness::codex::realtime::channel();
+    let (voice, bridge, _events) = arbor_harness::codex::realtime::channel();
     controls.realtime = Some(bridge);
     let mut stream = driver.start_idle(req, controls).await.unwrap();
     assert!(matches!(
@@ -2339,7 +2339,7 @@ async fn idle_voice_runtime_has_no_initial_turn_and_preserves_mcp() {
     let (reply, receive) = oneshot::channel();
     voice
         .commands
-        .send(zeron_harness::codex::realtime::VoiceCommand::Start {
+        .send(arbor_harness::codex::realtime::VoiceCommand::Start {
             voice: None,
             session_id: "fixture-voice".into(),
             generation: 1,
@@ -2349,7 +2349,7 @@ async fn idle_voice_runtime_has_no_initial_turn_and_preserves_mcp() {
         .unwrap();
     assert_eq!(
         receive.await.unwrap(),
-        Err(zeron_proto::voice::VoiceRejection::NativeRuntimeUnavailable)
+        Err(arbor_proto::voice::VoiceRejection::NativeRuntimeUnavailable)
     );
     let calls = std::fs::read_to_string(dir.path().join("voice-wire.jsonl")).unwrap();
     assert!(!calls.contains("turn/start"));
@@ -2383,7 +2383,7 @@ async fn a_side_chats_only_thread_starts_without_agent_tools() {
         let dir = tempfile::tempdir().unwrap();
         let mut req = request("delegate this");
         req.cwd = dir.path().display().to_string();
-        let mut server = zeron_proto::McpServer {
+        let mut server = arbor_proto::McpServer {
             name: "zeron".into(),
             command: "zeron".into(),
             args: vec!["mcp".into()],
@@ -2392,7 +2392,7 @@ async fn a_side_chats_only_thread_starts_without_agent_tools() {
         };
         if side_chats_only {
             server.env.insert(
-                zeron_proto::McpServer::SIDE_CHATS_ONLY_ENV.into(),
+                arbor_proto::McpServer::SIDE_CHATS_ONLY_ENV.into(),
                 "1".into(),
             );
         }
@@ -2495,8 +2495,8 @@ async fn nemo_gets_helms_tools_and_none_of_codexs() {
     .unwrap();
     let mut req = request("start two tasks");
     req.cwd = dir.path().display().to_string();
-    req.access = zeron_proto::AccessMode::FullAccess;
-    req.env.insert(zeron_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
+    req.access = arbor_proto::AccessMode::FullAccess;
+    req.env.insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
     let (controls, _steer, token) = controls("Yes");
     let mut stream = driver.run(req, controls).await.unwrap();
     tokio::time::timeout(Duration::from_secs(5), async {
@@ -2553,7 +2553,7 @@ async fn zeron_mcp_only_hides_apps_and_configured_servers() {
         let mut req = request("only zeron's");
         req.cwd = dir.path().display().to_string();
         req.zeron_mcp_only = only;
-        req.extra_mcp = vec![zeron_proto::McpServer {
+        req.extra_mcp = vec![arbor_proto::McpServer {
             name: "linear".into(),
             command: "zeron".into(),
             ..Default::default()
@@ -2616,8 +2616,8 @@ async fn zeron_mcp_only_hides_apps_and_configured_servers() {
 #[tokio::test]
 async fn external_voice_keeps_canonical_events_without_any_local_helper() {
     use std::os::unix::fs::PermissionsExt;
-    use zeron_harness::codex::realtime::{VoiceCommand, channel};
-    use zeron_proto::voice::{VoiceEvent, remote::Sdp};
+    use arbor_harness::codex::realtime::{VoiceCommand, channel};
+    use arbor_proto::voice::{VoiceEvent, remote::Sdp};
     let dir = tempfile::tempdir().unwrap();
     let binary = dir.path().join("bin/codex");
     std::fs::create_dir_all(binary.parent().unwrap()).unwrap();
@@ -2630,7 +2630,7 @@ async fn external_voice_keeps_canonical_events_without_any_local_helper() {
     let driver = CodexHarness::new().with_executable(binary);
     let mut req = request("");
     req.cwd = dir.path().display().to_string();
-    req.mcp = Some(zeron_proto::McpServer {
+    req.mcp = Some(arbor_proto::McpServer {
         name: "zeron".into(),
         command: "zeron".into(),
         args: vec!["mcp".into()],
@@ -2653,7 +2653,7 @@ async fn external_voice_keeps_canonical_events_without_any_local_helper() {
     assert!(voice.probe_external().await.unwrap().available);
     assert_eq!(
         voice.probe().await.unwrap_err(),
-        zeron_proto::voice::VoiceRejection::NativeRuntimeUnavailable
+        arbor_proto::voice::VoiceRejection::NativeRuntimeUnavailable
     );
     let (reply, answer) = oneshot::channel();
     voice

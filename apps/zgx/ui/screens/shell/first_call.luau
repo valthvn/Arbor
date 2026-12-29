@@ -1,4 +1,4 @@
--- Helm was just set up: Nemo's conversation is open, and they ring as soon as their voice is on this computer. The first call begins with their words.
+-- Arbor was just set up: Nemo's conversation is open, and they ring as soon as their voice is on this computer. The first call begins with their words.
 
 local toast = require("@ds/toast")
 local locale = require("@ds/locale")
@@ -7,7 +7,7 @@ local setup = require("@app/screens/voice_setup")
 
 local M = {}
 
--- "voice", or "text" when the voice was left for later; nil once Helm is known.
+-- "voice", or "text" when the voice was left for later; nil once Arbor is known.
 local given = ui.shared("nemo.first_call", nil :: string?)
 local begun = ui.state("nemo_first_call_begun", false)
 local owed = ui.state("nemo_first_call_owed", false)

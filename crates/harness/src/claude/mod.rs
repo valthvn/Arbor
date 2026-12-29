@@ -19,7 +19,7 @@ use serde_json::Value;
 use tokio::io::AsyncWriteExt;
 use tokio::sync::mpsc;
 
-use zeron_proto::{
+use arbor_proto::{
     AccessMode, AgentEvent, DoneStatus, HarnessId, McpServer, Model, ReasoningLevel, RunRequest,
     SlashCommand, SteeringMode, UserInputAnswer, UserInputQuestion,
 };
@@ -38,9 +38,9 @@ use wire::{
 
 const WAIT_ON_BACKGROUND_NOTE: &str = "\
 When you start background work you will come back to once it finishes (a test run, a build, a \
-long check) and you end your turn before it finishes, call the Helm tool wait_on_background \
+long check) and you end your turn before it finishes, call the Arbor tool wait_on_background \
 with its task id first, so the person sees this chat waiting rather than finished. Never for work \
-you leave running on purpose (a dev server, a watcher). Helm tools may be deferred: load it \
+you leave running on purpose (a dev server, a watcher). Arbor tools may be deferred: load it \
 with tool search first.";
 
 fn resolve_claude_executable() -> Option<PathBuf> {
@@ -109,7 +109,7 @@ const SESSION_LOST: &str = "The previous Claude session could not be restored, s
      continues in a new one without its earlier context.";
 
 #[cfg(test)]
-fn mcp_config_arg(mcp: &zeron_proto::McpServer) -> String {
+fn mcp_config_arg(mcp: &arbor_proto::McpServer) -> String {
     serde_json::json!({
         "mcpServers": {
             &mcp.name: {
@@ -122,7 +122,7 @@ fn mcp_config_arg(mcp: &zeron_proto::McpServer) -> String {
     .to_string()
 }
 
-fn mcp_server_entry(server: &zeron_proto::McpServer) -> Value {
+fn mcp_server_entry(server: &arbor_proto::McpServer) -> Value {
     match &server.http {
         Some(http) => serde_json::json!({
             "type": "http",
@@ -137,13 +137,13 @@ fn mcp_server_entry(server: &zeron_proto::McpServer) -> Value {
     }
 }
 
-fn carries_secret(server: &zeron_proto::McpServer) -> bool {
+fn carries_secret(server: &arbor_proto::McpServer) -> bool {
     server.http.is_some() || server.env.contains_key(McpServer::TOKEN_ENV)
 }
 
 fn mcp_servers_config(
-    mcp: Option<&zeron_proto::McpServer>,
-    extras: &[zeron_proto::McpServer],
+    mcp: Option<&arbor_proto::McpServer>,
+    extras: &[arbor_proto::McpServer],
 ) -> Option<(String, bool)> {
     if mcp.is_none() && extras.is_empty() {
         return None;
@@ -158,8 +158,8 @@ fn mcp_servers_config(
 
 #[cfg(test)]
 fn mcp_servers_config_arg(
-    mcp: Option<&zeron_proto::McpServer>,
-    extras: &[zeron_proto::McpServer],
+    mcp: Option<&arbor_proto::McpServer>,
+    extras: &[arbor_proto::McpServer],
 ) -> Option<String> {
     mcp_servers_config(mcp, extras).map(|(config, _)| config)
 }
@@ -187,8 +187,8 @@ struct McpConfigArgs {
 }
 
 fn mcp_config_args(
-    mcp: Option<&zeron_proto::McpServer>,
-    extras: &[zeron_proto::McpServer],
+    mcp: Option<&arbor_proto::McpServer>,
+    extras: &[arbor_proto::McpServer],
     write: impl FnOnce(&str) -> std::io::Result<(crate::scratch::ScratchDir, PathBuf)>,
 ) -> McpConfigArgs {
     let mut out = McpConfigArgs {
@@ -217,7 +217,7 @@ fn mcp_config_args(
                 .collect();
             out.zeron_left_out = mcp.is_some() && mcp_kept.is_none();
             tracing::warn!(
-                target: "zeron_harness::claude",
+                target: "arbor_harness::claude",
                 error = %err,
                 left_out = extras.len() - extras_kept.len() + usize::from(out.zeron_left_out),
                 "no private MCP config file: starting without the MCP servers that carry a token"
@@ -271,7 +271,7 @@ fn option_is_on(options: &serde_json::Map<String, Value>, key: &str) -> bool {
     }
 }
 
-/// Full access keeps asking and Helm answers yes, so that a Task can change level without a new process.
+/// Full access keeps asking and Arbor answers yes, so that a Task can change level without a new process.
 fn access_permission_mode(request: &RunRequest) -> &'static str {
     match request.access {
         AccessMode::AutoAcceptEdits => "acceptEdits",
@@ -459,7 +459,7 @@ impl ClaudeHarness {
             || request
                 .mcp
                 .as_ref()
-                .is_some_and(zeron_proto::McpServer::side_chats_only)
+                .is_some_and(arbor_proto::McpServer::side_chats_only)
         {
             denied.extend(["Agent", "Task", "Workflow"]);
         }
@@ -744,7 +744,7 @@ impl ClaudeHarness {
             };
             if let Err(error) = sent {
                 tracing::debug!(
-                    target: "zeron_harness::claude",
+                    target: "arbor_harness::claude",
                     %error,
                     "initialize request not delivered to the discovery probe"
                 );
@@ -1003,7 +1003,7 @@ impl Harness for ClaudeHarness {
     async fn skills(
         &self,
         cwd: &std::path::Path,
-    ) -> Result<Option<Vec<zeron_proto::invocation::Skill>>, HarnessError> {
+    ) -> Result<Option<Vec<arbor_proto::invocation::Skill>>, HarnessError> {
         let (skills, commands) = tokio::try_join!(
             crate::skills::discover(self.id(), cwd),
             self.workspace_commands
@@ -1015,10 +1015,10 @@ impl Harness for ClaudeHarness {
                 .filter_map(|mut skill| {
                     if crate::skills::is_shared_skill(&skill.path) {
                         Some(skill)
-                    } else if zeron_proto::invocation::valid_skill_command_name(&skill.name)
+                    } else if arbor_proto::invocation::valid_skill_command_name(&skill.name)
                         && commands.iter().any(|command| command.name == skill.name)
                     {
-                        skill.command = Some(zeron_proto::invocation::SkillCommand {
+                        skill.command = Some(arbor_proto::invocation::SkillCommand {
                             name: skill.name.clone(),
                             harness: self.id(),
                         });
@@ -1106,7 +1106,7 @@ impl Harness for ClaudeHarness {
                     }
                     Some(why) => {
                         tracing::info!(
-                            target: "zeron_harness::claude",
+                            target: "arbor_harness::claude",
                             key,
                             why,
                             "warm start not used; starting afresh"
@@ -1209,7 +1209,7 @@ impl ClaudeHarness {
                     Normalizer::for_resume(&config_root(&request.env), &session_id).await;
                 if transcript == Transcript::Empty {
                     tracing::info!(
-                        target: "zeron_harness::claude",
+                        target: "arbor_harness::claude",
                         %session_id,
                         "no conversation to resume; starting a new session"
                     );
@@ -1280,7 +1280,7 @@ impl ClaudeHarness {
 async fn read_stderr(stderr: impl tokio::io::AsyncRead + Unpin, tail: crate::StderrTail) {
     let mut lines = crate::lossy_lines::lossy_lines(stderr);
     while let Ok(Some(line)) = lines.next_line().await {
-        tracing::debug!(target: "zeron_harness::claude", "stderr: {line}");
+        tracing::debug!(target: "arbor_harness::claude", "stderr: {line}");
         tail.push(&line);
     }
     tail.close();
@@ -1393,16 +1393,16 @@ async fn load_image_blocks(paths: &[String]) -> Vec<wire::ImageBlock> {
         match read {
             Ok(Ok(Some(block))) => blocks.push(block),
             Ok(Ok(None)) => {
-                tracing::debug!(target: "zeron_harness::claude", %path, "attachment not an inline-supported image; path ref only");
+                tracing::debug!(target: "arbor_harness::claude", %path, "attachment not an inline-supported image; path ref only");
             }
             Ok(Err(err)) if err.kind() == std::io::ErrorKind::FileTooLarge => {
-                tracing::debug!(target: "zeron_harness::claude", %path, "attachment over inline cap; path ref only");
+                tracing::debug!(target: "arbor_harness::claude", %path, "attachment over inline cap; path ref only");
             }
             Ok(Err(err)) => {
-                tracing::warn!(target: "zeron_harness::claude", %path, error = %err, "attachment unreadable; path ref only");
+                tracing::warn!(target: "arbor_harness::claude", %path, error = %err, "attachment unreadable; path ref only");
             }
             Err(err) => {
-                tracing::warn!(target: "zeron_harness::claude", %path, error = %err, "attachment reader task failed; path ref only");
+                tracing::warn!(target: "arbor_harness::claude", %path, error = %err, "attachment reader task failed; path ref only");
             }
         }
     }
@@ -1423,7 +1423,7 @@ async fn stdin_writer(
                     stdin.flush().await
                 };
                 if let Err(e) = write.await {
-                    tracing::debug!(target: "zeron_harness::claude", "stdin write failed (tolerated): {e}");
+                    tracing::debug!(target: "arbor_harness::claude", "stdin write failed (tolerated): {e}");
                     return;
                 }
             }
@@ -1592,7 +1592,7 @@ async fn run_session(session: Session) {
                     let frame = match wire::parse_frame(line) {
                         Ok(frame) => frame,
                         Err(e) => {
-                            tracing::debug!(target: "zeron_harness::claude", "unparseable frame (skipped): {e}");
+                            tracing::debug!(target: "arbor_harness::claude", "unparseable frame (skipped): {e}");
                             continue;
                         }
                     };
@@ -1606,7 +1606,7 @@ async fn run_session(session: Session) {
                             .any(|e| e.as_str().is_some_and(no_conversation))
                     {
                         tracing::info!(
-                            target: "zeron_harness::claude",
+                            target: "arbor_harness::claude",
                             session = ?launched.resume,
                             "session could not be restored; relaunching fresh"
                         );
@@ -1634,7 +1634,7 @@ async fn run_session(session: Session) {
                             }
                         } else if let Some(error) = error {
                             tracing::warn!(
-                                target: "zeron_harness::claude",
+                                target: "arbor_harness::claude",
                                 request = %response.request_id,
                                 "control request failed: {error}"
                             );
@@ -1719,7 +1719,7 @@ async fn run_session(session: Session) {
                         && stop_done_at.is_some_and(|at| at.elapsed() < STOP_SETTLE)
                     {
                         tracing::debug!(
-                            target: "zeron_harness::claude",
+                            target: "arbor_harness::claude",
                             "late result of a stopped turn dropped"
                         );
                         continue;
@@ -1964,7 +1964,7 @@ async fn run_session(session: Session) {
                 pending_controls.retain(|id, (_, _, at)| {
                     let waiting = *at > now;
                     if !waiting {
-                        tracing::warn!(target: "zeron_harness::claude", request = %id, "control request unanswered");
+                        tracing::warn!(target: "arbor_harness::claude", request = %id, "control request unanswered");
                     }
                     waiting
                 });
@@ -2106,7 +2106,7 @@ fn handle_control_request(
 ) {
     if req.request.subtype != "can_use_tool" {
         tracing::debug!(
-            target: "zeron_harness::claude",
+            target: "arbor_harness::claude",
             "unhandled control_request subtype: {}", req.request.subtype
         );
         let line = control_error_line(
@@ -2417,7 +2417,7 @@ mod tests {
         let after = |args: &[String], flag: &str| args.iter().position(|a| a == flag).map(|i| args[i + 1].clone());
         assert_eq!(after(&args(&request), "--tools"), None);
         let mut nemo = request;
-        nemo.env.insert(zeron_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
+        nemo.env.insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
         nemo.system_instructions = Some("You are Nemo".into());
         let args = args(&nemo);
         assert_eq!(after(&args, "--tools").as_deref(), Some(""));
@@ -2492,7 +2492,7 @@ mod tests {
         };
         let server = |env: &[(&str, &str)]| McpServer {
             name: "zeron".into(),
-            command: "helm-ade-engine".into(),
+            command: "arbor-engine".into(),
             args: vec!["mcp".into()],
             env: env.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(),
             http: None,
@@ -2519,7 +2519,7 @@ mod tests {
             resume: None,
             env: Default::default(),
             extra_mcp: Vec::new(),
-            system_instructions: Some("use helm-ade tool".into()),
+            system_instructions: Some("use arbor tool".into()),
             disable_native_subagents: true,
         };
         let cmd = ClaudeHarness::build_command(std::path::Path::new("claude"), &cli_req, false);
@@ -2529,7 +2529,7 @@ mod tests {
             .map(|a| a.to_string_lossy().into_owned())
             .collect();
         let prompt_idx = args.iter().position(|a| a == "--append-system-prompt").unwrap();
-        assert_eq!(args[prompt_idx + 1], "use helm-ade tool");
+        assert_eq!(args[prompt_idx + 1], "use arbor tool");
         assert!(args.iter().any(|a| a == "--disallowedTools=Agent,Task,Workflow"));
         if !managed_mcp_config() {
             let cfg_idx = args.iter().position(|a| a == "--mcp-config").unwrap();
@@ -2642,7 +2642,7 @@ mod access_tests {
         );
         supervised
             .env
-            .insert(zeron_proto::bots::BOT_ENV.into(), "1".into());
+            .insert(arbor_proto::bots::BOT_ENV.into(), "1".into());
         let args = ClaudeHarness::launch_args(&supervised);
         assert!(args.contains(&"--allowedTools=WebSearch,WebFetch".to_string()));
         assert!(args.contains(
@@ -2663,7 +2663,7 @@ mod access_tests {
         );
 
         let mut full = request(AccessMode::FullAccess, false);
-        full.env.insert(zeron_proto::bots::BOT_ENV.into(), "1".into());
+        full.env.insert(arbor_proto::bots::BOT_ENV.into(), "1".into());
         assert!(
             !ClaudeHarness::launch_args(&full)
                 .iter()
@@ -2831,10 +2831,10 @@ mod mcp_injection_tests {
         assert!(!reports_background(None));
     }
 
-    fn engine_served() -> zeron_proto::McpServer {
-        zeron_proto::McpServer {
+    fn engine_served() -> arbor_proto::McpServer {
+        arbor_proto::McpServer {
             name: "zeron".into(),
-            command: "/opt/zeron/helm-ade-engine".into(),
+            command: "/opt/zeron/arbor-engine".into(),
             args: vec!["mcp-proxy".into()],
             env: [
                 (McpServer::CHAT_ID_ENV.to_owned(), "chat-1".to_owned()),
@@ -2842,7 +2842,7 @@ mod mcp_injection_tests {
             ]
             .into_iter()
             .collect(),
-            http: Some(zeron_proto::McpHttp {
+            http: Some(arbor_proto::McpHttp {
                 url: "http://127.0.0.1:4321/mcp".into(),
                 headers: [("Authorization".to_owned(), "Bearer secret-token".to_owned())]
                     .into_iter()
@@ -2894,13 +2894,13 @@ mod mcp_injection_tests {
 
     #[test]
     fn a_config_whose_private_file_fails_leaves_the_token_off_the_command_line() {
-        let plugin = zeron_proto::McpServer {
+        let plugin = arbor_proto::McpServer {
             name: "plugin".into(),
             command: "/opt/plugin/server".into(),
             args: vec!["--stdio".into()],
             ..Default::default()
         };
-        let tokened_plugin = zeron_proto::McpServer {
+        let tokened_plugin = arbor_proto::McpServer {
             name: "tokened".into(),
             command: "/opt/plugin/other".into(),
             env: [(McpServer::TOKEN_ENV.to_owned(), "plugin-secret".to_owned())]
@@ -2960,36 +2960,36 @@ mod mcp_injection_tests {
 
     #[test]
     fn mcp_config_arg_spells_the_server_the_way_the_cli_reads_it() {
-        let mcp = zeron_proto::McpServer {
+        let mcp = arbor_proto::McpServer {
             name: "zeron".into(),
-            command: "/opt/zeron/helm-ade".into(),
+            command: "/opt/zeron/arbor".into(),
             args: vec!["mcp".into()],
-            env: [("HELM_ADE_CHAT_ID".to_owned(), "chat-1".to_owned())]
+            env: [("ARBOR_CHAT_ID".to_owned(), "chat-1".to_owned())]
                 .into_iter()
                 .collect(),
             http: None,
         };
         let parsed: Value = serde_json::from_str(&mcp_config_arg(&mcp)).unwrap();
-        assert_eq!(parsed["mcpServers"]["zeron"]["command"], "/opt/zeron/helm-ade");
+        assert_eq!(parsed["mcpServers"]["zeron"]["command"], "/opt/zeron/arbor");
         assert_eq!(
             parsed["mcpServers"]["zeron"]["args"],
             serde_json::json!(["mcp"])
         );
         assert_eq!(
-            parsed["mcpServers"]["zeron"]["env"]["HELM_ADE_CHAT_ID"],
+            parsed["mcpServers"]["zeron"]["env"]["ARBOR_CHAT_ID"],
             "chat-1"
         );
     }
     #[test]
     fn mcp_servers_config_arg_adds_plugin_servers_beside_zeron() {
-        let zeron = zeron_proto::McpServer {
+        let zeron = arbor_proto::McpServer {
             name: "zeron".into(),
-            command: "/opt/zeron/helm-ade".into(),
+            command: "/opt/zeron/arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
         };
-        let extra = zeron_proto::McpServer {
+        let extra = arbor_proto::McpServer {
             name: "plugin-focus".into(),
             command: "/data/plugins/.loaded/focus/0123/bin/server".into(),
             args: vec!["--stdio".into()],
@@ -3001,7 +3001,7 @@ mod mcp_injection_tests {
             &mcp_servers_config_arg(Some(&zeron), std::slice::from_ref(&extra)).unwrap(),
         )
         .unwrap();
-        assert_eq!(both["mcpServers"]["zeron"]["command"], "/opt/zeron/helm-ade");
+        assert_eq!(both["mcpServers"]["zeron"]["command"], "/opt/zeron/arbor");
         let plugin = &both["mcpServers"]["plugin-focus"];
         assert_eq!(
             plugin["command"],

@@ -45,7 +45,7 @@ for _, k in
 		{ id = "shell.mute_nemo", title = "Mute or unmute the call", key = "cmd+shift+m", group = "App", menu = "Edit", elsewhere = true },
 		{ id = "shell.dictate", title = "Hold to dictate", key = "cmd+d", group = "App", menu = "Edit", elsewhere = true },
 		{ id = "shell.close", title = "Close", key = "cmd+w", group = "App", menu = "File", reserved = true },
-		{ id = "shell.reload", title = "Reload Helm", key = "", group = "App", menu = "View" },
+		{ id = "shell.reload", title = "Reload Arbor", key = "", group = "App", menu = "View" },
 		{ id = "shell.reload_interface", title = "Reload interface", key = "", group = "App", menu = "View" },
 	} :: { Key }
 do

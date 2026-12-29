@@ -506,7 +506,7 @@ fn folding(entries: Vec<(usize, String, Json)>, context: &RowContext) -> Folding
         let _ = sender.send(batch);
     });
     if let Err(error) = spawned {
-        eprintln!("zeron-zgx: a chat's rows: no worker ({error})");
+        eprintln!("arbor-desktop: a chat's rows: no worker ({error})");
     }
     Folding { results }
 }
@@ -547,7 +547,7 @@ fn room_to_keep() -> bool {
 
 fn keeping_chats() -> bool {
     thread_local! {
-        static ON: bool = std::env::var("HELM_ADE_ZGX_KEEP_CHATS").map_or(true, |v| v != "0");
+        static ON: bool = std::env::var("ARBOR_ZGX_KEEP_CHATS").map_or(true, |v| v != "0");
     }
     ON.with(|on| *on)
 }
@@ -1324,7 +1324,7 @@ impl Chats {
         kept.push(LetGo { at: std::time::Instant::now(), bytes, id, entries, older_todo, built, built_model, context, context_usage });
         prune_let_go(&mut kept);
         eprintln!(
-            "zeron-zgx: chat: kept chats let go of: {}, {:.1} MB",
+            "arbor-desktop: chat: kept chats let go of: {}, {:.1} MB",
             kept.len(),
             kept.iter().map(|held| held.bytes).sum::<usize>() as f64 / 1e6
         );
@@ -1336,7 +1336,7 @@ impl Chats {
             zgx::timer::sleep(LET_GO_SETTLE).await;
             if me.let_go_turn.get() == turn && !room_to_keep() && !me.let_go.borrow().is_empty() {
                 me.let_go.borrow_mut().clear();
-                eprintln!("zeron-zgx: chat: kept chats let go of: none (the app's footprint at rest is past its mark)");
+                eprintln!("arbor-desktop: chat: kept chats let go of: none (the app's footprint at rest is past its mark)");
             }
         });
     }
@@ -1512,7 +1512,7 @@ impl Chats {
             return;
         }
         self.catalog_state.set(CatalogState::Loading);
-        let mock = std::env::var("HELM_ADE_ZGX_MOCK").is_ok_and(|v| v == "1");
+        let mock = std::env::var("ARBOR_ZGX_MOCK").is_ok_and(|v| v == "1");
         let list = match fetch_with_retry(
             || {
                 let rpc = rpc.clone();
@@ -1602,7 +1602,7 @@ impl Chats {
                     return;
                 }
                 if me.apply_catalog_probe_models(&id, rev, fetched, force) == Some(false) {
-                    eprintln!("zeron-zgx: chat: {id}'s models didn't list after retries");
+                    eprintln!("arbor-desktop: chat: {id}'s models didn't list after retries");
                     if me.needs_missing_recovery(&id, rev) {
                         me.schedule_missing_retry(rpc, turn, vec![(id, rev)]);
                     }
@@ -1651,7 +1651,7 @@ impl Chats {
         if self.catalog_turn.get() != turn || rpc.is_closed() {
             return;
         }
-        let mock = std::env::var("HELM_ADE_ZGX_MOCK").is_ok_and(|v| v == "1");
+        let mock = std::env::var("ARBOR_ZGX_MOCK").is_ok_and(|v| v == "1");
         let list = match fetch_with_retry(
             || {
                 let rpc = rpc.clone();
@@ -1745,7 +1745,7 @@ impl Chats {
                     return;
                 }
                 if me.apply_catalog_probe_models(&id, rev, fetched, false) == Some(false) {
-                    eprintln!("zeron-zgx: chat: {id}'s models didn't list after retries");
+                    eprintln!("arbor-desktop: chat: {id}'s models didn't list after retries");
                     if me.needs_missing_recovery(&id, rev) {
                         me.schedule_missing_retry(rpc, turn, vec![(id, rev)]);
                     }
@@ -1809,7 +1809,7 @@ impl Chats {
                             }
                         }
                         Err(error) => {
-                            eprintln!("zeron-zgx: chat: {id}'s models still didn't list: {error}");
+                            eprintln!("arbor-desktop: chat: {id}'s models still didn't list: {error}");
                             if me.catalog_probe_current(&id, rev) {
                                 next_failed.push((id, rev));
                             }
@@ -1901,7 +1901,7 @@ impl Chats {
             match me.apply_account_refresh_models(&id, rev, fetched) {
                 Some(true) => me.publish_catalog(),
                 Some(false) => {
-                    eprintln!("zeron-zgx: chat: {id}'s models didn't list again");
+                    eprintln!("arbor-desktop: chat: {id}'s models didn't list again");
                     if me.needs_missing_recovery(&id, rev) {
                         let turn = me.catalog_turn.get();
                         me.schedule_missing_retry(rpc, turn, vec![(id, rev)]);
@@ -2042,7 +2042,7 @@ where
         match reply {
             Ok(value) => return FetchOutcome::Ok(value),
             Err(error) => {
-                eprintln!("zeron-zgx: chat: the agents didn't list: {error}");
+                eprintln!("arbor-desktop: chat: the agents didn't list: {error}");
                 if tries == retries {
                     return FetchOutcome::Exhausted;
                 }
@@ -3065,7 +3065,7 @@ impl View {
             return Ok(());
         }
         if fresh && config["harness"].is_null() {
-            eprintln!("zeron-zgx: chat: {id}: no agent to send with (the chat isn't known here yet)");
+            eprintln!("arbor-desktop: chat: {id}: no agent to send with (the chat isn't known here yet)");
             self.mark_failed(&id, &message_id, None);
             return Err("missing");
         }
@@ -3090,7 +3090,7 @@ impl View {
                 match first_send(switching, engine.call("Mutate", params), command(&id, run.clone())).await {
                     Ok(sent) => sent,
                     Err(e) => {
-                        eprintln!("zeron-zgx: chat: {id}: a new chat's agent wasn't set: {e}");
+                        eprintln!("arbor-desktop: chat: {id}: a new chat's agent wasn't set: {e}");
                         chats.starting.borrow_mut().remove(&id);
                         chats.publish_views();
                         self.mark_failed(&id, &message_id, None);
@@ -3112,7 +3112,7 @@ impl View {
                 .call("Mutate", json!({ "op": "setChatConfig", "chatId": id, "config": config }))
                 .await
             {
-                eprintln!("zeron-zgx: chat: a sent pick didn't reach the chat's config: {e}");
+                eprintln!("arbor-desktop: chat: a sent pick didn't reach the chat's config: {e}");
             }
         }
         self.publish_messages();
@@ -3181,7 +3181,7 @@ impl View {
                 .ok_or("missing")?
         };
         let answers: Vec<Json> = match decision.as_str() {
-            "always" => single(&questions, zeron_proto::ALLOW_FOR_TASK),
+            "always" => single(&questions, arbor_proto::ALLOW_FOR_TASK),
             "once" => single(&questions, "Yes"),
             "deny" if is_approval(&questions) => single(&questions, "No"),
             "deny" => Vec::new(),
@@ -3543,7 +3543,7 @@ fn run_request(config: &Json, cwd: &str) -> Json {
 }
 
 async fn warm(args: Value) -> Result<Value, Outcome> {
-    if std::env::var("HELM_ADE_WARM_START").is_ok_and(|v| v == "0") {
+    if std::env::var("ARBOR_WARM_START").is_ok_and(|v| v == "0") {
         return Ok(Value::Nil);
     }
     let id = args.field("id").map(text).filter(|id| plain_id(id)).ok_or("missing")?;
@@ -3615,7 +3615,7 @@ where
     }
     let (configured, sent) = both(configure, send).await;
     if let Err(e) = configured {
-        eprintln!("zeron-zgx: chat: a new chat's config wasn't set: {e}");
+        eprintln!("arbor-desktop: chat: a new chat's config wasn't set: {e}");
     }
     Ok(sent)
 }
@@ -3650,7 +3650,7 @@ async fn command(chat: &str, command: Json) -> Result<(), Outcome> {
         .await
         .map(|_| ())
         .map_err(|e| {
-            eprintln!("zeron-zgx: chat: {} for {chat} wasn't taken: {e}", command["kind"]);
+            eprintln!("arbor-desktop: chat: {} for {chat} wasn't taken: {e}", command["kind"]);
             engine::outcome(&e)
         })
 }
@@ -4187,7 +4187,7 @@ fn split_chats(words: &str) -> (String, Vec<(String, String)>) {
     }
     let mut chats = Vec::new();
     for bullet in &bullets {
-        let links = zeron_proto::chat_mentions::chat_mention_links(bullet);
+        let links = arbor_proto::chat_mentions::chat_mention_links(bullet);
         match links.as_slice() {
             [link] if link.range == (0..bullet.len()) => chats.push((link.title.clone(), link.chat_id.clone())),
             _ => return (words.to_owned(), Vec::new()),
@@ -4302,7 +4302,7 @@ pub(crate) fn built_entry(
     model: Option<&str>,
 ) -> Option<Value> {
     let settled = entry["status"].as_str() != Some("streaming");
-    let bot = zeron_proto::bots::is_bot_chat(doc);
+    let bot = arbor_proto::bots::is_bot_chat(doc);
     if settled {
         ROW_BUILD.set(Some(RowBuild::default()));
     } else {
@@ -5043,7 +5043,7 @@ pub(crate) fn message(entry: &Json, model: Option<&str>) -> Option<Value> {
                 .collect::<Vec<_>>()
                 .join("\n\n");
             let created = entry["createdAt"].as_f64().unwrap_or(0.) / 1000.;
-            if text.starts_with("[Helm routine]") {
+            if text.starts_with("[Arbor routine]") {
                 return Some(Value::record([
                     ("id", Value::from(id)),
                     ("role", Value::from("routine")),
@@ -5055,10 +5055,10 @@ pub(crate) fn message(entry: &Json, model: Option<&str>) -> Option<Value> {
             if image_note_only(entry) {
                 return None;
             }
-            if zeron_proto::delegation::wake_notice(&text).is_some() {
+            if arbor_proto::delegation::wake_notice(&text).is_some() {
                 return Some(wake_row(id));
             }
-            let sender = zeron_proto::agent_messages::agent_message_sender(&text);
+            let sender = arbor_proto::agent_messages::agent_message_sender(&text);
             let body = sender.as_ref().map_or(text.as_str(), |(_, body)| *body);
             let sender = sender.as_ref().map_or(Value::Nil, |(from, _)| {
                 Value::record([("chat", Value::from(from.chat_id.as_str())), ("title", Value::from(from.title.as_str()))])
@@ -5192,18 +5192,18 @@ fn blocks(entry: &Json) -> Value {
     blocks_of(&parts, entry["status"].as_str() == Some("streaming"))
 }
 
-fn delegating_part(part: &Json) -> Option<(zeron_proto::delegation::DelegatingKind, Vec<zeron_proto::delegation::Delegating>)> {
+fn delegating_part(part: &Json) -> Option<(arbor_proto::delegation::DelegatingKind, Vec<arbor_proto::delegation::Delegating>)> {
     use serde::Deserialize;
     let call = &part["call"];
     let name = call["tool"].as_str().or(call["name"].as_str())?;
     if part["kind"].as_str() != Some("tool") || !["create_chat", "send_message", "start_task", "message_task"].iter().any(|tool| name.contains(tool)) {
         return None;
     }
-    zeron_proto::delegation::delegating(&zeron_proto::ToolCall::deserialize(call).ok()?)
+    arbor_proto::delegation::delegating(&arbor_proto::ToolCall::deserialize(call).ok()?)
 }
 
 fn delegated_block(parts: &mut Vec<&Json>) -> Option<Value> {
-    use zeron_proto::delegation::DelegatingKind;
+    use arbor_proto::delegation::DelegatingKind;
     let first = parts.first()?;
     let (kind, _) = delegating_part(first)?;
     let id = format!("d:{}", first["id"].as_str().unwrap_or_default());
@@ -5994,7 +5994,7 @@ fn call_text(part: &Json) -> Option<String> {
 
 fn is_redacted_placeholder(command: &str) -> bool {
     let trimmed = command.trim();
-    trimmed == "helm-ade [redacted]" || trimmed.ends_with(" [redacted]")
+    trimmed == "arbor [redacted]" || trimmed.ends_with(" [redacted]")
 }
 
 fn base(path: &str) -> String {
@@ -7866,14 +7866,14 @@ mod tests {
     fn a_message_from_another_chat_says_who_over_its_words() {
         let id = "cd27c5c2-0000-4000-8000-000000000000";
         let said = |text: String| json!({ "id": "u", "role": "user", "parts": [{ "kind": "text", "id": "t", "text": text }] });
-        let m = message(&said(zeron_proto::agent_messages::agent_message("Layout pass (cd27c5c2)", id, "All done.")), None).unwrap();
+        let m = message(&said(arbor_proto::agent_messages::agent_message("Layout pass (cd27c5c2)", id, "All done.")), None).unwrap();
         let sender = m.field("sender").unwrap();
         let is = |v: Option<&Value>, want: &str| matches!(v, Some(Value::Str(s)) if s.as_ref() == want);
         assert!(is(sender.field("chat"), id));
         assert!(is(sender.field("title"), "Layout pass"));
         assert!(is(m.field("text"), "All done."));
         assert!(is(m.field("copy"), "All done."));
-        let typed = "[Message from Helm chat x]\n\nhi";
+        let typed = "[Message from Arbor chat x]\n\nhi";
         let m = message(&said(typed.to_owned()), None).unwrap();
         assert!(m.field("sender").is_none_or(|s| matches!(s, Value::Nil)));
         assert!(is(m.field("text"), typed));
@@ -8151,7 +8151,7 @@ mod tests {
 
     #[test]
     fn local_chats_pass_large_and_non_image_paths_directly_but_upload_ephemeral() {
-        let root = std::env::temp_dir().join(format!("zeron-zgx-local-att-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("arbor-desktop-local-att-{}", std::process::id()));
         let workspace = root.join("repo");
         let outside = root.join("downloads");
         std::fs::create_dir_all(&workspace).unwrap();
@@ -8210,7 +8210,7 @@ mod tests {
 
     #[test]
     fn streaming_upload_reader_chunks_without_intermediate_padding_and_enforces_cap() {
-        let root = std::env::temp_dir().join(format!("zeron-zgx-chunk-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("arbor-desktop-chunk-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
 
         let payload: Vec<u8> = (0..25).map(|i| i as u8).collect();
@@ -8469,7 +8469,7 @@ mod tests {
         use std::cell::{Cell, RefCell};
         use std::rc::Rc;
         use zgx_script::{ScriptHost, Value, testing::TestApp};
-        let Ok(path) = std::env::var("HELM_ADE_RESET_FRAME") else { return };
+        let Ok(path) = std::env::var("ARBOR_RESET_FRAME") else { return };
         let bytes = std::fs::read(&path).unwrap();
         let start = std::time::Instant::now();
         let whole: serde_json::Value = serde_json::from_slice(&bytes).unwrap();

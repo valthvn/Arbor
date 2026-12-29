@@ -63,7 +63,7 @@ test("the sections list a line each, the open one's pages under it, none for an 
 	end
 	expect(app:state("shell_route_path")).to_be("/settings/general")
 	expect(shows(app, PAGE, "Send messages with")).to_be(true)
-	expect(shows(app, PAGE, "Credit Helm in commits")).to_be(true)
+	expect(shows(app, PAGE, "Credit Arbor in commits")).to_be(true)
 end)
 
 test("the search finds a page and a setting, and opens the setting's page at it", function()
@@ -90,7 +90,7 @@ end)
 
 test("an engine switch flips at once, and back if refused", function()
 	local app = open()
-	local credit = `{PAGE} >> role:switch "Credit Helm in commits"`
+	local credit = `{PAGE} >> role:switch "Credit Arbor in commits"`
 	expect(app:tree(credit)).to_contain("unchecked")
 	app:scroll(PAGE, 600)
 	app:frames(4)
@@ -266,7 +266,7 @@ local function about(app: any, fields: { [string]: any })
 	app:frames(6)
 end
 
-test("About says which Helm this is, and that this app isn't what updates", function()
+test("About says which Arbor this is, and that this app isn't what updates", function()
 	local app = open(ABOUT)
 	about(app, {})
 	expect(shows(app, PAGE, "Not connected to the engine")).to_be(true)
@@ -282,13 +282,13 @@ test("About says which Helm this is, and that this app isn't what updates", func
 	app:frames(4)
 	app:click(`{PAGE} >> role:button "Release notes"`)
 	app:frames(4)
-	expect(asked(app, "open_url:https://github.com/valthvn/helm/releases/tag/v0.2.131")).to_be(true)
+	expect(asked(app, "open_url:https://github.com/valthvn/arbor/releases/tag/v0.2.131")).to_be(true)
 end)
 
 test("an engine up to date says so and when it was checked; a check finds a newer one", function()
 	local app = open(ABOUT)
 	about(app, { engine_version = "0.2.131", latest = "0.2.131", checked_at = os.time() * 1000 })
-	expect(shows(app, PAGE, "Helm is up to date")).to_be(true)
+	expect(shows(app, PAGE, "Arbor is up to date")).to_be(true)
 	expect(shows(app, PAGE, "checked just now")).to_be(true)
 	app:set_state("settings_stub_about_next", "pending")
 	app:click(`{PAGE} >> role:button "Check for updates"`)
@@ -305,7 +305,7 @@ test("an engine up to date says so and when it was checked; a check finds a newe
 	app:frames(6)
 	expect(asked(app, "about.check")).to_be(true)
 	about(app, { engine_version = "0.2.131", latest = "0.2.140", available = true, checked_at = os.time() * 1000 })
-	expect(shows(app, PAGE, "Helm 0.2.140 is available")).to_be(true)
+	expect(shows(app, PAGE, "Arbor 0.2.140 is available")).to_be(true)
 	expect(shows(app, PAGE, "You have 0.2.131")).to_be(true)
 end)
 
@@ -322,7 +322,7 @@ test("updating the engine says so, then that it runs the new version; the app's 
 	app:click(`{PAGE} >> role:button "Update engine"`)
 	app:frames(6)
 	expect(asked(app, "about.apply")).to_be(true)
-	expect(shows(app, PAGE, "Updated to Helm 0.2.140")).to_be(true)
+	expect(shows(app, PAGE, "Updated to Arbor 0.2.140")).to_be(true)
 	expect(shows(app, PAGE, "The engine is starting again on it")).to_be(true)
 	about(app, { engine_version = "0.2.140", latest = "0.2.140", available = false })
 	expect(shows(app, PAGE, "The engine is running the new version")).to_be(true)
@@ -331,7 +331,7 @@ test("updating the engine says so, then that it runs the new version; the app's 
 	app:set_state("settings_stub_about_next", "unmanaged")
 	app:click(`{PAGE} >> role:button "Update engine"`)
 	app:frames(6)
-	expect(shows(app, PAGE, "Update from the Helm app")).to_be(true)
+	expect(shows(app, PAGE, "Update from the Arbor app")).to_be(true)
 	app:set_state("about_doing", "")
 	about(app, { engine_version = "0.2.131", error = "feed unreachable" })
 	expect(shows(app, PAGE, "The engine couldn't reach the release feed")).to_be(true)

@@ -109,7 +109,7 @@ test("chimes: Task completed off keeps done quiet, the rest still ring", functio
 	expect(table.concat(played(app), ",")).to_be("request")
 end)
 
-test("notifications: tasks that end together share one, and only out of Helm", function()
+test("notifications: tasks that end together share one, and only out of Arbor", function()
 	local working = { chat("a", "working", "t1"), chat("b", "working", "t1") }
 	local ended = { chat("a", "limited", "t1"), chat("b", "input", "t1") }
 	local app = open(working)

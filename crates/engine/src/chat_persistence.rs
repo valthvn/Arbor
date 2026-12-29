@@ -2,8 +2,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 use tokio::sync::mpsc;
-use zeron_doc::SessionDoc;
-use zeron_store::DocsStore;
+use arbor_doc::SessionDoc;
+use arbor_store::DocsStore;
 
 pub(crate) const CHAT_DOC_EPOCH: u32 = 2;
 
@@ -449,9 +449,9 @@ mod tests {
         assert_eq!(reopened.get_map("meta").get_value().to_json_value()["note"], "a change");
     }
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    #[ignore = "requires HELM_ADE_WHALE_SNAPSHOT; reads privately supplied snapshot into a temporary store"]
+    #[ignore = "requires ARBOR_WHALE_SNAPSHOT; reads privately supplied snapshot into a temporary store"]
     async fn real_whale_replay_keeps_146_heartbeats_running_on_two_workers() {
-        let bytes = std::fs::read(std::env::var("HELM_ADE_WHALE_SNAPSHOT").unwrap()).unwrap();
+        let bytes = std::fs::read(std::env::var("ARBOR_WHALE_SNAPSHOT").unwrap()).unwrap();
         let raw = loro::LoroDoc::new();
         raw.import(&bytes).unwrap();
         let doc = Arc::new(SessionDoc::from_doc(raw));
@@ -793,7 +793,7 @@ mod tests {
 
     #[test]
     fn delta_crash_child() {
-        let Some(dir) = std::env::var_os("HELM_ADE_DELTA_CRASH_DIR") else {
+        let Some(dir) = std::env::var_os("ARBOR_DELTA_CRASH_DIR") else {
             return;
         };
         let store = Arc::new(DocsStore::open(&dir).unwrap());
@@ -817,7 +817,7 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             let mut child = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "chat_persistence::tests::delta_crash_child", "--nocapture"])
-                .env("HELM_ADE_DELTA_CRASH_DIR", dir.path())
+                .env("ARBOR_DELTA_CRASH_DIR", dir.path())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
                 .spawn()
@@ -905,9 +905,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires HELM_ADE_DELTA_WHALE: a local chat snapshot, read into a temporary store"]
+    #[ignore = "requires ARBOR_DELTA_WHALE: a local chat snapshot, read into a temporary store"]
     fn real_whale_reloads_equal_to_before_through_deltas() {
-        let path = std::env::var("HELM_ADE_DELTA_WHALE").unwrap();
+        let path = std::env::var("ARBOR_DELTA_WHALE").unwrap();
         let raw = loro::LoroDoc::new();
         raw.import(&std::fs::read(&path).unwrap()).unwrap();
         let doc = Arc::new(SessionDoc::from_doc(raw));
@@ -953,8 +953,8 @@ mod tests {
     #[test]
     fn delta_abort_child() {
         let (Some(dir), Some(at)) = (
-            std::env::var_os("HELM_ADE_DELTA_CRASH_DIR"),
-            std::env::var("HELM_ADE_DELTA_ABORT_AT").ok().and_then(|v| v.parse::<u64>().ok()),
+            std::env::var_os("ARBOR_DELTA_CRASH_DIR"),
+            std::env::var("ARBOR_DELTA_ABORT_AT").ok().and_then(|v| v.parse::<u64>().ok()),
         ) else {
             return;
         };
@@ -979,8 +979,8 @@ mod tests {
             let dir = tempfile::tempdir().unwrap();
             let status = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "chat_persistence::tests::delta_abort_child", "--nocapture"])
-                .env("HELM_ADE_DELTA_CRASH_DIR", dir.path())
-                .env("HELM_ADE_DELTA_ABORT_AT", at.to_string())
+                .env("ARBOR_DELTA_CRASH_DIR", dir.path())
+                .env("ARBOR_DELTA_ABORT_AT", at.to_string())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
                 .status()
@@ -1076,9 +1076,9 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    #[ignore = "requires HELM_ADE_DELTA_WHALE; 2 minutes; prints bytes/min and CPU"]
+    #[ignore = "requires ARBOR_DELTA_WHALE; 2 minutes; prints bytes/min and CPU"]
     fn live_like_bytes_and_cpu_before_and_after() {
-        let path = std::env::var("HELM_ADE_DELTA_WHALE").unwrap();
+        let path = std::env::var("ARBOR_DELTA_WHALE").unwrap();
         let whale = std::fs::read(&path).unwrap();
         let cpu = || {
             let mut usage: libc::rusage = unsafe { std::mem::zeroed() };

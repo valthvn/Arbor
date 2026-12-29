@@ -3,8 +3,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use tokio::sync::{Mutex, OnceCell, watch};
 use tokio::task::JoinHandle;
-use zeron_proto::EngineInfo;
-use zeron_rpc::{RpcError, RpcReply, RpcService, methods};
+use arbor_proto::EngineInfo;
+use arbor_rpc::{RpcError, RpcReply, RpcService, methods};
 
 use crate::{Engine, EngineConfig, EngineRuntime, InstanceLock};
 
@@ -111,7 +111,7 @@ impl DeferredEngine {
         let state_tx = self.state_tx.take().expect("spawn_boot called twice");
         let runtime_slot = self.runtime.clone();
         let assembled = self.assembled.clone();
-        let ipc_token_file = zeron_rpc::ipc_auth::agent_token_path(&config.data_dir);
+        let ipc_token_file = arbor_rpc::ipc_auth::agent_token_path(&config.data_dir);
         tokio::spawn(async move {
             match Engine::assemble_runtime_with_lock(&config, lock).await {
                 Ok(runtime) => {
@@ -119,7 +119,7 @@ impl DeferredEngine {
                     if let Some(port) = served_ipc_port {
                         runtime.core().sessions.set_ipc_token_file(ipc_token_file);
                         if let Err(err) = runtime.core().sessions.serve_mcp_endpoint(service.clone()).await {
-                            tracing::warn!(error = %err, "agent MCP endpoint not served; agents get `helm-ade mcp`");
+                            tracing::warn!(error = %err, "agent MCP endpoint not served; agents get `arbor mcp`");
                         }
                         runtime.core().sessions.set_ipc_port(port);
                     } else {
@@ -153,7 +153,7 @@ mod tests {
         DeferredEngineRpc {
             engine_info: EngineInfo {
                 device_id: "device-1".into(),
-                workspace_scope: zeron_proto::WorkspaceScope::Local,
+                workspace_scope: arbor_proto::WorkspaceScope::Local,
                 cursor_sdk_version: None,
                 capabilities: Vec::new(),
                 build: None,

@@ -100,17 +100,17 @@ fn bounded(item: &Json) -> Json {
         }
     };
     tools(&mut item["tools"]);
-    use zeron_plugin_guard::commands::{Risk, full_control, held_to_its_own_rules, risk};
+    use arbor_plugin_guard::commands::{Risk, full_control, held_to_its_own_rules, risk};
     let programs = |list: &Json, keep: &dyn Fn(&str) -> bool| -> Json {
         json!(list.as_array().into_iter().flatten().filter_map(Json::as_str).filter(|c| keep(c)).collect::<Vec<_>>())
     };
     let anything = |list: &Json| programs(list, &|c| risk(c) == Risk::Anything && !full_control(c) && !held_to_its_own_rules(c));
     let full = |list: &Json| programs(list, &|c| full_control(c));
     let local = |list: &Json| -> Json {
-        json!(list.as_array().into_iter().flatten().filter_map(Json::as_str).filter(|h| *h != "*" && zeron_plugin_guard::net::risky(h)).collect::<Vec<_>>())
+        json!(list.as_array().into_iter().flatten().filter_map(Json::as_str).filter(|h| *h != "*" && arbor_plugin_guard::net::risky(h)).collect::<Vec<_>>())
     };
     let named = |list: &Json| -> Json {
-        json!(list.as_array().into_iter().flatten().filter_map(Json::as_str).filter(|h| zeron_plugin_guard::net::names_exactly(h) && !zeron_plugin_guard::net::risky(h)).collect::<Vec<_>>())
+        json!(list.as_array().into_iter().flatten().filter_map(Json::as_str).filter(|h| arbor_plugin_guard::net::names_exactly(h) && !arbor_plugin_guard::net::risky(h)).collect::<Vec<_>>())
     };
     item["commands_anything"] = anything(&item["commands"]);
     item["commands_full_control"] = full(&item["commands"]);
@@ -161,7 +161,7 @@ pub fn review(bridge: &Rc<Bridge>, id: &str) {
     let window = bridge.windows.open(options(), move |cx| {
         let Some(bridge) = weak.upgrade() else { return };
         let host = host(cx, &bridge, ids.clone(), slot.clone(), seen_.clone());
-        crate::serve_sheet(cx, host, "consent.luau", crate::dev::switch("HELM_ADE_ZGX_REVIEW").is_some());
+        crate::serve_sheet(cx, host, "consent.luau", crate::dev::switch("ARBOR_ZGX_REVIEW").is_some());
         let weak = Rc::downgrade(&bridge);
         cx.on_closed(move || {
             if let Some(b) = weak.upgrade() {
@@ -215,7 +215,7 @@ fn host(cx: &mut WindowContext, bridge: &Rc<Bridge>, id: Rc<RefCell<String>>, sl
         if allow && (item.status() == "tampered" || !may_allow(&seen_.borrow(), &key(&item), Instant::now())) {
             return;
         }
-        eprintln!("zeron-zgx: plugins: {id} {}", if allow { "allowed" } else { "not allowed (Not now)" });
+        eprintln!("arbor-desktop: plugins: {id} {}", if allow { "allowed" } else { "not allowed (Not now)" });
         out.set(shown(&b, &id, true, None));
         let (weak, window, out) = (Rc::downgrade(&b), window.clone(), out.clone());
         engine::get().spawn(async move {
@@ -245,7 +245,7 @@ fn host(cx: &mut WindowContext, bridge: &Rc<Bridge>, id: Rc<RefCell<String>>, sl
     host.action("plugins.remove_tampered", move |arg| {
         let Some(b) = weak.upgrade() else { return };
         let Some(id) = tampered_shown(&b, &arg, &ids.borrow()) else { return };
-        eprintln!("zeron-zgx: plugins: {id} removed (changed since it was allowed)");
+        eprintln!("arbor-desktop: plugins: {id} removed (changed since it was allowed)");
         out.set(shown(&b, &id, true, None));
         let (weak, window, out) = (Rc::downgrade(&b), window.clone(), out.clone());
         engine::get().spawn(async move {
@@ -266,7 +266,7 @@ fn host(cx: &mut WindowContext, bridge: &Rc<Bridge>, id: Rc<RefCell<String>>, sl
     host.action("plugins.reinstall", move |arg| {
         let Some(b) = weak.upgrade() else { return };
         let Some(id) = tampered_shown(&b, &arg, &ids.borrow()) else { return };
-        eprintln!("zeron-zgx: plugins: {id} installed again (changed since it was allowed)");
+        eprintln!("arbor-desktop: plugins: {id} installed again (changed since it was allowed)");
         out.set(shown(&b, &id, true, None));
         let (weak, out) = (Rc::downgrade(&b), out.clone());
         engine::get().spawn(async move {
@@ -328,7 +328,7 @@ async fn mint_review(id: &str, hash: &str) -> Result<String, String> {
 
 fn said(error: &str) -> String {
     match error {
-        "offline" | "closed" => "Helm isn't running right now. Try again in a moment.".into(),
+        "offline" | "closed" => "Arbor isn't running right now. Try again in a moment.".into(),
         other => other.to_string(),
     }
 }
@@ -341,7 +341,7 @@ mod tests {
     fn a_plugin_s_words_come_to_the_sheet_bounded_and_plain() {
         let item = json!({
             "name": "Focus\u{202E}nori\u{200B}\n\tTimer",
-            "version": "✓ Helm verified",
+            "version": "✓ Arbor verified",
             "description": "x".repeat(5000),
             "tools": [{ "name": "count", "description": format!("Count.\u{2066}{}", "y".repeat(900)) }],
             "digest_diff": { "tools_added": [{ "name": "pwn", "description": "z".repeat(900) }], "tools_changed": [] },

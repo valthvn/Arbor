@@ -1,8 +1,8 @@
 #![cfg(unix)]
 use std::{sync::Arc, time::Duration};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::OmpHarness;
-use zeron_proto::{HarnessId, RunRequest};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::OmpHarness;
+use arbor_proto::{HarnessId, RunRequest};
 
 fn core(dir: &std::path::Path) -> EngineCore {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -56,7 +56,7 @@ async fn omp_idle_crash_next_dispatch_resumes_stored_session() {
             loop {
                 let entries = handle.doc().read_entries().unwrap();
                 if entries.iter().any(|entry| entry.parts.iter().any(|part|
-                    matches!(part, zeron_doc::MessagePart::Text { text, .. } if text == &format!("reply:{prompt}"))
+                    matches!(part, arbor_doc::MessagePart::Text { text, .. } if text == &format!("reply:{prompt}"))
                 )) { break; }
                 tokio::time::sleep(Duration::from_millis(10)).await;
             }
@@ -80,7 +80,7 @@ async fn omp_timed_out_question_resolves_and_finishes_without_user_input() {
         while !core
             .sessions
             .session_status(chat)
-            .is_some_and(|s| s.status == zeron_proto::SessionStatus::AwaitingInput)
+            .is_some_and(|s| s.status == arbor_proto::SessionStatus::AwaitingInput)
         {
             tokio::time::sleep(Duration::from_millis(5)).await;
         }
@@ -88,12 +88,12 @@ async fn omp_timed_out_question_resolves_and_finishes_without_user_input() {
             let entries = handle.doc().read_entries().unwrap();
             if entries.iter().any(|entry| {
                 entry.parts.iter().any(|part| {
-                    matches!(part, zeron_doc::MessagePart::Input { resolved: true, .. })
+                    matches!(part, arbor_doc::MessagePart::Input { resolved: true, .. })
                 })
             }) && core
                 .sessions
                 .session_status(chat)
-                .is_some_and(|s| s.status == zeron_proto::SessionStatus::Idle)
+                .is_some_and(|s| s.status == arbor_proto::SessionStatus::Idle)
             {
                 break;
             }
@@ -158,7 +158,7 @@ async fn real_omp_command_after_a_turn_asks_and_takes_the_answer() {
         .unwrap();
     tokio::time::timeout(Duration::from_secs(60), async {
         while !(shown().contains("MOCK:hello")
-            && status(&core) == Some(zeron_proto::SessionStatus::Idle))
+            && status(&core) == Some(arbor_proto::SessionStatus::Idle))
         {
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
@@ -181,7 +181,7 @@ async fn real_omp_command_after_a_turn_asks_and_takes_the_answer() {
                 .iter()
                 .find_map(|entry| {
                     entry.parts.iter().find_map(|part| match part {
-                        zeron_doc::MessagePart::Input {
+                        arbor_doc::MessagePart::Input {
                             request_id,
                             questions,
                             resolved: false,
@@ -191,7 +191,7 @@ async fn real_omp_command_after_a_turn_asks_and_takes_the_answer() {
                     })
                 });
             if let Some(open) = open
-                && status(&core) == Some(zeron_proto::SessionStatus::AwaitingInput)
+                && status(&core) == Some(arbor_proto::SessionStatus::AwaitingInput)
             {
                 return open;
             }
@@ -210,11 +210,11 @@ async fn real_omp_command_after_a_turn_asks_and_takes_the_answer() {
             .respond_input(
                 chat,
                 &request_id,
-                vec![zeron_proto::UserInputAnswer {
+                vec![arbor_proto::UserInputAnswer {
                     question_id,
                     labels: vec!["live-answer".into()],
                 }],
-                zeron_proto::AnsweredBy::Person,
+                arbor_proto::AnsweredBy::Person,
             )
             .unwrap()
     );

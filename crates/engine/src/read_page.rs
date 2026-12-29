@@ -8,13 +8,13 @@ use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::header::{CONTENT_TYPE, LOCATION};
 use reqwest::redirect::Policy;
 use reqwest::{Response, Url};
-use zeron_plugin_guard::net::{Place, place};
+use arbor_plugin_guard::net::{Place, place};
 
 const MAX_PAGE_BYTES: usize = 5 * 1024 * 1024;
 pub(crate) const MAX_PAGE_CHARS: usize = 20_000;
 const MAX_REDIRECTS: usize = 5;
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);
-const USER_AGENT: &str = "Mozilla/5.0 (compatible; Helm)";
+const USER_AGENT: &str = "Mozilla/5.0 (compatible; Arbor)";
 
 pub(crate) type PageResolveFuture =
     Pin<Box<dyn Future<Output = Result<Vec<IpAddr>, String>> + Send>>;
@@ -1191,7 +1191,7 @@ mod tests {
         assert!(
             headers
                 .iter()
-                .any(|line| line == "user-agent: mozilla/5.0 (compatible; helm)"),
+                .any(|line| line == "user-agent: mozilla/5.0 (compatible; arbor)"),
             "{request}",
         );
         assert!(

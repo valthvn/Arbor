@@ -1,0 +1,51 @@
+[package]
+name = "arbor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "arbor_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "arbor"
+path = "src/main.rs"
+
+[[bin]]
+name = "arbor-engine"
+path = "src/bin/arbor-engine.rs"
+
+[dependencies]
+arbor-engine.workspace = true
+arbor-rpc.workspace = true
+arbor-proto.workspace = true
+arbor-update.workspace = true
+arbor-cli.workspace = true
+arbor-mcp.workspace = true
+arbor-notify.workspace = true
+arbor-store.workspace = true
+tokio.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+open = "5"
+reqwest.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+mimalloc.workspace = true
+libmimalloc-sys = { version = "0.1.49", features = ["extended"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[build-dependencies]
+embed-resource = "3.0.11"

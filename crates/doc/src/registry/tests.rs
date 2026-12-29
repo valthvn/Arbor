@@ -1,5 +1,5 @@
 use super::*;
-use zeron_proto::{HarnessId, SessionStatus};
+use arbor_proto::{HarnessId, SessionStatus};
 
 fn ts(ms: i64) -> DateTime<Utc> {
     DateTime::from_timestamp_millis(ms).unwrap_or(DateTime::UNIX_EPOCH)
@@ -309,7 +309,7 @@ fn background_processes_replicate_and_clear() {
     let mut host = RegistryDoc::new("host");
     let mut viewer = RegistryDoc::new("viewer");
     let mut row = session("chat", "host", SessionStatus::Idle);
-    row.background_tasks = vec![zeron_proto::BackgroundTask {
+    row.background_tasks = vec![arbor_proto::BackgroundTask {
         id: "bgsh".into(),
         command: "npm run dev".into(),
         description: Some("Start the dev server".into()),
@@ -328,14 +328,14 @@ fn background_processes_replicate_and_clear() {
 
 #[test]
 fn program_activity_and_native_outcome_survive_replication_and_restart() {
-    use zeron_proto::{
+    use arbor_proto::{
         DoneStatus, ProgramInputKind, ProgramState, ProgramStatus, TerminalActivity,
     };
     let now = ts(3_500);
     let mut host = RegistryDoc::new("host");
     let mut viewer = RegistryDoc::new("viewer");
     let mut row = session("chat", "host", SessionStatus::Idle);
-    row.last_turn_outcome = Some(zeron_proto::NativeTurnOutcome {
+    row.last_turn_outcome = Some(arbor_proto::NativeTurnOutcome {
         status: DoneStatus::Interrupted,
         finished_at: now,
         resumes: false,
@@ -360,7 +360,7 @@ fn program_activity_and_native_outcome_survive_replication_and_restart() {
     let restored = RegistryDoc::from_bytes(&viewer.to_bytes().unwrap(), "viewer").unwrap();
     assert_eq!(restored.read_sessions().unwrap(), vec![row.clone()]);
     row.terminal_activity = None;
-    row.last_turn_outcome = Some(zeron_proto::NativeTurnOutcome {
+    row.last_turn_outcome = Some(arbor_proto::NativeTurnOutcome {
         status: DoneStatus::Completed,
         finished_at: now,
         resumes: false,
@@ -388,7 +388,7 @@ fn meet(docs: &mut [&mut RegistryDoc]) {
 fn rows_round_trip_and_upsert_refreshes() {
     let mut doc = RegistryDoc::new("dev-a");
     let mut device = device("dev-a", "laptop");
-    device.capabilities = vec![zeron_proto::capabilities::MESSAGE_QUEUE_V1.into()];
+    device.capabilities = vec![arbor_proto::capabilities::MESSAGE_QUEUE_V1.into()];
     doc.upsert_device(&device).unwrap();
     doc.upsert_chat(&chat("chat-1", "dev-a")).unwrap();
     doc.upsert_session(&session("chat-1", "dev-a", SessionStatus::Working))
@@ -496,7 +496,7 @@ fn repeated_host_stamps_write_only_what_changed() {
         before = now;
         new
     };
-    let context = |branch: &str, at: i64| zeron_proto::ConversationSourceContext {
+    let context = |branch: &str, at: i64| arbor_proto::ConversationSourceContext {
         checkout_id: "co-1".into(),
         repo_root: "/repo".into(),
         cwd: "/repo".into(),
@@ -550,7 +550,7 @@ fn delete_chat_tombstones_row_and_session() {
 
 #[test]
 fn a_space_icon_is_set_whole_survives_upserts_and_clears() {
-    use zeron_proto::SpaceIcon;
+    use arbor_proto::SpaceIcon;
     let mut ws = RegistryDoc::new("dev-a");
     ws.upsert_space(&space("sp-1", "dev-a", "/home/u/project")).unwrap();
     assert_eq!(ws.space("sp-1").unwrap().unwrap().icon, None);
@@ -584,7 +584,7 @@ fn a_malformed_space_icon_is_no_icon_not_a_lost_row() {
 
 #[test]
 fn a_projects_level_is_its_own_copys_and_an_unknown_one_asks() {
-    use zeron_proto::AccessMode;
+    use arbor_proto::AccessMode;
     let mut ws = RegistryDoc::new("dev-a");
     for id in ["sp-1", "sp-2"] {
         let mut copy = space(id, "dev-a", &format!("/home/u/{id}"));
@@ -812,7 +812,7 @@ fn pin_sessions(doc: &mut RegistryDoc, ids: &[&str]) {
         if doc.chat(id).unwrap().is_none() {
             doc.upsert_chat(&chat(id, "desktop")).unwrap();
         }
-        doc.change_sidebar_pin(&zeron_proto::SidebarPinChange::Pin {
+        doc.change_sidebar_pin(&arbor_proto::SidebarPinChange::Pin {
             session_id: (*id).into(),
             after: None,
             before: None,
@@ -888,7 +888,7 @@ fn sidebar_ignores_old_whole_list_preferences() {
 
 #[test]
 fn sidebar_rejects_invalid_or_missing_sessions_before_writing() {
-    use zeron_proto::SidebarPinChange;
+    use arbor_proto::SidebarPinChange;
     let mut doc = RegistryDoc::new("dev-a");
     for id in ["", "invalid id", "missing"] {
         assert!(
@@ -905,7 +905,7 @@ fn sidebar_rejects_invalid_or_missing_sessions_before_writing() {
 
 #[test]
 fn sidebar_concurrent_additions_keep_overflow_and_allow_removal_and_moves() {
-    use zeron_proto::SidebarPinChange;
+    use arbor_proto::SidebarPinChange;
     let mut a = RegistryDoc::new("a");
     let mut b = RegistryDoc::new("b");
     let ids: Vec<_> = (0..199).map(|i| format!("pin-{i}")).collect();
@@ -960,7 +960,7 @@ fn sidebar_concurrent_additions_keep_overflow_and_allow_removal_and_moves() {
 
 #[test]
 fn sidebar_keys_and_membership_survive_restart() {
-    use zeron_proto::SidebarPinChange;
+    use arbor_proto::SidebarPinChange;
     let mut a = RegistryDoc::new("a");
     a.upsert_chat(&chat("pin", "a")).unwrap();
     a.change_sidebar_pin(&SidebarPinChange::Pin {
@@ -976,7 +976,7 @@ fn sidebar_keys_and_membership_survive_restart() {
 
 #[test]
 fn sidebar_local_edits_follow_an_observed_future_clock() {
-    use zeron_proto::SidebarPinChange;
+    use arbor_proto::SidebarPinChange;
     let mut doc = RegistryDoc::new("local");
     pin_sessions(&mut doc, &["pin"]);
     let remote = RowOp {
@@ -1068,14 +1068,14 @@ fn completion_marker_replicates_and_survives_next_turn() {
     assert_eq!(viewer.read_sessions().unwrap(), vec![row]);
 }
 
-fn section_change(doc: &mut RegistryDoc, change: zeron_proto::SidebarSectionChange) {
-    doc.change_sidebar_pin(&zeron_proto::SidebarPinChange::Section { change })
+fn section_change(doc: &mut RegistryDoc, change: arbor_proto::SidebarSectionChange) {
+    doc.change_sidebar_pin(&arbor_proto::SidebarPinChange::Section { change })
         .unwrap();
 }
 
 #[test]
 fn sidebar_sections_keep_placed_order_across_devices() {
-    use zeron_proto::SidebarSectionChange::*;
+    use arbor_proto::SidebarSectionChange::*;
     let mut a = RegistryDoc::new("a");
     let mut b = RegistryDoc::new("b");
     for id in ["one", "two", "three", "legacy"] {
@@ -1130,7 +1130,7 @@ fn sidebar_sections_keep_placed_order_across_devices() {
 
 #[test]
 fn sidebar_sections_reorder_and_converge_across_devices() {
-    use zeron_proto::SidebarSectionChange::*;
+    use arbor_proto::SidebarSectionChange::*;
     let mut a = RegistryDoc::new("a");
     let mut b = RegistryDoc::new("b");
     let create = |doc: &mut RegistryDoc, id: &str| {
@@ -1198,7 +1198,7 @@ fn sidebar_sections_reorder_and_converge_across_devices() {
 
 #[test]
 fn sidebar_sections_sync_metadata_membership_and_delete_without_deleting_sessions() {
-    use zeron_proto::SidebarSectionChange::*;
+    use arbor_proto::SidebarSectionChange::*;
     let mut a = RegistryDoc::new("a");
     let mut b = RegistryDoc::new("b");
     pin_sessions(&mut a, &["session"]);
@@ -1257,7 +1257,7 @@ fn sidebar_sections_sync_metadata_membership_and_delete_without_deleting_session
 
 #[test]
 fn sidebar_sections_concurrent_pin_and_section_moves_converge() {
-    use zeron_proto::{SidebarPinChange, SidebarSectionChange::*};
+    use arbor_proto::{SidebarPinChange, SidebarSectionChange::*};
     for reverse in [false, true] {
         let mut a = RegistryDoc::new("a");
         let mut b = RegistryDoc::new("b");
@@ -1341,12 +1341,12 @@ fn sidebar_sections_concurrent_pin_and_section_moves_converge() {
 
 #[test]
 fn sidebar_sections_migration_is_replay_safe_and_preserves_newer_remote_intent() {
-    use zeron_proto::SidebarSectionChange::*;
+    use arbor_proto::SidebarSectionChange::*;
     let mut a = RegistryDoc::new("a");
     let mut b = RegistryDoc::new("b");
     a.upsert_chat(&chat("session", "a")).unwrap();
     let import = Import {
-        sections: vec![zeron_proto::SidebarSection {
+        sections: vec![arbor_proto::SidebarSection {
             id: "focus".into(),
             name: "Focus".into(),
             collapsed: true,
@@ -1390,7 +1390,7 @@ fn sidebar_sections_migration_is_replay_safe_and_preserves_newer_remote_intent()
 
 #[test]
 fn sidebar_sections_honor_pin_toggles_from_older_clients() {
-    use zeron_proto::SidebarSectionChange::*;
+    use arbor_proto::SidebarSectionChange::*;
     let mut doc = RegistryDoc::new("a");
     pin_sessions(&mut doc, &["session"]);
     section_change(
@@ -1483,7 +1483,7 @@ fn a_child_kind_syncs_and_survives_updates_and_restart() {
     let mut b = RegistryDoc::new("dev-b");
     let mut sub = chat("sub", "dev-a");
     sub.parent_chat_id = Some("main".into());
-    sub.child_kind = Some(zeron_proto::ChildKind::Subagent);
+    sub.child_kind = Some(arbor_proto::ChildKind::Subagent);
     a.upsert_chat(&sub).unwrap();
     let mut side = chat("side", "dev-a");
     side.parent_chat_id = Some("main".into());
@@ -1495,12 +1495,12 @@ fn a_child_kind_syncs_and_survives_updates_and_restart() {
     meet(&mut [&mut a, &mut b]);
     assert_eq!(
         a.chat("sub").unwrap().unwrap().child_kind,
-        Some(zeron_proto::ChildKind::Subagent)
+        Some(arbor_proto::ChildKind::Subagent)
     );
     let restored = RegistryDoc::from_bytes(&a.to_bytes().unwrap(), "dev-a").unwrap();
     assert_eq!(
         restored.chat("sub").unwrap().unwrap().child_kind,
-        Some(zeron_proto::ChildKind::Subagent)
+        Some(arbor_proto::ChildKind::Subagent)
     );
 }
 
@@ -1557,7 +1557,7 @@ fn a_device_removed_from_another_is_gone_everywhere_and_comes_back_on_its_own_bo
 
 #[test]
 fn a_chat_sleeps_wakes_once_and_clears() {
-    use zeron_proto::{ChatSleep, SleepState};
+    use arbor_proto::{ChatSleep, SleepState};
     let mut ws = RegistryDoc::new("dev-a");
     ws.upsert_chat(&chat("chat-1", "dev-a")).unwrap();
     assert!(!ws.wake_chat("chat-1", ts(2_000)).unwrap(), "nothing to wake");
@@ -1600,9 +1600,9 @@ fn a_wait_replicates_and_an_unreadable_one_costs_only_the_wait() {
     let mut host = RegistryDoc::new("host");
     let mut viewer = RegistryDoc::new("viewer");
     let mut row = session("chat", "host", SessionStatus::Idle);
-    row.waiting = Some(zeron_proto::SessionWaiting {
+    row.waiting = Some(arbor_proto::SessionWaiting {
         since: ts(3_000),
-        on: vec![zeron_proto::WaitingOn::runtime("bn1", zeron_proto::WaitingKind::Agent, "Review the diff")],
+        on: vec![arbor_proto::WaitingOn::runtime("bn1", arbor_proto::WaitingKind::Agent, "Review the diff")],
     });
     host.upsert_session(&row).unwrap();
     meet(&mut [&mut host, &mut viewer]);
@@ -1627,8 +1627,8 @@ fn shown_name(doc: &RegistryDoc, id: &str) -> String {
     doc.space(id).unwrap().expect("the row").display_name().to_owned()
 }
 
-fn rocket() -> zeron_proto::SpaceIcon {
-    zeron_proto::SpaceIcon { emoji: Some("🚀".into()), image: None, hue: Some("violet".into()) }
+fn rocket() -> arbor_proto::SpaceIcon {
+    arbor_proto::SpaceIcon { emoji: Some("🚀".into()), image: None, hue: Some("violet".into()) }
 }
 
 fn shown_emoji(doc: &RegistryDoc, id: &str) -> Option<String> {
@@ -2074,11 +2074,11 @@ fn a_broken_delta_chain_keeps_what_came_after() {
 fn a_short_waiting_label_syncs_as_is() {
     let mut doc = RegistryDoc::new("dev-a");
     let mut row = session("chat-1", "dev-a", SessionStatus::Idle);
-    row.waiting = Some(zeron_proto::SessionWaiting {
+    row.waiting = Some(arbor_proto::SessionWaiting {
         since: ts(3_200),
-        on: vec![zeron_proto::WaitingOn {
+        on: vec![arbor_proto::WaitingOn {
             id: "agent-1".into(),
-            kind: zeron_proto::WaitingKind::Agent,
+            kind: arbor_proto::WaitingKind::Agent,
             label: "Review the diff".into(),
             child_chat_id: Some("child-1".into()),
             device_id: Some("dev-b".into()),
@@ -2094,7 +2094,7 @@ fn a_short_waiting_label_syncs_as_is() {
 fn a_description_is_kept_when_it_says_something_else() {
     let mut doc = RegistryDoc::new("dev-a");
     let mut row = session("chat-1", "dev-a", SessionStatus::Working);
-    row.background_tasks = vec![zeron_proto::BackgroundTask {
+    row.background_tasks = vec![arbor_proto::BackgroundTask {
         id: "bgsh".into(),
         command: "npm run dev".into(),
         description: Some("Start the dev server".into()),

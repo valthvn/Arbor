@@ -1,4 +1,4 @@
-//! The voice services the person has a key for (zeron_voice::cloud), for the interface: `voice_services.*` keep the
+//! The voice services the person has a key for (arbor_voice::cloud), for the interface: `voice_services.*` keep the
 //! keys, list the voices, and choose who listens and who speaks. The keys stay in a file only this person can read,
 //! and never go back to the interface.
 
@@ -10,7 +10,7 @@ use std::{
 };
 
 use serde_json::{Value as Json, json};
-use zeron_voice::{
+use arbor_voice::{
     cloud::{self, Account, Guest, Key, Service, Trouble},
     speaking,
 };
@@ -27,7 +27,7 @@ type Keys = BTreeMap<String, String>;
 static WRITING: Mutex<()> = Mutex::new(());
 
 fn file() -> Result<PathBuf, String> {
-    let data = crate::engine::data_dir().ok_or("Helm's data folder isn't known")?;
+    let data = crate::engine::data_dir().ok_or("Arbor's data folder isn't known")?;
     Ok(data.join("voice-keys.json"))
 }
 

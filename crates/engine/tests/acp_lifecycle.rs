@@ -1,11 +1,11 @@
 use std::{sync::Arc, time::Duration};
-use zeron_doc::{
+use arbor_doc::{
     MessagePart, MessageRole, MessageStatus, SessionCommandEntry, SessionCommandPayload,
     SessionCommandStatus,
 };
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::AcpHarness;
-use zeron_proto::{HarnessId, RunRequest, SessionStatus};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::AcpHarness;
+use arbor_proto::{HarnessId, RunRequest, SessionStatus};
 
 async fn wait_for(mut condition: impl FnMut() -> bool) {
     tokio::time::timeout(Duration::from_secs(15), async {
@@ -20,7 +20,7 @@ async fn wait_for(mut condition: impl FnMut() -> bool) {
 #[tokio::test]
 async fn quiet_acp_prompt_stays_working_until_response() {
     unsafe {
-        std::env::set_var("HELM_ADE_TURN_QUIESCE_MS", "100");
+        std::env::set_var("ARBOR_TURN_QUIESCE_MS", "100");
     }
     let dir = tempfile::tempdir().unwrap();
     let registry = HarnessRegistry::new();
@@ -128,7 +128,7 @@ async fn quiet_acp_prompt_stays_working_until_response() {
             .all(|entry| entry.status == Some(MessageStatus::Complete)),
         "{entries:?}"
     );
-    let texts = |entry: &zeron_doc::SessionMessageEntry| {
+    let texts = |entry: &arbor_doc::SessionMessageEntry| {
         entry
             .parts
             .iter()

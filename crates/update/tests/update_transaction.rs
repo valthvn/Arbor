@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use zeron_update::transaction::{self, BootOptions, Layout, Phase, RestartMode};
+use arbor_update::transaction::{self, BootOptions, Layout, Phase, RestartMode};
 
 const DATA_ENV: &str = "FAKE_ENGINE_DATA";
 const ORIGINAL: &str = "original";
@@ -14,7 +14,7 @@ fn this_version() -> String {
     let dir = exe.parent().unwrap();
     #[cfg(windows)]
     {
-        if std::env::var_os(zeron_update::INSTALLED_AT_ENV).is_some() {
+        if std::env::var_os(arbor_update::INSTALLED_AT_ENV).is_some() {
             return "2.0.0".into();
         }
         std::fs::read_to_string(dir.join("zeron-version")).unwrap_or_else(|_| "1.0.0".into())
@@ -22,7 +22,7 @@ fn this_version() -> String {
     #[cfg(unix)]
     {
         if dir.ends_with("Contents/MacOS") {
-            return zeron_update::bundle_app_version(dir.parent().unwrap().parent().unwrap())
+            return arbor_update::bundle_app_version(dir.parent().unwrap().parent().unwrap())
                 .unwrap();
         }
         dir.file_name().unwrap().to_str().unwrap().to_owned()
@@ -134,7 +134,7 @@ fn stay_for_the_next_update(data: &Path, options: &BootOptions) {
 
 #[test]
 fn fake_watchdog() {
-    if std::env::var_os("HELM_ADE_UPDATE_WATCH_ID").is_none() {
+    if std::env::var_os("ARBOR_UPDATE_WATCH_ID").is_none() {
         return;
     }
     transaction::run_watchdog().unwrap();
@@ -158,7 +158,7 @@ fn write_bundle(bundle: &Path, version: &str, behavior: &str) {
     let dir = bundle.join("Contents/MacOS");
     std::fs::create_dir_all(&dir).unwrap();
     let exe = std::env::current_exe().unwrap();
-    std::fs::copy(&exe, dir.join("helm-ade")).unwrap();
+    std::fs::copy(&exe, dir.join("arbor")).unwrap();
     std::fs::write(dir.join("behavior"), behavior).unwrap();
     std::fs::write(
         bundle.join("Contents/Info.plist"),
@@ -171,7 +171,7 @@ impl Rig {
     fn new(behavior: &str) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let root = std::fs::canonicalize(dir.path()).unwrap();
-        let data = root.join(".helm-ade");
+        let data = root.join(".arbor");
         let app = data.join("app");
         let rig = Self { _dir: dir, data, app, mac: None, windows: None };
         std::fs::create_dir_all(docs(&rig.data).parent().unwrap()).unwrap();
@@ -191,15 +191,15 @@ impl Rig {
     #[cfg(windows)]
     fn new_windows(behavior: &str) -> Self {
         let mut rig = Self::new(behavior);
-        let directory = rig.data.parent().unwrap().join("Helm");
-        let incoming = directory.join(".zeron-update-test");
+        let directory = rig.data.parent().unwrap().join("Arbor");
+        let incoming = directory.join(".arbor-update-test");
         std::fs::create_dir_all(&incoming).unwrap();
         let exe = std::env::current_exe().unwrap();
-        std::fs::copy(&exe, directory.join("helm-ade.exe")).unwrap();
-        std::fs::copy(&exe, incoming.join("helm-ade.exe")).unwrap();
+        std::fs::copy(&exe, directory.join("arbor.exe")).unwrap();
+        std::fs::copy(&exe, incoming.join("arbor.exe")).unwrap();
         std::fs::write(directory.join("behavior"), "ok").unwrap();
         std::fs::write(incoming.join("behavior"), behavior).unwrap();
-        rig.windows = Some((directory, incoming.join("helm-ade.exe")));
+        rig.windows = Some((directory, incoming.join("arbor.exe")));
         rig
     }
 
@@ -207,8 +207,8 @@ impl Rig {
         let mut rig = Self::new(behavior);
         let applications = rig.data.parent().unwrap().join("Applications");
         let mac = MacRig {
-            bundle: applications.join("Helm.app"),
-            incoming: applications.join(".Helm.app.new-test"),
+            bundle: applications.join("Arbor.app"),
+            incoming: applications.join(".Arbor.app.new-test"),
         };
         write_bundle(&mac.bundle, "1.0.0", "ok");
         write_bundle(&mac.incoming, "2.0.0", behavior);
@@ -237,7 +237,7 @@ impl Rig {
         let dir = self.app.join(version);
         std::fs::create_dir_all(&dir).unwrap();
         let exe = std::env::current_exe().unwrap();
-        std::fs::copy(&exe, dir.join("helm-ade")).unwrap();
+        std::fs::copy(&exe, dir.join("arbor")).unwrap();
         std::fs::write(dir.join("behavior"), behavior).unwrap();
     }
 
@@ -266,18 +266,18 @@ impl Rig {
 
     fn start(&self, crash_at: Option<&str>) -> std::process::ExitStatus {
         let installed = match (&self.mac, &self.windows) {
-            (Some(mac), _) => mac.bundle.join("Contents/MacOS/helm-ade"),
-            (_, Some((directory, _))) => directory.join("helm-ade.exe"),
-            _ => self.app.join("current/helm-ade"),
+            (Some(mac), _) => mac.bundle.join("Contents/MacOS/arbor"),
+            (_, Some((directory, _))) => directory.join("arbor.exe"),
+            _ => self.app.join("current/arbor"),
         };
         let mut command = Command::new(installed);
         command
             .args(["--exact", "fake_engine", "--test-threads=1", "--nocapture"])
             .env(DATA_ENV, &self.data)
-            .env_remove("HELM_ADE_UPDATE_CRASH_AT")
+            .env_remove("ARBOR_UPDATE_CRASH_AT")
             .stdout(std::process::Stdio::null());
         if let Some(step) = crash_at {
-            command.env("HELM_ADE_UPDATE_CRASH_AT", step);
+            command.env("ARBOR_UPDATE_CRASH_AT", step);
         }
         let status = command.status().unwrap();
         eprintln!("start ({crash_at:?}) ended {status:?}, phase {:?}", transaction::read(&self.data).map(|t| t.phase));
@@ -304,7 +304,7 @@ impl Rig {
                 .unwrap_or_else(|_| "1.0.0".into());
         }
         if let Some(mac) = &self.mac {
-            return zeron_update::bundle_app_version(&mac.bundle).unwrap();
+            return arbor_update::bundle_app_version(&mac.bundle).unwrap();
         }
         let target = std::fs::read_link(self.app.join("current")).unwrap();
         target.file_name().unwrap().to_str().unwrap().to_owned()
@@ -342,7 +342,7 @@ impl Rig {
                 .unwrap()
                 .flatten()
                 .map(|entry| entry.file_name().to_string_lossy().into_owned())
-                .filter(|name| name != "Helm.app")
+                .filter(|name| name != "Arbor.app")
                 .collect()
         };
         let waited = Instant::now();
@@ -391,14 +391,14 @@ mod versioned {
         let id = rig.request(Rig::service(), 60);
         rig.run_until_settled();
         rig.assert_updated(&id);
-        assert_eq!(rig.record().report().state, zeron_update::UpdateState::Updated);
+        assert_eq!(rig.record().report().state, arbor_update::UpdateState::Updated);
     }
 
     impl Rig {
         fn install_old(&self, versions: &[&str]) {
             for version in versions {
                 std::fs::create_dir_all(self.app.join(version)).unwrap();
-                std::fs::write(self.app.join(version).join("helm-ade"), version).unwrap();
+                std::fs::write(self.app.join(version).join("arbor"), version).unwrap();
             }
         }
 
@@ -418,7 +418,7 @@ mod versioned {
             let waited = Instant::now();
             while left() != expected && waited.elapsed() < Duration::from_secs(5) {
                 std::thread::sleep(Duration::from_millis(100));
-                zeron_update::prune_installed_versions(&self.app, 1, abandoned);
+                arbor_update::prune_installed_versions(&self.app, 1, abandoned);
             }
             assert_eq!(left(), expected);
         }
@@ -429,13 +429,13 @@ mod versioned {
         let mut rig = Rig::new("ok");
         rig.install_old(&["0.8.0", "0.9.0"]);
         for version in ["1.0.0", "2.0.0"] {
-            std::fs::write(rig.app.join(version).join("helm-ade-engine"), "desktop").unwrap();
+            std::fs::write(rig.app.join(version).join("arbor-engine"), "desktop").unwrap();
         }
         let id = rig.request(Rig::service(), 60);
         rig.run_until_settled();
         rig.assert_updated(&id);
         rig.app_settles_to(&["1.0.0", "2.0.0", "current"]);
-        assert!(rig.app.join("2.0.0/helm-ade-engine").exists());
+        assert!(rig.app.join("2.0.0/arbor-engine").exists());
     }
 
     #[test]
@@ -463,13 +463,13 @@ mod versioned {
     fn a_boot_doesnt_try_again_a_release_it_went_back_from() {
         for (behavior, deadline) in [("exit-1", 60), ("gives-up", 60), ("hang", 2)] {
             let rig = Rig::new(behavior);
-            let reason = |latest| zeron_update::boot_skip_reason(&rig.data, latest, "1.0.0");
+            let reason = |latest| arbor_update::boot_skip_reason(&rig.data, latest, "1.0.0");
             assert_eq!(reason("2.0.0"), None, "{behavior}: nothing against it yet");
             let id = rig.request(Rig::service(), deadline);
-            assert_eq!(reason("2.0.0"), Some(zeron_update::BootSkipReason::InProgress), "{behavior}");
+            assert_eq!(reason("2.0.0"), Some(arbor_update::BootSkipReason::InProgress), "{behavior}");
             rig.run_until_settled();
             rig.assert_back_on_the_old_version(&id, Phase::RolledBack);
-            assert_eq!(reason("2.0.0"), Some(zeron_update::BootSkipReason::WentBack), "{behavior}");
+            assert_eq!(reason("2.0.0"), Some(arbor_update::BootSkipReason::WentBack), "{behavior}");
             assert_eq!(reason("2.0.1"), None, "{behavior}");
         }
     }
@@ -483,10 +483,10 @@ mod versioned {
         let record = rig.record();
         assert!(record.interrupted);
         let reason = record.reason.unwrap();
-        assert!(reason.starts_with("Helm was stopped while it was trying the new version"), "{reason}");
+        assert!(reason.starts_with("Arbor was stopped while it was trying the new version"), "{reason}");
         assert!(reason.ends_with("will try 2.0.0 again."), "{reason}");
-        assert_eq!(zeron_update::boot_skip_reason(&rig.data, "2.0.0", "1.0.0"), None);
-        assert!(rig.app.join("2.0.0").join("helm-ade").exists());
+        assert_eq!(arbor_update::boot_skip_reason(&rig.data, "2.0.0", "1.0.0"), None);
+        assert!(rig.app.join("2.0.0").join("arbor").exists());
     }
 
     #[test]
@@ -503,8 +503,8 @@ mod versioned {
             "{reason}"
         );
         assert_eq!(
-            zeron_update::boot_skip_reason(&rig.data, "2.0.0", "1.0.0"),
-            Some(zeron_update::BootSkipReason::WentBack)
+            arbor_update::boot_skip_reason(&rig.data, "2.0.0", "1.0.0"),
+            Some(arbor_update::BootSkipReason::WentBack)
         );
     }
 
@@ -529,7 +529,7 @@ mod versioned {
         let id = rig.request(Rig::service(), 60);
         rig.run_until_settled();
         rig.assert_back_on_the_old_version(&id, Phase::RolledBack);
-        assert_eq!(rig.record().report().state, zeron_update::UpdateState::RolledBack);
+        assert_eq!(rig.record().report().state, arbor_update::UpdateState::RolledBack);
     }
 
     #[test]
@@ -684,7 +684,7 @@ mod versioned {
         std::fs::remove_dir_all(rig.app.join("2.0.0")).unwrap();
         rig.run_until_settled();
         rig.assert_back_on_the_old_version(&id, Phase::Failed);
-        assert_eq!(rig.record().report().state, zeron_update::UpdateState::Failed);
+        assert_eq!(rig.record().report().state, arbor_update::UpdateState::Failed);
     }
 
     #[test]
@@ -692,7 +692,7 @@ mod versioned {
         use std::os::unix::fs::PermissionsExt as _;
         let rig = Rig::new("ok");
         let id = rig.request(Rig::service(), 60);
-        let broken = rig.app.join("2.0.0/helm-ade");
+        let broken = rig.app.join("2.0.0/arbor");
         std::fs::remove_file(&broken).unwrap();
         std::fs::write(&broken, "not a program").unwrap();
         std::fs::set_permissions(&broken, std::fs::Permissions::from_mode(0o644)).unwrap();
@@ -826,11 +826,11 @@ mod mac {
     }
 
     fn start_headless(rig: &Rig) -> std::process::Child {
-        Command::new(rig.mac.as_ref().unwrap().bundle.join("Contents/MacOS/helm-ade"))
+        Command::new(rig.mac.as_ref().unwrap().bundle.join("Contents/MacOS/arbor"))
             .args(["--exact", "fake_engine", "--test-threads=1", "--nocapture"])
             .env(DATA_ENV, &rig.data)
             .env(STAYS_ENV, "1")
-            .env_remove("HELM_ADE_UPDATE_CRASH_AT")
+            .env_remove("ARBOR_UPDATE_CRASH_AT")
             .stdout(std::process::Stdio::null())
             .spawn()
             .unwrap()
@@ -838,7 +838,7 @@ mod mac {
 
     fn ask_for_the_next_update(rig: &Rig, behavior: &str) -> String {
         let mac = rig.mac.as_ref().unwrap();
-        let incoming = mac.bundle.with_file_name(".Helm.app.new-next");
+        let incoming = mac.bundle.with_file_name(".Arbor.app.new-next");
         write_bundle(&incoming, "3.0.0", behavior);
         let layout = Layout::MacBundle { bundle: mac.bundle.clone(), incoming };
         let id = transaction::request(&rig.data, layout, "2.0.0", "3.0.0", RestartMode::Relaunch)
@@ -923,8 +923,8 @@ mod mac {
     fn a_bundle_in_use_is_kept_until_nothing_runs_from_it() {
         let dir = tempfile::tempdir().unwrap();
         let root = std::fs::canonicalize(dir.path()).unwrap();
-        let bundle = root.join("Helm.app");
-        let retired = root.join(".Helm.app.old-123");
+        let bundle = root.join("Arbor.app");
+        let retired = root.join(".Arbor.app.old-123");
         std::fs::create_dir_all(&bundle).unwrap();
         std::fs::create_dir_all(retired.join("Contents/MacOS")).unwrap();
         let sleeper = retired.join("Contents/MacOS/sleeper");
@@ -937,14 +937,14 @@ mod mac {
         }
         let mut running = Command::new(&sleeper).spawn().unwrap();
         std::thread::sleep(Duration::from_millis(200));
-        assert!(zeron_update::process_runs_from(&retired));
-        zeron_update::prune_retired_mac_bundles(&bundle);
+        assert!(arbor_update::process_runs_from(&retired));
+        arbor_update::prune_retired_mac_bundles(&bundle);
         assert!(retired.exists(), "deleted from under a running process");
 
         running.kill().unwrap();
         running.wait().unwrap();
-        assert!(!zeron_update::process_runs_from(&retired));
-        zeron_update::prune_retired_mac_bundles(&bundle);
+        assert!(!arbor_update::process_runs_from(&retired));
+        arbor_update::prune_retired_mac_bundles(&bundle);
         assert!(!retired.exists(), "left behind once nothing ran from it");
         assert!(bundle.exists());
     }

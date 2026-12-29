@@ -53,7 +53,7 @@ Validation commands:
 
 ```sh
 cargo test --release --locked -p zeron-ui --lib -- --test-threads=1
-cargo test --release --locked -p zeron-engine --lib --test workspace_files
+cargo test --release --locked -p arbor-engine --lib --test workspace_files
 ```
 
 Automated results recorded on 2026-09-12 (Linux):

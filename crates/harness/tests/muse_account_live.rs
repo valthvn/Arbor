@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use zeron_harness::muse::account;
+use arbor_harness::muse::account;
 
 fn live() -> Option<(
     std::path::PathBuf,
@@ -43,10 +43,10 @@ async fn a_fresh_root_is_signed_out_and_a_device_login_hands_back_its_code() {
 #[ignore]
 async fn an_approved_device_login_runs_real_turns_and_signs_out() {
     use futures::StreamExt;
-    use zeron_harness::{
+    use arbor_harness::{
         CancellationToken, Harness, MuseHarness, RunControls, SteerMessage, TurnControl,
     };
-    use zeron_proto::{AgentEvent, RunRequest};
+    use arbor_proto::{AgentEvent, RunRequest};
     let Some((bin, root, env)) = live() else {
         return;
     };
@@ -151,8 +151,8 @@ async fn an_approved_device_login_runs_real_turns_and_signs_out() {
 #[ignore]
 async fn a_real_turn_reports_the_subscriptions_usage() {
     use futures::StreamExt;
-    use zeron_harness::{CancellationToken, Harness, MuseHarness, RunControls, TurnControl};
-    use zeron_proto::{AgentEvent, RunRequest};
+    use arbor_harness::{CancellationToken, Harness, MuseHarness, RunControls, TurnControl};
+    use arbor_proto::{AgentEvent, RunRequest};
     let (Some(bin), Some(root)) = (
         std::env::var_os("MUSE_LIVE_BIN"),
         std::env::var_os("MUSE_LIVE_ROOT"),

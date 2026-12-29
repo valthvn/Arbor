@@ -2,8 +2,8 @@
 use futures::StreamExt;
 use std::{os::unix::fs::PermissionsExt, time::Duration};
 use tokio::sync::{mpsc, oneshot};
-use zeron_harness::{CancellationToken, Harness, OmpHarness, RunControls, SteerMessage};
-use zeron_proto::{AgentEvent, DoneStatus, RunRequest, UserInputAnswer};
+use arbor_harness::{CancellationToken, Harness, OmpHarness, RunControls, SteerMessage};
+use arbor_proto::{AgentEvent, DoneStatus, RunRequest, UserInputAnswer};
 
 fn isolated_omp() -> (tempfile::TempDir, OmpHarness) {
     let dir = tempfile::tempdir().unwrap();
@@ -251,7 +251,7 @@ async fn real_omp_offers_zeron_mcp_tools_to_the_model() {
     let (dir, harness) = isolated_omp();
     let cwd = dir.path();
     let mut req = request(cwd, "tools", None);
-    req.mcp = Some(zeron_proto::McpServer {
+    req.mcp = Some(arbor_proto::McpServer {
         name: "zeron".into(),
         command: "node".into(),
         args: vec![
@@ -261,7 +261,7 @@ async fn real_omp_offers_zeron_mcp_tools_to_the_model() {
                 .to_string(),
             "server".into(),
         ],
-        env: [("HELM_ADE_CHAT_ID".to_string(), "live".to_string())].into(),
+        env: [("ARBOR_CHAT_ID".to_string(), "live".to_string())].into(),
         http: None,
     });
     let (c, tx, _) = controls("unused");
@@ -333,7 +333,7 @@ async fn real_omp_ask_form_and_system_instructions() {
         );
         if prompt == "ask" {
             assert!(
-                text.contains("Oh My Pi asked a question that Helm cannot show yet."),
+                text.contains("Oh My Pi asked a question that Arbor cannot show yet."),
                 "{text}"
             );
             assert!(text.contains(expected), "{prompt}: {text}");
@@ -469,7 +469,7 @@ async fn real_omp_rejects_an_oversized_message_and_the_turn_ends() {
     );
     let shown = format!("{events:?}");
     assert!(
-        shown.contains("could not read a message from Helm"),
+        shown.contains("could not read a message from Arbor"),
         "{}",
         &shown[shown.len().saturating_sub(2000)..]
     );

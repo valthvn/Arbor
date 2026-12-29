@@ -5,14 +5,14 @@ use std::process::{Child, Command, Stdio};
 pub const ENGINE_SUBCOMMAND: &str = "engine";
 
 #[cfg(target_os = "macos")]
-pub const ENGINE_EXECUTABLES: &[&str] = &["Helm Engine", "helm-ade-engine"];
+pub const ENGINE_EXECUTABLES: &[&str] = &["Arbor Engine", "arbor-engine"];
 #[cfg(windows)]
-pub const ENGINE_EXECUTABLES: &[&str] = &["helm-ade-engine.exe"];
+pub const ENGINE_EXECUTABLES: &[&str] = &["arbor-engine.exe"];
 #[cfg(not(any(target_os = "macos", windows)))]
-pub const ENGINE_EXECUTABLES: &[&str] = &["helm-ade-engine"];
+pub const ENGINE_EXECUTABLES: &[&str] = &["arbor-engine"];
 
-pub const MANAGED_ENV: &str = "HELM_ADE_MANAGED_ENGINE";
-pub const APP_ENV: &str = "HELM_ADE_APP";
+pub const MANAGED_ENV: &str = "ARBOR_MANAGED_ENGINE";
+pub const APP_ENV: &str = "ARBOR_APP";
 
 static FULL_APP_ENGINE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
@@ -70,8 +70,8 @@ pub fn launch(config: &LaunchConfig, app_exe: &Path) -> std::io::Result<Child> {
     command
         .env(MANAGED_ENV, "1")
         .env(APP_ENV, app_path(app_exe))
-        .env("HELM_ADE_DATA_DIR", &config.data_dir)
-        .env("HELM_ADE_IPC_PORT", config.ipc_port.to_string());
+        .env("ARBOR_DATA_DIR", &config.data_dir)
+        .env("ARBOR_IPC_PORT", config.ipc_port.to_string());
     spawn_detached(&mut command)
 }
 
@@ -157,7 +157,7 @@ pub fn exec_helper(app_exe: &Path, args: impl IntoIterator<Item = OsString>) -> 
             Err(error) => return error,
         };
         #[cfg(windows)]
-        if std::env::var_os("HELM_ADE_INSTALLED_AT").is_some() {
+        if std::env::var_os("ARBOR_INSTALLED_AT").is_some() {
             ends_with_this_process(&child);
         }
         match child.wait() {
@@ -203,7 +203,7 @@ mod tests {
     #[test]
     fn engine_command_prefers_the_engine_beside_the_app() {
         let dir = tempfile::tempdir().unwrap();
-        let app = dir.path().join("helm-ade");
+        let app = dir.path().join("arbor");
         std::fs::write(&app, "").unwrap();
         let command = engine_command(&app);
         assert_eq!(command.get_program(), app.as_os_str());
@@ -223,12 +223,12 @@ mod tests {
     #[test]
     fn app_path_is_the_bundle_on_macos_layouts() {
         assert_eq!(
-            app_path(Path::new("/Applications/Helm.app/Contents/MacOS/helm-ade")),
-            PathBuf::from("/Applications/Helm.app")
+            app_path(Path::new("/Applications/Arbor.app/Contents/MacOS/arbor")),
+            PathBuf::from("/Applications/Arbor.app")
         );
         assert_eq!(
-            app_path(Path::new("/home/me/.helm-ade/app/current/helm-ade")),
-            PathBuf::from("/home/me/.helm-ade/app/current/helm-ade")
+            app_path(Path::new("/home/me/.arbor/app/current/arbor")),
+            PathBuf::from("/home/me/.arbor/app/current/arbor")
         );
     }
 
@@ -248,7 +248,7 @@ mod tests {
     #[test]
     fn a_missing_helper_is_an_error_not_a_hang() {
         let dir = tempfile::tempdir().unwrap();
-        let app = dir.path().join("helm-ade");
+        let app = dir.path().join("arbor");
         let error = exec_helper(&app, [OsString::from("headless")]);
         assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
     }

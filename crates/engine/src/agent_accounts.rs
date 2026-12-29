@@ -10,7 +10,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use zeron_proto::{
+use arbor_proto::{
     AgentAccount, AgentAccountWarning, AgentAccountsSnapshot, AgentAuthKind, AgentLoginMode,
     AgentLoginPoll, AgentLoginStart, AgentLoginStatus, AgentUsageWindow, CodexResetCredit,
     CodexResetCredits, CodexResetOutcome, HarnessId,
@@ -131,7 +131,7 @@ impl AgentAccountsConfig {
             claude_config_file,
             codex_home: env_dir("CODEX_HOME").unwrap_or_else(|| home_dir().join(".codex")),
             cursor_sdk_auth_file: home_dir().join(".cursor").join("sdk").join("auth.json"),
-            antigravity_home: zeron_harness::acp::antigravity_home().ok(),
+            antigravity_home: arbor_harness::acp::antigravity_home().ok(),
             antigravity_keychain: keychain
                 && std::env::var_os("AGY_ACP_FORCE_FILE_STORAGE")
                     .is_none_or(|v| !matches!(v.to_str(), Some("1" | "true"))),
@@ -299,7 +299,7 @@ enum LoginFlow {
     },
     Spawned {
         harness: HarnessId,
-        child: Arc<Mutex<Option<zeron_harness::process::Child>>>,
+        child: Arc<Mutex<Option<arbor_harness::process::Child>>>,
         home: PathBuf,
         completion: SpawnedCompletion,
         started_at: Instant,
@@ -330,7 +330,7 @@ enum LoginFlow {
 
 enum AntigravityPasteState {
     Ready {
-        login: Arc<tokio::sync::Mutex<Option<zeron_harness::acp::AntigravityPasteLogin>>>,
+        login: Arc<tokio::sync::Mutex<Option<arbor_harness::acp::AntigravityPasteLogin>>>,
         home: PathBuf,
     },
     Committing {
@@ -754,28 +754,28 @@ impl AgentAccounts {
             return (installer.installed)(harness);
         }
         lock(&self.inner.cli_overrides).contains_key(&harness)
-            || zeron_harness::install::installed(harness)
+            || arbor_harness::install::installed(harness)
     }
 
     async fn install_agent(&self, harness: HarnessId) -> Result<(), String> {
         let seam = lock(&self.inner.installer).as_ref().map(|i| i.install.clone());
         match seam {
             Some(install) => install(harness).await,
-            None => zeron_harness::install::install_harness(
+            None => arbor_harness::install::install_harness(
                 harness,
-                zeron_harness::CancellationToken::new(),
+                arbor_harness::CancellationToken::new(),
             )
             .await
             .map_err(|error| error.to_string()),
         }
     }
 
-    fn acp_harness(&self, harness: HarnessId) -> Option<zeron_harness::AcpHarness> {
+    fn acp_harness(&self, harness: HarnessId) -> Option<arbor_harness::AcpHarness> {
         let acp = match harness {
-            HarnessId::Grok => zeron_harness::AcpHarness::grok(),
-            HarnessId::Devin => zeron_harness::AcpHarness::devin(),
-            HarnessId::Hermes => zeron_harness::AcpHarness::hermes(),
-            HarnessId::Antigravity => zeron_harness::AcpHarness::antigravity(),
+            HarnessId::Grok => arbor_harness::AcpHarness::grok(),
+            HarnessId::Devin => arbor_harness::AcpHarness::devin(),
+            HarnessId::Hermes => arbor_harness::AcpHarness::hermes(),
+            HarnessId::Antigravity => arbor_harness::AcpHarness::antigravity(),
             _ => return None,
         };
         Some(match lock(&self.inner.cli_overrides).get(&harness) {
@@ -1029,7 +1029,7 @@ impl AgentAccounts {
     ) -> Result<AgentAccountsSnapshot, EngineError> {
         if harness == HarnessId::Hermes {
             return Err(EngineError::Other(
-                "Hermes picks from its own credential pool — Helm doesn't reorder it. Use \
+                "Hermes picks from its own credential pool — Arbor doesn't reorder it. Use \
                  `hermes auth` to manage it."
                     .into(),
             ));
@@ -1113,8 +1113,8 @@ impl AgentAccounts {
 
     async fn claude_refresh_lock(
         &self,
-    ) -> Result<zeron_harness::claude::refresh_lock::RefreshLock, EngineError> {
-        zeron_harness::claude::refresh_lock::RefreshLock::acquire(
+    ) -> Result<arbor_harness::claude::refresh_lock::RefreshLock, EngineError> {
+        arbor_harness::claude::refresh_lock::RefreshLock::acquire(
             &self.inner.config.claude_config_dir,
             CLAUDE_REFRESH_LOCK_WAIT,
         )
@@ -1150,7 +1150,7 @@ impl AgentAccounts {
                     .read_slot(HarnessId::ClaudeCode, &slot.id)
                     .unwrap_or(slot);
                 if refreshed.credentials_verified {
-                    zeron_harness::model_context::remember_verified_claude_binding(
+                    arbor_harness::model_context::remember_verified_claude_binding(
                         &refreshed.credentials,
                         &refreshed.account_key,
                         refreshed
@@ -1278,7 +1278,7 @@ impl AgentAccounts {
         write_file_atomic(file, merged.to_string().as_bytes(), false)
             .map_err(ActivateClaudeError::Failed)?;
         if slot.credentials_verified {
-            zeron_harness::model_context::remember_verified_claude_binding(
+            arbor_harness::model_context::remember_verified_claude_binding(
                 &credentials,
                 &slot.account_key,
                 slot.claude_config
@@ -1787,8 +1787,8 @@ impl AgentAccounts {
                 &[("Content-Type", "text/html; charset=utf-8")],
                 &format!(
                     "<!doctype html><title>Sign-in failed</title><p>{}</p>\
-                     <p>Return to Helm to try again.</p>",
-                    html_escape(&zeron_harness::redact::redact_output(&error.to_string()))
+                     <p>Return to Arbor to try again.</p>",
+                    html_escape(&arbor_harness::redact::redact_output(&error.to_string()))
                 ),
             ),
         };
@@ -1830,7 +1830,7 @@ impl AgentAccounts {
         provider: Option<&str>,
     ) -> AgentLoginStart {
         let login_id = new_id();
-        let name = zeron_proto::providers::provider_name(harness);
+        let name = arbor_proto::providers::provider_name(harness);
         let state = Arc::new(Mutex::new(TaskLoginState {
             message: Some(format!("Installing {name} on this computer…")),
             ..Default::default()
@@ -1960,16 +1960,16 @@ impl AgentAccounts {
         &self,
         login_id: String,
         harness: HarnessId,
-        mut command: zeron_harness::process::Command,
+        mut command: arbor_harness::process::Command,
         home: PathBuf,
         completion: SpawnedCompletion,
         scan_url: fn(&str) -> Option<String>,
     ) -> Result<AgentLoginStart, EngineError> {
         command
-            .stdin(zeron_harness::process::Stdio::null())
-            .stdout(zeron_harness::process::Stdio::piped())
-            .stderr(zeron_harness::process::Stdio::piped());
-        let child = match zeron_harness::process::spawn_agent(&mut command) {
+            .stdin(arbor_harness::process::Stdio::null())
+            .stdout(arbor_harness::process::Stdio::piped())
+            .stderr(arbor_harness::process::Stdio::piped());
+        let child = match arbor_harness::process::spawn_agent(&mut command) {
             Ok(child) => child,
             Err(err) => {
                 let _ = std::fs::remove_dir_all(&home);
@@ -2013,12 +2013,12 @@ impl AgentAccounts {
         self.reap_port_flows(oauth::OPENAI_LOOPBACK_PORT);
         let login_id = new_id();
         let home = self.login_home(&login_id)?;
-        let mut command = match zeron_harness::codex::login_command(&home) {
+        let mut command = match arbor_harness::codex::login_command(&home) {
             Ok(command) => command,
             Err(err) => {
                 let _ = std::fs::remove_dir_all(&home);
                 return Err(EngineError::Other(match err {
-                    zeron_harness::HarnessError::NotInstalled(hint) => {
+                    arbor_harness::HarnessError::NotInstalled(hint) => {
                         format!(
                             "The `codex` CLI was not found on this device — install it first. ({hint})"
                         )
@@ -2028,9 +2028,9 @@ impl AgentAccounts {
             }
         };
         command
-            .stdin(zeron_harness::process::Stdio::null())
-            .stdout(zeron_harness::process::Stdio::piped())
-            .stderr(zeron_harness::process::Stdio::piped());
+            .stdin(arbor_harness::process::Stdio::null())
+            .stdout(arbor_harness::process::Stdio::piped())
+            .stderr(arbor_harness::process::Stdio::piped());
         #[cfg(unix)]
         if let Some(noop_browser) = ensure_noop_browser(&self.inner.config.root_dir()) {
             command.env("BROWSER", noop_browser);
@@ -2125,7 +2125,7 @@ impl AgentAccounts {
         &self,
     ) -> Result<AgentLoginStart, EngineError> {
         if let Some(home) = &self.inner.config.antigravity_home
-            && zeron_harness::acp::antigravity_saved_auth_method(home)
+            && arbor_harness::acp::antigravity_saved_auth_method(home)
                 .is_some_and(|method| method != "oauth-personal")
         {
             return Ok(self.start_antigravity_method_login());
@@ -2171,7 +2171,7 @@ impl AgentAccounts {
             .and_then(|root| ensure_noop_browser(&root));
         #[cfg(not(unix))]
         let browser = None;
-        let options = zeron_harness::acp::SignInOptions {
+        let options = arbor_harness::acp::SignInOptions {
             browser,
             method: Some("oauth-personal".into()),
             env: vec![
@@ -2188,7 +2188,7 @@ impl AgentAccounts {
             let progress_state = task_state.clone();
             let signed_in = acp
                 .sign_in_with(options, move |progress| {
-                    if let zeron_harness::acp::SignInProgress::OpenBrowser(url) = progress {
+                    if let arbor_harness::acp::SignInProgress::OpenBrowser(url) = progress {
                         lock(&progress_state).url.get_or_insert(url);
                     }
                 })
@@ -2209,7 +2209,7 @@ impl AgentAccounts {
                             .save_new_login(HarnessId::Antigravity, &detected)
                             .await
                             .map_err(|e| e.to_string()),
-                        None => Err("Antigravity saved a Google login Helm can't read.".into()),
+                        None => Err("Antigravity saved a Google login Arbor can't read.".into()),
                     }
                 }
                 Err(message) => Err(message),
@@ -2253,13 +2253,13 @@ impl AgentAccounts {
         let keychain = self.inner.config.antigravity_keychain;
         let acp = self
             .acp_harness(HarnessId::Antigravity)
-            .unwrap_or_else(zeron_harness::AcpHarness::antigravity);
+            .unwrap_or_else(arbor_harness::AcpHarness::antigravity);
         let task_state = state.clone();
         let handle = tokio::spawn(async move {
             let progress_state = task_state.clone();
             let mut outcome = acp
                 .sign_in(browser, move |progress| {
-                    if let zeron_harness::acp::SignInProgress::OpenBrowser(url) = progress {
+                    if let arbor_harness::acp::SignInProgress::OpenBrowser(url) = progress {
                         lock(&progress_state).url = Some(url);
                     }
                 })
@@ -2299,7 +2299,7 @@ impl AgentAccounts {
         self.reap_spawned_flows(HarnessId::Cursor);
         let login_id = new_id();
         let home = self.login_home(&login_id)?;
-        let cmd = zeron_harness::cursor::login_command(&home.join("auth.json"))
+        let cmd = arbor_harness::cursor::login_command(&home.join("auth.json"))
             .await
             .map_err(|e| {
                 let _ = std::fs::remove_dir_all(&home);
@@ -2445,7 +2445,7 @@ impl AgentAccounts {
             }
             let email = self.antigravity_email(&token).await;
             let detected = antigravity_file_login(&token, email).ok_or_else(|| {
-                EngineError::Other("Antigravity saved a Google login Helm can't read.".into())
+                EngineError::Other("Antigravity saved a Google login Arbor can't read.".into())
             })?;
             // Keep the committing flow registered while waiting for the ops lock so
             // cancel_login can still cancel this save before it commits.
@@ -2652,7 +2652,7 @@ impl AgentAccounts {
             credentials_verified: true,
             source_fingerprint: None,
         };
-        zeron_harness::model_context::remember_verified_claude_binding(
+        arbor_harness::model_context::remember_verified_claude_binding(
             &slot.credentials,
             &slot.account_key,
             org_uuid.as_deref(),
@@ -2771,7 +2771,7 @@ impl AgentAccounts {
             return Ok(AgentLoginPoll {
                 code: None,
                 status: AgentLoginStatus::Error,
-                message: Some(zeron_harness::redact::redact_output(&message)),
+                message: Some(arbor_harness::redact::redact_output(&message)),
                 url: None,
                 callback_port: None,
             });
@@ -2823,7 +2823,7 @@ impl AgentAccounts {
                 Some(Err(message)) => AgentLoginPoll {
                 code: None,
                     status: AgentLoginStatus::Error,
-                    message: Some(zeron_harness::redact::redact_output(message)),
+                    message: Some(arbor_harness::redact::redact_output(message)),
                     url: None,
                     callback_port: None,
                 },
@@ -3018,7 +3018,7 @@ impl AgentAccounts {
                 if let Some(ref creds) = credentials
                     && warning.is_none()
                 {
-                    zeron_harness::model_context::remember_verified_claude_binding(
+                    arbor_harness::model_context::remember_verified_claude_binding(
                         creds,
                         &account_key,
                         org_uuid.as_deref(),
@@ -3068,7 +3068,7 @@ impl AgentAccounts {
 
     async fn detect_antigravity_file(&self) -> Option<Detected> {
         let home = self.inner.config.antigravity_home.as_ref()?;
-        if zeron_harness::acp::antigravity_saved_auth_method(home)
+        if arbor_harness::acp::antigravity_saved_auth_method(home)
             .is_some_and(|method| method != "oauth-personal")
         {
             return None;
@@ -3159,9 +3159,9 @@ impl AgentAccounts {
         let home = self.antigravity_home()?.to_path_buf();
         let token = token.clone();
         tokio::task::spawn_blocking(move || {
-            let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&home);
-            let legacy_file = zeron_harness::acp::antigravity_token_file(&home);
-            zeron_harness::acp::with_antigravity_token_lock(&home, || -> Result<(), EngineError> {
+            let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&home);
+            let legacy_file = arbor_harness::acp::antigravity_token_file(&home);
+            arbor_harness::acp::with_antigravity_token_lock(&home, || -> Result<(), EngineError> {
                 let oauth_doc = antigravity_oauth_token_from_slot(&token);
                 if let Some(ref oauth_doc) = oauth_doc {
                     write_file_atomic(&oauth_file, oauth_doc.to_string().as_bytes(), true)?;
@@ -3236,9 +3236,9 @@ impl AgentAccounts {
         }
         let mut accepted = std::collections::HashSet::new();
         for doc in [
-            read_json(&zeron_harness::acp::antigravity_oauth_token_file(&home))
+            read_json(&arbor_harness::acp::antigravity_oauth_token_file(&home))
                 .filter(is_unified_antigravity_token),
-            read_json(&zeron_harness::acp::antigravity_token_file(&home)),
+            read_json(&arbor_harness::acp::antigravity_token_file(&home)),
         ]
         .into_iter()
         .flatten()
@@ -3271,7 +3271,7 @@ impl AgentAccounts {
                 if let Some(hook) = before_lock_hook {
                     hook();
                 }
-                zeron_harness::acp::with_antigravity_token_lock(
+                arbor_harness::acp::with_antigravity_token_lock(
                     &home,
                     || -> Result<(), EngineError> {
                         if cancelled_for_worker.load(Ordering::SeqCst) {
@@ -3280,8 +3280,8 @@ impl AgentAccounts {
                                     .into(),
                             ));
                         }
-                        let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&home);
-                        let legacy_file = zeron_harness::acp::antigravity_token_file(&home);
+                        let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&home);
+                        let legacy_file = arbor_harness::acp::antigravity_token_file(&home);
                         let oauth_matches = read_json(&oauth_file)
                             .filter(is_unified_antigravity_token)
                             .and_then(|doc| antigravity_account_key(&doc))
@@ -4829,7 +4829,7 @@ mod keychain {
     }
 
     fn account() -> String {
-        zeron_harness::model_context::current_claude_keychain_account()
+        arbor_harness::model_context::current_claude_keychain_account()
     }
 
     pub(super) async fn has_account_item(service: &str, account: &str) -> bool {
@@ -5200,7 +5200,7 @@ fn antigravity_token_expiry(blob: &serde_json::Value) -> Option<DateTime<Utc>> {
         .get("token")
         .and_then(|t| str_field(t, "expiry"))
         .or_else(|| str_field(blob, "expiry"))?;
-    zeron_harness::acp::parse_antigravity_expiry(&raw)
+    arbor_harness::acp::parse_antigravity_expiry(&raw)
 }
 
 fn is_unified_antigravity_token(blob: &serde_json::Value) -> bool {
@@ -5293,13 +5293,13 @@ fn antigravity_slot_quality(slot: &Slot) -> (bool, Option<DateTime<Utc>>, i64, b
 }
 
 fn read_antigravity_token_file(home: &Path) -> Option<serde_json::Value> {
-    let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(home);
+    let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(home);
     if let Some(blob) = read_json(&oauth_file)
         && is_unified_antigravity_token(&blob)
     {
         return Some(blob);
     }
-    read_json(&zeron_harness::acp::antigravity_token_file(home)).filter(|doc| {
+    read_json(&arbor_harness::acp::antigravity_token_file(home)).filter(|doc| {
         str_field(doc, "refresh_token").is_some() && str_field(doc, "client_id").is_some()
     })
 }
@@ -5367,12 +5367,12 @@ fn antigravity_file_login(token: &serde_json::Value, email: Option<String>) -> O
 }
 
 async fn detect_antigravity_login(home: &Path, keychain: bool) -> Option<AntigravityLogin> {
-    let method = zeron_harness::acp::antigravity_saved_auth_method(home)
+    let method = arbor_harness::acp::antigravity_saved_auth_method(home)
         .unwrap_or_else(|| "oauth-personal".into());
     let has_token = match method.as_str() {
         "oauth-personal" => {
-            zeron_harness::acp::antigravity_oauth_token_file(home).is_file()
-                || zeron_harness::acp::antigravity_token_file(home).is_file()
+            arbor_harness::acp::antigravity_oauth_token_file(home).is_file()
+                || arbor_harness::acp::antigravity_token_file(home).is_file()
                 || (keychain
                     && (antigravity_keychain_item(ANTIGRAVITY_KEYCHAIN_UNIFIED_ACCOUNT).await
                         || antigravity_keychain_item(ANTIGRAVITY_KEYCHAIN_LEGACY_ACCOUNT).await))
@@ -5506,9 +5506,9 @@ async fn read_json_settled(file: &Path) -> Option<serde_json::Value> {
     None
 }
 
-use zeron_harness::model_context::KeychainItemTarget;
+use arbor_harness::model_context::KeychainItemTarget;
 #[cfg_attr(not(any(target_os = "macos", test)), allow(unused_imports))]
-use zeron_harness::model_context::{
+use arbor_harness::model_context::{
     parse_keychain_item_target, parse_keychain_path,
     resolve_claude_keychain_account as resolve_keychain_account,
 };
@@ -5693,7 +5693,7 @@ pub(crate) fn seed_verified_claude_bindings_for(
         if filtered.is_empty() {
             continue;
         }
-        changed |= zeron_harness::model_context::remember_verified_claude_binding(
+        changed |= arbor_harness::model_context::remember_verified_claude_binding(
             &serde_json::json!({ "claudeAiOauth": filtered }),
             &slot.account_key,
             scope.1.as_deref(),
@@ -5760,11 +5760,11 @@ fn claude_plan(org_type: Option<&str>, tier: Option<&str>) -> Option<String> {
 }
 
 fn codex_plan(plan: Option<&str>) -> Option<String> {
-    zeron_proto::plan_usage::codex_plan(plan)
+    arbor_proto::plan_usage::codex_plan(plan)
 }
 
 fn codex_window_label(span_seconds: i64) -> &'static str {
-    zeron_proto::plan_usage::codex_window_label(span_seconds)
+    arbor_proto::plan_usage::codex_window_label(span_seconds)
 }
 
 fn compose_claude_credentials(
@@ -6005,7 +6005,7 @@ fn cursor_key_usable(auth: &serde_json::Value) -> bool {
 }
 
 fn parse_when(value: Option<&serde_json::Value>) -> Option<DateTime<Utc>> {
-    zeron_proto::plan_usage::parse_when(value)
+    arbor_proto::plan_usage::parse_when(value)
 }
 
 fn usage_key(harness: HarnessId, account_key: &str) -> String {
@@ -6156,7 +6156,7 @@ fn usage_error_message(
         ProbeError::Http { status, .. } => format!("Usage check failed ({status})"),
         ProbeError::Network { timeout: true } => format!("{provider} didn't respond{retry}"),
         ProbeError::Network { .. } => format!("Couldn't reach {provider}{retry}"),
-        ProbeError::Schema => "Usage format changed — update Helm".to_string(),
+        ProbeError::Schema => "Usage format changed — update Arbor".to_string(),
         ProbeError::NoCredentials {
             why: NoCredentials::ApiKey,
         } => "API keys have no plan usage".to_string(),
@@ -6170,7 +6170,7 @@ fn usage_error_message(
             why: NoCredentials::Unsupported,
         } => "No usage view for this login".to_string(),
         ProbeError::UntrustedEndpoint => {
-            "Usage skipped — this login names a server Helm doesn't recognize".to_string()
+            "Usage skipped — this login names a server Arbor doesn't recognize".to_string()
         }
     })
 }
@@ -6187,7 +6187,7 @@ fn short_duration(ms: i64) -> String {
 }
 
 fn antigravity_usage_snapshot(body: &serde_json::Value) -> Option<UsageSnapshot> {
-    zeron_proto::plan_usage::antigravity(body).map(|(windows, plan_label)| UsageSnapshot {
+    arbor_proto::plan_usage::antigravity(body).map(|(windows, plan_label)| UsageSnapshot {
         windows,
         plan_label,
         codex_reset_credits: None,
@@ -6195,7 +6195,7 @@ fn antigravity_usage_snapshot(body: &serde_json::Value) -> Option<UsageSnapshot>
 }
 
 fn codex_usage_snapshot(body: &serde_json::Value) -> Option<UsageSnapshot> {
-    zeron_proto::plan_usage::codex(body).map(|(windows, plan_label)| UsageSnapshot {
+    arbor_proto::plan_usage::codex(body).map(|(windows, plan_label)| UsageSnapshot {
         windows,
         plan_label,
         codex_reset_credits: None,
@@ -6203,7 +6203,7 @@ fn codex_usage_snapshot(body: &serde_json::Value) -> Option<UsageSnapshot> {
 }
 
 fn claude_usage_windows(body: &serde_json::Value) -> Option<UsageSnapshot> {
-    zeron_proto::plan_usage::from_reply(HarnessId::ClaudeCode, body).map(|(windows, plan_label)| UsageSnapshot {
+    arbor_proto::plan_usage::from_reply(HarnessId::ClaudeCode, body).map(|(windows, plan_label)| UsageSnapshot {
         windows,
         plan_label,
         codex_reset_credits: None,
@@ -6216,8 +6216,8 @@ fn cursor_bucket_windows(body: &serde_json::Value) -> Vec<AgentUsageWindow> {
     };
     let resets_at = json_ms(body.get("billingCycleEnd"));
     [
-        (zeron_proto::CURSOR_USAGE_CURSOR, "autoPercentUsed"),
-        (zeron_proto::CURSOR_USAGE_OTHER, "apiPercentUsed"),
+        (arbor_proto::CURSOR_USAGE_CURSOR, "autoPercentUsed"),
+        (arbor_proto::CURSOR_USAGE_OTHER, "apiPercentUsed"),
     ]
     .into_iter()
     .filter_map(|(label, field)| {
@@ -6234,7 +6234,7 @@ fn cursor_bucket_windows(body: &serde_json::Value) -> Vec<AgentUsageWindow> {
 fn cursor_grok_window(body: &serde_json::Value) -> Option<AgentUsageWindow> {
     let percent = body.get("usagePercent").and_then(|v| v.as_f64())?;
     Some(AgentUsageWindow {
-        label: zeron_proto::CURSOR_USAGE_GROK.to_string(),
+        label: arbor_proto::CURSOR_USAGE_GROK.to_string(),
         used_fraction: (percent / 100.0).clamp(0.0, 1.0) as f32,
         resets_at: body
             .get("nextResetTimestampUtc")
@@ -6376,8 +6376,8 @@ fn ensure_noop_browser(root: &Path) -> Option<PathBuf> {
 
 #[cfg(unix)]
 fn ensure_recording_browser(root: &Path) -> Option<PathBuf> {
-    const SCRIPT: &str = "#!/bin/sh\numask 077\n[ -n \"$HELM_ADE_LOGIN_URL_FILE\" ] && \
-                          printf '%s\\n' \"$1\" >> \"$HELM_ADE_LOGIN_URL_FILE\"\nexit 0\n";
+    const SCRIPT: &str = "#!/bin/sh\numask 077\n[ -n \"$ARBOR_LOGIN_URL_FILE\" ] && \
+                          printf '%s\\n' \"$1\" >> \"$ARBOR_LOGIN_URL_FILE\"\nexit 0\n";
     let path = root.join(".record-browser");
     if std::fs::read_to_string(&path).ok().as_deref() != Some(SCRIPT) {
         std::fs::write(&path, SCRIPT).ok()?;
@@ -6406,12 +6406,12 @@ fn scan_shim_fatal(output: &str) -> Option<String> {
 }
 
 type LoginChildHandles = (
-    Arc<Mutex<Option<zeron_harness::process::Child>>>,
+    Arc<Mutex<Option<arbor_harness::process::Child>>>,
     Arc<Mutex<String>>,
     Arc<Mutex<Option<Option<i32>>>>,
 );
 
-fn wire_login_child(mut child: zeron_harness::process::Child) -> LoginChildHandles {
+fn wire_login_child(mut child: arbor_harness::process::Child) -> LoginChildHandles {
     let output = Arc::new(Mutex::new(String::new()));
     for pipe in [
         child
@@ -6471,10 +6471,10 @@ fn wire_login_child(mut child: zeron_harness::process::Child) -> LoginChildHandl
 }
 
 fn antigravity_saved_token(home: &Path) -> Option<serde_json::Value> {
-    read_json(&zeron_harness::acp::antigravity_oauth_token_file(home))
+    read_json(&arbor_harness::acp::antigravity_oauth_token_file(home))
         .filter(is_unified_antigravity_token)
         .or_else(|| {
-            read_json(&zeron_harness::acp::antigravity_token_file(home)).filter(|blob| {
+            read_json(&arbor_harness::acp::antigravity_token_file(home)).filter(|blob| {
                 str_field(blob, "refresh_token").is_some() && str_field(blob, "client_id").is_some()
             })
         })
@@ -6788,7 +6788,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let home = dir.path();
         assert_eq!(antigravity_saved_token(home), None);
-        let file = zeron_harness::acp::antigravity_token_file(home);
+        let file = arbor_harness::acp::antigravity_token_file(home);
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(&file, r#"{"client_id":"cid"}"#).unwrap();
         assert_eq!(antigravity_saved_token(home), None, "no refresh token");
@@ -6990,7 +6990,7 @@ mod tests {
     async fn antigravity_forget_signs_out_an_email_keyed_file_login() {
         let dir = tempfile::tempdir().unwrap();
         let agy_home = dir.path().join("agy-home");
-        let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&agy_home);
+        let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&agy_home);
         std::fs::create_dir_all(oauth_file.parent().unwrap()).unwrap();
         std::fs::write(
             &oauth_file,
@@ -7061,7 +7061,7 @@ mod tests {
         let accounts = AgentAccounts::new(config);
 
         let paste_home = dir.path().join("paste-local-ops-wait");
-        let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&paste_home);
+        let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&paste_home);
         std::fs::create_dir_all(oauth_file.parent().unwrap()).unwrap();
         std::fs::write(
             &oauth_file,
@@ -7392,7 +7392,7 @@ mod tests {
     async fn antigravity_list_preserves_distinct_fallback_refresh_token_across_migration_and_rediscovery() {
         let dir = tempfile::tempdir().unwrap();
         let agy_home = dir.path().join("agy-home");
-        let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&agy_home);
+        let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&agy_home);
         std::fs::create_dir_all(oauth_file.parent().unwrap()).unwrap();
 
         let token_a = serde_json::json!({
@@ -8286,7 +8286,7 @@ sys.exit(run(sys.argv[1:]))
             .forget(HarnessId::Antigravity, &id_b)
             .await
             .expect("forgetting file-backed account B succeeds");
-        assert!(!zeron_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
+        assert!(!arbor_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
         assert_eq!(read_antigravity_keychain_token().await, Some(account_a.clone()));
         assert!(
             !after_forget_b
@@ -8313,7 +8313,7 @@ sys.exit(run(sys.argv[1:]))
             err.to_string().contains("Could not verify Antigravity macOS Keychain login"),
             "{err}"
         );
-        assert!(zeron_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
+        assert!(arbor_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
         assert!(
             accounts
                 .slots_dir(HarnessId::Antigravity)
@@ -8332,7 +8332,7 @@ sys.exit(run(sys.argv[1:]))
             .await
             .expect_err("Keychain-backed Account A must require native /logout");
         assert!(err.to_string().contains("/logout"), "{err}");
-        assert!(zeron_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
+        assert!(arbor_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
         assert_eq!(read_antigravity_keychain_token().await, Some(account_a.clone()));
         assert!(
             accounts
@@ -8349,7 +8349,7 @@ sys.exit(run(sys.argv[1:]))
             .forget(HarnessId::Antigravity, &id_a)
             .await
             .expect("forgetting Account A after native Keychain logout succeeds");
-        assert!(!zeron_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
+        assert!(!arbor_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
         assert!(!antigravity_keychain_item(ANTIGRAVITY_KEYCHAIN_UNIFIED_ACCOUNT).await);
         assert!(
             !after_forget_a
@@ -8374,8 +8374,8 @@ sys.exit(run(sys.argv[1:]))
 
         let dir = tempfile::tempdir().unwrap();
         let gemini_home = dir.path().join("gemini");
-        let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&gemini_home);
-        let legacy_file = zeron_harness::acp::antigravity_token_file(&gemini_home);
+        let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&gemini_home);
+        let legacy_file = arbor_harness::acp::antigravity_token_file(&gemini_home);
         let swap_payload = dir.path().join("swap_payload.json");
         let security = dir.path().join("security");
 
@@ -8472,7 +8472,7 @@ sys.exit(44)
         let oauth_for_thread = oauth_file.clone();
         let migrated_payload = account_a.to_string();
         let migrator = std::thread::spawn(move || {
-            zeron_harness::acp::with_antigravity_token_lock(&home_for_thread, || {
+            arbor_harness::acp::with_antigravity_token_lock(&home_for_thread, || {
                 entered_tx.send(()).unwrap();
                 release_rx.recv().unwrap();
                 std::fs::write(&oauth_for_thread, migrated_payload).unwrap();
@@ -8595,7 +8595,7 @@ sys.exit(0)
                 .iter()
                 .any(|row| row.harness == HarnessId::Antigravity && row.id == id_a && row.active)
         );
-        let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&gemini_home);
+        let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&gemini_home);
         let slot_file = accounts
             .slots_dir(HarnessId::Antigravity)
             .unwrap()
@@ -8659,7 +8659,7 @@ sys.exit(0)
         let (release_tx, release_rx) = std::sync::mpsc::channel();
         let home_holder = gemini_home.clone();
         let holder = std::thread::spawn(move || {
-            zeron_harness::acp::with_antigravity_token_lock(&home_holder, || {
+            arbor_harness::acp::with_antigravity_token_lock(&home_holder, || {
                 locked_tx.send(()).unwrap();
                 release_rx.recv().unwrap();
             })
@@ -8693,7 +8693,7 @@ sys.exit(0)
             .await
             .unwrap()
             .expect("write_antigravity_token completes once lock is released");
-        assert!(zeron_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
+        assert!(arbor_harness::acp::antigravity_oauth_token_file(&gemini_home).exists());
     }
 
     #[tokio::test]
@@ -8726,8 +8726,8 @@ sys.exit(0)
                 .iter()
                 .any(|row| row.harness == HarnessId::Antigravity && row.id == id_a && row.active)
         );
-        let oauth_file = zeron_harness::acp::antigravity_oauth_token_file(&gemini_home);
-        let legacy_file = zeron_harness::acp::antigravity_token_file(&gemini_home);
+        let oauth_file = arbor_harness::acp::antigravity_oauth_token_file(&gemini_home);
+        let legacy_file = arbor_harness::acp::antigravity_token_file(&gemini_home);
         let slot_file = accounts
             .slots_dir(HarnessId::Antigravity)
             .unwrap()
@@ -8744,7 +8744,7 @@ sys.exit(0)
         let (release_tx, release_rx) = std::sync::mpsc::channel();
         let home_holder = gemini_home.clone();
         let holder = std::thread::spawn(move || {
-            zeron_harness::acp::with_antigravity_token_lock(&home_holder, || {
+            arbor_harness::acp::with_antigravity_token_lock(&home_holder, || {
                 locked_tx.send(()).unwrap();
                 release_rx.recv().unwrap();
             })
@@ -10098,7 +10098,7 @@ mod login_tests {
         let cfg = read_json(&config(tmp.path()).claude_config_file).unwrap();
         assert_eq!(cfg["oauthAccount"]["accountUuid"], "acct-a");
         for lock in
-            zeron_harness::claude::refresh_lock::lock_paths(&config(tmp.path()).claude_config_dir)
+            arbor_harness::claude::refresh_lock::lock_paths(&config(tmp.path()).claude_config_dir)
         {
             assert!(!lock.exists(), "{}", lock.display());
         }
@@ -10112,7 +10112,7 @@ mod login_tests {
         let other = claude_slot("acct-b", "b@example.com", "rt-b", now_ms() + 3_600_000);
         accounts.write_slot(&other).unwrap();
         let claude_dir = config(tmp.path()).claude_config_dir;
-        let [held, _] = zeron_harness::claude::refresh_lock::lock_paths(&claude_dir);
+        let [held, _] = arbor_harness::claude::refresh_lock::lock_paths(&claude_dir);
         std::fs::create_dir_all(&held).unwrap();
 
         let switch = tokio::spawn({
@@ -11330,7 +11330,7 @@ mod snapshot_watch_tests {
 
         let _restarted = AgentAccounts::new(config);
         assert_eq!(
-            zeron_harness::model_context::verified_claude_binding_for_test(
+            arbor_harness::model_context::verified_claude_binding_for_test(
                 &serde_json::json!({
                     "claudeAiOauth": {
                         "accessToken": "restore-rotated-at-a",
@@ -11342,7 +11342,7 @@ mod snapshot_watch_tests {
             "restarted engine must restore verified opaque binding before first catalog lookup"
         );
         assert_eq!(
-            zeron_harness::model_context::verified_claude_binding_for_test(
+            arbor_harness::model_context::verified_claude_binding_for_test(
                 &serde_json::json!({
                     "claudeAiOauth": {
                         "accessToken": "restore-legacy-unique-at",
@@ -11354,7 +11354,7 @@ mod snapshot_watch_tests {
             "legacy slots without verified ownership provenance must not be restored as verified bindings"
         );
         assert_eq!(
-            zeron_harness::model_context::verified_claude_binding_for_test(
+            arbor_harness::model_context::verified_claude_binding_for_test(
                 &serde_json::json!({
                     "claudeAiOauth": {
                         "accessToken": "restore-shared-token"
@@ -11365,7 +11365,7 @@ mod snapshot_watch_tests {
             "tokens shared across multiple accounts must not be restored as verified bindings"
         );
         assert_eq!(
-            zeron_harness::model_context::verified_claude_binding_for_test(
+            arbor_harness::model_context::verified_claude_binding_for_test(
                 &serde_json::json!({
                     "claudeAiOauth": {
                         "accessToken": "restore-never-seen-token"

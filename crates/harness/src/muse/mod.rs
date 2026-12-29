@@ -12,7 +12,7 @@ use async_trait::async_trait;
 use futures::{StreamExt, stream::BoxStream};
 use serde_json::json;
 use tokio::sync::mpsc;
-use zeron_proto::{
+use arbor_proto::{
     AgentEvent, HarnessId, Model, ReasoningLevel, RunRequest, SteeringMode,
 };
 

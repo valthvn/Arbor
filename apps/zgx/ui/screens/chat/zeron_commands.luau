@@ -7,14 +7,14 @@ local M = {}
 export type Command = { name: string, detail: string, chat: boolean }
 
 M.CATALOG = {
-	{ name = "model", detail = "Helm: choose agent, model and effort; add a few letters to search", chat = false },
-	{ name = "new", detail = "Helm: start a new conversation", chat = false },
-	{ name = "resume", detail = "Helm: search and open conversations", chat = false },
-	{ name = "settings", detail = "Helm: open settings", chat = false },
-	{ name = "files", detail = "Helm: open project files", chat = true },
-	{ name = "terminal", detail = "Helm: open a terminal", chat = true },
-	{ name = "rename", detail = "Helm: rename this conversation", chat = true },
-	{ name = "stop", detail = "Helm: stop the active run", chat = true },
+	{ name = "model", detail = "Arbor: choose agent, model and effort; add a few letters to search", chat = false },
+	{ name = "new", detail = "Arbor: start a new conversation", chat = false },
+	{ name = "resume", detail = "Arbor: search and open conversations", chat = false },
+	{ name = "settings", detail = "Arbor: open settings", chat = false },
+	{ name = "files", detail = "Arbor: open project files", chat = true },
+	{ name = "terminal", detail = "Arbor: open a terminal", chat = true },
+	{ name = "rename", detail = "Arbor: rename this conversation", chat = true },
+	{ name = "stop", detail = "Arbor: stop the active run", chat = true },
 } :: { Command }
 
 function M.rows(taken: { [string]: boolean }, in_chat: boolean): { any }

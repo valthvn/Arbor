@@ -467,7 +467,7 @@ local function sample_bots()
 	}
 	fixture_bot_chats:set_key("bot-veille", {
 		messages = {
-			{ id = "bv-routine", role = "user", text = "[Helm routine] Résume la veille du matin.", at_seconds = eight, at = "Today, 8:00" },
+			{ id = "bv-routine", role = "user", text = "[Arbor routine] Résume la veille du matin.", at_seconds = eight, at = "Today, 8:00" },
 			{
 				id = "bv-reply",
 				role = "assistant",
@@ -878,7 +878,7 @@ local keep_answer: any = { status = "kept", into = "main", files = {} }
 stub.task_work = function(id: string): any
 	return settle(works[id] or { isolated = false, files = 0, additions = 0, deletions = 0 })
 end
--- The task a2 out of quota: "fixture.quota_out", "fixture.quota_unknown" when Helm knows neither when it is back nor what else is left.
+-- The task a2 out of quota: "fixture.quota_out", "fixture.quota_unknown" when Arbor knows neither when it is back nor what else is left.
 local pause: any = nil
 stub.paused_task = function(id: string): any
 	return settle(if id == "a2" then pause else nil)
@@ -1243,7 +1243,7 @@ stub.link = function(id: string): any
 	note(`link:{id}`)
 	return {
 		after = function(_, ok: (any) -> ())
-			ok(`helm-ade://open/chat/{id}?workspace=0123456789abcdef`)
+			ok(`arbor://open/chat/{id}?workspace=0123456789abcdef`)
 		end,
 	}
 end

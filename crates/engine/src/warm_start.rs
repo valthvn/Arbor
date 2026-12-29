@@ -4,7 +4,7 @@ use std::time::Duration;
 use tokio::time::Instant;
 
 use tokio::sync::watch;
-use zeron_proto::{HarnessId, RunRequest};
+use arbor_proto::{HarnessId, RunRequest};
 
 use super::{Inner, SessionsEngine, lock};
 use crate::EngineError;
@@ -22,9 +22,9 @@ fn lease(inner: &Inner, typed: bool) -> Duration {
             .map(Duration::from_millis)
     };
     if typed {
-        ms("HELM_ADE_WARM_TYPED_MS").unwrap_or(super::AGENT_IDLE_STOP)
+        ms("ARBOR_WARM_TYPED_MS").unwrap_or(super::AGENT_IDLE_STOP)
     } else {
-        ms("HELM_ADE_WARM_OPEN_MS").unwrap_or(OPEN_LEASE)
+        ms("ARBOR_WARM_OPEN_MS").unwrap_or(OPEN_LEASE)
     }
 }
 
@@ -52,10 +52,10 @@ pub(super) struct WarmStart {
 
 pub(super) struct Parked {
     pub(super) tools_mode: super::ZeronToolsMode,
-    pub(super) mcp: Option<zeron_proto::McpServer>,
-    pub(super) grant: Option<zeron_mcp::http::Grant>,
-    pub(super) extra_mcp: Vec<zeron_proto::McpServer>,
-    pub(super) extra_grants: Vec<zeron_mcp::http::Grant>,
+    pub(super) mcp: Option<arbor_proto::McpServer>,
+    pub(super) grant: Option<arbor_mcp::http::Grant>,
+    pub(super) extra_mcp: Vec<arbor_proto::McpServer>,
+    pub(super) extra_grants: Vec<arbor_mcp::http::Grant>,
     pub(super) system_instructions: Option<String>,
     pub(super) disable_native_subagents: bool,
     pub(super) execution_lease: Arc<tokio::sync::OwnedRwLockReadGuard<()>>,
@@ -64,7 +64,7 @@ pub(super) struct Parked {
     pub(super) side_chats_only: bool,
     pub(super) code_mode: bool,
     pub(super) zeron_mcp_only: bool,
-    pub(super) delegation: zeron_mcp::Delegation,
+    pub(super) delegation: arbor_mcp::Delegation,
     pub(super) extra_mcp_key: [u8; 32],
     pub(super) run_file: Option<std::path::PathBuf>,
     made_folder: Option<std::path::PathBuf>,
@@ -114,7 +114,7 @@ impl SessionsEngine {
                 "a warm start needs the chat's id".into(),
             ));
         }
-        if std::env::var("HELM_ADE_WARM_START").is_ok_and(|v| v == "0")
+        if std::env::var("ARBOR_WARM_START").is_ok_and(|v| v == "0")
             || self
                 .inner
                 .shutting_down
@@ -123,7 +123,7 @@ impl SessionsEngine {
             return Ok(WarmOutcome::Unsupported);
         }
         // Nemo's conversation goes on from one call to the next: only a live agent makes a warm start useless.
-        let taken = if zeron_proto::nemo::is_nemo_chat(chat_id) {
+        let taken = if arbor_proto::nemo::is_nemo_chat(chat_id) {
             lock(&self.inner.runs).contains_key(chat_id)
         } else {
             self.inner.chat_known(chat_id)
@@ -146,8 +146,8 @@ impl SessionsEngine {
         request.extra_mcp.clear();
         request.env.clear();
         request.resume = None;
-        if zeron_proto::projectless::is_home_cwd(&request.cwd) {
-            request.cwd = zeron_proto::projectless::scratch_cwd(chat_id, chrono::Utc::now());
+        if arbor_proto::projectless::is_home_cwd(&request.cwd) {
+            request.cwd = arbor_proto::projectless::scratch_cwd(chat_id, chrono::Utc::now());
         }
         {
             let mut warm = lock(&self.inner.warm);
@@ -243,7 +243,7 @@ impl SessionsEngine {
         .await
         .map_err(|_| "its CLI is being updated".to_owned())?;
         let scratch_root = self.scratch_root();
-        let made_folder = zeron_proto::projectless::is_scratch_cwd(&request.cwd)
+        let made_folder = arbor_proto::projectless::is_scratch_cwd(&request.cwd)
             .then(|| {
                 let name = request.cwd.trim().rsplit('/').next().unwrap_or_default();
                 scratch_root.join(name)
@@ -251,7 +251,7 @@ impl SessionsEngine {
             .filter(|folder| !folder.exists());
         let launched = async {
             request.cwd = crate::repos::resolve_chat_cwd(&request.cwd, &scratch_root)?;
-            if zeron_proto::nemo::is_nemo_chat(chat_id) {
+            if arbor_proto::nemo::is_nemo_chat(chat_id) {
                 let handle = self.doc_handle(chat_id).map_err(|e| e.to_string())?;
                 request.resume = self.session_to_resume(chat_id, harness_id, &request.cwd, handle.doc());
             }
@@ -277,7 +277,7 @@ impl SessionsEngine {
             let extra_origin = grant
                 .as_ref()
                 .map(|g| g.origin().clone())
-                .unwrap_or_else(|| zeron_mcp::Origin {
+                .unwrap_or_else(|| arbor_mcp::Origin {
                     chat_id: Some(chat_id.to_owned()),
                     device_id: Some(self.inner.device_id.clone()),
                     access: request.access,
@@ -290,18 +290,18 @@ impl SessionsEngine {
             request.extra_mcp = extra_mcp.clone();
             let extra_mcp_key = super::extra_mcp_digest(&request.extra_mcp);
             request.env.insert(
-                zeron_proto::ORIGIN_ENV.into(),
-                zeron_proto::chat_origin(chat_id),
+                arbor_proto::ORIGIN_ENV.into(),
+                arbor_proto::chat_origin(chat_id),
             );
-            if zeron_proto::nemo::is_nemo_chat(chat_id) {
+            if arbor_proto::nemo::is_nemo_chat(chat_id) {
                 request
                     .env
-                    .insert(zeron_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
+                    .insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
             }
-            if zeron_proto::bots::is_bot_chat(chat_id) {
+            if arbor_proto::bots::is_bot_chat(chat_id) {
                 request
                     .env
-                    .insert(zeron_proto::bots::BOT_ENV.into(), "1".into());
+                    .insert(arbor_proto::bots::BOT_ENV.into(), "1".into());
                 if let Some(config) =
                     self.inner.bots.get().and_then(crate::bots::WeakBots::ripgrep_config)
                 {
@@ -313,7 +313,7 @@ impl SessionsEngine {
             }
             if let Some(path) = run_file.as_ref() {
                 request.env.insert(
-                    zeron_proto::McpServer::RUN_FILE_ENV.into(),
+                    arbor_proto::McpServer::RUN_FILE_ENV.into(),
                     path.to_string_lossy().into_owned(),
                 );
             }
@@ -426,7 +426,7 @@ impl SessionsEngine {
             .scratch_root
             .get()
             .cloned()
-            .unwrap_or_else(|| crate::repos::home_dir().join(".helm-ade").join("scratch"))
+            .unwrap_or_else(|| crate::repos::home_dir().join(".arbor").join("scratch"))
     }
 
     fn watch_lease(&self, chat_id: String, generation: u64) {
@@ -497,7 +497,7 @@ impl Inner {
 
     pub(super) async fn discard_taken(
         &self,
-        harness: &dyn zeron_harness::Harness,
+        harness: &dyn arbor_harness::Harness,
         chat_id: &str,
         taken: Taken,
         why: &str,

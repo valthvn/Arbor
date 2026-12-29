@@ -1,6 +1,6 @@
 import fs from 'node:fs';
-const control = process.env.HELM_ADE_CURSOR_AUTH_CLOCK;
-if (!control) throw new Error('Set an isolated HELM_ADE_CURSOR_AUTH_CLOCK file');
+const control = process.env.ARBOR_CURSOR_AUTH_CLOCK;
+if (!control) throw new Error('Set an isolated ARBOR_CURSOR_AUTH_CLOCK file');
 const now = Date.now.bind(Date);
 Date.now = () => {
   try { return now() + JSON.parse(fs.readFileSync(control, 'utf8')).offsetMs; }

@@ -28,7 +28,7 @@ export type Fix = { role: string, from: string, to: string, min: number }
 
 local OWN = { ["zeron-dark"] = true, ["zeron-light"] = true }
 
--- Helm's own colours: their way on is the accent, not the text's ink.
+-- Arbor's own colours: their way on is the accent, not the text's ink.
 local BOLD = { midnight = true, coral = true }
 
 local library: State<any>? = nil

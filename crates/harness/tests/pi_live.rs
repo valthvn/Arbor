@@ -2,8 +2,8 @@
 use futures::StreamExt;
 use std::{os::unix::fs::PermissionsExt, time::Duration};
 use tokio::sync::{mpsc, oneshot};
-use zeron_harness::{CancellationToken, Harness, PiHarness, RunControls, SteerMessage};
-use zeron_proto::{AgentEvent, DoneStatus, RunRequest, UserInputAnswer};
+use arbor_harness::{CancellationToken, Harness, PiHarness, RunControls, SteerMessage};
+use arbor_proto::{AgentEvent, DoneStatus, RunRequest, UserInputAnswer};
 
 fn isolated_pi() -> (tempfile::TempDir, PiHarness) {
     let dir = tempfile::tempdir().unwrap();

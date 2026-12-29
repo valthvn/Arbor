@@ -133,7 +133,7 @@ use zgx_desktop::{
 };
 use zgx_script::{ScriptHost, Shared, Value};
 
-const APP_ID: &str = if cfg!(feature = "beta") { "helm-ade" } else { "helm-ade-dev" };
+const APP_ID: &str = if cfg!(feature = "beta") { "arbor" } else { "arbor-dev" };
 
 const ONBOARDING_SIZE: (f64, f64) = (680., 500.);
 
@@ -155,7 +155,7 @@ fn raise_open_files() {
         }
         limit.rlim_cur = WANTED.min(limit.rlim_max);
         if libc::setrlimit(libc::RLIMIT_NOFILE, &limit) != 0 {
-            eprintln!("zeron-zgx: couldn't raise the open file limit: {}", std::io::Error::last_os_error());
+            eprintln!("arbor-desktop: couldn't raise the open file limit: {}", std::io::Error::last_os_error());
         }
     }
 }
@@ -176,7 +176,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         unsafe { std::env::set_var("WEBKIT_DMABUF_RENDERER_FORCE_SHM", "1") };
     }
     let mut open_url = None;
-    zeron_update::set_app_version(about::APP_VERSION);
+    arbor_update::set_app_version(about::APP_VERSION);
     if is_verify_package_command(&argv) {
         return verify_packaged_resources();
     }
@@ -191,24 +191,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if !is_metadata_cli_command(&argv) {
             cache_windows_verified_version_dir(verified_version_dir);
             if let Some(engine) = windows_engine_path() {
-                zeron_launch::set_full_app_engine(engine);
+                arbor_launch::set_full_app_engine(engine);
             }
         }
     }
     if cfg!(feature = "beta") || !dev_launch(&argv[1..]) {
-        match zeron_cli::run(about::APP_VERSION, zeron_cli::Engines::Helper) {
-            zeron_cli::Launch::Done(result) => {
+        match arbor_cli::run(about::APP_VERSION, arbor_cli::Engines::Helper) {
+            arbor_cli::Launch::Done(result) => {
                 return result.map_err(Into::into);
             }
-            zeron_cli::Launch::Window { open_url: url, safe_mode } => {
+            arbor_cli::Launch::Window { open_url: url, safe_mode } => {
                 open_url = url;
                 if safe_mode {
                     plugins::ask_zeron_template();
                 }
             }
-            zeron_cli::Launch::Engine(_) => unreachable!("the helper runs the engine's commands"),
+            arbor_cli::Launch::Engine(_) => unreachable!("the helper runs the engine's commands"),
             #[cfg(target_os = "linux")]
-            zeron_cli::Launch::Appshot => return Err("Appshots from the command line aren't in this app yet".into()),
+            arbor_cli::Launch::Appshot => return Err("Appshots from the command line aren't in this app yet".into()),
         }
     }
     // A packaged release runs from its bundled `ui/` folder (never the build
@@ -263,7 +263,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if cfg!(feature = "beta") {
         application = application
-            .application_id("io.github.valthvn.helm-ade")?
+            .application_id("io.github.valthvn.arbor")?
             .on_application_event(|event, _| {
                 if let zgx_desktop::ApplicationEvent::OpenUrls(urls) = event {
                     for url in urls {
@@ -292,7 +292,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !relaunch::asked() {
         quit_prompt::after_quit();
     }
-    zeron_voice::release_models();
+    arbor_voice::release_models();
     about::install_on_quit();
     relaunch::after_quit();
     Ok(())
@@ -361,7 +361,7 @@ fn open(cx: &mut WindowContext, entry: &str, inspect: bool) {
     }
 }
 
-/// `first_call`: how Nemo greets someone who has just set Helm up, "voice" or "text".
+/// `first_call`: how Nemo greets someone who has just set Arbor up, "voice" or "text".
 fn open_main(cx: &mut WindowContext, inspect: bool, first_call: Option<String>) {
     if cfg!(feature = "beta") {
         let from = engine::data_dir().map(|dir| dir.join("ui-settings.json"));
@@ -438,13 +438,13 @@ fn script_host_at(cx: &mut WindowContext, path: PathBuf, entry: &str) -> ScriptH
         });
     }
     host.shared("platform", std::env::consts::OS);
-    if let Ok(step) = std::env::var("HELM_ADE_ZGX_STEP") {
+    if let Ok(step) = std::env::var("ARBOR_ZGX_STEP") {
         host.shared("onboarding.start", step.as_str());
     }
-    if std::env::var_os("HELM_ADE_ZGX_REPLAY").is_some() {
+    if std::env::var_os("ARBOR_ZGX_REPLAY").is_some() {
         host.shared("onboarding.replay", true);
     }
-    if std::env::var("HELM_ADE_ZGX_TRACE_TRANSCRIPT").is_ok_and(|v| v == "1") {
+    if std::env::var("ARBOR_ZGX_TRACE_TRANSCRIPT").is_ok_and(|v| v == "1") {
         host.shared("trace.transcript", true);
     }
     desktop_blur::install(cx, &host);
@@ -463,7 +463,7 @@ fn script_host_at(cx: &mut WindowContext, path: PathBuf, entry: &str) -> ScriptH
         if let Some(path) = onboarded_marker() {
             let _ = path.parent().map(std::fs::create_dir_all);
             if let Err(error) = std::fs::write(&path, b"") {
-                eprintln!("zeron-zgx: setup's end wasn't remembered: {error}");
+                eprintln!("arbor-desktop: setup's end wasn't remembered: {error}");
             }
         }
         let first_call = match first_call {
@@ -492,7 +492,7 @@ fn script_host_at(cx: &mut WindowContext, path: PathBuf, entry: &str) -> ScriptH
             && !url.chars().any(char::is_control)
             && let Err(error) = open::that_detached(&*url)
         {
-            eprintln!("zeron-zgx: the browser didn't open: {error}");
+            eprintln!("arbor-desktop: the browser didn't open: {error}");
         }
     });
     let selection = host.shared("selection", Value::Nil);
@@ -698,11 +698,11 @@ fn serve_with(
         let tasks = cx.tasks.clone();
         match zgx_script::inspect::serve(session, entry, move |task| tasks.spawn(task)) {
             Ok(server) => {
-                eprintln!("zeron-zgx: devtools for {entry} at {}", server.path().display());
+                eprintln!("arbor-desktop: devtools for {entry} at {}", server.path().display());
                 Some(server)
             }
             Err(error) => {
-                eprintln!("zeron-zgx: devtools: {error}");
+                eprintln!("arbor-desktop: devtools: {error}");
                 None
             }
         }
@@ -722,7 +722,7 @@ fn serve_with(
             if let Some(host) = host
                 && let Err(error) = host.reload()
             {
-                eprintln!("zeron-zgx: reload interface: {error}");
+                eprintln!("arbor-desktop: reload interface: {error}");
             }
         });
     });
@@ -806,7 +806,7 @@ fn serve_commands(cx: &mut WindowContext, host: &ScriptHost, role: menu_bar::Rol
             return;
         }
         if !run.run_command(&action.0) {
-            eprintln!("zeron-zgx: menus: {} chosen, but no command of this window runs it", action.0);
+            eprintln!("arbor-desktop: menus: {} chosen, but no command of this window runs it", action.0);
         }
     });
     (served, listing)
@@ -847,7 +847,7 @@ fn run_menu_command(host: &ScriptHost, id: &str) {
         return;
     }
     if id.contains('/') && plugins::preview::current().is_some() {
-        eprintln!("zeron-zgx: {id} waits until the template in preview is kept");
+        eprintln!("arbor-desktop: {id} waits until the template in preview is kept");
         return;
     }
     host.run_command(id);
@@ -859,7 +859,7 @@ fn zeron_glass() -> Glass {
 
 fn zeron_window(width: f64, height: f64) -> WindowOptions {
     WindowOptions {
-        title: "Helm".into(),
+        title: "Arbor".into(),
         width,
         height,
         decorations: cfg!(target_os = "macos"),
@@ -880,13 +880,13 @@ fn onboarding_window() -> WindowOptions {
 fn main_window() -> WindowOptions {
     placed(WindowOptions {
         min_size: Some((760., 500.)),
-        frame_autosave: Some("helm-ade-main".into()),
+        frame_autosave: Some("arbor-main".into()),
         ..zeron_window(1240., 820.)
     })
 }
 
 fn placed(mut options: WindowOptions) -> WindowOptions {
-    let Some(frame) = std::env::var("HELM_ADE_ZGX_FRAME").ok() else {
+    let Some(frame) = std::env::var("ARBOR_ZGX_FRAME").ok() else {
         return options;
     };
     let n: Vec<f64> = frame.split(',').filter_map(|v| v.trim().parse().ok()).collect();
@@ -905,13 +905,13 @@ fn placed(mut options: WindowOptions) -> WindowOptions {
 fn gallery_window() -> WindowOptions {
     WindowOptions {
         min_size: Some((900., 560.)),
-        frame_autosave: Some("helm-ade-gallery".into()),
+        frame_autosave: Some("arbor-gallery".into()),
         ..zeron_window(1240., 820.)
     }
 }
 
 fn ui_dir() -> PathBuf {
-    match dev::smoke_switch("HELM_ADE_ZGX_UI") {
+    match dev::smoke_switch("ARBOR_ZGX_UI") {
         Some(dir) if !dir.is_empty() => PathBuf::from(dir),
         _ => bundled_ui().unwrap_or_else(fallback_ui_dir),
     }
@@ -930,7 +930,7 @@ fn fallback_ui_dir() -> PathBuf {
         if let Ok(exe) = std::env::current_exe() {
             let canonical = std::fs::canonicalize(&exe)
                 .ok()
-                .map(zeron_update::strip_verbatim_prefix);
+                .map(arbor_update::strip_verbatim_prefix);
             let installed_at = windows_installed_at_env();
             if let Some(first) = bundled_ui_candidates(
                 Platform::CURRENT,
@@ -958,7 +958,7 @@ fn fallback_ui_dir() -> PathBuf {
 /// `--features beta` builds).
 pub(crate) fn is_dev_builtin_root() -> bool {
     !cfg!(feature = "beta")
-        && (dev::smoke_switch("HELM_ADE_ZGX_UI").is_some() || bundled_ui().is_none())
+        && (dev::smoke_switch("ARBOR_ZGX_UI").is_some() || bundled_ui().is_none())
 }
 
 #[cfg(any(not(all(windows, feature = "beta")), test))]
@@ -990,7 +990,7 @@ fn resolve_windows_root_for(
     windows_installed_at: Option<&std::ffi::OsStr>,
     version: &str,
 ) -> Option<PathBuf> {
-    zeron_update::resolve_windows_install_root(exe, canonical_exe, windows_installed_at, Some(version))
+    arbor_update::resolve_windows_install_root(exe, canonical_exe, windows_installed_at, Some(version))
 }
 
 /// Resolve the packaged Windows engine executable path from the single
@@ -1005,8 +1005,8 @@ fn resolve_windows_engine_for(
 ) -> Option<PathBuf> {
     let root = resolve_windows_root_for(exe, canonical_exe, windows_installed_at, version)?;
     let version_dir = root.join("beta").join(version);
-    zeron_update::windows_version_files_complete(&version_dir)
-        .then(|| version_dir.join("engine").join("helm-ade.exe"))
+    arbor_update::windows_version_files_complete(&version_dir)
+        .then(|| version_dir.join("engine").join("arbor.exe"))
 }
 
 /// Metadata-only CLI invocations (`--version`, `--help`, `help`) that clap
@@ -1035,7 +1035,7 @@ fn windows_install_root() -> Option<PathBuf> {
         let exe = std::env::current_exe().ok()?;
         let canonical = std::fs::canonicalize(&exe)
             .ok()
-            .map(zeron_update::strip_verbatim_prefix);
+            .map(arbor_update::strip_verbatim_prefix);
         let installed_at = windows_installed_at_env();
         resolve_windows_root_for(
             &exe,
@@ -1052,14 +1052,14 @@ fn windows_verified_version_dir() -> Option<PathBuf> {
     WINDOWS_VERIFIED_VERSION_DIR
         .get_or_init(|| {
             let version_dir = windows_install_root()?.join("beta").join(about::APP_VERSION);
-            zeron_update::windows_version_files_complete(&version_dir).then_some(version_dir)
+            arbor_update::windows_version_files_complete(&version_dir).then_some(version_dir)
         })
         .clone()
 }
 
 #[cfg(all(windows, feature = "beta"))]
 fn windows_engine_path() -> Option<PathBuf> {
-    windows_verified_version_dir().map(|version_dir| version_dir.join("engine").join("helm-ade.exe"))
+    windows_verified_version_dir().map(|version_dir| version_dir.join("engine").join("arbor.exe"))
 }
 
 #[cfg(any(not(all(windows, feature = "beta")), test))]
@@ -1117,10 +1117,10 @@ fn resolve_bundled_ui_for(
         .find(|ui| match platform {
             Platform::Windows => ui
                 .parent()
-                .is_some_and(zeron_update::windows_version_files_complete),
+                .is_some_and(arbor_update::windows_version_files_complete),
             Platform::MacOs | Platform::Other => ui
                 .parent()
-                .is_some_and(zeron_update::packaged_resources_complete),
+                .is_some_and(arbor_update::packaged_resources_complete),
         })
 }
 
@@ -1142,7 +1142,7 @@ fn bundled_ui() -> Option<PathBuf> {
                 let exe = std::env::current_exe().ok()?;
                 let canonical = std::fs::canonicalize(&exe)
                     .ok()
-                    .map(zeron_update::strip_verbatim_prefix);
+                    .map(arbor_update::strip_verbatim_prefix);
                 let installed_at = windows_installed_at_env();
                 resolve_bundled_ui_for(
                     Platform::CURRENT,
@@ -1158,7 +1158,7 @@ fn bundled_ui() -> Option<PathBuf> {
 
 fn windows_installed_at_env() -> Option<std::ffi::OsString> {
     #[cfg(windows)]
-    return std::env::var_os(zeron_update::INSTALLED_AT_ENV);
+    return std::env::var_os(arbor_update::INSTALLED_AT_ENV);
     #[cfg(not(windows))]
     None
 }
@@ -1169,7 +1169,7 @@ fn is_verify_package_command(argv: &[String]) -> bool {
 
 #[cfg(any(target_os = "linux", test))]
 fn linux_engine_helper_valid(resource_root: &std::path::Path) -> bool {
-    let engine = resource_root.join("helm-ade-engine");
+    let engine = resource_root.join("arbor-engine");
     let Ok(meta) = std::fs::symlink_metadata(&engine) else {
         return false;
     };
@@ -1268,7 +1268,7 @@ fn linux_engine_helper_starts_within(
 
     if !linux_engine_helper_valid(resource_root) {
         return Err(format!(
-            "Helm {} couldn't find an executable helm-ade-engine helper next to this executable. Reinstall Helm and try again.",
+            "Arbor {} couldn't find an executable arbor-engine helper next to this executable. Reinstall Arbor and try again.",
             about::APP_VERSION
         ));
     }
@@ -1276,7 +1276,7 @@ fn linux_engine_helper_starts_within(
     if expected_version.is_empty() {
         return Err("package-manifest.json has an empty engine_version".into());
     }
-    let engine = resource_root.join("helm-ade-engine");
+    let engine = resource_root.join("arbor-engine");
     let mut cmd = std::process::Command::new(&engine);
     cmd.arg("--version")
         .stdin(std::process::Stdio::null())
@@ -1348,7 +1348,7 @@ fn linux_engine_helper_starts_within(
                     let stdout = stdout.trim();
                     let stderr = String::from_utf8_lossy(&stderr_buf);
                     let stderr = stderr.trim();
-                    let expected = format!("helm-ade-engine {expected_version}");
+                    let expected = format!("arbor-engine {expected_version}");
                     if status.success() && !stdout_truncated && stdout == expected {
                         return Ok(());
                     }
@@ -1415,9 +1415,9 @@ fn verify_packaged_resources() -> Result<(), Box<dyn std::error::Error>> {
         let Some(root) = ui.parent() else {
             return Err(missing_bundled_ui_message().into());
         };
-        let manifest = zeron_update::verify_packaged_resources(
+        let manifest = arbor_update::verify_packaged_resources(
             root,
-            zeron_update::ManifestPolicy::Required,
+            arbor_update::ManifestPolicy::Required,
         )
         .map_err(|err| err.to_string())?
         .ok_or_else(missing_bundled_ui_message)?;
@@ -1434,14 +1434,14 @@ fn missing_bundled_ui_message() -> String {
         let exe_name = std::env::current_exe()
             .ok()
             .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
-            .unwrap_or_else(|| "helm-ade.exe".into());
+            .unwrap_or_else(|| "arbor.exe".into());
         format!(
-            "Helm {version} couldn't find its packaged interface files (beta\\{version}\\ui) next to {exe_name}.\n\nIf you downloaded the ZIP archive, extract all files before running helm-ade.exe. Otherwise, install Helm using the Windows installer (helm-ade-{version}-windows-{}-setup.exe).",
+            "Arbor {version} couldn't find its packaged interface files (beta\\{version}\\ui) next to {exe_name}.\n\nIf you downloaded the ZIP archive, extract all files before running arbor.exe. Otherwise, install Arbor using the Windows installer (arbor-{version}-windows-{}-setup.exe).",
             std::env::consts::ARCH
         )
     } else {
         format!(
-            "Helm {version} couldn't find its packaged interface files next to this executable. Reinstall Helm and try again."
+            "Arbor {version} couldn't find its packaged interface files next to this executable. Reinstall Arbor and try again."
         )
     }
 }
@@ -1687,7 +1687,7 @@ return ui.text { "file_tree_ok" }
         }
 
         let dir = std::env::temp_dir().join(format!(
-            "zeron-zgx-stability-b2-{}",
+            "arbor-desktop-stability-b2-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|d| d.as_nanos())
@@ -2131,7 +2131,7 @@ mod bundled_ui_tests {
 
     fn temp_dir(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "zeron-zgx-bundled-ui-{tag}-{}-{}",
+            "arbor-desktop-bundled-ui-{tag}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2155,18 +2155,18 @@ mod bundled_ui_tests {
 
     fn write_complete_ui(ui: &std::path::Path) {
         std::fs::create_dir_all(ui).unwrap();
-        for file in zeron_update::REQUIRED_UI_FILES {
+        for file in arbor_update::REQUIRED_UI_FILES {
             std::fs::write(ui.join(file), "return {}").unwrap();
         }
     }
 
     fn write_complete_windows_pkg(version_dir: &std::path::Path) {
         std::fs::create_dir_all(version_dir.join("engine")).unwrap();
-        std::fs::write(version_dir.join("engine/helm-ade.exe"), "engine").unwrap();
+        std::fs::write(version_dir.join("engine/arbor.exe"), "engine").unwrap();
         write_complete_ui(&version_dir.join("ui"));
         let mut builtins = serde_json::Map::new();
         let mut builtins_sha256 = serde_json::Map::new();
-        for id in zeron_update::REQUIRED_BUILTIN_PLUGINS {
+        for id in arbor_update::REQUIRED_BUILTIN_PLUGINS {
             let plugin = version_dir.join("plugins-builtin").join(id);
             std::fs::create_dir_all(&plugin).unwrap();
             let manifest_json = format!(r#"{{"id":"{id}","entry":"init.luau"}}"#);
@@ -2186,10 +2186,10 @@ mod bundled_ui_tests {
             );
         }
         std::fs::write(
-            version_dir.join(zeron_update::PACKAGE_MANIFEST_FILE),
+            version_dir.join(arbor_update::PACKAGE_MANIFEST_FILE),
             serde_json::json!({
                 "engine_version": "0.3.23",
-                "ui": zeron_update::REQUIRED_UI_FILES,
+                "ui": arbor_update::REQUIRED_UI_FILES,
                 "builtins": builtins,
                 "builtins_sha256": builtins_sha256,
             })
@@ -2203,11 +2203,11 @@ mod bundled_ui_tests {
         let root = temp_dir("win");
         let installed = root.join("install");
         let evil = root.join("evil");
-        let stage = installed.join(".zeron-update-trial1");
+        let stage = installed.join(".arbor-update-trial1");
         std::fs::create_dir_all(&stage).unwrap();
         std::fs::create_dir_all(&evil).unwrap();
-        std::fs::write(installed.join("zeron-update.json"), "{}").unwrap();
-        std::fs::write(evil.join("zeron-update.json"), "{}").unwrap();
+        std::fs::write(installed.join("arbor-update.json"), "{}").unwrap();
+        std::fs::write(evil.join("arbor-update.json"), "{}").unwrap();
         std::fs::write(stage.join("version"), "0.3.23\n").unwrap();
 
         let installed_pkg = installed.join("beta/0.3.23");
@@ -2215,8 +2215,8 @@ mod bundled_ui_tests {
         let evil_pkg = evil.join("beta/0.3.23");
         write_complete_windows_pkg(&evil_pkg);
 
-        let installed_exe = installed.join("helm-ade.exe");
-        let staged_exe = stage.join("helm-ade.exe");
+        let installed_exe = installed.join("arbor.exe");
+        let staged_exe = stage.join("arbor.exe");
         std::fs::write(&installed_exe, "").unwrap();
         std::fs::write(&staged_exe, "").unwrap();
 
@@ -2249,7 +2249,7 @@ mod bundled_ui_tests {
         // empty, relative, or non-staged standalone exe) is ignored.
         let standalone_dir = root.join("standalone");
         std::fs::create_dir_all(&standalone_dir).unwrap();
-        let standalone_exe = standalone_dir.join("helm-ade.exe");
+        let standalone_exe = standalone_dir.join("arbor.exe");
         std::fs::write(&standalone_exe, "").unwrap();
         for env_val in [
             Some(installed.as_os_str()),
@@ -2297,12 +2297,12 @@ mod bundled_ui_tests {
         );
         assert_eq!(
             resolve_windows_engine_for(&standalone_exe, Some(&installed_exe), None, "0.3.23"),
-            Some(installed_pkg.join("engine/helm-ade.exe"))
+            Some(installed_pkg.join("engine/arbor.exe"))
         );
         // Verified staged trial resolves BOTH UI and engine from the managed install.
         assert_eq!(
             resolve_windows_engine_for(&staged_exe, Some(&staged_exe), Some(installed.as_os_str()), "0.3.23"),
-            Some(installed_pkg.join("engine/helm-ade.exe"))
+            Some(installed_pkg.join("engine/arbor.exe"))
         );
 
         // Replacing `<install>/beta` with a symlink to a complete external tree
@@ -2336,7 +2336,7 @@ mod bundled_ui_tests {
             std::fs::write(ui.join("ds/transcript.luau"), "return {}").unwrap();
             let mut builtins = serde_json::Map::new();
             let mut builtins_sha256 = serde_json::Map::new();
-            for id in zeron_update::REQUIRED_BUILTIN_PLUGINS {
+            for id in arbor_update::REQUIRED_BUILTIN_PLUGINS {
                 let plugin = resource_root.join("plugins-builtin").join(id);
                 std::fs::create_dir_all(&plugin).unwrap();
                 let manifest_json = format!(r#"{{"id":"{id}","entry":"init.luau"}}"#);
@@ -2355,10 +2355,10 @@ mod bundled_ui_tests {
                     }),
                 );
             }
-            let mut ui_files: Vec<&str> = zeron_update::REQUIRED_UI_FILES.to_vec();
+            let mut ui_files: Vec<&str> = arbor_update::REQUIRED_UI_FILES.to_vec();
             ui_files.push("ds/transcript.luau");
             std::fs::write(
-                resource_root.join(zeron_update::PACKAGE_MANIFEST_FILE),
+                resource_root.join(arbor_update::PACKAGE_MANIFEST_FILE),
                 serde_json::json!({
                     "engine_version": "0.3.23",
                     "ui": ui_files,
@@ -2371,15 +2371,15 @@ mod bundled_ui_tests {
         };
 
         let root = temp_dir("unix");
-        let mac_res = root.join("Helm.app/Contents/Resources");
+        let mac_res = root.join("Arbor.app/Contents/Resources");
         let mac_ui = mac_res.join("ui");
         write_packaged(&mac_res);
-        let mac_exe = root.join("Helm.app/Contents/MacOS/helm-ade");
+        let mac_exe = root.join("Arbor.app/Contents/MacOS/arbor");
         assert_eq!(
             resolve_bundled_ui_for(Platform::MacOs, &mac_exe, None, None, "0.3.23"),
             Some(mac_ui.clone())
         );
-        let shim = root.join("bin/helm-ade");
+        let shim = root.join("bin/arbor");
         assert_eq!(
             resolve_bundled_ui_for(Platform::MacOs, &shim, Some(&mac_exe), None, "0.3.23"),
             Some(mac_ui.clone())
@@ -2402,7 +2402,7 @@ mod bundled_ui_tests {
         // back to an intact bundle beside a launcher symlink/alias!
         let mac_alias_res = root.join("Alias.app/Contents/Resources");
         write_packaged(&mac_alias_res);
-        let mac_alias_exe = root.join("Alias.app/Contents/MacOS/helm-ade");
+        let mac_alias_exe = root.join("Alias.app/Contents/MacOS/arbor");
         std::fs::remove_file(mac_ui.join("consent.luau")).unwrap();
         assert_eq!(
             resolve_bundled_ui_for(Platform::MacOs, &mac_exe, None, None, "0.3.23"),
@@ -2422,7 +2422,7 @@ mod bundled_ui_tests {
         let linux_res = root.join("linux");
         let linux_ui = linux_res.join("ui");
         write_packaged(&linux_res);
-        let linux_exe = linux_res.join("helm-ade");
+        let linux_exe = linux_res.join("arbor");
         assert_eq!(
             resolve_bundled_ui_for(Platform::Other, &linux_exe, None, None, "0.3.23"),
             Some(linux_ui.clone())
@@ -2431,7 +2431,7 @@ mod bundled_ui_tests {
         // and MUST NOT fall back to an intact portable package beside a symlink alias!
         let linux_alias_res = root.join("linux-alias");
         write_packaged(&linux_alias_res);
-        let linux_alias_exe = linux_alias_res.join("helm-ade");
+        let linux_alias_exe = linux_alias_res.join("arbor");
         std::fs::remove_file(linux_ui.join("ds/transcript.luau")).unwrap();
         assert_eq!(
             resolve_bundled_ui_for(Platform::Other, &linux_exe, None, None, "0.3.23"),
@@ -2450,7 +2450,7 @@ mod bundled_ui_tests {
         // Metadata-only CLI commands skip packaged verification altogether.
         for flag in ["--version", "-V", "--help", "-h", "help"] {
             assert!(
-                is_metadata_cli_command(&["helm-ade.exe".into(), flag.into()]),
+                is_metadata_cli_command(&["arbor.exe".into(), flag.into()]),
                 "{flag} should be classified as a metadata-only CLI command"
             );
         }
@@ -2460,9 +2460,9 @@ mod bundled_ui_tests {
             &["engine"][..],
             &["--safe-mode"][..],
             &["--verify-package"][..],
-            &["helm-ade://open"][..],
+            &["arbor://open"][..],
         ] {
-            let mut cmd = vec!["helm-ade.exe".to_owned()];
+            let mut cmd = vec!["arbor.exe".to_owned()];
             cmd.extend(args.iter().map(|s| (*s).to_owned()));
             assert!(
                 !is_metadata_cli_command(&cmd),
@@ -2471,44 +2471,44 @@ mod bundled_ui_tests {
         }
 
         assert!(is_verify_package_command(&[
-            "helm-ade".into(),
+            "arbor".into(),
             "--verify-package".into()
         ]));
         assert!(!is_verify_package_command(&[
-            "helm-ade".into(),
+            "arbor".into(),
             "--version".into()
         ]));
         assert!(!is_verify_package_command(&[
-            "helm-ade".into(),
+            "arbor".into(),
             "--verify-package".into(),
             "extra".into()
         ]));
 
-        // Linux package verification requires a real, non-empty, executable sibling `zeron-engine`.
+        // Linux package verification requires a real, non-empty, executable sibling `arbor-engine`.
         let helper_root = root.join("linux-helper");
         std::fs::create_dir_all(&helper_root).unwrap();
         assert!(!linux_engine_helper_valid(&helper_root));
-        let engine_path = helper_root.join("helm-ade-engine");
+        let engine_path = helper_root.join("arbor-engine");
         std::fs::write(&engine_path, b"").unwrap();
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;
             std::fs::set_permissions(&engine_path, std::fs::Permissions::from_mode(0o755)).unwrap();
         }
-        assert!(!linux_engine_helper_valid(&helper_root), "empty helm-ade-engine must be rejected");
+        assert!(!linux_engine_helper_valid(&helper_root), "empty arbor-engine must be rejected");
         std::fs::write(&engine_path, b"#!/bin/sh\nexit 0\n").unwrap();
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;
             std::fs::set_permissions(&engine_path, std::fs::Permissions::from_mode(0o644)).unwrap();
-            assert!(!linux_engine_helper_valid(&helper_root), "non-executable helm-ade-engine must be rejected");
+            assert!(!linux_engine_helper_valid(&helper_root), "non-executable arbor-engine must be rejected");
             std::fs::set_permissions(&engine_path, std::fs::Permissions::from_mode(0o755)).unwrap();
         }
         assert!(linux_engine_helper_valid(&helper_root));
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;
-            std::fs::write(&engine_path, b"#!/bin/sh\necho 'helm-ade-engine 0.3.23'\n").unwrap();
+            std::fs::write(&engine_path, b"#!/bin/sh\necho 'arbor-engine 0.3.23'\n").unwrap();
             std::fs::set_permissions(&engine_path, std::fs::Permissions::from_mode(0o755)).unwrap();
             assert!(linux_engine_helper_starts(&helper_root, "0.3.23").is_ok());
             let mismatch = linux_engine_helper_starts(&helper_root, "0.3.24").unwrap_err();
@@ -2538,7 +2538,7 @@ mod bundled_ui_tests {
 
             std::fs::write(
                 &engine_path,
-                b"#!/bin/sh\necho 'helm-ade-engine 0.3.23'\nsleep 30 &\nexit 0\n",
+                b"#!/bin/sh\necho 'arbor-engine 0.3.23'\nsleep 30 &\nexit 0\n",
             )
             .unwrap();
             std::fs::set_permissions(&engine_path, std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -2560,11 +2560,11 @@ mod bundled_ui_tests {
             );
 
             let target = root.join("external-engine");
-            std::fs::write(&target, b"#!/bin/sh\necho 'helm-ade-engine 0.3.23'\n").unwrap();
+            std::fs::write(&target, b"#!/bin/sh\necho 'arbor-engine 0.3.23'\n").unwrap();
             std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o755)).unwrap();
             std::fs::remove_file(&engine_path).unwrap();
             std::os::unix::fs::symlink(&target, &engine_path).unwrap();
-            assert!(!linux_engine_helper_valid(&helper_root), "symlinked helm-ade-engine must be rejected");
+            assert!(!linux_engine_helper_valid(&helper_root), "symlinked arbor-engine must be rejected");
             assert!(linux_engine_helper_starts(&helper_root, "0.3.23").is_err());
         }
 
@@ -2574,29 +2574,29 @@ mod bundled_ui_tests {
     #[test]
     fn strip_verbatim_prefix_only_strips_short_drive_paths() {
         assert_eq!(
-            zeron_update::strip_verbatim_prefix(PathBuf::from(r"\\?\C:\Users\alice\Helm\helm-ade.exe")),
-            PathBuf::from(r"C:\Users\alice\Helm\helm-ade.exe")
+            arbor_update::strip_verbatim_prefix(PathBuf::from(r"\\?\C:\Users\alice\Arbor\arbor.exe")),
+            PathBuf::from(r"C:\Users\alice\Arbor\arbor.exe")
         );
         assert_eq!(
-            zeron_update::strip_verbatim_prefix(PathBuf::from(r"\\?\UNC\server\share\helm-ade.exe")),
-            PathBuf::from(r"\\?\UNC\server\share\helm-ade.exe")
+            arbor_update::strip_verbatim_prefix(PathBuf::from(r"\\?\UNC\server\share\arbor.exe")),
+            PathBuf::from(r"\\?\UNC\server\share\arbor.exe")
         );
         assert_eq!(
-            zeron_update::strip_verbatim_prefix(PathBuf::from(r"\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\helm-ade.exe")),
-            PathBuf::from(r"\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\helm-ade.exe")
+            arbor_update::strip_verbatim_prefix(PathBuf::from(r"\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\arbor.exe")),
+            PathBuf::from(r"\\?\Volume{01234567-89ab-cdef-0123-456789abcdef}\arbor.exe")
         );
         assert_eq!(
-            zeron_update::strip_verbatim_prefix(PathBuf::from(r"\\?\GLOBALROOT\Device\HarddiskVolume1\helm-ade.exe")),
-            PathBuf::from(r"\\?\GLOBALROOT\Device\HarddiskVolume1\helm-ade.exe")
+            arbor_update::strip_verbatim_prefix(PathBuf::from(r"\\?\GLOBALROOT\Device\HarddiskVolume1\arbor.exe")),
+            PathBuf::from(r"\\?\GLOBALROOT\Device\HarddiskVolume1\arbor.exe")
         );
-        let long_path = format!(r"\\?\C:\{}\helm-ade.exe", "a".repeat(250));
+        let long_path = format!(r"\\?\C:\{}\arbor.exe", "a".repeat(250));
         assert_eq!(
-            zeron_update::strip_verbatim_prefix(PathBuf::from(&long_path)),
+            arbor_update::strip_verbatim_prefix(PathBuf::from(&long_path)),
             PathBuf::from(&long_path)
         );
         assert_eq!(
-            zeron_update::strip_verbatim_prefix(PathBuf::from("/Applications/Helm.app")),
-            PathBuf::from("/Applications/Helm.app")
+            arbor_update::strip_verbatim_prefix(PathBuf::from("/Applications/Arbor.app")),
+            PathBuf::from("/Applications/Arbor.app")
         );
     }
 

@@ -122,7 +122,7 @@ impl Transport {
                 }
                 if bytes.len() + count > max_frame {
                     tracing::warn!(
-                        target: "zeron_harness::pi",
+                        target: "arbor_harness::pi",
                         "{label} RPC frame over {} MiB dropped",
                         max_frame / (1024 * 1024)
                     );
@@ -149,7 +149,7 @@ impl Transport {
                             break;
                         }
                         None => tracing::warn!(
-                            target: "zeron_harness::pi",
+                            target: "arbor_harness::pi",
                             "unparseable {label} RPC line skipped"
                         ),
                     }

@@ -13,9 +13,9 @@ fn clip(wav: &[u8]) -> (Vec<f32>, u32) {
 #[test]
 #[ignore = "downloads the models"]
 fn model_each_transcribes_english_and_french() {
-    let root = std::env::var_os("HELM_ADE_VOICE_MODELS")
+    let root = std::env::var_os("ARBOR_VOICE_MODELS")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("zeron-voice"));
+        .unwrap_or_else(|| std::env::temp_dir().join("arbor-voice"));
     for m in models() {
         let dir = root.join(&m.id);
         if !m.installed(&dir) {
@@ -86,7 +86,7 @@ fn model_each_transcribes_english_and_french() {
 #[ignore = "needs the dictation model and Nemo's voice"]
 fn latency_of_a_call() {
     use crate::speaking::{Language, Piper, Synth};
-    let root = PathBuf::from(std::env::var_os("HELM_ADE_VOICE_MODELS").unwrap());
+    let root = PathBuf::from(std::env::var_os("ARBOR_VOICE_MODELS").unwrap());
     let mut piper = Piper::new(root.clone(), crate::speaking::Cast::of("pierre", "john"));
     let answer = "À vos ordres, je lance deux agents.";
     piper.say(answer, Language::French).unwrap();

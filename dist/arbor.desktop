@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Arbor
+GenericName=Coding Agent Controller
+Comment=Run your coding agents from one place
+Exec=arbor %u
+TryExec=arbor
+Icon=arbor
+Terminal=false
+StartupNotify=true
+Categories=Development;Utility;
+Keywords=agent;claude;codex;ai;coding;
+StartupWMClass=arbor
+MimeType=x-scheme-handler/arbor;

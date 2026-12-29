@@ -87,7 +87,7 @@ pub fn install(cx: &mut WindowContext) {
 pub fn start_ahead() {
     let engine = get();
     if let Ok(config) = &engine.config
-        && !zeron_launch::data_dir_held(&config.data_dir)
+        && !arbor_launch::data_dir_held(&config.data_dir)
     {
         engine.spawner.borrow_mut().start_if_due(config);
     }
@@ -107,8 +107,8 @@ impl Engine {
     fn new() -> Self {
         let config = Config::from_env();
         match &config {
-            Ok(config) => eprintln!("zeron-zgx: engine: {}", config.describe()),
-            Err(why) => eprintln!("zeron-zgx: engine: refused ({why}); nothing that needs it works"),
+            Ok(config) => eprintln!("arbor-desktop: engine: {}", config.describe()),
+            Err(why) => eprintln!("arbor-desktop: engine: refused ({why}); nothing that needs it works"),
         }
         Self {
             config,
@@ -235,7 +235,7 @@ impl Engine {
             let token = rpc::read_token(&config.data_dir);
             let stale = refused.as_ref() == Some(&token);
             let mut refused_now = false;
-            if !zeron_launch::data_dir_held(&config.data_dir) {
+            if !arbor_launch::data_dir_held(&config.data_dir) {
                 self.spawner.borrow_mut().start_if_due(config);
             }
             match rpc::connect(config.port, token.clone()).await {
@@ -245,7 +245,7 @@ impl Engine {
                     said_unreachable = false;
                     refused = None;
                     self.answered.set(true);
-                    eprintln!("zeron-zgx: engine: connected");
+                    eprintln!("arbor-desktop: engine: connected");
                     *self.rpc.borrow_mut() = Some(rpc.clone());
                     let listeners = self.listeners.borrow().clone();
                     for listener in listeners {
@@ -254,7 +254,7 @@ impl Engine {
                     let reason = rpc.pump().await;
                     self.rpc.borrow_mut().take();
                     self.down_since.set(Instant::now());
-                    eprintln!("zeron-zgx: engine: connection ended ({reason})");
+                    eprintln!("arbor-desktop: engine: connection ended ({reason})");
                 }
                 Err(DialError::Refused) => {
                     refused = None;
@@ -266,7 +266,7 @@ impl Engine {
                 Err(DialError::Unauthorized) => {
                     if stale && said.as_deref() != Some(STALE_TOKEN) {
                         eprintln!(
-                            "zeron-zgx: engine: {STALE_TOKEN} ({}): trying it again less often",
+                            "arbor-desktop: engine: {STALE_TOKEN} ({}): trying it again less often",
                             config.data_dir.join("ipc-token").display()
                         );
                         said = Some(STALE_TOKEN.to_string());
@@ -277,7 +277,7 @@ impl Engine {
                 Err(DialError::Other(error)) => {
                     refused = None;
                     if said.as_deref() != Some(&error) {
-                        eprintln!("zeron-zgx: engine: can't connect: {error}");
+                        eprintln!("arbor-desktop: engine: can't connect: {error}");
                         said = Some(error);
                     }
                 }

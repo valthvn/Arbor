@@ -13,13 +13,13 @@ use futures::stream::BoxStream;
 use serde_json::Value;
 use tokio::sync::watch;
 
-use zeron_proto::{
+use arbor_proto::{
     CancelMcpAuthRequest, DeleteMcpServerRequest, DisconnectMcpAuthRequest, McpAuthKind, McpHttp,
     McpPreset, McpServer, McpServerStatus, McpServerView, McpServersSnapshot,
     McpTransport, PollMcpAuthRequest, SetMcpServerEnabledRequest, StartMcpAuthRequest,
     UpsertMcpServerRequest,
 };
-use zeron_rpc::{RpcError, RpcReply, methods, parse_params};
+use arbor_rpc::{RpcError, RpcReply, methods, parse_params};
 
 use crate::profile::EngineProfile;
 
@@ -88,7 +88,7 @@ pub struct McpServers {
     oauth_flows: OAuthFlowManager,
     http: reqwest::Client,
     snapshot_tx: watch::Sender<McpServersSnapshot>,
-    requests: Mutex<Vec<zeron_proto::McpRequestView>>,
+    requests: Mutex<Vec<arbor_proto::McpRequestView>>,
     answering: Mutex<std::collections::HashSet<String>>,
     windows: Arc<std::sync::atomic::AtomicUsize>,
     pool: std::sync::OnceLock<Arc<pool::McpClientPool>>,
@@ -112,7 +112,7 @@ impl McpServers {
         manager
     }
 
-    pub fn gateway(self: &Arc<Self>) -> Arc<dyn zeron_mcp::http::ExternalMcpProxy> {
+    pub fn gateway(self: &Arc<Self>) -> Arc<dyn arbor_mcp::http::ExternalMcpProxy> {
         Arc::new(McpGateway::new(self.clone()))
     }
 
@@ -122,7 +122,7 @@ impl McpServers {
             .clone()
     }
 
-    pub fn external_pool(self: &Arc<Self>) -> Arc<dyn zeron_mcp::ExternalMcpPool> {
+    pub fn external_pool(self: &Arc<Self>) -> Arc<dyn arbor_mcp::ExternalMcpPool> {
         self.pool()
     }
 
@@ -227,28 +227,28 @@ impl McpServers {
 
     pub fn extra_mcp_servers(
         &self,
-        endpoint: Option<&zeron_mcp::http::McpHttpServer>,
-        origin: Option<&zeron_mcp::Origin>,
-    ) -> (Vec<McpServer>, Vec<zeron_mcp::http::Grant>) {
+        endpoint: Option<&arbor_mcp::http::McpHttpServer>,
+        origin: Option<&arbor_mcp::Origin>,
+    ) -> (Vec<McpServer>, Vec<arbor_mcp::http::Grant>) {
         self.build_extra_mcp_servers(endpoint, origin, true)
     }
 
     pub fn extra_mcp_server_descriptors(
         &self,
-        endpoint: Option<&zeron_mcp::http::McpHttpServer>,
+        endpoint: Option<&arbor_mcp::http::McpHttpServer>,
     ) -> Vec<McpServer> {
         self.build_extra_mcp_servers(endpoint, None, false).0
     }
 
     fn build_extra_mcp_servers(
         &self,
-        endpoint: Option<&zeron_mcp::http::McpHttpServer>,
-        origin: Option<&zeron_mcp::Origin>,
+        endpoint: Option<&arbor_mcp::http::McpHttpServer>,
+        origin: Option<&arbor_mcp::Origin>,
         mint_grants: bool,
-    ) -> (Vec<McpServer>, Vec<zeron_mcp::http::Grant>) {
+    ) -> (Vec<McpServer>, Vec<arbor_mcp::http::Grant>) {
         if origin
             .and_then(|origin| origin.chat_id.as_deref())
-            .is_some_and(zeron_proto::bots::is_bot_chat)
+            .is_some_and(arbor_proto::bots::is_bot_chat)
         {
             return (Vec::new(), Vec::new());
         }
@@ -275,7 +275,7 @@ impl McpServers {
         };
 
         let make_gateway_server =
-            |id: &str| -> Option<(McpServer, Option<zeron_mcp::http::Grant>)> {
+            |id: &str| -> Option<(McpServer, Option<arbor_mcp::http::Grant>)> {
                 let ep = endpoint?;
                 if mint_grants {
                     let orig = origin?;
@@ -363,13 +363,13 @@ impl McpServers {
         params: Value,
     ) -> Result<RpcReply, RpcError> {
         match method {
-            methods::WATCH_MCP_SERVERS => Ok(RpcReply::Stream(self.watch_stream(zeron_rpc::caller()))),
+            methods::WATCH_MCP_SERVERS => Ok(RpcReply::Stream(self.watch_stream(arbor_rpc::caller()))),
             methods::LIST_MCP_SERVERS => {
-                let caller = zeron_rpc::caller();
+                let caller = arbor_rpc::caller();
                 to_unary(&shown_to(&caller, self.snapshot()))
             }
             methods::REFRESH_MCP_SERVERS => {
-                let caller = zeron_rpc::caller();
+                let caller = arbor_rpc::caller();
                 let snap = self.publish_snapshot();
                 to_unary(&shown_to(&caller, snap))
             }
@@ -398,17 +398,17 @@ impl McpServers {
                 to_unary(&snap)
             }
             methods::REQUEST_MCP_CHANGE => {
-                let req: zeron_proto::RequestMcpChangeParams = parse_params(params)?;
+                let req: arbor_proto::RequestMcpChangeParams = parse_params(params)?;
                 let view = self.request_change(req).await.map_err(RpcError::Failed)?;
                 to_unary(&view)
             }
             methods::GET_MCP_REQUEST => {
-                let req: zeron_proto::McpRequestParams = parse_params(params)?;
+                let req: arbor_proto::McpRequestParams = parse_params(params)?;
                 let view = self.get_request(&req.id).map_err(RpcError::Failed)?;
                 to_unary(&view)
             }
             methods::RESOLVE_MCP_REQUEST => {
-                let req: zeron_proto::McpRequestParams = parse_params(params)?;
+                let req: arbor_proto::McpRequestParams = parse_params(params)?;
                 let view = self
                     .resolve_request(&req.id, req.approve)
                     .await
@@ -451,7 +451,7 @@ impl McpServers {
         }
     }
 
-    fn watch_stream(&self, caller: zeron_rpc::Caller) -> BoxStream<'static, Value> {
+    fn watch_stream(&self, caller: arbor_rpc::Caller) -> BoxStream<'static, Value> {
         let rx = self.snapshot_tx.subscribe();
         let window = caller.is_local().then(|| Window::open(&self.windows));
         Box::pin(futures::stream::unfold(
@@ -766,7 +766,7 @@ impl McpServers {
     pub async fn start_auth(
         self: &Arc<Self>,
         req: StartMcpAuthRequest,
-    ) -> Result<zeron_proto::StartMcpAuthResponse, String> {
+    ) -> Result<arbor_proto::StartMcpAuthResponse, String> {
         let id = strip_mcp_prefix(req.id.trim()).to_owned();
         let local = self
             .local_store
@@ -868,7 +868,7 @@ impl Drop for Window {
     }
 }
 
-fn shown_to(caller: &zeron_rpc::Caller, mut snapshot: McpServersSnapshot) -> McpServersSnapshot {
+fn shown_to(caller: &arbor_rpc::Caller, mut snapshot: McpServersSnapshot) -> McpServersSnapshot {
     if caller.is_local() {
         return snapshot;
     }
@@ -882,7 +882,7 @@ fn shown_to(caller: &zeron_rpc::Caller, mut snapshot: McpServersSnapshot) -> Mcp
 fn build_http_client() -> reqwest::Client {
     reqwest::Client::builder()
         .timeout(HTTP_TIMEOUT)
-        .user_agent(concat!("helm-ade/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("arbor/", env!("CARGO_PKG_VERSION")))
         .build()
         .unwrap_or_else(|_| reqwest::Client::new())
 }
@@ -898,7 +898,7 @@ fn is_remote_ready(view: &McpServerView) -> bool {
 fn build_gateway_mcp_server(
     agent_name: &str,
     server_id: &str,
-    endpoint: &zeron_mcp::http::McpHttpServer,
+    endpoint: &arbor_mcp::http::McpHttpServer,
     grant_token: &str,
     proxy_cmd: &str,
 ) -> McpServer {
@@ -1082,7 +1082,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
-    use zeron_mcp::http::{ExternalProxyRequest, McpHttpServer, ToolsFactory};
+    use arbor_mcp::http::{ExternalProxyRequest, McpHttpServer, ToolsFactory};
 
     fn local_manager() -> (tempfile::TempDir, Arc<McpServers>) {
         let dir = tempfile::tempdir().unwrap();
@@ -1183,7 +1183,7 @@ mod tests {
                 methods::UPSERT_MCP_SERVER,
                 serde_json::json!({
                     "id": "zeron",
-                    "name": "Helm",
+                    "name": "Arbor",
                     "transport": "http",
                     "url": "https://example.com/mcp",
                     "authKind": "none"
@@ -1244,15 +1244,15 @@ mod tests {
         .unwrap();
 
         let factory: ToolsFactory = Arc::new(|origin| {
-            let client = zeron_rpc::memory_client(Arc::new(NoopRpc));
-            Arc::new(zeron_mcp::Tools::new(Arc::new(
-                zeron_mcp::Zeron::with_client(client, origin.clone()),
+            let client = arbor_rpc::memory_client(Arc::new(NoopRpc));
+            Arc::new(arbor_mcp::Tools::new(Arc::new(
+                arbor_mcp::Zeron::with_client(client, origin.clone()),
             )))
         });
         let ep = McpHttpServer::bind_with_external(factory, Some(mgr.gateway()))
             .await
             .unwrap();
-        let run_grant = ep.grant(zeron_mcp::Origin::default()).unwrap();
+        let run_grant = ep.grant(arbor_mcp::Origin::default()).unwrap();
 
         let (extra, extra_grants) = mgr.extra_mcp_servers(Some(&ep), Some(run_grant.origin()));
         assert_eq!(extra.len(), 2);
@@ -1376,7 +1376,7 @@ mod tests {
         mgr.upsert_server(upsert(format!("{base}/away"), key)).await.unwrap();
         let send = || async {
             mgr.gateway()
-                .forward(zeron_mcp::http::ExternalProxyRequest {
+                .forward(arbor_mcp::http::ExternalProxyRequest {
                     server_id: "keyed".into(),
                     method: hyper::Method::POST,
                     headers: Default::default(),
@@ -1546,17 +1546,17 @@ mod tests {
         assert_eq!(mcp_calls.load(Ordering::SeqCst), 3);
 
         let factory: ToolsFactory = Arc::new(|origin| {
-            let client = zeron_rpc::memory_client(Arc::new(NoopRpc));
-            Arc::new(zeron_mcp::Tools::new(Arc::new(
-                zeron_mcp::Zeron::with_client(client, origin.clone()),
+            let client = arbor_rpc::memory_client(Arc::new(NoopRpc));
+            Arc::new(arbor_mcp::Tools::new(Arc::new(
+                arbor_mcp::Zeron::with_client(client, origin.clone()),
             )))
         });
         let ep = McpHttpServer::bind_with_external(factory, Some(mgr.gateway()))
             .await
             .unwrap();
-        let run_grant = ep.grant(zeron_mcp::Origin::default()).unwrap();
+        let run_grant = ep.grant(arbor_mcp::Origin::default()).unwrap();
         let scoped_grant = ep
-            .grant_external_server(zeron_mcp::Origin::default(), "mock-oauth")
+            .grant_external_server(arbor_mcp::Origin::default(), "mock-oauth")
             .unwrap();
         let client = reqwest::Client::new();
 
@@ -1716,13 +1716,13 @@ mod tests {
         assert!(mgr.upsert_server(linear(Some("linear-2"), Some(&"x".repeat(41)))).await.is_err());
 
         let factory: ToolsFactory = Arc::new(|origin| {
-            let client = zeron_rpc::memory_client(Arc::new(NoopRpc));
-            Arc::new(zeron_mcp::Tools::new(Arc::new(
-                zeron_mcp::Zeron::with_client(client, origin.clone()),
+            let client = arbor_rpc::memory_client(Arc::new(NoopRpc));
+            Arc::new(arbor_mcp::Tools::new(Arc::new(
+                arbor_mcp::Zeron::with_client(client, origin.clone()),
             )))
         });
         let ep = McpHttpServer::bind_with_external(factory, Some(mgr.gateway())).await.unwrap();
-        let origin = zeron_mcp::Origin::default();
+        let origin = arbor_mcp::Origin::default();
         mgr.upsert_server(linear(Some("linear-2"), Some("Personal"))).await.unwrap();
         let (extra, _grants) = mgr.extra_mcp_servers(Some(&ep), Some(&origin));
         let route = |name: &str| {
@@ -1733,7 +1733,7 @@ mod tests {
 
     struct NoopRpc;
     #[async_trait::async_trait]
-    impl zeron_rpc::RpcService for NoopRpc {
+    impl arbor_rpc::RpcService for NoopRpc {
         async fn handle(&self, method: &str, _params: Value) -> Result<RpcReply, RpcError> {
             Err(RpcError::UnknownMethod(method.to_owned()))
         }

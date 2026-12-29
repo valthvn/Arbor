@@ -2,8 +2,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use zeron_engine::{Engine, EngineConfig, EngineInfo, HarnessId, WorkspaceScope};
-use zeron_rpc::{connect_ipc, connect_ws, memory_client, methods};
+use arbor_engine::{Engine, EngineConfig, EngineInfo, HarnessId, WorkspaceScope};
+use arbor_rpc::{connect_ipc, connect_ws, memory_client, methods};
 
 fn config(data_dir: &std::path::Path) -> EngineConfig {
     EngineConfig::local(data_dir.to_path_buf(), 0, HarnessId::Mock)
@@ -127,7 +127,7 @@ async fn headless_stop_rpc_drains_the_daemon_and_releases_ipc() {
     .await
     .expect("headless IPC did not start");
 
-    let token_file = zeron_rpc::ipc_auth::token_path(dir.path());
+    let token_file = arbor_rpc::ipc_auth::token_path(dir.path());
     assert!(
         token_file.is_file(),
         "headless start must publish its IPC token"

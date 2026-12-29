@@ -59,9 +59,9 @@ image blocks; image-only tool results do not yet render inline in Zeron.
 Validation:
 
 ```sh
-cargo test -p zeron-harness --features native-fixture
-cargo test -p zeron-engine --lib --test misc --test acp_lifecycle --test message_queue --test e2e
-cargo test -p zeron-harness --test pi_live -- --ignored --nocapture
+cargo test -p arbor-harness --features native-fixture
+cargo test -p arbor-engine --lib --test misc --test acp_lifecycle --test message_queue --test e2e
+cargo test -p arbor-harness --test pi_live -- --ignored --nocapture
 cargo check -p zeron-ui --tests
 cargo build -p zeron-mobile --features bindgen
 ```

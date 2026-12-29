@@ -13,9 +13,9 @@ for t in misc geometry workspace_rows e2e restart_resume side_chats message_queu
 done
 
 exec cargo nextest run --config-file scripts/ci/nextest.toml --locked --no-fail-fast \
-  -p zeron-harness -p zeron-engine -p zeron-store -p zeron-update -p zeron-doc -p zeron-preview \
-  -p zeron-mcp -p zeron-proto -p zeron-rpc -p zeron-orb -p zeron-voice-session -p zeron-voice-media \
-  -p zeron-cli -p zeron-launch -p zeron-notify -p zeron-voice \
-  --features zeron-harness/native-fixture \
+  -p arbor-harness -p arbor-engine -p arbor-store -p arbor-update -p arbor-doc -p arbor-preview \
+  -p arbor-mcp -p arbor-proto -p arbor-rpc -p arbor-orb -p arbor-voice-session -p arbor-voice-media \
+  -p arbor-cli -p arbor-launch -p arbor-notify -p arbor-voice \
+  --features arbor-harness/native-fixture \
   --lib --bins "${tests[@]}" \
-  -E 'not ((package(zeron-proto) & not test(voice)) | (package(zeron-rpc) & kind(lib)))' "$@"
+  -E 'not ((package(arbor-proto) & not test(voice)) | (package(arbor-rpc) & kind(lib)))' "$@"

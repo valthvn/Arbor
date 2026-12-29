@@ -1,40 +1,40 @@
 use anyhow::bail;
-use zeron_update::{InstallKind, Offer};
+use arbor_update::{InstallKind, Offer};
 
 pub async fn update(edge_url: &str, check_only: bool) -> anyhow::Result<()> {
-    zeron_update::channel::set_data_dir(&super::paths::data_dir());
-    let manifest = zeron_update::fetch_latest(edge_url).await?;
-    let current = zeron_update::app_version();
-    let running_engine = match zeron_update::detect_install() {
-        InstallKind::MacApp { bundle } => zeron_update::bundle_engine_version(&bundle),
+    arbor_update::channel::set_data_dir(&super::paths::data_dir());
+    let manifest = arbor_update::fetch_latest(edge_url).await?;
+    let current = arbor_update::app_version();
+    let running_engine = match arbor_update::detect_install() {
+        InstallKind::MacApp { bundle } => arbor_update::bundle_engine_version(&bundle),
         _ => None,
     };
-    match zeron_update::offer(
+    match arbor_update::offer(
         &manifest,
         current,
         manifest.channel,
         running_engine.as_deref(),
-        zeron_update::channel::macos_version(),
+        arbor_update::channel::macos_version(),
     ) {
         Offer::Newer | Offer::Switch => {}
         Offer::Held(why) => {
-            println!("helm-ade {current}: {} isn't installable here. {why}", manifest.version);
+            println!("arbor {current}: {} isn't installable here. {why}", manifest.version);
             return Ok(());
         }
         Offer::Current => {
             println!(
-                "helm-ade {current} is up to date (latest: {}).",
+                "arbor {current} is up to date (latest: {}).",
                 manifest.version
             );
             return Ok(());
         }
     }
-    println!("helm-ade {current} → {} available", manifest.version);
+    println!("arbor {current} → {} available", manifest.version);
     if check_only {
         std::process::exit(1);
     }
 
-    let install = zeron_update::detect_install();
+    let install = arbor_update::detect_install();
     if let Some(blocker) = install.desktop_update_blocker() {
         bail!("{blocker}");
     }
@@ -42,28 +42,28 @@ pub async fn update(edge_url: &str, check_only: bool) -> anyhow::Result<()> {
         InstallKind::Managed { app_root } if service_running() => {
             println!(
                 "downloading {}…",
-                zeron_update::headless_artifact(&manifest.version)
+                arbor_update::headless_artifact(&manifest.version)
             );
             let data_dir = super::paths::data_dir();
-            zeron_update::prepare_install(edge_url, &manifest, &app_root, &data_dir).await?;
-            let from = zeron_update::installed_version(&InstallKind::Managed {
+            arbor_update::prepare_install(edge_url, &manifest, &app_root, &data_dir).await?;
+            let from = arbor_update::installed_version(&InstallKind::Managed {
                 app_root: app_root.clone(),
             })
-            .unwrap_or_else(|| zeron_update::current_version().to_owned());
-            let requested = zeron_update::transaction::request(
+            .unwrap_or_else(|| arbor_update::current_version().to_owned());
+            let requested = arbor_update::transaction::request(
                 &data_dir,
-                zeron_update::transaction::Layout::Versioned { app_root: app_root.clone() },
+                arbor_update::transaction::Layout::Versioned { app_root: app_root.clone() },
                 &from,
                 &manifest.version,
-                zeron_update::transaction::RestartMode::Service {
-                    unit: zeron_update::service_unit(),
+                arbor_update::transaction::RestartMode::Service {
+                    unit: arbor_update::service_unit(),
                 },
             )?;
-            if let Err(err) = zeron_update::restart_service() {
-                zeron_update::transaction::fail_request(
+            if let Err(err) = arbor_update::restart_service() {
+                arbor_update::transaction::fail_request(
                     &data_dir,
                     &requested.id,
-                    "Helm couldn't restart to install the update, so nothing changed.".into(),
+                    "Arbor couldn't restart to install the update, so nothing changed.".into(),
                 );
                 bail!("couldn't restart the engine service: {err:#}");
             }
@@ -73,16 +73,16 @@ pub async fn update(edge_url: &str, check_only: bool) -> anyhow::Result<()> {
         InstallKind::Managed { app_root } => {
             println!(
                 "downloading {}…",
-                zeron_update::headless_artifact(&manifest.version)
+                arbor_update::headless_artifact(&manifest.version)
             );
-            zeron_update::stage_headless(edge_url, &manifest, &app_root).await?;
-            zeron_update::apply_headless(&app_root, &manifest.version)?;
+            arbor_update::stage_headless(edge_url, &manifest, &app_root).await?;
+            arbor_update::apply_headless(&app_root, &manifest.version)?;
             println!(
                 "installed {} (current → {})",
-                app_root.join(zeron_update::managed_dir(&manifest.version)).display(),
+                app_root.join(arbor_update::managed_dir(&manifest.version)).display(),
                 manifest.version
             );
-            match zeron_update::restart_service() {
+            match arbor_update::restart_service() {
                 Ok(()) => println!("engine service restarted."),
                 Err(err) => println!(
                     "note: service restart failed ({err:#}) — restart the engine manually to finish."
@@ -93,20 +93,20 @@ pub async fn update(edge_url: &str, check_only: bool) -> anyhow::Result<()> {
         InstallKind::MacApp { bundle } => {
             println!(
                 "downloading {}…",
-                zeron_update::mac_app_artifact(&manifest.version)
+                arbor_update::mac_app_artifact(&manifest.version)
             );
             let data_dir = super::paths::data_dir();
-            let staged = zeron_update::stage_mac_app(edge_url, &manifest, &data_dir).await?;
-            zeron_update::apply_mac_app(&staged, &bundle)?;
-            println!("updated {} — relaunch Helm to finish.", bundle.display());
+            let staged = arbor_update::stage_mac_app(edge_url, &manifest, &data_dir).await?;
+            arbor_update::apply_mac_app(&staged, &bundle)?;
+            println!("updated {} — relaunch Arbor to finish.", bundle.display());
             Ok(())
         }
         #[cfg(windows)]
         InstallKind::WindowsPortable { directory } => {
-            let staged = zeron_update::windows::stage(edge_url, &manifest, &directory).await?;
-            zeron_update::windows::apply(&staged, &directory, false)?;
+            let staged = arbor_update::windows::stage(edge_url, &manifest, &directory).await?;
+            arbor_update::windows::apply(&staged, &directory, false)?;
             println!(
-                "updated to {} — relaunch Helm to finish.",
+                "updated to {} — relaunch Arbor to finish.",
                 manifest.version
             );
             Ok(())
@@ -114,19 +114,19 @@ pub async fn update(edge_url: &str, check_only: bool) -> anyhow::Result<()> {
         InstallKind::Unmanaged => {
             bail!(
                 "this binary is not update-managed (source build or hand-copied).\n\
-                 Linux: curl -fsSL https://raw.githubusercontent.com/valthvn/helm/main/scripts/install.sh | sh, or run install.sh from the release tarball\n\
-                 macOS: download the new Helm.app dmg, or rebuild from source.\n\
-                 Windows: install with the Helm setup .exe from {}, or rebuild from source.",
-                zeron_update::LATEST_RELEASE_PAGE
+                 Linux: curl -fsSL https://raw.githubusercontent.com/valthvn/arbor/main/scripts/install.sh | sh, or run install.sh from the release tarball\n\
+                 macOS: download the new Arbor.app dmg, or rebuild from source.\n\
+                 Windows: install with the Arbor setup .exe from {}, or rebuild from source.",
+                arbor_update::LATEST_RELEASE_PAGE
             )
         }
     }
 }
 
 fn service_running() -> bool {
-    let unit = zeron_update::service_unit();
+    let unit = arbor_update::service_unit();
     cfg!(target_os = "linux")
-        && zeron_update::user_systemctl()
+        && arbor_update::user_systemctl()
             .args(["--quiet", "is-active", &unit])
             .status()
             .is_ok_and(|status| status.success())
@@ -134,13 +134,13 @@ fn service_running() -> bool {
 
 async fn wait_for_outcome(
     data_dir: &std::path::Path,
-    requested: &zeron_update::transaction::Transaction,
+    requested: &arbor_update::transaction::Transaction,
 ) -> anyhow::Result<()> {
-    use zeron_update::UpdateState;
+    use arbor_update::UpdateState;
     let limit = std::time::Duration::from_secs(requested.deadline_secs + 120);
     let started = std::time::Instant::now();
     while started.elapsed() < limit {
-        let report = zeron_update::transaction::report(data_dir).filter(|r| r.id == requested.id);
+        let report = arbor_update::transaction::report(data_dir).filter(|r| r.id == requested.id);
         match report.as_ref().map(|report| report.state) {
             Some(UpdateState::Updated) => {
                 println!("updated to {}.", requested.target);
@@ -154,7 +154,7 @@ async fn wait_for_outcome(
         }
     }
     bail!(
-        "the update hasn't finished after {} min. Check `helm-ade daemon status`.",
+        "the update hasn't finished after {} min. Check `arbor daemon status`.",
         limit.as_secs() / 60
     )
 }

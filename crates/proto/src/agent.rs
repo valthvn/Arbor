@@ -559,7 +559,7 @@ pub struct RunRequest {
 }
 
 impl RunRequest {
-    /// Nemo's own run: the agent gets Helm's tools and none that read, write or run anything itself.
+    /// Nemo's own run: the agent gets Arbor's tools and none that read, write or run anything itself.
     pub fn orchestrates(&self) -> bool {
         self.env.contains_key(crate::nemo::ORCHESTRATOR_ENV)
     }
@@ -569,7 +569,7 @@ impl RunRequest {
         self.env.contains_key(crate::bots::BOT_ENV)
     }
 
-    /// Whether the agent gets the MCP servers Helm hands it and none of the person's own.
+    /// Whether the agent gets the MCP servers Arbor hands it and none of the person's own.
     pub fn only_given_mcp(&self) -> bool {
         self.zeron_mcp_only || self.access.is_read_only()
     }
@@ -704,12 +704,12 @@ impl std::fmt::Debug for McpHttp {
 }
 
 impl McpServer {
-    pub const URL_ENV: &'static str = "HELM_ADE_MCP_URL";
-    pub const TOKEN_ENV: &'static str = "HELM_ADE_MCP_TOKEN";
-    pub const TOKEN_FILE_ENV: &'static str = "HELM_ADE_MCP_TOKEN_FILE";
-    pub const RUN_FILE_ENV: &'static str = "HELM_ADE_RUN_FILE";
+    pub const URL_ENV: &'static str = "ARBOR_MCP_URL";
+    pub const TOKEN_ENV: &'static str = "ARBOR_MCP_TOKEN";
+    pub const TOKEN_FILE_ENV: &'static str = "ARBOR_MCP_TOKEN_FILE";
+    pub const RUN_FILE_ENV: &'static str = "ARBOR_RUN_FILE";
 
-    pub const SIDE_CHATS_ONLY_ENV: &'static str = "HELM_ADE_SIDE_CHATS_ONLY";
+    pub const SIDE_CHATS_ONLY_ENV: &'static str = "ARBOR_SIDE_CHATS_ONLY";
 
     pub fn side_chats_only(&self) -> bool {
         self.env
@@ -717,11 +717,11 @@ impl McpServer {
             .is_some_and(|value| value == "1")
     }
 
-    pub const ASYNC_DELEGATION_ENV: &'static str = "HELM_ADE_ASYNC_DELEGATION";
+    pub const ASYNC_DELEGATION_ENV: &'static str = "ARBOR_ASYNC_DELEGATION";
 
-    pub const CHAT_ID_ENV: &'static str = "HELM_ADE_CHAT_ID";
+    pub const CHAT_ID_ENV: &'static str = "ARBOR_CHAT_ID";
 
-    pub const WAITS_ON_BACKGROUND_ENV: &'static str = "HELM_ADE_WAITS_ON_BACKGROUND";
+    pub const WAITS_ON_BACKGROUND_ENV: &'static str = "ARBOR_WAITS_ON_BACKGROUND";
 
     pub fn waits_on_background(&self) -> bool {
         self.env.get(Self::CHAT_ID_ENV).is_some_and(|id| !id.is_empty())
@@ -1094,7 +1094,7 @@ pub enum AskState {
     Answered,
     /// Nobody was there: taken as a refusal.
     Expired,
-    /// The turn or Helm stopped first.
+    /// The turn or Arbor stopped first.
     #[serde(other)]
     Cancelled,
 }
@@ -1107,7 +1107,7 @@ pub enum AnsweredBy {
     PersonToNemo,
     Agent,
     #[serde(other)]
-    Helm,
+    Arbor,
 }
 
 /// What became of something an agent asked. Times are milliseconds.
@@ -1826,7 +1826,7 @@ mod todo_item_tests {
         let mut stamped = req;
         stamped.mcp = Some(McpServer {
             name: "zeron".into(),
-            command: "/usr/local/bin/helm-ade".into(),
+            command: "/usr/local/bin/arbor".into(),
             args: vec!["mcp".into()],
             ..Default::default()
         });

@@ -6,7 +6,7 @@ use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
 use serde::{Deserialize, Serialize};
 
-use zeron_proto::{AgentEvent, ToolCall};
+use arbor_proto::{AgentEvent, ToolCall};
 
 #[derive(Debug, thiserror::Error)]
 pub enum JournalError {
@@ -631,7 +631,7 @@ pub struct ToolExchange {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ToolResultRecord {
     pub output: Option<String>,
-    pub diff: Option<zeron_proto::ToolDiff>,
+    pub diff: Option<arbor_proto::ToolDiff>,
     pub exit_code: Option<i32>,
     pub is_error: bool,
 }
@@ -834,7 +834,7 @@ pub fn journal_paths(dir: &Path, chat_id: &str) -> Result<JournalFilePaths, Jour
 #[cfg(test)]
 mod tests {
     use super::*;
-    use zeron_proto::DoneStatus;
+    use arbor_proto::DoneStatus;
 
     fn text(s: &str) -> AgentEvent {
         AgentEvent::TextDelta { text: s.into() }

@@ -382,7 +382,7 @@ fn said(error: String) -> String {
     if engine::outcome(&error) == "offline" {
         "offline".into()
     } else if error.to_ascii_lowercase().contains("unknown method") {
-        "Update Helm to use this here.".into()
+        "Update Arbor to use this here.".into()
     } else {
         error
     }
@@ -829,7 +829,7 @@ impl Files {
             Ok(outcome) => Ok(Self::mutation(&outcome)),
             Err(error) if error.to_ascii_lowercase().contains("unknown method") => {
                 if !self.is_local(target).await {
-                    return Err("That device's Helm is too old to make files. Update it, then try again.".into());
+                    return Err("That device's Arbor is too old to make files. Update it, then try again.".into());
                 }
                 let root = opt_text(target.field("root")).ok_or("This task has no folder to make files in")?;
                 make(Path::new(&root), &relative, dir)?;
@@ -876,7 +876,7 @@ impl Files {
             let params = match me.params(Some(&target)).await {
                 Ok(params) => params,
                 Err(error) => {
-                    eprintln!("zeron-zgx: files: can't follow {key}: {error}");
+                    eprintln!("arbor-desktop: files: can't follow {key}: {error}");
                     return;
                 }
             };
@@ -1058,7 +1058,7 @@ fn make(root: &Path, relative: &str, dir: bool) -> Result<(), String> {
     };
     made.map_err(|error| match error.kind() {
         std::io::ErrorKind::AlreadyExists => "Something already has that name".to_string(),
-        std::io::ErrorKind::PermissionDenied => "Helm isn't allowed to write there".to_string(),
+        std::io::ErrorKind::PermissionDenied => "Arbor isn't allowed to write there".to_string(),
         _ => error.to_string(),
     })
 }
@@ -1072,7 +1072,7 @@ mod tests {
         use super::host_absolute;
         for path in [
             "/Users/me/uploads/a.png",
-            r"C:\Users\HP MEDIA\AppData\Local\Helm\uploads\a.png",
+            r"C:\Users\HP MEDIA\AppData\Local\Arbor\uploads\a.png",
             "d:/work/a.png",
             r"\\server\share\a.png",
         ] {

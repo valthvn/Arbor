@@ -1,5 +1,5 @@
 [package]
-name = "zeron-preview-label"
+name = "arbor-preview-label"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

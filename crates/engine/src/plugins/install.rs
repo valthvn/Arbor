@@ -58,12 +58,12 @@ pub fn reason_of(error: &str) -> Option<&str> {
 }
 
 pub const WORDS: Words = Words {
-    not_a_package: "not_a_package: That isn't a Helm plugin",
+    not_a_package: "not_a_package: That isn't a Arbor plugin",
     unsigned: "unsigned: It isn't signed, so there's no telling who made it",
     tampered: "tampered: Its files don't match its signature: it was changed after it was signed",
     bad_signature: "bad_signature: Its signature doesn't check out",
     too_big: "too_big: It's too big for a plugin",
-    bad_file: "bad_file: It has a file Helm won't write ({rel})",
+    bad_file: "bad_file: It has a file Arbor won't write ({rel})",
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -193,7 +193,7 @@ pub fn pack_folder(dir: &Path) -> Result<Vec<u8>, String> {
     }
     let mut files = BTreeMap::new();
     for rel in inspected.files.keys() {
-        let path = zeron_plugin_guard::path::join(dir, rel)?;
+        let path = arbor_plugin_guard::path::join(dir, rel)?;
         let bytes = std::fs::read(path).map_err(|_| format!("Couldn't read {rel}"))?;
         files.insert(rel.clone(), bytes);
     }
@@ -316,7 +316,7 @@ pub fn install_in_pinned_with_identity(
         Ok(()) => {}
         Err(err)
             if err.kind() == std::io::ErrorKind::AlreadyExists
-                && zeron_update::is_real_dir(&incoming) => {}
+                && arbor_update::is_real_dir(&incoming) => {}
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
             return Err(super::PLUGINS_ROOT_UNAVAILABLE_ERROR.to_string());
         }
@@ -335,15 +335,15 @@ pub fn install_in_pinned_with_identity(
             StageError::Failed(msg) => msg,
         })
         .and_then(|()| {
-            if !pinned_root.root_matches_path(plugins_dir) || !zeron_update::is_real_dir(&incoming) {
+            if !pinned_root.root_matches_path(plugins_dir) || !arbor_update::is_real_dir(&incoming) {
                 return Err(super::PLUGINS_ROOT_UNAVAILABLE_ERROR.to_string());
             }
             // What's about to be installed is what was verified.
             let check = scan::inspect(&staged, false);
             if check.sig != SigCheck::Valid(package.key.clone()) || check.hash != package.hash {
                 if !pinned_root.root_matches_path(plugins_dir)
-                    || !zeron_update::is_real_dir(&incoming)
-                    || !zeron_update::is_real_dir(&staged)
+                    || !arbor_update::is_real_dir(&incoming)
+                    || !arbor_update::is_real_dir(&staged)
                 {
                     return Err(super::PLUGINS_ROOT_UNAVAILABLE_ERROR.to_string());
                 }
@@ -360,7 +360,7 @@ pub fn install_in_pinned_with_identity(
                 std::fs::rename(&dir, &old).map_err(|err| {
                     if err.kind() == std::io::ErrorKind::NotFound
                         || !pinned_root.root_matches_path(plugins_dir)
-                        || !zeron_update::is_real_dir(&incoming)
+                        || !arbor_update::is_real_dir(&incoming)
                     {
                         super::PLUGINS_ROOT_UNAVAILABLE_ERROR.to_string()
                     } else {
@@ -374,7 +374,7 @@ pub fn install_in_pinned_with_identity(
                     return Err(
                         if err.kind() == std::io::ErrorKind::NotFound
                             || !pinned_root.root_matches_path(plugins_dir)
-                            || !zeron_update::is_real_dir(&incoming)
+                            || !arbor_update::is_real_dir(&incoming)
                         {
                             super::PLUGINS_ROOT_UNAVAILABLE_ERROR.to_string()
                         } else {
@@ -390,7 +390,7 @@ pub fn install_in_pinned_with_identity(
                 std::fs::rename(&staged, &dir).map_err(|err| {
                     if err.kind() == std::io::ErrorKind::NotFound
                         || !pinned_root.root_matches_path(plugins_dir)
-                        || !zeron_update::is_real_dir(&incoming)
+                        || !arbor_update::is_real_dir(&incoming)
                     {
                         super::PLUGINS_ROOT_UNAVAILABLE_ERROR.to_string()
                     } else {
@@ -404,7 +404,7 @@ pub fn install_in_pinned_with_identity(
         if pinned_root.root_matches_path(plugins_dir) {
             let _ = std::fs::remove_dir_all(&staged);
         }
-        if !pinned_root.root_matches_path(plugins_dir) || !zeron_update::is_real_dir(&incoming) {
+        if !pinned_root.root_matches_path(plugins_dir) || !arbor_update::is_real_dir(&incoming) {
             return Err(super::PLUGINS_ROOT_UNAVAILABLE_ERROR.to_string());
         }
     }
@@ -421,7 +421,7 @@ enum StageError {
 /// an already-created real `root` directory, never invoking `create_dir_all`
 /// (which could recreate a moved-aside `plugins/` ancestor).
 fn create_rel_dirs_nofollow(root: &Path, rel_parent: &Path) -> Result<(), StageError> {
-    if !zeron_update::is_real_dir(root) {
+    if !arbor_update::is_real_dir(root) {
         return Err(StageError::MissingParent);
     }
     let mut cur = root.to_path_buf();
@@ -434,7 +434,7 @@ fn create_rel_dirs_nofollow(root: &Path, rel_parent: &Path) -> Result<(), StageE
             Ok(()) => {}
             Err(err)
                 if err.kind() == std::io::ErrorKind::AlreadyExists
-                    && zeron_update::is_real_dir(&cur) => {}
+                    && arbor_update::is_real_dir(&cur) => {}
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
                 return Err(StageError::MissingParent);
             }
@@ -446,7 +446,7 @@ fn create_rel_dirs_nofollow(root: &Path, rel_parent: &Path) -> Result<(), StageE
 
 fn stage(staged: &Path, package: &Package, source: &Source) -> Result<(), StageError> {
     let write_io_error = |err: std::io::Error| {
-        if err.kind() == std::io::ErrorKind::NotFound && !zeron_update::is_real_dir(staged) {
+        if err.kind() == std::io::ErrorKind::NotFound && !arbor_update::is_real_dir(staged) {
             StageError::MissingParent
         } else {
             StageError::Failed("Couldn't write its files".to_string())
@@ -465,7 +465,7 @@ fn stage(staged: &Path, package: &Package, source: &Source) -> Result<(), StageE
     for (rel, bytes) in &package.files {
         // (Every path through the one join that keeps it inside, on every
         // system: `D:x.cmd` never leaves the staging folder.)
-        let path = zeron_plugin_guard::path::join(staged, rel).map_err(StageError::Failed)?;
+        let path = arbor_plugin_guard::path::join(staged, rel).map_err(StageError::Failed)?;
         if let Some(parent) = path.parent()
             && parent != staged
         {
@@ -571,7 +571,7 @@ fn http() -> reqwest::Client {
     reqwest::Client::builder()
         .timeout(HTTP_TIMEOUT)
         .https_only(!cfg!(test))
-        .user_agent("Helm")
+        .user_agent("Arbor")
         .build()
         .unwrap_or_else(|_| reqwest::Client::new())
 }
@@ -648,7 +648,7 @@ pub async fn release_asset_of(repo: &str, tag: Option<&str>, extension: &str) ->
 fn rate_limited() -> String {
     failure(
         reason::RATE_LIMITED,
-        "GitHub is turning away requests from this device for now (too many in a short while). Try again later, or sign in with GitHub's own tool (`gh auth login`) so Helm asks as you",
+        "GitHub is turning away requests from this device for now (too many in a short while). Try again later, or sign in with GitHub's own tool (`gh auth login`) so Arbor asks as you",
     )
 }
 
@@ -747,7 +747,7 @@ pub async fn git_head(url: &str, git_ref: Option<&str>) -> Result<String, String
 }
 
 pub async fn from_git(url: &str, git_ref: Option<&str>, path: Option<&str>, scratch: &Path) -> Result<(Vec<u8>, String), String> {
-    if !zeron_update::is_real_dir(scratch) {
+    if !arbor_update::is_real_dir(scratch) {
         return Err("Couldn't make room for it".to_string());
     }
     let clone = scratch.join(format!("git-{}", crate::new_id()));
@@ -939,7 +939,7 @@ pub fn found(plugins_dir: &Path, id: &str, hash: &str) -> Option<Found> {
 /// indeterminate read failure (`None`, e.g. `plugins_dir` vanished/symlinked or
 /// an OS read error on `.updates/<id>.json`).
 pub fn found_checked(plugins_dir: &Path, id: &str, hash: &str) -> Option<Option<Found>> {
-    if !zeron_update::is_real_dir(plugins_dir) {
+    if !arbor_update::is_real_dir(plugins_dir) {
         return None;
     }
     let name = format!("{id}.json");
@@ -951,7 +951,7 @@ pub fn found_checked(plugins_dir: &Path, id: &str, hash: &str) -> Option<Option<
         super::snapshot::ReadInRealDir::FileMissing => Some(None),
         super::snapshot::ReadInRealDir::DirMissing => {
             // Normal when `.updates/` has not been created yet inside a real `plugins_dir`.
-            zeron_update::is_real_dir(plugins_dir).then_some(None)
+            arbor_update::is_real_dir(plugins_dir).then_some(None)
         }
         super::snapshot::ReadInRealDir::Error(_) => None,
     }
@@ -968,7 +968,7 @@ pub fn forget_found_in_pinned(pinned_root: &super::snapshot::PinnedRoot, id: &st
 }
 
 pub fn keep_found(plugins_dir: &Path, id: &str, found: &Found, package: Option<&Package>) -> Result<(), String> {
-    if !zeron_update::is_real_dir(plugins_dir) {
+    if !arbor_update::is_real_dir(plugins_dir) {
         return Err("Couldn't keep the update".to_string());
     }
     let dir = updates_dir(plugins_dir);
@@ -976,7 +976,7 @@ pub fn keep_found(plugins_dir: &Path, id: &str, found: &Found, package: Option<&
         Ok(()) => {}
         Err(err)
             if err.kind() == std::io::ErrorKind::AlreadyExists
-                && zeron_update::is_real_dir(&dir) => {}
+                && arbor_update::is_real_dir(&dir) => {}
         Err(_) => return Err("Couldn't keep the update".to_string()),
     }
     match package {
@@ -1075,7 +1075,7 @@ pub(crate) mod tests {
         files.insert("init.luau".to_string(), b"return 1".to_vec());
         files.insert(MANIFEST_FILE.to_string(), b"{}".to_vec());
         let manifest = key.sign_manifest(&json!({ "id": "sneaky", "name": "S", "version": "1", "entry": "init.luau" }), &package::hashes(&files));
-        assert!(parse(package::pack(FORMAT, &manifest, &files).unwrap()).unwrap_err().starts_with("bad_file: It has a file Helm won't write"));
+        assert!(parse(package::pack(FORMAT, &manifest, &files).unwrap()).unwrap_err().starts_with("bad_file: It has a file Arbor won't write"));
         assert!(parse(signed_package(&key, "zeron", "1", &[], "return 1")).is_err());
     }
 

@@ -1,20 +1,20 @@
 #!/bin/sh
 set -eu
 
-RELEASES="https://github.com/valthvn/helm/releases/latest/download"
-[ -n "${HELM_ADE_BASE_URL:-}" ] && RELEASES="$HELM_ADE_BASE_URL/releases"
+RELEASES="https://github.com/valthvn/arbor/releases/latest/download"
+[ -n "${ARBOR_BASE_URL:-}" ] && RELEASES="$ARBOR_BASE_URL/releases"
 
 os="$(uname -s)"
 arch="$(uname -m)"
 case "$os" in
   Linux) plat=linux ;;
   Darwin)
-    echo "helm-ade install: on macOS, download the desktop app instead:" >&2
-    echo "  $RELEASES/latest.txt → $RELEASES/helm-ade-<version>-macos-arm64.dmg" >&2
+    echo "arbor install: on macOS, download the desktop app instead:" >&2
+    echo "  $RELEASES/latest.txt → $RELEASES/arbor-<version>-macos-arm64.dmg" >&2
     exit 1
     ;;
   *)
-    echo "helm-ade install: unsupported OS '$os' — only Linux for now." >&2
+    echo "arbor install: unsupported OS '$os' — only Linux for now." >&2
     exit 1
     ;;
 esac
@@ -22,7 +22,7 @@ case "$arch" in
   x86_64 | amd64) arch=x86_64 ;;
   aarch64 | arm64) arch=aarch64 ;;
   *)
-    echo "helm-ade install: unsupported architecture '$arch'." >&2
+    echo "arbor install: unsupported architecture '$arch'." >&2
     exit 1
     ;;
 esac
@@ -30,13 +30,13 @@ esac
 ver="$(curl -fsSL "$RELEASES/latest.txt" | tr -d '[:space:]')"
 case "$ver" in
   "" | -* | .* | *[!A-Za-z0-9._+-]*)
-    echo "helm-ade install: could not resolve valid latest version '$ver'" >&2
+    echo "arbor install: could not resolve valid latest version '$ver'" >&2
     exit 1
     ;;
 esac
 dir_name="$ver"
-file="helm-ade-$ver-$plat-$arch.tar.gz"
-data_root="$HOME/.helm-ade"
+file="arbor-$ver-$plat-$arch.tar.gz"
+data_root="$HOME/.arbor"
 app_root="$data_root/app"
 releases_root="$app_root/.releases"
 
@@ -96,56 +96,56 @@ dir_in_use() {
 
 verify_staged_release() {
   v_target="$1"
-  if ! "$v_target/helm-ade" --version </dev/null >/dev/null; then
-    echo "helm-ade install: the downloaded executable could not start; see the loader error above." >&2
+  if ! "$v_target/arbor" --version </dev/null >/dev/null; then
+    echo "arbor install: the downloaded executable could not start; see the loader error above." >&2
     echo "Install the missing runtime libraries (including ALSA, libasound.so.2), then rerun this installer." >&2
     return 1
   fi
   if [ -f "$v_target/package-manifest.json" ] || [ -f "$v_target/zgx-package" ] \
-    || LC_ALL=C grep -aq -- "--verify-package" "$v_target/helm-ade" 2>/dev/null; then
-    if ! "$v_target/helm-ade" --verify-package </dev/null >/dev/null; then
-      echo "helm-ade install: the staged desktop package is incomplete or damaged; existing installation was not modified." >&2
+    || LC_ALL=C grep -aq -- "--verify-package" "$v_target/arbor" 2>/dev/null; then
+    if ! "$v_target/arbor" --verify-package </dev/null >/dev/null; then
+      echo "arbor install: the staged desktop package is incomplete or damaged; existing installation was not modified." >&2
       return 1
     fi
   elif [ -d "$v_target/ui" ] || [ -d "$v_target/plugins-builtin" ]; then
     if [ ! -d "$v_target/ui" ] || [ ! -f "$v_target/ui/app.luau" ] \
       || [ ! -d "$v_target/plugins-builtin" ] \
-      || [ ! -f "$v_target/helm-ade-engine" ] || [ -L "$v_target/helm-ade-engine" ] \
-      || [ ! -x "$v_target/helm-ade-engine" ] || [ ! -s "$v_target/helm-ade-engine" ]; then
-      echo "helm-ade install: the staged desktop package is incomplete or damaged; existing installation was not modified." >&2
+      || [ ! -f "$v_target/arbor-engine" ] || [ -L "$v_target/arbor-engine" ] \
+      || [ ! -x "$v_target/arbor-engine" ] || [ ! -s "$v_target/arbor-engine" ]; then
+      echo "arbor install: the staged desktop package is incomplete or damaged; existing installation was not modified." >&2
       return 1
     fi
     eng_out="$(mktemp)"
     if command -v timeout >/dev/null 2>&1; then
-      timeout -s KILL 10 "$v_target/helm-ade-engine" --version </dev/null >"$eng_out" || {
+      timeout -s KILL 10 "$v_target/arbor-engine" --version </dev/null >"$eng_out" || {
         rm -f "$eng_out"
         eng_out=""
-        echo "helm-ade install: the staged desktop engine helper could not start; existing installation was not modified." >&2
+        echo "arbor install: the staged desktop engine helper could not start; existing installation was not modified." >&2
         return 1
       }
     else
-      "$v_target/helm-ade-engine" --version </dev/null >"$eng_out" || {
+      "$v_target/arbor-engine" --version </dev/null >"$eng_out" || {
         rm -f "$eng_out"
         eng_out=""
-        echo "helm-ade install: the staged desktop engine helper could not start; existing installation was not modified." >&2
+        echo "arbor install: the staged desktop engine helper could not start; existing installation was not modified." >&2
         return 1
       }
     fi
     v_eng_ver="$(head -n 2 "$eng_out" 2>/dev/null || true)"
     rm -f "$eng_out"
     eng_out=""
-    v_eng_num="${v_eng_ver#helm-ade-engine }"
+    v_eng_num="${v_eng_ver#arbor-engine }"
     case "$v_eng_ver" in
-      "helm-ade-engine "[0-9]*)
+      "arbor-engine "[0-9]*)
         case "$v_eng_num" in
           *[!A-Za-z0-9._+-]*)
-            echo "helm-ade install: the staged desktop engine helper reported an invalid version; existing installation was not modified." >&2
+            echo "arbor install: the staged desktop engine helper reported an invalid version; existing installation was not modified." >&2
             return 1
             ;;
         esac
         ;;
       *)
-        echo "helm-ade install: the staged desktop engine helper reported an invalid version; existing installation was not modified." >&2
+        echo "arbor install: the staged desktop engine helper reported an invalid version; existing installation was not modified." >&2
         return 1
         ;;
     esac
@@ -154,16 +154,16 @@ verify_staged_release() {
 }
 
 if ! command -v flock >/dev/null 2>&1; then
-  echo "helm-ade install: 'flock' (from util-linux) is required to install safely." >&2
+  echo "arbor install: 'flock' (from util-linux) is required to install safely." >&2
   exit 1
 fi
 
 tmp="$(mktemp -d)"
-echo "downloading helm-ade $ver ($plat-$arch)…"
+echo "downloading arbor $ver ($plat-$arch)…"
 curl -fSL --progress-bar "$RELEASES/$file" -o "$tmp/$file"
 curl -fsSL "$RELEASES/SHA256SUMS" -o "$tmp/SHA256SUMS"
 if ! (cd "$tmp" && grep -F "  $file" SHA256SUMS | sha256sum -c - >/dev/null 2>&1); then
-  echo "helm-ade install: $file doesn't match its published checksum; nothing was installed." >&2
+  echo "arbor install: $file doesn't match its published checksum; nothing was installed." >&2
   exit 1
 fi
 
@@ -172,7 +172,7 @@ exec 9>"$data_root/.install.lock"
 flock 9
 
 if [ -e "$app_root/current" ] && [ ! -L "$app_root/current" ]; then
-  echo "helm-ade install: $app_root/current exists and is not a symlink; refusing to overwrite it." >&2
+  echo "arbor install: $app_root/current exists and is not a symlink; refusing to overwrite it." >&2
   exit 1
 fi
 
@@ -189,7 +189,7 @@ ln -s "$gen_dest" "$cur_tmp"
 publishing=1
 if ! mv -Tf "$cur_tmp" "$app_root/current"; then
   publishing=0
-  echo "helm-ade install: could not update $app_root/current; existing installation was not modified." >&2
+  echo "arbor install: could not update $app_root/current; existing installation was not modified." >&2
   exit 1
 fi
 cur_tmp=""
@@ -197,11 +197,11 @@ published=1
 publishing=0
 
 mkdir -p "$HOME/.local/bin"
-bin_tmp="$HOME/.local/bin/.helm-ade.$$"
+bin_tmp="$HOME/.local/bin/.arbor.$$"
 rm -f "$bin_tmp"
-ln -s "$app_root/current/helm-ade" "$bin_tmp"
-if ! mv -Tf "$bin_tmp" "$HOME/.local/bin/helm-ade"; then
-  echo "helm-ade install: could not update $HOME/.local/bin/helm-ade; previous releases were left intact." >&2
+ln -s "$app_root/current/arbor" "$bin_tmp"
+if ! mv -Tf "$bin_tmp" "$HOME/.local/bin/arbor"; then
+  echo "arbor install: could not update $HOME/.local/bin/arbor; previous releases were left intact." >&2
   exit 1
 fi
 bin_tmp=""
@@ -236,15 +236,15 @@ cleanup_superseded_releases() {
 install_desktop_entry() {
   src="$1"
   app="$2"
-  [ -f "$src/helm-ade.desktop" ] && [ -f "$src/helm-ade.png" ] || return 1
+  [ -f "$src/arbor.desktop" ] && [ -f "$src/arbor.png" ] || return 1
   case "${XDG_DATA_HOME:-}" in
     /*) data_home="$XDG_DATA_HOME" ;;
     *) data_home="$HOME/.local/share" ;;
   esac
   apps_dir="$data_home/applications"
   icon_dir="$data_home/icons/hicolor/1024x1024/apps"
-  bin="$app/current/helm-ade"
-  icon="$app/current/helm-ade.png"
+  bin="$app/current/arbor"
+  icon="$app/current/arbor.png"
   case "$bin" in
     *[!A-Za-z0-9_./-]*)
       exec_bin="\"$(printf '%s' "$bin" | sed -e 's/\\/\\\\\\\\/g' -e 's/["`$]/\\\\&/g' -e 's/%/%%/g')\""
@@ -255,7 +255,7 @@ install_desktop_entry() {
   icon_val="$(printf '%s' "$icon" | sed 's/\\/\\\\/g')"
 
   mkdir -p "$apps_dir" "$icon_dir" || return 1
-  entry_tmp="$apps_dir/.helm-ade.desktop.$$"
+  entry_tmp="$apps_dir/.arbor.desktop.$$"
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in
       Exec=*) printf 'Exec=%s %%u\n' "$exec_bin" ;;
@@ -263,10 +263,10 @@ install_desktop_entry() {
       Icon=*) printf 'Icon=%s\n' "$icon_val" ;;
       *) printf '%s\n' "$line" ;;
     esac
-  done <"$src/helm-ade.desktop" >"$entry_tmp" || { rm -f "$entry_tmp"; return 1; }
-  mv -f "$entry_tmp" "$apps_dir/helm-ade.desktop" || { rm -f "$entry_tmp"; return 1; }
-  cp "$src/helm-ade.png" "$icon_dir/.helm-ade.png.$$" \
-    && mv -f "$icon_dir/.helm-ade.png.$$" "$icon_dir/helm-ade.png" || return 1
+  done <"$src/arbor.desktop" >"$entry_tmp" || { rm -f "$entry_tmp"; return 1; }
+  mv -f "$entry_tmp" "$apps_dir/arbor.desktop" || { rm -f "$entry_tmp"; return 1; }
+  cp "$src/arbor.png" "$icon_dir/.arbor.png.$$" \
+    && mv -f "$icon_dir/.arbor.png.$$" "$icon_dir/arbor.png" || return 1
 
   command -v update-desktop-database >/dev/null 2>&1 \
     && update-desktop-database "$apps_dir" >/dev/null 2>&1 || true
@@ -276,36 +276,36 @@ install_desktop_entry() {
   return 0
 }
 install_desktop_entry "$gen_dest" "$app_root" \
-  || echo "warn: could not install the desktop entry — Helm won't appear in application launchers"
+  || echo "warn: could not install the desktop entry — Arbor won't appear in application launchers"
 
 service=manual
 if command -v systemctl >/dev/null 2>&1 && [ -n "${XDG_RUNTIME_DIR:-}" ]; then
   mkdir -p "$HOME/.config/systemd/user"
-  cat >"$HOME/.config/systemd/user/helm-ade.service" <<'UNIT'
+  cat >"$HOME/.config/systemd/user/arbor.service" <<'UNIT'
 [Unit]
-Description=Helm native headless engine
+Description=Arbor native headless engine
 After=network-online.target
 StartLimitIntervalSec=60
 StartLimitBurst=5
 
 [Service]
-ExecStart=%h/.helm-ade/app/current/helm-ade headless
+ExecStart=%h/.arbor/app/current/arbor headless
 Restart=on-failure
 RestartSec=5
-EnvironmentFile=-%h/.helm-ade/env
+EnvironmentFile=-%h/.arbor/env
 
 [Install]
 WantedBy=default.target
 UNIT
   systemctl --user daemon-reload
-  systemctl --user enable helm-ade
-  systemctl --user restart helm-ade
+  systemctl --user enable arbor
+  systemctl --user restart arbor
   service=running
   loginctl enable-linger "$USER" 2>/dev/null \
     || sudo -n loginctl enable-linger "$USER" 2>/dev/null \
     || echo "warn: could not enable linger — the engine stops when you log out (run: sudo loginctl enable-linger $USER)"
 else
-  echo "warn: systemd user session not available — run the engine manually with: helm-ade headless"
+  echo "warn: systemd user session not available — run the engine manually with: arbor headless"
 fi
 
 cleanup_superseded_releases
@@ -319,14 +319,14 @@ case ":$PATH:" in
 esac
 
 echo ""
-echo "✓ helm-ade $ver installed$path_hint"
+echo "✓ arbor $ver installed$path_hint"
 echo ""
 case "$service" in
   running)
     echo "the engine is running with the new version."
-    echo "  systemctl --user status helm-ade    check the service"
+    echo "  systemctl --user status arbor    check the service"
     ;;
   manual)
-    echo "next: run the engine with \`helm-ade headless\`."
+    echo "next: run the engine with \`arbor headless\`."
     ;;
 esac

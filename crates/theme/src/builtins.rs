@@ -12,7 +12,7 @@ pub fn builtin_registry() -> &'static ThemeRegistry {
     static REGISTRY: OnceLock<ThemeRegistry> = OnceLock::new();
     REGISTRY.get_or_init(|| ThemeRegistry {
         families: vec![
-            family("zeron", "Helm", vec![zeron_light(), zeron_dark()]),
+            family("zeron", "Arbor", vec![zeron_light(), zeron_dark()]),
             family("midnight", "Midnight", vec![midnight()]),
             family("coral", "Coral", vec![coral()]),
             family("coppice", "Coppice", vec![coppice()]),
@@ -241,7 +241,7 @@ fn zeron_dark() -> ThemeVariant {
     variant(Seeds {
         id: "zeron-dark",
         family_id: "zeron",
-        name: "Helm Dark",
+        name: "Arbor Dark",
         appearance: Appearance::Dark,
         treatment: SurfaceTreatment::Frosted,
         background: "#060606",
@@ -264,7 +264,7 @@ fn zeron_dark() -> ThemeVariant {
         source: source(
             "zeron-dark",
             "native",
-            "https://github.com/valthvn/helm",
+            "https://github.com/valthvn/arbor",
             "d138049",
             "MIT",
         ),
@@ -275,7 +275,7 @@ fn zeron_light() -> ThemeVariant {
     variant(Seeds {
         id: "zeron-light",
         family_id: "zeron",
-        name: "Helm Light",
+        name: "Arbor Light",
         appearance: Appearance::Light,
         treatment: SurfaceTreatment::Frosted,
         background: "#ffffff",
@@ -298,7 +298,7 @@ fn zeron_light() -> ThemeVariant {
         source: source(
             "zeron-light",
             "native",
-            "https://github.com/valthvn/helm",
+            "https://github.com/valthvn/arbor",
             "d138049",
             "MIT",
         ),
@@ -335,7 +335,7 @@ fn midnight() -> ThemeVariant {
         source: source(
             "midnight",
             "native",
-            "https://github.com/valthvn/helm",
+            "https://github.com/valthvn/arbor",
             "1d1efb2",
             "MIT",
         ),
@@ -372,7 +372,7 @@ fn coral() -> ThemeVariant {
         source: source(
             "coral",
             "native",
-            "https://github.com/valthvn/helm",
+            "https://github.com/valthvn/arbor",
             "1d1efb2",
             "MIT",
         ),
@@ -409,7 +409,7 @@ fn coppice() -> ThemeVariant {
         source: source(
             "coppice",
             "native",
-            "https://github.com/valthvn/helm",
+            "https://github.com/valthvn/arbor",
             "9791e27",
             "MIT",
         ),
@@ -446,7 +446,7 @@ fn aloft() -> ThemeVariant {
         source: source(
             "aloft",
             "native",
-            "https://github.com/valthvn/helm",
+            "https://github.com/valthvn/arbor",
             "9791e27",
             "MIT",
         ),

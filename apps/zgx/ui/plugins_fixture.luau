@@ -191,7 +191,7 @@ ui.command {
 	run = function()
 		local n = find("notes-tool")
 		n.status = "broken"
-		n.error = "Its manifest asks for a permission Helm doesn't know: teleport"
+		n.error = "Its manifest asks for a permission Arbor doesn't know: teleport"
 		publish()
 	end,
 }
@@ -261,7 +261,7 @@ ui.command {
 }
 ui.command {
 	id = "builtin",
-	title = "Helm's own GitHub arrives",
+	title = "Arbor's own GitHub arrives",
 	run = function()
 		local p = plugin("github", "GitHub", "zeron", "on", { permissions = { "ui.add", "github" } })
 		local any: any = p

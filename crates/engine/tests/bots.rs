@@ -7,14 +7,14 @@ use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::BoxStream;
 use serde_json::{Value, json};
-use zeron_doc::{MessagePart, MessageRole};
-use zeron_engine::{EngineCore, HarnessRegistry};
-use zeron_harness::{Harness, HarnessError, RunControls};
-use zeron_proto::bots::{Outcome, When};
-use zeron_proto::{
+use arbor_doc::{MessagePart, MessageRole};
+use arbor_engine::{EngineCore, HarnessRegistry};
+use arbor_harness::{Harness, HarnessError, RunControls};
+use arbor_proto::bots::{Outcome, When};
+use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest, SteeringMode,
 };
-use zeron_rpc::{Caller, RpcReply, RpcService, methods, with_caller};
+use arbor_rpc::{Caller, RpcReply, RpcService, methods, with_caller};
 
 #[derive(Default)]
 struct Stage {
@@ -89,8 +89,8 @@ impl Harness for Scripted {
         true
     }
 
-    fn access_modes(&self) -> Vec<zeron_proto::AccessMode> {
-        vec![zeron_proto::AccessMode::Supervised]
+    fn access_modes(&self) -> Vec<arbor_proto::AccessMode> {
+        vec![arbor_proto::AccessMode::Supervised]
     }
 
     async fn models(&self) -> Result<Vec<Model>, HarnessError> {
@@ -125,14 +125,14 @@ fn value(reply: RpcReply) -> Value {
     }
 }
 
-fn failure(reply: Result<RpcReply, zeron_rpc::RpcError>) -> String {
+fn failure(reply: Result<RpcReply, arbor_rpc::RpcError>) -> String {
     match reply {
         Ok(_) => panic!("expected the call to be refused"),
         Err(error) => error.to_string(),
     }
 }
 
-fn message_text(entry: &zeron_doc::SessionMessageEntry) -> String {
+fn message_text(entry: &arbor_doc::SessionMessageEntry) -> String {
     entry
         .parts
         .iter()
@@ -241,7 +241,7 @@ async fn a_due_routine_runs_in_the_bots_conversation_and_records_its_outcome() {
     let routine_id = routine["id"].as_str().unwrap();
 
     let mut wider = core.workspace.chat_config(chat_id).unwrap();
-    wider.access = zeron_proto::AccessMode::FullAccess;
+    wider.access = arbor_proto::AccessMode::FullAccess;
     value(
         rpc.handle(
             methods::MUTATE,
@@ -251,8 +251,8 @@ async fn a_due_routine_runs_in_the_bots_conversation_and_records_its_outcome() {
         .unwrap(),
     );
     let kept = core.workspace.chat_config(chat_id).unwrap();
-    assert_eq!(kept.access, zeron_proto::bots::BOT_ACCESS);
-    // As a row written by an older Helm would be.
+    assert_eq!(kept.access, arbor_proto::bots::BOT_ACCESS);
+    // As a row written by an older Arbor would be.
     let mut row = core.workspace.chat(chat_id).unwrap().unwrap();
     row.config = Some(wider);
     core.workspace.import_chat_row(&row).unwrap();
@@ -295,14 +295,14 @@ async fn a_due_routine_runs_in_the_bots_conversation_and_records_its_outcome() {
     let request = &requests[0];
     assert_eq!(
         request.access,
-        zeron_proto::bots::BOT_ACCESS,
+        arbor_proto::bots::BOT_ACCESS,
         "whatever its conversation's row says"
     );
-    assert!(request.prompt.starts_with("[Helm routine]"));
-    assert!(request.prompt.contains("This is Helm, not the person."));
+    assert!(request.prompt.starts_with("[Arbor routine]"));
+    assert!(request.prompt.contains("This is Arbor, not the person."));
     assert!(request.prompt.contains("Check for new pull requests."));
     assert_eq!(
-        request.env.get(zeron_proto::bots::BOT_ENV).map(String::as_str),
+        request.env.get(arbor_proto::bots::BOT_ENV).map(String::as_str),
         Some("1"),
         "a Bot's run is marked for its harness"
     );
@@ -318,7 +318,7 @@ async fn a_due_routine_runs_in_the_bots_conversation_and_records_its_outcome() {
     assert!(request.extra_mcp.is_empty(), "Bots get no external MCP servers");
     if let Some(mcp) = &request.mcp {
         assert_eq!(
-            mcp.env.get("HELM_ADE_RESTRICT_EXTERNAL_POOL").map(String::as_str),
+            mcp.env.get("ARBOR_RESTRICT_EXTERNAL_POOL").map(String::as_str),
             Some("1"),
             "a Bot's MCP bridge refuses the external server pool",
         );
@@ -343,7 +343,7 @@ async fn a_due_routine_runs_in_the_bots_conversation_and_records_its_outcome() {
         .collect();
     assert!(
         user.iter()
-            .any(|text| text.contains("This is Helm, not the person."))
+            .any(|text| text.contains("This is Arbor, not the person."))
     );
     assert!(
         assistant
@@ -455,7 +455,7 @@ async fn a_projectless_bot_runs_in_its_scratch_folder() {
     }
     let chat = core.workspace.chat(chat_id).unwrap().unwrap();
     let virtual_cwd = chat.cwd.as_deref().unwrap();
-    assert!(zeron_proto::projectless::is_scratch_cwd(virtual_cwd), "{virtual_cwd}");
+    assert!(arbor_proto::projectless::is_scratch_cwd(virtual_cwd), "{virtual_cwd}");
     assert_eq!(
         virtual_cwd.rsplit('/').next(),
         cwd.file_name().and_then(|name| name.to_str())

@@ -69,7 +69,7 @@ publish()
 
 store.session:set({ id = "chat-1", state = "ready", title = "Parent", harness = "claude-code", model = "claude-code/opus-5.5", effort = "high", access = "supervised", project = "p1", device = "d", branch = "main", cwd = "/proj" } :: any)
 ui.command { id = "parent_in_worktree", title = "The parent works in an existing worktree", run = function()
-	parent_place = { branch = "feature", cwd = "/proj/.helm-ade/worktrees/feature" }
+	parent_place = { branch = "feature", cwd = "/proj/.arbor/worktrees/feature" }
 	local parent = table.clone(store.session:peek() :: any)
 	parent.branch, parent.cwd = parent_place.branch, parent_place.cwd
 	store.session:set(parent)
@@ -201,7 +201,7 @@ stub_lanes.watch = function(slot: string, id: string?)
 	if id then
 		lanes.view(slot).messages:set({ { id = `{id}-m`, role = "assistant", text = `This is {id}` } })
 		if id == "side-a" then
-			lanes.view(slot).session:set({ id = id, state = "ready", harness = "codex", model = "codex/gpt-6.1", effort = "medium", access = "edits", project = "p1", device = "d", branch = "feature", cwd = "/proj/.helm-ade/worktrees/feature", running = false, steers = true, context_tokens = 52000, context_window = 200000 })
+			lanes.view(slot).session:set({ id = id, state = "ready", harness = "codex", model = "codex/gpt-6.1", effort = "medium", access = "edits", project = "p1", device = "d", branch = "feature", cwd = "/proj/.arbor/worktrees/feature", running = false, steers = true, context_tokens = 52000, context_window = 200000 })
 		end
 	end
 end

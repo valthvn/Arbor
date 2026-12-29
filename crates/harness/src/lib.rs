@@ -4,7 +4,7 @@ use futures::stream::BoxStream;
 use tokio::sync::{mpsc, oneshot};
 pub use tokio_util::sync::CancellationToken;
 
-use zeron_proto::{
+use arbor_proto::{
     AccessMode, AgentEvent, HarnessId, Model, ReasoningLevel, RunRequest, SlashCommand,
     SteeringMode, UserInputAnswer, UserInputQuestion,
 };
@@ -223,7 +223,7 @@ impl TurnControl {
         self.background.load(std::sync::atomic::Ordering::Acquire) > 0
     }
 
-    pub fn set_background_processes(&self, processes: Vec<zeron_proto::BackgroundTask>) {
+    pub fn set_background_processes(&self, processes: Vec<arbor_proto::BackgroundTask>) {
         self.processes.set(processes);
     }
 
@@ -245,7 +245,7 @@ impl TurnControl {
 
     pub fn watch_background_processes(
         &self,
-    ) -> tokio::sync::watch::Receiver<Vec<zeron_proto::BackgroundTask>> {
+    ) -> tokio::sync::watch::Receiver<Vec<arbor_proto::BackgroundTask>> {
         self.processes.watch()
     }
 
@@ -253,7 +253,7 @@ impl TurnControl {
         self.processes.request_stop(id)
     }
 
-    pub fn background_output(&self, id: &str) -> Option<zeron_proto::BackgroundTaskOutput> {
+    pub fn background_output(&self, id: &str) -> Option<arbor_proto::BackgroundTaskOutput> {
         self.processes.output(id)
     }
 
@@ -261,7 +261,7 @@ impl TurnControl {
         self.processes.set_wakes(wakes);
     }
 
-    pub fn set_background_agents(&self, agents: Vec<zeron_proto::WaitingOn>) {
+    pub fn set_background_agents(&self, agents: Vec<arbor_proto::WaitingOn>) {
         self.processes.set_agents(agents);
     }
 
@@ -297,7 +297,7 @@ impl TurnControl {
         self.processes.clear_marks();
     }
 
-    pub fn watch_waiting(&self) -> tokio::sync::watch::Receiver<Vec<zeron_proto::WaitingOn>> {
+    pub fn watch_waiting(&self) -> tokio::sync::watch::Receiver<Vec<arbor_proto::WaitingOn>> {
         self.processes.watch_waiting()
     }
 }
@@ -438,7 +438,7 @@ pub trait Harness: Send + Sync {
     async fn skills(
         &self,
         cwd: &std::path::Path,
-    ) -> Result<Option<Vec<zeron_proto::invocation::Skill>>, HarnessError> {
+    ) -> Result<Option<Vec<arbor_proto::invocation::Skill>>, HarnessError> {
         if self.id() == HarnessId::Mock {
             return Ok(None);
         }
@@ -502,7 +502,7 @@ mod catalog;
 pub mod catalog_env;
 mod catalog_failure;
 pub(crate) mod code_signature;
-pub use zeron_proto::redact;
+pub use arbor_proto::redact;
 pub use catalog_failure::{CatalogFailure, CatalogFailureCode};
 pub mod claude;
 pub mod codex;
@@ -1071,7 +1071,7 @@ impl PromptInstructions {
         let Some(instr) = self.instructions.as_deref() else {
             return (prompt.to_owned(), false);
         };
-        (format!("<zeron_cli>\n{instr}\n</zeron_cli>\n\n{prompt}"), true)
+        (format!("<arbor_cli>\n{instr}\n</arbor_cli>\n\n{prompt}"), true)
     }
 
     pub(crate) fn acknowledge_sent(&mut self, instructions_attached: bool) {
@@ -1101,7 +1101,7 @@ pub(crate) fn with_system_instructions(
     if starts_with_slash_command(prompt) {
         return prompt.to_owned();
     }
-    format!("<zeron_cli>\n{instr}\n</zeron_cli>\n\n{prompt}")
+    format!("<arbor_cli>\n{instr}\n</arbor_cli>\n\n{prompt}")
 }
 
 pub fn supports_titles(id: HarnessId) -> bool {
@@ -1230,24 +1230,24 @@ mod stderr_tests {
     #[test]
     fn with_system_instructions_wraps_only_fresh_non_slash_prompts() {
         assert_eq!(
-            super::with_system_instructions(Some("use helm-ade tool"), true, "hello"),
-            "<zeron_cli>\nuse helm-ade tool\n</zeron_cli>\n\nhello"
+            super::with_system_instructions(Some("use arbor tool"), true, "hello"),
+            "<arbor_cli>\nuse arbor tool\n</arbor_cli>\n\nhello"
         );
         assert_eq!(
-            super::with_system_instructions(Some("use helm-ade tool"), false, "hello"),
+            super::with_system_instructions(Some("use arbor tool"), false, "hello"),
             "hello"
         );
         assert_eq!(
-            super::with_system_instructions(Some("use helm-ade tool"), true, "/compact"),
+            super::with_system_instructions(Some("use arbor tool"), true, "/compact"),
             "/compact"
         );
         assert_eq!(
             super::with_system_instructions(
-                Some("use helm-ade tool"),
+                Some("use arbor tool"),
                 true,
                 "/Users/me/repo/main.rs fix this"
             ),
-            "<zeron_cli>\nuse helm-ade tool\n</zeron_cli>\n\n/Users/me/repo/main.rs fix this"
+            "<arbor_cli>\nuse arbor tool\n</arbor_cli>\n\n/Users/me/repo/main.rs fix this"
         );
         assert_eq!(super::with_system_instructions(None, true, "hello"), "hello");
     }
@@ -1256,7 +1256,7 @@ mod stderr_tests {
     fn prompt_instructions_defers_past_slash_command_and_updates_on_revision_change() {
         let sid = format!("test-sess-{}", uuid::Uuid::new_v4());
         let mut tracker = super::PromptInstructions::new(
-            zeron_proto::HarnessId::Cursor,
+            arbor_proto::HarnessId::Cursor,
             Some("v1 instructions"),
             None,
             false,
@@ -1268,25 +1268,25 @@ mod stderr_tests {
         tracker.acknowledge_sent(cmd_attached);
 
         let (failed_prompt, failed_attached) = tracker.prepare("/Users/me/file.rs review", false);
-        assert!(failed_prompt.starts_with("<zeron_cli>\nv1 instructions\n</zeron_cli>\n\n"));
+        assert!(failed_prompt.starts_with("<arbor_cli>\nv1 instructions\n</arbor_cli>\n\n"));
         assert!(failed_attached);
         let resumed_after_failure = super::PromptInstructions::new(
-            zeron_proto::HarnessId::Cursor,
+            arbor_proto::HarnessId::Cursor,
             Some("v1 instructions"),
             Some(&sid),
             false,
         );
         let (retry_on_resume, retry_attached) = resumed_after_failure.prepare("retry", false);
         assert!(retry_attached);
-        assert!(retry_on_resume.starts_with("<zeron_cli>\nv1 instructions\n</zeron_cli>\n\n"));
+        assert!(retry_on_resume.starts_with("<arbor_cli>\nv1 instructions\n</arbor_cli>\n\n"));
 
         let (turn2, turn2_attached) = tracker.prepare("/Users/me/file.rs review", false);
-        assert!(turn2.starts_with("<zeron_cli>\nv1 instructions\n</zeron_cli>\n\n"));
+        assert!(turn2.starts_with("<arbor_cli>\nv1 instructions\n</arbor_cli>\n\n"));
         assert!(turn2_attached);
         tracker.acknowledge_sent(turn2_attached);
 
         let resumed_same = super::PromptInstructions::new(
-            zeron_proto::HarnessId::Cursor,
+            arbor_proto::HarnessId::Cursor,
             Some("v1 instructions"),
             Some(&sid),
             false,
@@ -1294,13 +1294,13 @@ mod stderr_tests {
         assert_eq!(resumed_same.prepare("follow up", false), ("follow up".into(), false));
 
         let mut resumed_updated = super::PromptInstructions::new(
-            zeron_proto::HarnessId::Cursor,
+            arbor_proto::HarnessId::Cursor,
             Some("v2 instructions"),
             Some(&sid),
             false,
         );
         let (updated, updated_attached) = resumed_updated.prepare("follow up", false);
-        assert!(updated.starts_with("<zeron_cli>\nv2 instructions\n</zeron_cli>\n\n"));
+        assert!(updated.starts_with("<arbor_cli>\nv2 instructions\n</arbor_cli>\n\n"));
         assert!(updated_attached);
         resumed_updated.acknowledge_sent(updated_attached);
         assert_eq!(
@@ -1310,23 +1310,23 @@ mod stderr_tests {
 
         let pre_pr_sid = format!("pre-pr-{}", uuid::Uuid::new_v4());
         let pre_pr = super::PromptInstructions::new(
-            zeron_proto::HarnessId::Opencode,
+            arbor_proto::HarnessId::Opencode,
             Some("v1 instructions"),
             Some(&pre_pr_sid),
             false,
         );
         let (pre_pr_prompt, pre_pr_attached) = pre_pr.prepare("hello", false);
         assert!(pre_pr_attached);
-        assert!(pre_pr_prompt.starts_with("<zeron_cli>\nv1 instructions\n</zeron_cli>\n\n"));
+        assert!(pre_pr_prompt.starts_with("<arbor_cli>\nv1 instructions\n</arbor_cli>\n\n"));
 
         let lost = super::PromptInstructions::new(
-            zeron_proto::HarnessId::Cursor,
+            arbor_proto::HarnessId::Cursor,
             Some("v2 instructions"),
             Some(&sid),
             true,
         );
         let (lost_prompt, lost_attached) = lost.prepare("continue", false);
         assert!(lost_attached);
-        assert!(lost_prompt.starts_with("<zeron_cli>\nv2 instructions\n</zeron_cli>\n\n"));
+        assert!(lost_prompt.starts_with("<arbor_cli>\nv2 instructions\n</arbor_cli>\n\n"));
     }
 }

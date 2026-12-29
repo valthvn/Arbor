@@ -1,9 +1,9 @@
 #![cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::time::Duration;
-use zeron_harness::claude::refresh_lock;
-use zeron_harness::{CancellationToken, ClaudeHarness, Harness, RunControls};
-use zeron_proto::{RunRequest};
+use arbor_harness::claude::refresh_lock;
+use arbor_harness::{CancellationToken, ClaudeHarness, Harness, RunControls};
+use arbor_proto::{RunRequest};
 
 const FAKE_CLAUDE: &str = r#"#!/bin/sh
 dir="$(dirname "$0")"

@@ -433,7 +433,7 @@ local FIXTURE_SESSIONS = {
 		{ id = "mac", name = "MacBook Pro", platform = "macos", here = true },
 	},
 	projects = {
-		{ id = "atlas", name = "Helm", device = "mac", path = "/work/zeron", git = true },
+		{ id = "atlas", name = "Arbor", device = "mac", path = "/work/zeron", git = true },
 	},
 	chats = chat_list,
 	archived = {},

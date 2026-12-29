@@ -1,21 +1,21 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-const PRODUCTION_DATA: &[&str] = &[".helm-ade", ".zeron", ".comet-native"];
+const PRODUCTION_DATA: &[&str] = &[".arbor", ".zeron", ".comet-native"];
 
-const PRODUCTION_PORTS: &[u16] = &[zeron_cli::DEFAULT_IPC_PORT, 27755];
+const PRODUCTION_PORTS: &[u16] = &[arbor_cli::DEFAULT_IPC_PORT, 27755];
 
 fn production_dirs(var: &impl Fn(&str) -> Option<String>, home: &Path) -> Vec<PathBuf> {
     let mut dirs: Vec<PathBuf> = PRODUCTION_DATA.iter().map(|dir| home.join(dir)).collect();
     if cfg!(windows) {
         let local = var("LOCALAPPDATA").map(PathBuf::from).or_else(|| var("USERPROFILE").map(|p| Path::new(&p).join("AppData").join("Local")));
-        dirs.extend(local.map(|local| local.join("Helm")));
+        dirs.extend(local.map(|local| local.join("Arbor")));
     }
     dirs
 }
 
 const STAGING_PORT: u16 = 27971;
-const STAGING_DATA: &str = ".helm-ade-staging";
+const STAGING_DATA: &str = ".arbor-staging";
 
 const BETA: bool = cfg!(feature = "beta");
 
@@ -76,19 +76,19 @@ impl Config {
         exe: Option<&Path>,
     ) -> Result<Self, Refusal> {
         if BETA {
-            Self::zeron_app(var, home, exe)
+            Self::arbor_app(var, home, exe)
         } else {
             Self::staging(var, home)
         }
     }
 
-    fn zeron_app(
+    fn arbor_app(
         var: impl Fn(&str) -> Option<String>,
         home: &Path,
         exe: Option<&Path>,
     ) -> Result<Self, Refusal> {
-        let port = zeron_cli::ipc_port_from(var("HELM_ADE_IPC_PORT").as_deref());
-        let data_dir = zeron_cli::paths::resolve_data_dir(|key| match key {
+        let port = arbor_cli::ipc_port_from(var("ARBOR_IPC_PORT").as_deref());
+        let data_dir = arbor_cli::paths::resolve_data_dir(|key| match key {
             "HOME" => Some(home.as_os_str().to_owned()),
             key => var(key).map(Into::into),
         });
@@ -101,7 +101,7 @@ impl Config {
         Ok(Self {
             port,
             data_dir,
-            bin: exe.and_then(zeron_launch::engine_executable),
+            bin: exe.and_then(arbor_launch::engine_executable),
             home: None,
             spawn: true,
             managed: true,
@@ -112,25 +112,25 @@ impl Config {
         var: impl Fn(&str) -> Option<String>,
         home: &Path,
     ) -> Result<Self, Refusal> {
-        let port = match var("HELM_ADE_ZGX_ENGINE_PORT") {
+        let port = match var("ARBOR_ZGX_ENGINE_PORT") {
             Some(raw) => raw
                 .trim()
                 .parse()
-                .map_err(|_| format!("HELM_ADE_ZGX_ENGINE_PORT `{raw}` isn't a port"))?,
+                .map_err(|_| format!("ARBOR_ZGX_ENGINE_PORT `{raw}` isn't a port"))?,
             None => STAGING_PORT,
         };
-        let data_dir = var("HELM_ADE_ZGX_ENGINE_DATA")
+        let data_dir = var("ARBOR_ZGX_ENGINE_DATA")
             .map(|dir| expand(&dir, home))
             .unwrap_or_else(|| home.join(STAGING_DATA));
-        if var("HELM_ADE_ZGX_ENGINE_PRODUCTION").as_deref() != Some("1") {
+        if var("ARBOR_ZGX_ENGINE_PRODUCTION").as_deref() != Some("1") {
             if PRODUCTION_PORTS.contains(&port) {
-                return Err(format!("port {port} is the production engine's (HELM_ADE_ZGX_ENGINE_PRODUCTION=1 to use it anyway)"));
+                return Err(format!("port {port} is the production engine's (ARBOR_ZGX_ENGINE_PRODUCTION=1 to use it anyway)"));
             }
             if let Some(dir) = production_dirs(&var, home).into_iter().find(|dir| same_dir(&data_dir, dir)) {
-                return Err(format!("{} is the production engine's (HELM_ADE_ZGX_ENGINE_PRODUCTION=1 to use it anyway)", dir.display()));
+                return Err(format!("{} is the production engine's (ARBOR_ZGX_ENGINE_PRODUCTION=1 to use it anyway)", dir.display()));
             }
         }
-        let bin = var("HELM_ADE_ZGX_ENGINE_BIN").map(|p| expand(&p, home)).or_else(|| {
+        let bin = var("ARBOR_ZGX_ENGINE_BIN").map(|p| expand(&p, home)).or_else(|| {
             find_checkout_engine_in(
                 &Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
                 cfg!(debug_assertions),
@@ -141,8 +141,8 @@ impl Config {
             port,
             data_dir,
             bin,
-            home: var("HELM_ADE_ZGX_ENGINE_HOME").map(|dir| expand(&dir, home)),
-            spawn: var("HELM_ADE_ZGX_ENGINE_SPAWN").as_deref() != Some("0"),
+            home: var("ARBOR_ZGX_ENGINE_HOME").map(|dir| expand(&dir, home)),
+            spawn: var("ARBOR_ZGX_ENGINE_SPAWN").as_deref() != Some("0"),
             managed: false,
         })
     }
@@ -153,7 +153,7 @@ impl Config {
 }
 
 fn find_checkout_engine_in(repo_root: &Path, prefer_debug: bool, exe_suffix: &str) -> Option<PathBuf> {
-    let filename = format!("helm-ade-engine{exe_suffix}");
+    let filename = format!("arbor-engine{exe_suffix}");
     let profiles = if prefer_debug {
         ["debug", "release"]
     } else {
@@ -204,22 +204,22 @@ impl Spawner {
             if !self.said_missing {
                 self.said_missing = true;
                 eprintln!(
-                    "zeron-zgx: engine: nothing answers on {} and there's no engine to start: {}",
+                    "arbor-desktop: engine: nothing answers on {} and there's no engine to start: {}",
                     config.describe(),
                     if config.managed {
-                        "this app has no Helm Engine beside it"
+                        "this app has no Arbor Engine beside it"
                     } else {
-                        "build one (`cargo build -p zeron --bin helm-ade-engine` at the repository's root) \
-                         or set HELM_ADE_ZGX_ENGINE_BIN"
+                        "build one (`cargo build -p zeron --bin arbor-engine` at the repository's root) \
+                         or set ARBOR_ZGX_ENGINE_BIN"
                     }
                 );
             }
             return false;
         };
-        if zeron_launch::data_dir_held(&config.data_dir) {
+        if arbor_launch::data_dir_held(&config.data_dir) {
             if !self.said_held {
                 self.said_held = true;
-                eprintln!("zeron-zgx: engine: another holds {} and isn't serving; waiting for it", config.data_dir.display());
+                eprintln!("arbor-desktop: engine: another holds {} and isn't serving; waiting for it", config.data_dir.display());
             }
             return false;
         }
@@ -229,12 +229,12 @@ impl Spawner {
         let started = std::thread::Builder::new().name("engine-start".into()).spawn(move || {
             let started = if config.managed { launch(&config) } else { spawn(&config, &bin) };
             match started {
-                Ok(()) => eprintln!("zeron-zgx: engine: started {} ({})", bin.display(), config.describe()),
-                Err(error) => eprintln!("zeron-zgx: engine: {} didn't start: {error}", bin.display()),
+                Ok(()) => eprintln!("arbor-desktop: engine: started {} ({})", bin.display(), config.describe()),
+                Err(error) => eprintln!("arbor-desktop: engine: {} didn't start: {error}", bin.display()),
             }
         });
         if let Err(error) = started {
-            eprintln!("zeron-zgx: engine: couldn't start a thread to start it: {error}");
+            eprintln!("arbor-desktop: engine: couldn't start a thread to start it: {error}");
             self.last = None;
             return false;
         }
@@ -244,14 +244,14 @@ impl Spawner {
 
 fn launch(config: &Config) -> std::io::Result<()> {
     let exe = std::env::current_exe()?;
-    let child = zeron_launch::launch(
-        &zeron_launch::LaunchConfig {
+    let child = arbor_launch::launch(
+        &arbor_launch::LaunchConfig {
             data_dir: config.data_dir.clone(),
             ipc_port: config.port,
         },
         &exe,
     )?;
-    zeron_launch::reap(child);
+    arbor_launch::reap(child);
     Ok(())
 }
 
@@ -261,20 +261,20 @@ fn spawn(config: &Config, bin: &Path) -> std::io::Result<()> {
     let _ = std::fs::remove_file(&started);
     let mut command = std::process::Command::new(bin);
     command
-        .env("HELM_ADE_DATA_DIR", &config.data_dir)
-        .env("HELM_ADE_IPC_PORT", config.port.to_string())
-        .env_remove("HELM_ADE_APP")
-        .env_remove("HELM_ADE_ORIGIN")
-        .env_remove("HELM_ADE_IPC_TOKEN")
-        .env_remove("HELM_ADE_IPC_TOKEN_FILE");
+        .env("ARBOR_DATA_DIR", &config.data_dir)
+        .env("ARBOR_IPC_PORT", config.port.to_string())
+        .env_remove("ARBOR_APP")
+        .env_remove("ARBOR_ORIGIN")
+        .env_remove("ARBOR_IPC_TOKEN")
+        .env_remove("ARBOR_IPC_TOKEN_FILE");
     // Unpackaged non-beta checkout builds (both debug and `--release`) opt the
     // spawned development engine into checkout built-in plugin registration so
     // `SetBuiltinPlugins { dev: true }` works across build profiles while
     // packaged beta builds stay strictly verified-only.
     if !BETA && crate::is_dev_builtin_root() {
-        command.env("HELM_ADE_DEV_BUILTIN_PLUGINS", "1");
+        command.env("ARBOR_DEV_BUILTIN_PLUGINS", "1");
     } else {
-        command.env_remove("HELM_ADE_DEV_BUILTIN_PLUGINS");
+        command.env_remove("ARBOR_DEV_BUILTIN_PLUGINS");
     }
     command
         .stdin(std::process::Stdio::null())
@@ -323,16 +323,16 @@ mod tests {
     #[test]
     fn a_development_build_refuses_the_production_engine() {
         let home = Path::new("/Users/someone");
-        assert!(config_of(&[("HELM_ADE_ZGX_ENGINE_PORT", "27754")], home, None).is_err());
-        assert!(config_of(&[("HELM_ADE_ZGX_ENGINE_DATA", "~/.helm-ade")], home, None).is_err());
-        assert!(config_of(&[("HELM_ADE_ZGX_ENGINE_DATA", "~/.comet-native")], home, None).is_err());
-        assert!(config_of(&[("HELM_ADE_ZGX_ENGINE_PORT", "27755")], home, None).is_err());
-        let production = config_of(&[("HELM_ADE_ZGX_ENGINE_PORT", "27755"), ("HELM_ADE_ZGX_ENGINE_DATA", "~/.helm-ade"), ("HELM_ADE_ZGX_ENGINE_PRODUCTION", "1")], home, None).unwrap();
-        assert_eq!((production.port, production.data_dir.clone()), (27755, home.join(".helm-ade")));
+        assert!(config_of(&[("ARBOR_ZGX_ENGINE_PORT", "27754")], home, None).is_err());
+        assert!(config_of(&[("ARBOR_ZGX_ENGINE_DATA", "~/.arbor")], home, None).is_err());
+        assert!(config_of(&[("ARBOR_ZGX_ENGINE_DATA", "~/.comet-native")], home, None).is_err());
+        assert!(config_of(&[("ARBOR_ZGX_ENGINE_PORT", "27755")], home, None).is_err());
+        let production = config_of(&[("ARBOR_ZGX_ENGINE_PORT", "27755"), ("ARBOR_ZGX_ENGINE_DATA", "~/.arbor"), ("ARBOR_ZGX_ENGINE_PRODUCTION", "1")], home, None).unwrap();
+        assert_eq!((production.port, production.data_dir.clone()), (27755, home.join(".arbor")));
         if cfg!(windows) {
-            let local = [("LOCALAPPDATA", r"C:\Users\someone\AppData\Local"), ("HELM_ADE_ZGX_ENGINE_DATA", r"C:\Users\someone\AppData\Local\Helm")];
+            let local = [("LOCALAPPDATA", r"C:\Users\someone\AppData\Local"), ("ARBOR_ZGX_ENGINE_DATA", r"C:\Users\someone\AppData\Local\Arbor")];
             assert!(config_of(&local, home, None).is_err());
-            let profile = [("USERPROFILE", r"C:\Users\someone"), ("HELM_ADE_ZGX_ENGINE_DATA", r"C:\Users\someone\AppData\Local\Helm")];
+            let profile = [("USERPROFILE", r"C:\Users\someone"), ("ARBOR_ZGX_ENGINE_DATA", r"C:\Users\someone\AppData\Local\Arbor")];
             assert!(config_of(&profile, home, None).is_err());
         }
         let staging = config_of(&[], home, None).unwrap();
@@ -345,19 +345,19 @@ mod tests {
     fn a_beta_build_manages_zeron_app_s_engine() {
         let dir = std::env::temp_dir().join(format!("zgx-beta-engine-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        let macos = dir.join("Helm.app/Contents/MacOS");
+        let macos = dir.join("Arbor.app/Contents/MacOS");
         std::fs::create_dir_all(&macos).unwrap();
-        let exe = macos.join("helm-ade");
-        std::fs::write(macos.join("Helm Engine"), "").unwrap();
+        let exe = macos.join("arbor");
+        std::fs::write(macos.join("Arbor Engine"), "").unwrap();
         let home = Path::new("/Users/someone");
         let beta = config_of(&[], home, Some(&exe)).unwrap();
-        assert_eq!((beta.port, beta.data_dir.clone()), (27754, home.join(".helm-ade")));
-        assert_eq!(beta.startable(), Some(macos.join("Helm Engine").as_path()));
+        assert_eq!((beta.port, beta.data_dir.clone()), (27754, home.join(".arbor")));
+        assert_eq!(beta.startable(), Some(macos.join("Arbor Engine").as_path()));
         assert!(beta.follows_bundle());
-        let moved = config_of(&[("HELM_ADE_DATA_DIR", "/tmp/z"), ("HELM_ADE_IPC_PORT", "27700"), ("HELM_ADE_ZGX_ENGINE_PORT", "1")], home, Some(&exe)).unwrap();
+        let moved = config_of(&[("ARBOR_DATA_DIR", "/tmp/z"), ("ARBOR_IPC_PORT", "27700"), ("ARBOR_ZGX_ENGINE_PORT", "1")], home, Some(&exe)).unwrap();
         assert_eq!((moved.port, moved.data_dir), (27700, PathBuf::from("/tmp/z")));
-        assert!(config_of(&[("HELM_ADE_IPC_PORT", "27971")], home, Some(&exe)).is_err());
-        assert!(config_of(&[("HELM_ADE_DATA_DIR", "/Users/someone/.helm-ade-staging")], home, Some(&exe)).is_err());
+        assert!(config_of(&[("ARBOR_IPC_PORT", "27971")], home, Some(&exe)).is_err());
+        assert!(config_of(&[("ARBOR_DATA_DIR", "/Users/someone/.arbor-staging")], home, Some(&exe)).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -417,19 +417,19 @@ mod tests {
         std::fs::create_dir_all(&rel_dir).unwrap();
 
         // Windows `.exe` discovery in both debug and release profiles.
-        let win_rel = rel_dir.join("helm-ade-engine.exe");
+        let win_rel = rel_dir.join("arbor-engine.exe");
         std::fs::write(&win_rel, "").unwrap();
         assert_eq!(find_checkout_engine_in(dir.path(), true, ".exe"), Some(win_rel.clone()));
         assert_eq!(find_checkout_engine_in(dir.path(), false, ".exe"), Some(win_rel.clone()));
         assert_eq!(find_checkout_engine_in(dir.path(), true, ""), None);
 
-        let win_dbg = dbg_dir.join("helm-ade-engine.exe");
+        let win_dbg = dbg_dir.join("arbor-engine.exe");
         std::fs::write(&win_dbg, "").unwrap();
         assert_eq!(find_checkout_engine_in(dir.path(), true, ".exe"), Some(win_dbg));
         assert_eq!(find_checkout_engine_in(dir.path(), false, ".exe"), Some(win_rel));
 
         // Unix extensionless discovery.
-        let unix_rel = rel_dir.join("helm-ade-engine");
+        let unix_rel = rel_dir.join("arbor-engine");
         std::fs::write(&unix_rel, "").unwrap();
         assert_eq!(find_checkout_engine_in(dir.path(), false, ""), Some(unix_rel));
     }
@@ -437,7 +437,7 @@ mod tests {
     #[test]
     fn home_relative_paths_expand() {
         let home = Path::new("/Users/someone");
-        assert_eq!(expand("~/.helm-ade-staging", home), home.join(".helm-ade-staging"));
+        assert_eq!(expand("~/.arbor-staging", home), home.join(".arbor-staging"));
         assert_eq!(expand("/tmp/x", home), PathBuf::from("/tmp/x"));
     }
 }

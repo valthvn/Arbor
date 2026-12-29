@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zeron_proto::{AgentAccountsSnapshot, Chat, HarnessId, ReasoningLevel, SessionStatus};
-use zeron_rpc::methods;
+use arbor_proto::{AgentAccountsSnapshot, Chat, HarnessId, ReasoningLevel, SessionStatus};
+use arbor_rpc::methods;
 
 use super::{
     ActArgs, AnswerArg, ChatKind, CreateChatArgs, ReadChatArgs, RespondArgs, SendArgs, ToolDef, Tools, parse,
@@ -33,7 +33,7 @@ const READ_MEMORY: &str = "read_memory";
 const REMEMBER: &str = "remember";
 const FORGET: &str = "forget";
 
-const ASKED: &str = "Helm asks the person: this isn't done yet. Tell them in one sentence what waits for them, then end your turn: you're told what they decided.";
+const ASKED: &str = "Arbor asks the person: this isn't done yet. Tell them in one sentence what waits for them, then end your turn: you're told what they decided.";
 const SMALL_TASK_TITLES: [&str; 3] = ["Petites tâches", "Small jobs", "小任务"];
 const SMALL_JOB_REUSE_NOTE: &str = "New small job, separate from the ones before. First bring your copy up to date with the project's current branch, without losing work not kept yet.";
 
@@ -64,7 +64,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: LIST_AGENTS,
-            description: "The agents that can carry out a task, whether each is ready, and how much of each subscription is left. leftPercent is null when Helm doesn't know: that isn't full.",
+            description: "The agents that can carry out a task, whether each is ready, and how much of each subscription is left. leftPercent is null when Arbor doesn't know: that isn't full.",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
@@ -100,7 +100,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: ANSWER_TASK,
-            description: "Answer the question a task is waiting on (read_task shows it), with what the person said or what you already know from them. When it asks leave to act (options Yes and No), only pass on the yes or no the person just gave you for that task: Helm checks it was said.",
+            description: "Answer the question a task is waiting on (read_task shows it), with what the person said or what you already know from them. When it asks leave to act (options Yes and No), only pass on the yes or no the person just gave you for that task: Arbor checks it was said.",
             input_schema: json!({ "type": "object", "properties": {
                 "task": task,
                 "answers": { "type": "array", "items": { "type": "object", "properties": {
@@ -122,22 +122,22 @@ pub(super) fn catalog() -> Vec<ToolDef> {
                 "when": { "type": "string", "enum": ["now", "later", "never"], "description": "later waits for the quota to come back, then goes on by itself; never gives up such a wait." },
                 "agent": { "type": "string", "description": "With now: the agent that takes over (list_agents). Omit it to try the same one again." },
                 "model": { "type": "string", "description": "Only when the person asked for one." },
-                "at": { "type": "string", "description": "With later: when to go on (RFC 3339), only when the person said or Helm doesn't know when the quota comes back." }
+                "at": { "type": "string", "description": "With later: when to go on (RFC 3339), only when the person said or Arbor doesn't know when the quota comes back." }
             }, "required": ["task", "when"] }),
         },
         ToolDef {
             name: KEEP_TASK,
-            description: "Bring a finished task's work into its project, on the branch the person is on. Helm asks the person first.",
+            description: "Bring a finished task's work into its project, on the branch the person is on. Arbor asks the person first.",
             input_schema: json!({ "type": "object", "properties": { "task": task }, "required": ["task"] }),
         },
         ToolDef {
             name: DISCARD_TASK,
-            description: "Throw a finished task's work away for good. Helm asks the person first.",
+            description: "Throw a finished task's work away for good. Arbor asks the person first.",
             input_schema: json!({ "type": "object", "properties": { "task": task }, "required": ["task"] }),
         },
         ToolDef {
             name: PUSH_PROJECT,
-            description: "Send a project's current branch to its remote (GitHub, for one). Helm asks the person first.",
+            description: "Send a project's current branch to its remote (GitHub, for one). Arbor asks the person first.",
             input_schema: json!({ "type": "object", "properties": {
                 "project": { "type": "string", "description": "The project's id or name (list_projects)." }
             }, "required": ["project"] }),
@@ -151,7 +151,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
                 "path": { "type": "string", "description": "For a file: its path in the task's folder." },
                 "line": { "type": "integer", "minimum": 1, "description": "For a file: the line to go to." },
                 "title": { "type": "string", "description": "For a page: a short name for its tab." },
-                "html": { "type": "string", "description": "For a page: a whole HTML document, readable in a narrow panel, with its styles and scripts inside. It has no network, so no address loads: draw with SVG or canvas, embed images as data URLs. It can't act on Helm or on files, nor send you anything." }
+                "html": { "type": "string", "description": "For a page: a whole HTML document, readable in a narrow panel, with its styles and scripts inside. It has no network, so no address loads: draw with SVG or canvas, embed images as data URLs. It can't act on Arbor or on files, nor send you anything." }
             }, "required": ["what"] }),
         },
         ToolDef {
@@ -275,7 +275,7 @@ struct PushArgs {
 
 /// Whether what the engine answered to a command is that the person is asked first.
 fn asked(id: &Value) -> bool {
-    id.as_str().is_some_and(|id| id.starts_with(zeron_proto::nemo::ASKED_PREFIX))
+    id.as_str().is_some_and(|id| id.starts_with(arbor_proto::nemo::ASKED_PREFIX))
 }
 
 impl Tools {
@@ -284,7 +284,7 @@ impl Tools {
             .origin()
             .chat_id
             .as_deref()
-            .is_some_and(zeron_proto::nemo::is_nemo_chat)
+            .is_some_and(arbor_proto::nemo::is_nemo_chat)
     }
 
     pub(super) async fn nemo_call(&self, name: &str, args: Value) -> Result<Value, String> {
@@ -353,8 +353,8 @@ impl Tools {
                         .and_then(|id| spaces.iter().find(|s| s.id == id))
                         .map(|s| s.display_name()),
                     "agent": c.config.as_ref().map(|config| config.harness),
-                    "state": zeron_proto::view::display_status(c, session.as_ref(), now),
-                    "pausedForQuota": session.as_ref().is_some_and(zeron_proto::Session::paused_for_quota),
+                    "state": arbor_proto::view::display_status(c, session.as_ref(), now),
+                    "pausedForQuota": session.as_ref().is_some_and(arbor_proto::Session::paused_for_quota),
                     "lastTurn": session.as_ref().and_then(|s| s.last_turn_outcome).map(|o| o.status),
                     "lastMessageAt": c.last_message_at,
                 })
@@ -789,7 +789,7 @@ impl Tools {
         let sent = self.interrupt_chat(ActArgs { chat: task.id.clone(), peer: true }).await?;
         anyhow::ensure!(
             !asked(&sent["commandId"]),
-            "the person started that task, so Helm asks them whether to stop it: tell them so and end your turn. You're \
+            "the person started that task, so Arbor asks them whether to stop it: tell them so and end your turn. You're \
              told what they decided; only then start anything in its place"
         );
         let deadline = tokio::time::Instant::now() + STOP_LIMIT;
@@ -815,7 +815,7 @@ fn percent(fraction: f32) -> i64 {
 }
 
 /// What is left of a subscription: its tightest window. None when no window is known.
-fn left_percent(account: &zeron_proto::AgentAccount) -> Option<i64> {
+fn left_percent(account: &arbor_proto::AgentAccount) -> Option<i64> {
     account.left_fraction().map(percent)
 }
 

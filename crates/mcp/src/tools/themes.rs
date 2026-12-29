@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use zeron_rpc::{RpcError, methods};
+use arbor_rpc::{RpcError, methods};
 
 use super::{ToolDef, Tools};
 
@@ -39,7 +39,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
     vec![
         ToolDef {
             name: LIST_THEMES,
-            description: "Every theme Helm's window can wear on this computer: built in, a template's own, and yours (imported or made with create_theme). Each has its id, name, source (\"built in\", \"a template's\" or \"yours\"), whether you can change it (editable: yours only), its variant for each scheme (variants: {light?, dark?}) and the schemes it's worn for now (in_use). `wearing` says what light and dark wear now; `guide` is the full reference (docs/themes.md).",
+            description: "Every theme Arbor's window can wear on this computer: built in, a template's own, and yours (imported or made with create_theme). Each has its id, name, source (\"built in\", \"a template's\" or \"yours\"), whether you can change it (editable: yours only), its variant for each scheme (variants: {light?, dark?}) and the schemes it's worn for now (in_use). `wearing` says what light and dark wear now; `guide` is the full reference (docs/themes.md).",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
@@ -82,7 +82,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: DELETE_THEME,
-            description: "Delete one of your themes from this computer (built-in and template themes can't be deleted). A scheme it was worn for goes back to the template's theme, or to Helm's.",
+            description: "Delete one of your themes from this computer (built-in and template themes can't be deleted). A scheme it was worn for goes back to the template's theme, or to Arbor's.",
             input_schema: json!({ "type": "object", "properties": { "id": id("One of your themes' ids, from list_themes.") }, "required": ["id"] }),
         },
         ToolDef {
@@ -103,7 +103,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
 fn plain(error: RpcError) -> String {
     match error {
         RpcError::Failed(message) => message,
-        RpcError::UnknownMethod(_) => "This Helm doesn't have theme tools yet; update Helm to use them.".into(),
+        RpcError::UnknownMethod(_) => "This Arbor doesn't have theme tools yet; update Arbor to use them.".into(),
         other => other.to_string(),
     }
 }
@@ -137,7 +137,7 @@ mod tests {
     use async_trait::async_trait;
     use std::path::PathBuf;
     use std::sync::Arc;
-    use zeron_rpc::{RpcReply, RpcService, memory_client};
+    use arbor_rpc::{RpcReply, RpcService, memory_client};
 
     struct Engine {
         dir: PathBuf,
@@ -146,7 +146,7 @@ mod tests {
     #[async_trait]
     impl RpcService for Engine {
         async fn handle(&self, method: &str, params: Value) -> Result<RpcReply, RpcError> {
-            use zeron_theme::catalog;
+            use arbor_theme::catalog;
             let dir = &self.dir;
             let said = |e: anyhow::Error| RpcError::Failed(e.to_string());
             let text = |k: &str| params.get(k).and_then(Value::as_str);
@@ -178,8 +178,8 @@ mod tests {
     }
 
     fn palette(seed: &str) -> Value {
-        let v = zeron_theme::builtin_registry().families.iter().flat_map(|f| &f.variants).find(|v| v.id == seed).unwrap();
-        zeron_theme::catalog::Palette::of(v).to_json(None)
+        let v = arbor_theme::builtin_registry().families.iter().flat_map(|f| &f.variants).find(|v| v.id == seed).unwrap();
+        arbor_theme::catalog::Palette::of(v).to_json(None)
     }
 
     #[tokio::test]
