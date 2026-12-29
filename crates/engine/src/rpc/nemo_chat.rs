@@ -147,7 +147,7 @@ impl EngineRpc {
     }
 
     pub(super) fn nemo_settings(&self) -> Result<&crate::nemo::Nemo, RpcError> {
-        self.nemo.as_ref().ok_or_else(|| failed("Nemo is unavailable"))
+        self.nemo.as_ref().ok_or_else(|| failed("Lead is unavailable"))
     }
 
     fn show_person(&self, p: ShowParams) -> Result<(), RpcError> {
@@ -175,7 +175,7 @@ impl EngineRpc {
     }
 
     fn memory(&self) -> Result<&crate::memory::Memory, RpcError> {
-        self.memory.as_ref().ok_or_else(|| failed("Nemo's memory is unavailable"))
+        self.memory.as_ref().ok_or_else(|| failed("Lead's memory is unavailable"))
     }
 
     async fn brain_settings(&self) -> Result<BrainSettings, RpcError> {
@@ -252,7 +252,7 @@ impl EngineRpc {
         let brain = self
             .next_brain()
             .await?
-            .ok_or_else(|| failed("Nemo needs Claude Code or Codex: install one and sign in to it"))?;
+            .ok_or_else(|| failed("Lead needs Claude Code or Codex: install one and sign in to it"))?;
         let chat_id = format!("{CHAT_PREFIX}{}", uuid::Uuid::new_v4());
         self.workspace
             .create_chat(

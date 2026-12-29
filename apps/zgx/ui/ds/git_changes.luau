@@ -13,6 +13,12 @@ local material = require("@self/material")
 local M = {}
 
 M.HEAD, M.GROUP, M.FILE, M.HUNK, M.LINE, M.FOOT = 40, 36, 30, git.HUNK_H, git.LINE_H, 36
+
+local function measure()
+	git.measure()
+	M.HEAD, M.FILE = if git.drawn() then 36 else 40, if git.drawn() then 36 else 30
+	M.HUNK, M.LINE = git.HUNK_H, git.LINE_H
+end
 local BLOCK_GUESS = 140
 
 export type File = { path: string, dir: string, name: string, status: string, add: number, del: number, rev: string?, title: string? }
@@ -146,6 +152,7 @@ local function group_row(dir: string, n: number, folded: State<{ [string]: boole
 end
 
 local List = ui.component(function(props: ListProps): Node
+	measure()
 	local filter = props.filter or ui.use_state("")
 	local folded = props.folded or ui.use_state({} :: { [string]: boolean })
 	local open = props.open
@@ -217,7 +224,8 @@ local List = ui.component(function(props: ListProps): Node
 			end
 			table.insert(by_dir[f.dir], f)
 		end
-		local grouped = #order > 1 and not bare
+		-- A drawn theme says each file's folder beside its name.
+		local grouped = #order > 1 and not bare and not git.drawn()
 		local prev_by_ref: { [File]: { number } }? = nil
 		local prev_used: { [number]: boolean }? = nil
 		local cur_ref_count: { [File]: number }? = nil
@@ -790,6 +798,7 @@ export type Panel = ListProps & {
 }
 
 function M.panel(props: Panel): Node
+	measure()
 	local totals = ui.computed(function(): { files: number, folders: number, add: number, del: number }
 		return M.totals(files_of(props.files))
 	end)
@@ -815,7 +824,7 @@ function M.panel(props: Panel): Node
 		w_full = true,
 		h = M.HEAD,
 		shrink = 0,
-		pl = "$space.3",
+		pl = if git.drawn() then "$space.4" else "$space.3",
 		pr = git.HEAD_END,
 		gap = "$space.2",
 		items = "center",
@@ -858,19 +867,24 @@ function M.panel(props: Panel): Node
 		theme = { radius = { md = control.nest(git.RADIUS, git.EDGE, "$space.1") } },
 		SearchField { value = props.filter, placeholder = locale.t("ds.git_changes.filter"), size = "sm", quiet = true, w_full = true },
 	}
+	local drawn = git.drawn()
+	-- A field to look for a file only where there are some to look among.
+	local function many(): boolean
+		return totals:get().files > 8 or props.filter:get() ~= ""
+	end
 	return ui.column {
 		w_full = true,
 		grow = 1,
 		min_h = 0,
-		rounded = git.RADIUS,
-		bg = "$zeron.settings.card",
-		border = git.EDGE,
+		rounded = if drawn then 0 else git.RADIUS,
+		bg = if drawn then "#00000000" else "$zeron.settings.card",
+		border = if drawn then 0 else git.EDGE,
 		border_color = "$zeron.settings.edge",
 		overflow = "hidden",
 		head,
-		rule(),
-		filter,
-		rule(),
+		if drawn then nil else rule(),
+		if drawn then ui.show(many, filter) else filter,
+		if drawn then nil else rule(),
 		M.list(props),
 	}
 end

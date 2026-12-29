@@ -3,13 +3,24 @@
 local state = require("@app/screens/onboarding/state")
 local actions = require("@app/screens/onboarding/actions")
 local plugins = require("@app/screens/plugins/state")
+local theme_art = require("@ds/theme_art")
+local host = require("@app/screens/settings/host")
 
 local M = {}
 
 M.scheme = state.appearance
 ui.effect(function()
+	local _ = theme_art.worn:get()
 	actions.apply_scheme(state.appearance:get())
 end)
+
+-- The drawn theme worn (ds/theme_art). Those are dark, whatever the scheme (onboarding/actions).
+function M.theme(): string
+	return theme_art.worn:get()
+end
+function M.wear(id: string)
+	host.invoke("themes.wear", id)
+end
 
 -- What the page is drawn over, while the two are being compared: shaded corners, or a wave at its foot.
 M.backdrop = ui.persist("shell_backdrop", "corners")

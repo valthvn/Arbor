@@ -62,6 +62,9 @@ settings.add {
 	view = about.view,
 }
 
+local main = require("@app/screens/settings/main")
+settings.add { id = main.ID, title = "Settings", icon = "settings-minimalistic", view = main.view }
+
 settings.head(search.Field, {
 	replaces = function(): boolean
 		return search.query:get() ~= ""

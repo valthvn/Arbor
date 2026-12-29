@@ -4,6 +4,7 @@
 local route = require("@app/screens/shell/route")
 local Panel = require("@app/screens/bots/panel")
 local Routines = require("@app/screens/bots/routines")
+local Side = require("@app/screens/bots/side")
 local Memory = require("@app/screens/bots/memory")
 
 local M = {}
@@ -29,6 +30,8 @@ function M.new()
 end
 
 M.Panel = Panel.Panel
+M.Side = Side.Side
+M.SIDE = Side.W
 M.Routines = Routines.Page
 M.Memory = Memory.Page
 

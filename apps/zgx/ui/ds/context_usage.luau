@@ -45,6 +45,10 @@ function M.Ring(props: { fraction: () -> number, ink: ((f: number) -> string)? }
 		shrink = 0,
 		draw = function(c, w, h)
 			local f = props.fraction()
+			-- Folded away, or not laid out yet, it has no box to draw in; nor a part before the usage is known.
+			if not (w > 0 and h > 0 and w < 1000 and h < 1000 and f == f) then
+				return
+			end
 			c:stroke(ui.path():arc(w / 2, h / 2, 5.25, 0, 360), "$border.strong", 1.5)
 			if f > 0 then
 				c:stroke(ui.path():arc(w / 2, h / 2, 5.25, -90, 360 * f), ink(f), 1.5, { cap = "round" })

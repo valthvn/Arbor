@@ -43,6 +43,8 @@ export type Name =
 	| "prompt"
 	| "plus-minus"
 	| "sliders"
+	| "return"
+	| "up-down"
 	| "status-input"
 	| "status-approval"
 	| "status-failed"

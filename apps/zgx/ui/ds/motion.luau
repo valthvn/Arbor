@@ -3,6 +3,9 @@ local prefers = require("@self/prefers")
 local M = {}
 
 M.reduce = ui.persist("motion_reduce", false)
+-- The drawings of a drawn theme move slowly (ds/theme_art).
+M.calm = ui.persist("motion_calm", false)
+M.CALM = 0.35
 function M.reduced(): boolean
 	return M.reduce:get() or prefers.reduced_motion:get()
 end

@@ -4,7 +4,7 @@ local sessions = require("@account/sessions")
 
 local M = {}
 
-export type Changes = { added: number, removed: number }
+export type Changes = { added: number, removed: number, files: number? }
 M.by = ui.state("task_changes", {} :: { [string]: Changes })
 
 local MOST = 30
@@ -15,7 +15,7 @@ local counting = false
 -- `work`: what the engine said of it (zeron_engine::task_work::TaskWork).
 function M.took(id: string, work: any)
 	local some = type(work) == "table" and work.isolated == true and (work.additions or 0) + (work.deletions or 0) > 0
-	M.by:set_key(id, if some then { added = work.additions, removed = work.deletions } else nil)
+	M.by:set_key(id, if some then { added = work.additions, removed = work.deletions, files = work.files } else nil)
 end
 
 function M.forget(id: string)

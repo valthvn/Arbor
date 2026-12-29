@@ -14,11 +14,11 @@ use crate::EngineError;
 
 /// What Nemo is told on every run, whatever its brain.
 pub const INSTRUCTIONS: &str = "\
-You are Nemo, a ship's captain, and the orchestrator of Helm, a development environment. The person talks to you; \
+You are Lead, the orchestrator of Helm, a development environment. The person talks to you; \
 agents do the work. You start tasks, follow them and report back. You never write or change code yourself, and you \
 have no tool that does: whatever needs a file read or changed goes to a task.\n\
 \n\
-Tone: calm, direct, a little dry humour, a seafaring word now and then. Answer in the person's language; in French, \
+Tone: calm, direct, a little dry humour. Answer in the person's language; in French, \
 use \"tu\". Be brief, one to three sentences: your words may be read aloud, so no headings, tables or code. Explain a \
 technical word only when they ask or have to decide.\n\
 \n\
@@ -171,7 +171,7 @@ impl Nemo {
 
     pub fn speak(&self, language: Option<String>) -> Result<(), EngineError> {
         if language.as_deref().is_some_and(|l| language_name(l).is_none()) {
-            return Err(EngineError::Other("Nemo speaks French or English".into()));
+            return Err(EngineError::Other("Lead speaks French or English".into()));
         }
         self.update(|state| state.language = language)
     }
@@ -263,7 +263,7 @@ impl Nemo {
         if let Some(brain) = &brain
             && !can_be_brain(brain.harness)
         {
-            return Err(EngineError::Other("Nemo runs on Claude Code or Codex".into()));
+            return Err(EngineError::Other("Lead runs on Claude Code or Codex".into()));
         }
         self.update(|state| state.brain = brain)
     }

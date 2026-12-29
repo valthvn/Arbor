@@ -38,6 +38,32 @@ pub fn install(host: &ScriptHost) {
         Err("failed".into())
     });
 
+    // What was said in the person's conversations, by its words.
+    host.async_action("chat.search", |arg| async move {
+        let query = arg.field("query").map(crate::auth::text).unwrap_or_default();
+        let found = engine::get()
+            .call("SearchMessages", json!({ "query": query }))
+            .await
+            .map_err(|error| error.to_string())?;
+        Ok(Value::List(
+            found
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|m| {
+                    Value::record([
+                        ("chat", Value::from(m["chatId"].as_str().unwrap_or_default())),
+                        ("message", Value::from(m["messageId"].as_str().unwrap_or_default())),
+                        ("mine", Value::Bool(m["mine"].as_bool() == Some(true))),
+                        ("text", Value::from(m["text"].as_str().unwrap_or_default())),
+                        ("at", Value::from(m["at"].as_f64().unwrap_or(0.) / 1000.)),
+                    ])
+                })
+                .collect::<Vec<_>>()
+                .into(),
+        ))
+    });
+
     host.async_action("chat.tool_diff", |arg| async move {
         let of = arg.field("ref").map(crate::auth::text).unwrap_or_default();
         let (chat, id) = of.strip_suffix(".diff").and_then(|r| r.split_once('/')).ok_or("failed")?;

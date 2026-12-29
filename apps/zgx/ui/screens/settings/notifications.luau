@@ -77,8 +77,33 @@ local function row(key: string, props: any): Node
 	return search.anchor(key, ds.Settings.Row(props))
 end
 
-function M.view(): Node
+function M.read()
 	visits.once("notifications", load)
+end
+
+-- What may show over other apps, for Settings' first page in a drawn theme too.
+function M.Banners(): Node
+	return ds.Settings.Group {
+		row("desktop", {
+			label = ui.t("settings.notifications.desktop.label"),
+			description = ui.t("settings.notifications.desktop.description"),
+			control = banner_switch(ui.t("settings.notifications.desktop.label"), desktop, "desktop"),
+		}),
+		under(desktop, "agent_updates", {
+			label = ui.t("settings.notifications.agent_updates.label"),
+			description = ui.t("settings.notifications.agent_updates.description"),
+			control = banner_switch(ui.t("settings.notifications.agent_updates.label"), agent_updates, "agent_updates"),
+		}),
+		under(desktop, "background_only", {
+			label = ui.t("settings.notifications.background_only.label"),
+			description = ui.t("settings.notifications.background_only.description"),
+			control = banner_switch(ui.t("settings.notifications.background_only.label"), background_only, "background_only"),
+		}),
+	}
+end
+
+function M.view(): Node
+	M.read()
 	return ds.Settings.Page {
 		title = ui.t("settings.notifications.title"),
 		ds.Settings.Section {
@@ -96,23 +121,7 @@ function M.view(): Node
 					end,
 				},
 			}),
-			ds.Settings.Group {
-				row("desktop", {
-					label = ui.t("settings.notifications.desktop.label"),
-					description = ui.t("settings.notifications.desktop.description"),
-					control = banner_switch(ui.t("settings.notifications.desktop.label"), desktop, "desktop"),
-				}),
-				under(desktop, "agent_updates", {
-					label = ui.t("settings.notifications.agent_updates.label"),
-					description = ui.t("settings.notifications.agent_updates.description"),
-					control = banner_switch(ui.t("settings.notifications.agent_updates.label"), agent_updates, "agent_updates"),
-				}),
-				under(desktop, "background_only", {
-					label = ui.t("settings.notifications.background_only.label"),
-					description = ui.t("settings.notifications.background_only.description"),
-					control = banner_switch(ui.t("settings.notifications.background_only.label"), background_only, "background_only"),
-				}),
-			},
+			M.Banners(),
 		},
 		ds.Settings.Section {
 			title = ui.t("settings.notifications.sounds_section"),

@@ -33,7 +33,7 @@ local function open(page: string?): any
 	app:frames(30)
 	app:command("shell.settings")
 	app:frames(20)
-	local IN: { [string]: string } = { Notifications = "General", Activity = "General", Files = "General", Themes = "Appearance", Voice = "Nemo and their voice", Providers = "Subscriptions", Archived = "Projects" }
+	local IN: { [string]: string } = { Notifications = "General", Activity = "General", Files = "General", Themes = "Appearance", Voice = "Lead and their voice", Providers = "Subscriptions", Archived = "Projects" }
 	local ADVANCED = { Browsing = true, History = true, MCP = true, Appshots = true, Plugins = true, Templates = true, ["About & updates"] = true }
 	if page then
 		local section = if ADVANCED[page] then "Advanced" else IN[page]
@@ -51,7 +51,7 @@ end
 
 test("the sections list a line each, the open one's pages under it, none for an account", function()
 	local app = open()
-	local SECTIONS = { "General", "Appearance", "Nemo and their voice", "Subscriptions", "Projects", "Shortcuts", "Advanced" }
+	local SECTIONS = { "General", "Appearance", "Lead and their voice", "Subscriptions", "Projects", "Shortcuts", "Advanced" }
 	for _, label in SECTIONS do
 		expect(app:has(`{NAV} >> role:tab "{label}"`)).to_be(true)
 	end

@@ -16,6 +16,8 @@ local files_api = require("@app/screens/files/api")
 local templates = require("@app/screens/templates/state")
 local keys = require("@app/screens/shell/keys")
 local host = require("@app/screens/settings/host")
+local theme_art = require("@ds/theme_art")
+local Search = require("@app/screens/shell/search")
 
 local recent = ui.persist("shell_palette_recent", {} :: { string })
 
@@ -120,6 +122,22 @@ end
 
 local function theme_page(): any
 	local items: { Item } = {}
+	if theme_art.on() then
+		for _, id in theme_art.IDS do
+			table.insert(items, {
+				id = `theme:{id}`,
+				label = theme_art.of(id).name,
+				section = locale.s("shell.palette.theme"),
+				checked = function(): boolean
+					return appearance.theme() == id
+				end,
+				run = function()
+					appearance.wear(id)
+				end,
+			})
+		end
+		return { id = "theme", title = locale.s("shell.palette.theme"), items = items }
+	end
 	local schemes: { { value: onboarding_state.Appearance, label: string } } = {
 		{ value = "system", label = locale.s("shell.palette.scheme.system") },
 		{ value = "light", label = locale.s("shell.palette.scheme.light") },
@@ -430,7 +448,7 @@ local function root(): { Item }
 	})
 	for _, id in settings.pages:get() do
 		local page = settings.page(id)
-		if page then
+		if page and id ~= settings.MAIN then
 			table.insert(out, {
 				id = `g-settings-{id}`,
 				label = if id == "general"
@@ -462,18 +480,47 @@ local function root(): { Item }
 	return out
 end
 
+-- A page of rows opened from a drawn theme's search, in the palette itself.
+local sub_page: any = nil
+local sub = ui.state("shell_palette_sub", 0)
+local sub_open = ui.state("shell_palette_sub_open", false)
+
+local function drawn(): Node
+	return ui.div {
+		Search.Search {
+			open = view.palette,
+			source = {
+				actions = root,
+				files = search_files,
+				page = function(page: any)
+					sub_page = if type(page) == "function" then page() else page
+					sub:set(sub:peek() + 1)
+					sub_open:set(true)
+				end,
+			},
+		},
+		ui.presence(function(): string?
+			return if sub:get() > 0 and sub_page then tostring(sub:get()) else nil
+		end, function(): Node
+			return CommandPalette { open = sub_open, root = sub_page }
+		end),
+	}
+end
+
 return function(): Node
 	return ui.div {
 		id = "shell-palette",
 		hook = "shell.palette",
-		CommandPalette {
-			open = view.palette,
-			recent = recent,
-			root = setmetatable({ id = "root", title = "Helm", items = root, search = search_files, scopes = true }, {
-				__index = function(_, field: string): any
-					return if field == "placeholder" then locale.s("shell.palette.search") else nil
-				end,
-			}) :: any,
-		},
+		theme_art.Switch(drawn, function(): Node
+			return CommandPalette {
+				open = view.palette,
+				recent = recent,
+				root = setmetatable({ id = "root", title = "Helm", items = root, search = search_files, scopes = true }, {
+					__index = function(_, field: string): any
+						return if field == "placeholder" then locale.s("shell.palette.search") else nil
+					end,
+				}) :: any,
+			}
+		end),
 	}
 end

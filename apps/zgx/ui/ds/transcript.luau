@@ -6,10 +6,13 @@ local Lightbox = require("@self/lightbox")
 local ReplyPicture = require("@self/reply_picture")
 local Visual = require("@self/visual")
 local Activity = require("@self/activity")
+local step_kinds = require("@self/step_kinds")
 local Delegation = require("@self/delegation")
 local tree_line = require("@self/tree_line")
 local status = require("@self/status")
 local Working = require("@self/working")
+local theme_art = require("@self/theme_art")
+local Findings = require("@self/findings")
 local Mark = require("@self/mark")
 local glass = require("@self/glass")
 local control = require("@self/control")
@@ -147,7 +150,7 @@ local function midnight(at: number): number
 	return as_utc - offset(guess)
 end
 
-local function routine_words(m: Message): string
+local function routine_words(m: Message, bare: boolean?): string
 	local at = m.at_seconds
 	if not at then
 		if m.at and m.at ~= "" then
@@ -155,14 +158,14 @@ local function routine_words(m: Message): string
 		end
 		return locale.s("bots.tab.routines")
 	end
-	local time = clock_words(at)
+	local time = if theme_art.on() then os.date("%H:%M", math.floor(at)) :: string else clock_words(at)
 	local days = math.floor((midnight(at) - midnight(os.time())) / 86400 + 0.5)
 	local when = if days == 0
 		then locale.s("bots.today_time", { time = time })
 		elseif days == 1 then locale.s("bots.tomorrow_time", { time = time })
 		elseif days == -1 then locale.s("bots.yesterday_time", { time = time })
 		else locale.s("bots.date_time", { date = locale.month_day(at), time = time })
-	return locale.s("bots.routine.line", { when = when })
+	return if bare then when else locale.s("bots.routine.line", { when = when })
 end
 
 local function marker_line(kind: "nothing_new" | "waiting", id: string): Node
@@ -180,7 +183,9 @@ local function marker_line(kind: "nothing_new" | "waiting", id: string): Node
 		ui.text {
 			words,
 			literal = true,
-			font = "$font.mono",
+			font = function(): string
+				return if theme_art.on() then "$font.sans" else "$font.mono"
+			end,
 			text_size = "$font.size.sm",
 			line_height = "$font.line.sm",
 			color = "$text.tertiary",
@@ -219,6 +224,12 @@ export type Props = {
 	link_chip: ((target: string) -> { file: boolean?, skill: string? }?)?,
 	find: TranscriptFind?,
 	tail: (() -> Node)?,
+	-- The drawn theme's own drawing goes along the conversation, and over what a task is doing (ds/theme_art).
+	drawn: boolean?,
+	-- Whether that drawing goes by at the words' left: not beside the tasks Lead has drawn already.
+	branch: (() -> boolean)?,
+	-- For a Bot's conversation: what it found is listed, each to hand to Lead (ds/findings).
+	hand: (() -> Findings.Hand?)?,
 	on_open_subagent: ((sub: { ref: string, title: string?, status: string? }) -> ())?,
 }
 export type Anchor = { id: string, dy: number }
@@ -288,6 +299,8 @@ local WATCH = 200
 local TAIL = 32
 local TURN_GAP = 16
 local SEAM_GAP = 6
+-- Over the first message, in a drawn theme.
+local FIRST_GAP = 24
 
 local TRACING = ui.shared("trace.transcript", false):peek() == true
 local function trace(what: string, ...: any)
@@ -328,10 +341,14 @@ local function strip(m: Message, row: State<Message>, hovered: () -> boolean): N
 			set_copied(false)
 		end)
 	end
+	local drawn = theme_art.on()
 	return ui.row {
 		w_full = true,
-		h = LANE,
-		pt = ui.raw(LANE_TOP, "Helm's 8 over the lane's 24-point line"),
+		-- A drawn theme has it in the gap between two messages, which it doesn't widen.
+		h = if drawn then 0 else LANE,
+		pt = if drawn then 0 else ui.raw(LANE_TOP, "Helm's 8 over the lane's 24-point line"),
+		y = if drawn then 8 else nil,
+		overflow = if drawn then "visible" else nil,
 		items = "center",
 		justify = if mine then "end" else "start",
 		selectable = false,
@@ -691,7 +708,19 @@ type View = {
 	chat_of: ((id: string) -> { title: string, mark: Mark.Name?, status: string?, detail: string? }?)?,
 	open_chat: ((chat: string, title: string) -> ())?,
 	find: ((key: string) -> any)?,
+	drawn: boolean?,
+	hand: (() -> Findings.Hand?)?,
 }
+
+-- What a drawn theme shows between the words and the box to write in while a task works.
+local function at_work(working: () -> boolean): Node
+	return ui.presence(function(): string?
+		local art = theme_art.current()
+		return if art and art.Working and working() then art.id else nil
+	end, function(id: string): Node
+		return ui.div { class = "theme-working", w_full = true, pt = "$space.4", (theme_art.of(id).Working :: any)() }
+	end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 400 }, exit = { opacity = 0, duration = 160 } })
+end
 
 local function thought_of(m: Message, now: () -> Message, draft: State<Draft>?): Activity.Writing
 	return {
@@ -795,11 +824,62 @@ local function aside_blocks(id: string): { Block }
 end
 
 local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, draft: State<Draft>?, view: View?, aside: boolean?, sub_key: string?): Node
+	-- In a drawn theme each kind of work has its own line, in the order it began: what was read, what was changed, what was run.
+	local function steps(b: Block, brow: State<Block>): Node
+		local kinds = ui.computed(function(): { string }
+			local out: { string } = {}
+			for _, t in brow:get().tools or {} do
+				local step = step_kinds.of(t.kind)
+				if not table.find(out, step) then
+					table.insert(out, step)
+				end
+			end
+			return out
+		end)
+		return ui.each(kinds, function(step: string): Node
+			local own = ui.computed(function(): { any }
+				local out = {}
+				for _, t in brow:get().tools or {} do
+					if step_kinds.of(t.kind) == step then
+						table.insert(out, t)
+					end
+				end
+				return out
+			end)
+			return Activity {
+				key = `{m.id}:{b.id}:{step}`,
+				open_subagent = if view then view.open_subagent else nil,
+				drawn = view ~= nil and view.drawn == true and view.branch,
+				pictures = if view then view.shown_pictures else nil,
+				window = if view
+					then { key = `{m.id}:{b.id}:{step}`, view = view.view, offset = view.offset, at_end = view.at_end, row = view.row }
+					else nil,
+				thought = thought_of(m, now, draft),
+				tools = function()
+					return own:get()
+				end,
+				live = function()
+					local all = brow:get().tools or {}
+					local last = all[#all]
+					return brow:get().live == true and last ~= nil and step_kinds.of(last.kind) == step
+				end,
+			}
+		end, {
+			key = function(step: string): string
+				return step
+			end,
+			w_full = true,
+		})
+	end
 	local function block(b: Block, brow: State<Block>): Node
+		if b.kind == "tools" and theme_art.on() and #(b.tools or {}) > 0 then
+			return steps(b, brow)
+		end
 		if b.kind == "tools" or b.kind == "work" then
 			return Activity {
 				key = `{m.id}:{b.id}`,
 				open_subagent = if view then view.open_subagent else nil,
+				drawn = view ~= nil and view.drawn == true and view.branch,
 				pictures = if view then view.shown_pictures else nil,
 				window = if view
 					then { key = `{m.id}:{b.id}`, view = view.view, offset = view.offset, at_end = view.at_end, row = view.row }
@@ -877,7 +957,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 			return brow:get().text or ""
 		end
 		local streaming = now().streaming == true
-		return Markdown {
+		local function plain(): Node return Markdown {
 			text = words,
 			key = if streaming then `reply:{m.id}:{b.id}` else nil,
 			veil = streaming,
@@ -901,7 +981,35 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 			link_chip = if view then view.link_chip else nil,
 			find = if view and view.find then view.find(`{m.id}:{b.id}`) else nil,
 			group = `reply:{m.id}`,
-		}
+		} end
+		local hand = if view then view.hand else nil
+		if not hand then
+			return plain()
+		end
+		return ui.presence(function(): string
+			if now().streaming or hand() == nil or Findings.split(words()) == nil then
+				return "plain"
+			end
+			return words()
+		end, function(kind: string): Node
+			local with = hand()
+			if kind == "plain" or not with then
+				return plain()
+			end
+			local before, found, after = Findings.split(kind)
+			local function part(text: string): Node?
+				return if string.find(text, "%S")
+					then Markdown { text = text, open = if view then view.open else nil, link_menu = if view then view.link_menu else nil, link_chip = if view then view.link_chip else nil, group = `reply:{m.id}` }
+					else nil
+			end
+			return ui.column {
+				w_full = true,
+				gap = "$space.4",
+				part(before or ""),
+				Findings.List { id = `findings-{b.id}`, found = found, hand = with },
+				part(after),
+			}
+		end, { w_full = true, min_w = 0 })
 	end
 	local function key(b: Block): string
 		return b.id
@@ -915,7 +1023,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 	if not view or (not aside and not sub_key and #(m.blocks or {}) <= LONG_REPLY and not m.streaming) then
 		return ui.each(ui.computed(list), function(b: Block, _i: number, brow: State<Block>): Node
 			return block(b, brow)
-		end, { key = key, w_full = true, gap = "$space.3" })
+		end, { key = key, w_full = true, gap = if theme_art.on() then "$space.4" else "$space.3" })
 	end
 	local w = view :: View
 	local starts: { [string]: boolean } = {}
@@ -1129,7 +1237,7 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 				return row:get().blocks
 			end), function(b: Block, _j: number, brow: State<Block>): Node
 				return block(b, brow)
-			end, { key = key, w_full = true, gap = "$space.3" })
+			end, { key = key, w_full = true, gap = if theme_art.on() then "$space.4" else "$space.3" })
 		end)
 		judges[run.key] = judge
 		ui.on_cleanup(function()
@@ -1226,7 +1334,7 @@ local function reply(
 		class = "message message-assistant",
 		provide = { message = m.id },
 		w_full = true,
-		gap = "$space.3",
+		gap = if theme_art.on() then "$space.4" else "$space.3",
 		if m.runs ~= nil or (m.blocks ~= nil and m.streaming)
 			then ui.presence(function(): string
 				local n = now()
@@ -1259,6 +1367,7 @@ local function reply(
 			Activity {
 				key = m.id,
 				open_subagent = if view then view.open_subagent else nil,
+				drawn = view ~= nil and view.drawn == true and view.branch,
 				pictures = if view then view.shown_pictures else nil,
 				thought = thought_of(m, now, draft),
 				tools = function()
@@ -1285,16 +1394,22 @@ local function reply(
 			group = `reply:{m.id}`,
 			track = track(m.id),
 		},
-		ui.overlay {
+		ui.column { w_full = true, mt = if theme_art.on() then ui.raw(-16, "the lane sits in the gap after the message") else nil, if view and view.drawn
+			then at_work(function(): boolean
+				return now().streaming == true
+			end)
+			else nil, ui.overlay {
 			w_full = true,
-			h = LANE,
-			mt = ui.raw(-12, "the lane sits under the text, not a block gap below it"),
+			h = if theme_art.on() then 0 else LANE,
+			overflow = if theme_art.on() then "visible" else nil,
+			mt = if theme_art.on() then 0 else ui.raw(-12, "the lane sits under the text, not a block gap below it"),
 			ui.presence(function()
 				if not now().streaming then
 					return nil
 				end
 				local said = view and view.turn_state and view.turn_state(now(), false)
-				return if said then "said" else "working"
+				-- A drawn theme says what is being done over the box to write in (screens/chat/composer).
+				return if said then "said" elseif theme_art.on() then nil else "working"
 			end, function(kind: string)
 				if kind == "said" then
 					return ui.column {
@@ -1316,7 +1431,7 @@ local function reply(
 				}
 			end, { exit = { opacity = 0, duration = 160 } }),
 			strip(m, row, hovered),
-		},
+		} },
 	}
 end
 
@@ -1407,6 +1522,15 @@ local function Transcript(props: Props): Node
 	end)
 
 	local sizes: { [string]: number } = {}
+	-- How much of the drawing beside the conversation has grown, since it shows.
+	local grown = ui.use_state(1)
+	local function grow()
+		if props.drawn and theme_art.on() and not motion.reduced_now() then
+			grown:set(0)
+			anime.animate(grown, { value = 1, duration = 3300, ease = "out(5)" })
+		end
+	end
+	grow()
 	local known, seen_n = 0, 0
 	local sized = ui.state(`transcript_sized{kept}`, 0)
 	local function size_row(id: string, h: number)
@@ -2260,9 +2384,24 @@ local function Transcript(props: Props): Node
 		ui.on_cleanup(function()
 			rows[m.id] = nil
 		end)
+		-- Down to where that drawing has grown, the first time the conversation shows.
+		local function grown_to(): number
+			local g = grown:get()
+			if g >= 1 then
+				return 1e6
+			end
+			sized:get()
+			return known * g
+		end
+		local function branch(): boolean
+			return props.branch == nil or props.branch()
+		end
 		local function pt(): number
 			if m.role == "wake" then
 				return 0
+			end
+			if theme_art.on() and index:get() == 1 then
+				return if routine then FIRST_GAP - 4 else FIRST_GAP
 			end
 			if mine and index:get() > 1 then
 				local prev = messages:at(index:get() - 1)
@@ -2271,6 +2410,16 @@ local function Transcript(props: Props): Node
 				end
 			end
 			return TURN_GAP
+		end
+		-- How far down the conversation this message begins, for the drawing beside it to go on from the one before.
+		local function above(): number
+			sized:get()
+			local sum = 0
+			for i = 1, index:get() - 1 do
+				local prev = messages:at(i)
+				sum += if prev then sizes[prev.id] or 0 else 0
+			end
+			return sum + if index:get() == 1 then pt() else 0
 		end
 		local function hovered(): boolean
 			return hover:get() == m.id
@@ -2312,14 +2461,32 @@ local function Transcript(props: Props): Node
 				class = "message message-routine",
 				role = "status",
 				label = words,
-				ui.text {
+				theme_art.Switch(function(): Node
+					-- When it ran, over the rest of the line.
+					return ui.row {
+						w_full = true,
+						gap = ui.raw(10, "the time to its line"),
+						items = "center",
+						ui.text {
+							function(): string
+								return routine_words(m, true)
+							end,
+							literal = true,
+							shrink = 0,
+							text_size = "$font.size.sm",
+							line_height = 20,
+							color = "$text.secondary",
+						},
+						ui.div { grow = 1, h = 1, bg = "$zeron.page.edge" },
+					}
+				end, function(): Node return ui.text {
 					words,
 					literal = true,
 					font = "$font.mono",
 					text_size = "$font.size.sm",
 					line_height = "$font.line.sm",
 					color = "$text.tertiary",
-				},
+				} end, { w_full = true }),
 			}
 		elseif mine then
 			content = ui.column {
@@ -2341,11 +2508,20 @@ local function Transcript(props: Props): Node
 					find = if find_for then find_for(`{m.id}:u`) else nil,
 				},
 				strip(m, state, hovered),
-				waiting_line(state, props.on_retry, props.turn_state),
+				if props.drawn
+					then ui.column {
+						w_full = true,
+						at_work(function(): boolean
+							local w = state:get().waiting
+							return w ~= nil and w ~= "failed"
+						end),
+						waiting_line(state, props.on_retry, props.turn_state),
+					}
+					else waiting_line(state, props.on_retry, props.turn_state),
 			}
 		else
-			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for })
-			content = if marker then ui.column { w_full = true, body, marker_line(marker, m.id) } else body
+			local body = reply(shown, state, props.draft, hovered, props.compact, { turn_state = props.turn_state, view = list, offset = offset, at_end = at_end, row = outer, pictures = props.pictures, shown_pictures = props.sent_pictures, open = props.open_link, link_menu = props.link_menu, link_chip = props.link_chip, open_subagent = props.on_open_subagent, chat_of = props.chat_of, open_chat = props.open_sender, find = find_for, drawn = props.drawn, branch = branch(), hand = props.hand })
+			content = if marker and not (marker == "nothing_new" and theme_art.on()) then ui.column { w_full = true, body, marker_line(marker, m.id) } else body
 		end
 		return ui.row {
 			ref = outer,
@@ -2389,6 +2565,33 @@ local function Transcript(props: Props): Node
 				w_full = true,
 				max_w = measure,
 				min_w = 0,
+				pl = if props.drawn
+					then function(): number
+						local art = theme_art.current()
+						return if art and branch() then ui.raw(art.gutter, "beside the drawing along the conversation") else 0
+					end
+					else nil,
+				relative = if props.drawn then true else nil,
+				if props.drawn
+					then ui.presence(function(): string?
+						local art = theme_art.current()
+						return if art and art.Along and branch() then art.id else nil
+					end, function(id: string): Node
+						return ui.div {
+							absolute = true,
+							left = 0,
+							w = 48,
+							bottom = 0,
+							top = function(): number
+								return if index:get() == 1 then 0 else ui.raw(-pt(), "from the message before")
+							end,
+							(theme_art.of(id).Along :: any)(function(): boolean
+								local now = state:get()
+								return last() and (now.streaming == true or (now.waiting ~= nil and now.waiting ~= "failed"))
+							end, above, grown_to),
+						}
+					end, { absolute = true, left = 0, top = 0, bottom = 0, w = 0, overflow = "visible", pointer_events = "none" })
+					else nil,
 				on_hover = if m.role == "switch" or routine
 					then nil
 					else function(inside: boolean)
@@ -2535,6 +2738,7 @@ local function Transcript(props: Props): Node
 		end
 		here, waiting, returning, reading = nil, nil, nil, nil
 		sizes, known, seen_n = {}, 0, 0
+		grow()
 		last_w, last_h = nil, nil
 		end_held = not restoring
 		wheeled_at, focused_at, resizing_until, resized_at = -math.huge, -math.huge, 0, -math.huge

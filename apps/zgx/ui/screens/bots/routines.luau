@@ -44,6 +44,8 @@ local RoutineSwitch = ui.component(function(props: { routine_id: string, enabled
 	}
 end)
 
+M.Switch = RoutineSwitch
+
 local function run_button(routine_id: string, enabled: () -> boolean, paused: () -> boolean): Node
 	return ds.Button {
 		ui.t("bots.routine.run_now"),

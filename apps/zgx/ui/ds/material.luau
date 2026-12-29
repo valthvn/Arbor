@@ -1,6 +1,7 @@
 local prefers = require("@self/prefers")
 
 local glass_tint = require("@self/glass_tint")
+local theme_art = require("@self/theme_art")
 
 local M = {}
 
@@ -40,7 +41,8 @@ local ok_blur, popups_blur = pcall(ui.shared, "system.popups_blur", true)
 local menus_blur: State<boolean>? = if ok_blur then popups_blur :: any else nil
 
 function M.see_through(): boolean
-	return M.frosted:get() and not prefers.reduced_transparency:get() and not (system_solid ~= nil and system_solid:get())
+	-- A drawn theme is painted, not glass.
+	return not theme_art.on() and M.frosted:get() and not prefers.reduced_transparency:get() and not (system_solid ~= nil and system_solid:get())
 end
 
 function M.menus_see_through(): boolean

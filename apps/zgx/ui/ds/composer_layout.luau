@@ -25,7 +25,12 @@ export type Input = {
 	approval: boolean?,
 	dictating: boolean,
 	multiline: boolean,
+	-- What stands between the words and the buttons.
+	band: number?,
+	-- A drawn theme's own measures: the words' insets, and the box's sides.
+	skin: Skin?,
 }
+export type Skin = { top: number, bottom: number, least: number, side: number, actions: number, edge: number, inset: number, lead: number }
 export type Controls = {
 	leading: { left: number, bottom: number, height: number },
 	trailing: { right: number, bottom: number, height: number },
@@ -47,8 +52,9 @@ export type Geometry = {
 	controls: Controls,
 }
 
-function M.measurement(width: number)
-	return { left = TEXT_OPEN_SIDE, width = math.max(0, width - M.BORDER * 2 - TEXT_OPEN_SIDE * 2) }
+function M.measurement(width: number, side: number?)
+	local s = side or TEXT_OPEN_SIDE
+	return { left = s, width = math.max(0, width - M.BORDER * 2 - s * 2) }
 end
 
 function M.estimate(text: string, line_height: number): Sample?
@@ -109,6 +115,17 @@ end
 
 function M.calculate(p: Input, previous_text_expanded: boolean): Geometry
 	local chrome = chrome_of(p.control_corner)
+	local skin = p.skin
+	local TEXT_TOP = if skin then skin.top else TEXT_TOP
+	local TEXT_BOTTOM = if skin then skin.bottom else TEXT_BOTTOM
+	local TEXT_MIN = if skin then skin.least else TEXT_MIN
+	local TEXT_OPEN_SIDE = if skin then skin.side else TEXT_OPEN_SIDE
+	if skin then
+		chrome = { inset = skin.inset, tray_inset = skin.edge + M.BORDER + skin.lead, actions_height = skin.actions }
+	end
+	if not p.asking then
+		chrome.actions_height += p.band or 0
+	end
 	local tail = if p.trailing_width > 0 then p.trailing_width else CONTROL * 2 + TEXT_SIDE
 	local line_left = INSET_LINE + CONTROL + TEXT_SIDE
 	local line_right = TEXT_SIDE + tail + INSET_LINE
@@ -138,7 +155,7 @@ function M.calculate(p: Input, previous_text_expanded: boolean): Geometry
 	local height = if expanded then box + head_adjustment + chrome.actions_height + M.BORDER * 2 else ONE_LINE + M.BORDER * 2
 	local natural_height = if expanded then natural_box + head_adjustment + chrome.actions_height + M.BORDER * 2 else height
 	if p.approval then
-		height = head + APPROVAL_BOTTOM + M.BORDER * 2
+		height = head + (if skin then 0 else APPROVAL_BOTTOM) + M.BORDER * 2
 		natural_height = height
 	end
 	local left = if expanded then TEXT_OPEN_SIDE else line_left
@@ -164,10 +181,10 @@ function M.calculate(p: Input, previous_text_expanded: boolean): Geometry
 			height = if p.approval then 0 elseif expanded then box - TEXT_TOP - TEXT_BOTTOM else compact_line,
 		},
 		controls = {
-			leading = { left = inset, bottom = inset, height = CONTROL },
-			trailing = { right = inset, bottom = inset - 2, height = 32 },
+			leading = { left = if skin then skin.edge + skin.lead else inset, bottom = inset, height = CONTROL },
+			trailing = { right = if skin then skin.edge else inset, bottom = inset - 2, height = 32 },
 			voice = {
-				left = inset + CONTROL + TEXT_SIDE,
+				left = (if skin then skin.edge else inset) + CONTROL + TEXT_SIDE,
 				right = inset + CONTROL * 2 + TEXT_SIDE * 2,
 				bottom = inset,
 			},

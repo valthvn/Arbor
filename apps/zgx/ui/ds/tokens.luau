@@ -35,6 +35,13 @@ function M.setup()
 			rule = "alpha({text.primary}, 0.44)",
 			shade = { message = "alpha({text.primary}, 0.6)", corner = "alpha({text.primary}, 0.42)", wave = "alpha({text.primary}, 0.47)" },
 			outline = "alpha({text.primary}, 0.3)",
+			-- What waits for the person, in a drawn theme (ds/theme_art): the one colour it keeps for that.
+			hot = { bg = "{accent}", ink = "{accent.text}" },
+			-- 1 while a drawn theme is worn, for what a plugin draws (ds/git): it can't read which.
+			drawn = 0,
+			-- The page, where it is a card of its own.
+			page = { bg = "{zeron.window}", edge = "{border}" },
+			edge = { strong = "{border.strong}" },
 			icon_button = {
 				sm = 22,
 				md = 24,
@@ -408,10 +415,12 @@ function M.setup()
 	ui.theme.load("ds/themes/zeron-dark.json")
 	ui.theme.load("ds/themes/zeron-light.json")
 	local palettes = require("@self/palettes")
+	local drawn = require("@self/theme_art")
+	palettes.draws:set(true)
 	local ok, own = pcall(require, "@app/theme")
 	if ok then
 		ui.effect(function()
-			palettes.wear(palettes.slots(own), palettes.template_tokens(own))
+			palettes.wear(palettes.slots(own), palettes.template_tokens(own), drawn.tokens())
 		end)
 	else
 		palettes.wear(nil)

@@ -51,6 +51,10 @@ function M.find(id: string?): Palette?
 	return nil
 end
 
+-- The themes with a drawing (ds/theme_art), and whether what runs can draw them: a template with an older window of its own can't, and keeps its look.
+M.DRAWN = { "coppice", "aloft" }
+M.draws = ui.state("palettes_draws", false)
+
 local WHITE, BLACK = "#ffffff", "#000000"
 
 local function parse(c: string): (number, number, number, number)
@@ -362,6 +366,9 @@ function M.slots(own: Family?): Slots
 	local out: { [string]: Palette? } = {}
 	for _, kind in { "light", "dark" } do
 		local p = M.find(chosen[kind])
+		if p and table.find(M.DRAWN, p.id) and not M.draws:get() then
+			p = nil
+		end
 		if p and p.kind ~= kind then
 			p = nil
 		end
@@ -434,8 +441,16 @@ end
 
 local worn: { [string]: string } = {}
 
-function M.wear(slots: Slots?, extra: { [string]: any }?): { dark: string, light: string }
+-- `drawn`: what a drawn theme (ds/theme_art) sets besides its palette. Those are dark.
+function M.wear(slots: Slots?, own: { [string]: any }?, drawn: { [string]: any }?): { dark: string, light: string }
 	for _, kind: any in { "dark", "light" } do
+		local extra = own
+		if drawn and kind == "dark" then
+			extra = table.clone(drawn)
+			for k, v in own or {} do
+				(extra :: any)[k] = v
+			end
+		end
 		local p = if slots then (slots :: any)[kind] :: Palette? else nil
 		if slots and p == nil then
 			p = M.find(`zeron-{kind}`)

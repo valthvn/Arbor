@@ -56,8 +56,8 @@ test("choosing Français puts the page, the sidebar and Nemo in French", functio
 	expect(app:state("settings_language")).to_be("fr")
 	expect(shows(app, PAGE, "Langue")).to_be(true)
 	expect(shows(app, PAGE, "Send messages with")).to_be(false)
-	expect(app:has('"Appeler Nemo"')).to_be(true)
-	expect(app:has('"Call Nemo"')).to_be(false)
+	expect(app:has('"Appeler Lead"')).to_be(true)
+	expect(app:has('"Call Lead"')).to_be(false)
 end)
 
 test("French counts the hours to 24", function()

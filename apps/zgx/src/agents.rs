@@ -1891,6 +1891,7 @@ fn device_accounts_value(accounts: &[Json]) -> Value {
                 Value::record([
                     ("label", Value::from(w["label"].as_str().unwrap_or_default())),
                     ("used", Value::from(w["usedFraction"].as_f64().unwrap_or(0.).clamp(0., 1.))),
+                    ("resets", w["resetsAt"].as_str().and_then(epoch_secs).map_or(Value::Nil, |at| Value::Num(at as f64))),
                 ])
             })
             .collect();

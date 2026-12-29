@@ -6,10 +6,45 @@ use zgx_script::ScriptHost;
 
 use crate::plugins::json_value;
 
-/// Helm has one look, light and dark: whatever theme was chosen before is no longer worn.
+/// The themes the window wears, the first when none was chosen. Each has its drawing as well as its colours (ui/ds/theme_art): a theme of colours alone, chosen before these came, stays off.
+const DRAWN: [&str; 2] = ["coppice", "aloft"];
+
+fn drawn(id: &str) -> Option<Choice> {
+    DRAWN.contains(&id).then(|| find_builtin(id)).flatten().map(|theme| choice_of(&theme))
+}
+
+/// The one chosen, or the first.
+fn worn(id: Option<&str>) -> Choice {
+    id.and_then(drawn).or_else(|| drawn(DRAWN[0])).unwrap_or_default()
+}
+
+fn library(choice: &Choice) -> zgx_script::Value {
+    let choice = worn(choice.dark.as_deref());
+    json_value(&describe(&CustomThemeLibrary::default(), &[], &choice, None))
+}
+
+#[cfg(test)]
+pub fn wearing(id: &str) -> zgx_script::Value {
+    match drawn(id) {
+        Some(choice) => library(&choice),
+        // What a template that can't draw one shows.
+        None => json_value(&describe(&CustomThemeLibrary::default(), &[], &Choice::default(), None)),
+    }
+}
+
 pub fn install(_cx: &mut WindowContext, host: &ScriptHost) {
-    let own = describe(&CustomThemeLibrary::default(), &[], &Choice::default(), None);
-    host.shared("themes.library", json_value(&own));
+    let data = crate::engine::data_dir();
+    let kept = data.as_deref().map(chosen).unwrap_or_default();
+    let shown = host.shared("themes.library", library(&kept));
+    // Wears one of them, the first for any other name.
+    host.action("themes.wear", move |id| {
+        let id = crate::auth::text(&id);
+        let choice = worn(Some(&id));
+        shown.set(library(&choice));
+        if let Some(Err(error)) = data.as_deref().map(|dir| save_choice(dir, &choice)) {
+            eprintln!("zeron-zgx: the theme {id} wasn't kept: {error}");
+        }
+    });
 }
 
 #[cfg(test)]
@@ -102,6 +137,29 @@ mod tests {
             out[if v.appearance.is_dark() { "dark" } else { "light" }] = palette(v, &theme.id);
         }
         out
+    }
+
+    #[test]
+    fn only_a_theme_with_a_drawing_is_worn() {
+        for id in DRAWN {
+            let worn = drawn(id).unwrap_or_else(|| panic!("{id} isn't built in"));
+            assert_eq!((worn.dark.as_deref(), worn.light.as_deref()), (Some(id), None), "a drawn theme is dark");
+            assert!(ui().join(format!("ds/theme_art/{id}.luau")).is_file(), "{id} has no drawing");
+        }
+        assert_eq!(drawn("helm"), None);
+        assert_eq!(drawn("dracula"), None, "colours alone, from before");
+    }
+
+    #[test]
+    fn a_drawn_theme_chosen_is_there_at_the_next_launch() {
+        let data = tempfile::tempdir().unwrap();
+        save_choice(data.path(), &drawn("aloft").unwrap()).unwrap();
+        assert_eq!(chosen(data.path()).dark.as_deref().and_then(drawn), drawn("aloft"));
+        assert_eq!(worn(chosen(data.path()).dark.as_deref()), drawn("aloft").unwrap());
+        // Nothing chosen, or a look there no longer is: the first.
+        for id in [None, Some("helm"), Some("dracula")] {
+            assert_eq!(worn(id), drawn("coppice").unwrap());
+        }
     }
 
     #[test]

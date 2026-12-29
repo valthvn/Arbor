@@ -12,6 +12,8 @@ local appearance = require("@app/screens/shell/appearance")
 local prefs = require("@app/screens/settings/prefs")
 local bots = require("@account/bots")
 local bot_screen = require("@app/screens/bots")
+local TerminalDock = require("@app/screens/shell/terminal_dock")
+local new_bot = require("@app/screens/bots/new")
 local art = require("@app/screens/shell/art")
 local boundary = require("@app/screens/shell/boundary")
 local updates = require("@app/screens/shell/updates")
@@ -19,7 +21,9 @@ local splits = require("@app/screens/shell/split")
 local session_tabs = require("@app/screens/shell/session_tabs")
 local Header = require("@app/screens/shell/header").Header
 local dots = require("@ds/dots")
+local theme_art = require("@ds/theme_art")
 local lanes = require("@app/screens/chat/lanes")
+local Lead = require("@app/screens/chat/lead")
 local LaneTab = require("@app/screens/chat/lane_tab")
 local chat_shared = require("@app/screens/chat/shared")
 local DropOverlay = require("@ds/drop_overlay")
@@ -38,12 +42,27 @@ local function top_bar(): number
 	return ds.TitleBar.bar_height()
 end
 local EXPAND = 24
-local FILES_MIN, FILES_W = fit.RIGHT_PANE_MIN, 660
+-- A drawn theme's card, in from the window's edges.
+local CARD_IN = 8
+local function drop(): number
+	return if theme_art.on() then theme_art.DROP else 0
+end
+local function card_inset(): number
+	return if theme_art.on() then ui.raw(CARD_IN + 1, "inside the card's edge") else 0
+end
+local FILES_MIN, FILES_W = fit.RIGHT_PANE_MIN, 500
 local COMPOSER_ROOM = 130
 local opened_bot = ui.state("shell_opened_bot", "")
 fit.page_holds(function(): number
 	return fit.floor_of(splits.across:get(), splits.GAP)
 end)
+
+-- The first line of a drawn theme's page.
+local HEAD = 48
+local function to_the_top(): boolean
+	local now = route.chat:get()
+	return theme_art.on() and now.name == "session" and route.is_bot(now.session) and not require("@app/screens/bots/new").on() and #splits.members:get() < 2
+end
 
 return function(props: Props): Node
 	local function away(): boolean
@@ -69,23 +88,38 @@ return function(props: Props): Node
 		return bots.by_chat(now.session)
 	end
 	local function bot_faces(): boolean
-		return active_bot() ~= nil and appearance.bots:get() == "faces"
+		return active_bot() ~= nil and not theme_art.on() and appearance.bots:get() == "faces"
 	end
+	-- A drawn theme has one way to show a Bot: what it is stands beside what it says, where there is room.
 	local function bot_messages(): boolean
+		if theme_art.on() then
+			return active_bot() ~= nil and not new_bot.on() and (box.width or 0) >= 860
+		end
 		return active_bot() ~= nil and appearance.bots:get() == "messages"
 	end
 	local function bot_tab_open(): boolean
 		return not bot_faces() or bot_screen.tab:get() == "conversation"
 	end
+	-- What Lead's tasks take of the page in a drawn theme, and the page itself during a call.
+	local lead_room = ui.computed(function(): any
+		return Lead.room(box.width or 0, box.height or 0)
+	end)
+	local function conversation_left(): number
+		return lead_room:get().left
+	end
 	local function conversation_right(): number
-		return if bot_messages() then 320 else 0
+		return if not bot_messages() then 0 elseif theme_art.on() then bot_screen.SIDE else 320
 	end
 	local function conversation_top(): number
-		return if bot_faces() then 72 else 0
+		return if bot_faces() then 72 elseif to_the_top() then HEAD else lead_room:get().top
+	end
+	-- What the terminal takes under a task's conversation in a drawn theme.
+	local function conversation_foot(): number
+		return if #splits.members:get() >= 2 then 0 else TerminalDock.height(box.height or 0)
 	end
 	local function column_w(): number
-		local room = (box.width or 0) - 40
-		return math.max(0, math.min(prefs.conversation_width:get() + 24, room))
+		local room = (box.width or 0) - conversation_left() - if theme_art.on() then 48 else 40
+		return math.max(0, math.min(prefs.column(), room))
 	end
 	ui.effect(function()
 		local bot = active_bot()
@@ -162,7 +196,7 @@ return function(props: Props): Node
 		return if grouped() then "none" else "auto"
 	end
 	ui.effect(function()
-		local on = home() and not on_plugin() and appearance.showing:get() ~= "none"
+		local on = home() and not on_plugin() and not theme_art.on() and appearance.showing:get() ~= "none"
 		if art.showing:peek() ~= on then
 			art.showing:set(on)
 		end
@@ -172,7 +206,8 @@ return function(props: Props): Node
 		ds.Wallpaper {
 			effect = appearance.effect_now,
 			shown = function(): boolean
-				return home() and not on_plugin()
+				-- A drawn theme has its own drawing there.
+				return home() and not on_plugin() and not theme_art.on()
 			end,
 			width = fit.viewport,
 			beside = function(): number
@@ -206,15 +241,15 @@ return function(props: Props): Node
 	table.insert(pane, ui.column {
 		id = "shell-conversation",
 		absolute = true,
-		left = 0,
+		left = conversation_left,
 		right = conversation_right,
 		pointer_events = function(): any
 			return if grouped() then "none" else "auto"
 		end,
 		top = conversation_top,
-		bottom = 0,
+		bottom = conversation_foot,
 		hidden = function(): boolean
-			return not bot_tab_open()
+			return not bot_tab_open() or Lead.calling() or new_bot.on()
 		end,
 		opacity = function(): number
 			return if on_plugin() then 0 else 1
@@ -239,17 +274,63 @@ return function(props: Props): Node
 	if chat_screen and chat_screen.Composer then
 		table.insert(pane, boundary.screen(boundary.named("shell.boundary.screen.composer"), "@app/screens/chat", function(c): Node
 			return c.Composer({
+				left = conversation_left,
 				right = conversation_right,
+				bottom = conversation_foot,
 				hidden = function(): boolean
-					return not bot_tab_open()
+					return not bot_tab_open() or Lead.calling() or new_bot.on()
 				end,
 			})
 		end, { pass = true }))
 	end
+	table.insert(pane, ui.show(function(): boolean
+		local room = lead_room:get()
+		return not grouped() and (room.left > 0 or room.top > 0)
+	end, function(): Node
+		return ui.div {
+			absolute = true,
+			left = 0,
+			top = 0,
+			w = function(): any
+				local room = lead_room:get()
+				return if room.left > 0 then room.left else "100%"
+			end,
+			h = function(): any
+				local room = lead_room:get()
+				return if room.top > 0 then room.top else "100%"
+			end,
+			pointer_events = "auto",
+			Lead.Fleet(),
+			ui.div {
+				absolute = true,
+				right = 0,
+				bottom = 0,
+				w = if lead_room:peek().left > 0 then 1 else "100%",
+				h = if lead_room:peek().left > 0 then "100%" else 1,
+				bg = "$zeron.page.edge",
+				pointer_events = "none",
+			},
+		}
+	end))
+	table.insert(pane, ui.show(function(): boolean
+		return conversation_foot() > 0
+	end, function(): Node
+		return TerminalDock.Dock {
+			room = function(): number
+				return box.height or 0
+			end,
+		}
+	end))
+	table.insert(pane, ui.show(new_bot.on, function(): Node
+		return new_bot.Page()
+	end))
+	table.insert(pane, ui.show(Lead.calling, function(): Node
+		return ui.div { absolute = true, left = 0, top = 0, right = 0, bottom = 0, pointer_events = "auto", Lead.Call() }
+	end))
 	table.insert(pane, ui.div {})
 	table.insert(pane, ui.presence(function(): string?
 		local bot = active_bot()
-		return if bot and appearance.bots:get() == "faces" then bot.id else nil
+		return if bot and bot_faces() then bot.id else nil
 	end, function(_bot_id: string): Node
 		return ui.column {
 			id = "bot-faces-bar",
@@ -295,7 +376,7 @@ return function(props: Props): Node
 	end))
 	table.insert(pane, ui.show(function(): boolean
 		local bot = active_bot()
-		return bot ~= nil and appearance.bots:get() == "faces" and bot_screen.tab:get() ~= "conversation"
+		return bot ~= nil and bot_faces() and bot_screen.tab:get() ~= "conversation"
 	end, ui.column {
 		id = "bot-faces-content",
 		absolute = true,
@@ -308,7 +389,7 @@ return function(props: Props): Node
 		ui.presence(function(): string?
 			local bot = active_bot()
 			local tab = bot_screen.tab:get()
-			return if bot and appearance.bots:get() == "faces" and tab ~= "conversation" then `{bot.id}:{tab}` else nil
+			return if bot and bot_faces() and tab ~= "conversation" then `{bot.id}:{tab}` else nil
 		end, function(key: string): Node
 			local id, tab = string.match(key, "^(.-):(.+)$")
 			return ui.column {
@@ -337,15 +418,27 @@ return function(props: Props): Node
 		right = 0,
 		top = 0,
 		bottom = 0,
-		w = 320,
-		bg = "$zeron.panel.tint",
+		w = conversation_right,
+		bg = function(): string
+			return if theme_art.on() then "$zeron.page.bg" else "$zeron.panel.tint"
+		end,
 		pointer_events = "auto",
-		dots.Rule { standing = true, absolute = true, left = 0, top = 0, bottom = 0 },
+		theme_art.Switch(function(): Node
+			return ui.div { w = 1, h_full = true, bg = "$zeron.page.edge" }
+		end, function(): Node
+			return dots.Rule { standing = true, h_full = true }
+		end, { absolute = true, left = 0, top = 0, bottom = 0 }),
 		ui.presence(function(): string?
 			local bot = active_bot()
-			return if bot and appearance.bots:get() == "messages" then `{bot.id}:{bot.face}` else nil
+			if bot and theme_art.on() then
+				return `{bot.id}:`
+			end
+			return if bot and bot_messages() then `{bot.id}:{bot.face}` else nil
 		end, function(key: string): Node
 			local id = string.match(key, "^(.-):") or key
+			if string.sub(key, -1) == ":" then
+				return bot_screen.Side { bot = id }
+			end
 			return bot_screen.Panel(id)
 		end, { w_full = true, h_full = true }),
 	}))
@@ -892,7 +985,12 @@ return function(props: Props): Node
 		hook = "shell.files",
 		w = open_w,
 		shrink = 0,
-		h_full = true,
+		-- A drawn theme has its first line on the page's own.
+		mt = function(): any
+			return if theme_art.on() then ui.raw(-48, "up to the card's top") else 0
+		end,
+		h_full = if theme_art.on() then nil else true,
+		self = "stretch",
 		overflow = "hidden",
 		relative = true,
 		opacity = function(): number
@@ -1543,9 +1641,13 @@ return function(props: Props): Node
 	local function beside_list(): number
 		return if away() then require("@app/screens/shell/settings").nav_w:get() else 0
 	end
+	-- With the left column away, the card stands in from that edge too.
+	local function card_side(): number
+		return if theme_art.on() and beside_list() == 0 and sidebar_settled() <= 0 then CARD_IN else 0
+	end
 	-- Where the top line's words begin: past the toggle when the left column is away.
 	local function start(): number
-		local out = if away() then shell_view.collapsed:get() else sidebar_settled() <= 0
+		local out = if away() and not theme_art.on() then shell_view.collapsed:get() else sidebar_settled() <= 0
 		return beside_list() + (if out then ds.TitleBar.last_control_end() + 12 else 22)
 	end
 	local actions_w = ui.shared("shell.titlebar_actions_w", 0)
@@ -1554,8 +1656,11 @@ return function(props: Props): Node
 			return ds.TitleBar.actions_right()
 		end
 		local right = actions_w:get() + 8 + ds.TitleBar.actions_right()
-		local button = updates.width()
+		local button = if theme_art.on() and sidebar_settled() > 0 then 0 else updates.width()
 		right = if shown:get() then right + EXPAND + 8 else right
+		if theme_art.on() and shown:get() then
+			return math.max(right, open_w:get() + CARD_IN + 12)
+		end
 		return if button > 0 then right + button + 8 else right
 	end
 	-- The page's two outer corners, shaded in dots from the window's own edge, behind everything on it.
@@ -1569,7 +1674,7 @@ return function(props: Props): Node
 	end
 	local function shades(): Node
 		local function on(): boolean
-			if grouped() or expanded() or (home() and not away() and appearance.showing:get() ~= "none") then
+			if theme_art.on() or grouped() or expanded() or (home() and not away() and appearance.showing:get() ~= "none") then
 				return false
 			end
 			return page_w:get() >= 640
@@ -1618,9 +1723,40 @@ return function(props: Props): Node
 		h_full = true,
 		relative = true,
 		pt = function(): number
-			return ui.raw(top_bar(), "room for the top bar")
+			-- A drawn theme's new chat fills its card, up to the card's edge.
+			if theme_art.on() and not in_session() and home() then
+				return 0
+			end
+			-- A Bot's mission and its day go up to the card's top, beside the page's first line.
+			if to_the_top() then
+				return ui.raw(CARD_IN + 1, "inside the card's edge")
+			end
+			return ui.raw(top_bar() + drop() + if theme_art.on() then 4 else 0, "room for the top bar")
 		end,
+		pl = function(): number
+			return ui.raw(card_side(), "in from the window's edge")
+		end,
+		pr = card_inset,
+		pb = card_inset,
 		pointer_events = "none",
+		-- In a drawn theme the page is a card, set into the window.
+		ui.show(theme_art.on, function(): Node
+			return ui.div {
+				id = "page-card",
+				absolute = true,
+				left = function(): number
+					return beside_list() + card_side()
+				end,
+				right = CARD_IN,
+				top = CARD_IN,
+				bottom = CARD_IN,
+				rounded = "$radius.xl",
+				border = 1,
+				border_color = "$zeron.page.edge",
+				bg = "$zeron.page.bg",
+				pointer_events = "none",
+			}
+		end),
 		shades(),
 		ui.div { id = "shell-drag", absolute = true, left = 0, right = 0, top = 0, h = top_bar, window_drag = true },
 		Header { left = start, right = past_actions, h = top_bar, shown = function(): boolean
@@ -1649,14 +1785,26 @@ return function(props: Props): Node
 			return not away()
 		end },
 		beside,
-		dots.Rule { absolute = true, left = beside_list, top = function(): number
+		ui.show(function(): boolean
+			return not theme_art.on()
+		end, dots.Rule { absolute = true, left = beside_list, top = function(): number
 			return ui.raw(top_bar() - 4, "at the top bar's foot")
-		end },
+		end }),
 		ui.show(function(): boolean
 			return shown:get() and not expanded()
-		end, dots.Rule { standing = true, absolute = true, top = 0, right = function(): number
-			return ui.raw(open_w:get() - 2, "between the page and the panel")
-		end }),
+		end, ui.div {
+			absolute = true,
+			top = card_inset,
+			bottom = card_inset,
+			right = function(): number
+				return ui.raw(open_w:get() + (if theme_art.on() then CARD_IN + 1 else -2), "between the page and the panel")
+			end,
+			theme_art.Switch(function(): Node
+				return ui.div { w = 1, h_full = true, bg = "$zeron.page.edge" }
+			end, function(): Node
+				return dots.Rule { standing = true, h_full = true }
+			end, { h_full = true }),
+		}),
 		panel_edge,
 		ui.show(function(): boolean
 			return session_tabs.many() and not away()
@@ -1671,14 +1819,17 @@ return function(props: Props): Node
 			end,
 			right = past_actions,
 		}),
-		ui.show(updates.shown, ui.div {
+		-- A drawn theme has it at the foot of the left column (screens/shell/nav).
+		ui.show(function(): boolean
+			return updates.shown() and (not theme_art.on() or sidebar_settled() <= 0)
+		end, ui.div {
 			absolute = true,
 			right = function(): number
 				local toggle = actions_w:get() + 8 + ds.TitleBar.actions_right()
 				return ui.raw(if shown:get() then toggle + EXPAND + 8 else toggle, "off the panel toggle")
 			end,
 			top = function(): number
-				return ds.TitleBar.middle() - 14
+				return ds.TitleBar.middle() + drop() - 14
 			end,
 			pointer_events = "auto",
 			updates.Button {},
@@ -1691,7 +1842,7 @@ return function(props: Props): Node
 				return ui.raw(actions_w:get() + 8 + ds.TitleBar.actions_right(), "off the panel toggle")
 			end,
 			top = function(): number
-				return ds.TitleBar.middle() - EXPAND / 2
+				return ds.TitleBar.middle() + drop() - EXPAND / 2
 			end,
 			pointer_events = "auto",
 			ui.presence(function(): string

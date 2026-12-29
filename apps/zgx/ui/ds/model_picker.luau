@@ -13,6 +13,7 @@ local Tooltip = require("@self/tooltip")
 local PrivateText = require("@self/private_text")
 local context_usage = require("@self/context_usage")
 local locale = require("@self/locale")
+local theme_art = require("@self/theme_art")
 
 export type Harness = { id: string, label: string, mark: Mark.Name, icon: string?, auto: boolean?, access: { string }? }
 export type Choice = { id: string, label: string }
@@ -80,6 +81,7 @@ export type Props = {
 local LEAD = "lead"
 local CHOICES_W = 232
 local SIDE_W, PANEL_W, LIST_H = 164, 540, 244
+local DRAWN_W, DRAWN_SIDE_W, DRAWN_LIST_H = 480, 148, 204
 
 local function ordered(m: Model): { Option }
 	local out: { Option } = {}
@@ -517,7 +519,10 @@ return ui.component(function(props: Props): Node
 			tone = "quiet",
 			self = "center",
 			color = function()
-				return if starred(item.value) then "$text.primary" else "$text.tertiary"
+				if starred(item.value) then
+					return if theme_art.on() then "$zeron.hot.bg" else "$text.primary"
+				end
+				return "$text.tertiary"
 			end,
 			on_click = function()
 				toggle_star(item.value)
@@ -908,133 +913,561 @@ return ui.component(function(props: Props): Node
 		return first
 	end
 
+	-- Drawn themes (Coppice, Aloft): official mockup layout (Coppice/Model.html & Aloft/K10-Model.html).
+	-- 480px popover: 148px scrollable agent column | model list, with full-width animated Effort + Fast strip below.
+	local function drawn_tab(id: string, label: Label, glyph: Node): Node
+		local function shown(): boolean
+			return viewed() == id
+		end
+		local function said(): string
+			local s = standing(id)
+			if not s then
+				return ""
+			elseif s.note then
+				return s.note
+			elseif s.left then
+				return locale.s("ds.model_picker.left", { percent = math.floor(s.left * 100 + 0.5) })
+			end
+			return if s.trial then locale.s("ds.model_picker.trial") else ""
+		end
+		return ui.button {
+			label = label,
+			role = "tab",
+			selected = shown,
+			w_full = true,
+			shrink = 0,
+			min_h = ui.raw(44, "agent row height in drawn model picker"),
+			px = "$space.2",
+			py = "$space.1",
+			gap = "$space.2",
+			items = "center",
+			justify = "start",
+			rounded = ui.raw(9, "agent row corner in drawn model picker"),
+			bg = function(): string
+				return if shown() then "$zeron.selected.flat.bg" else "#00000000"
+			end,
+			color = function(): string
+				return if shown() then "$text.primary" else "$text.secondary"
+			end,
+			hover = { bg = "$hover", color = "$text.primary" },
+			active = { bg = "$pressed" },
+			on_click = function()
+				tab:set(id)
+			end,
+			glyph,
+			ui.column {
+				grow = 1,
+				min_w = 0,
+				ui.text { label, truncate = true, text_size = "$font.size.md", line_height = "$font.line.md", weight = "$font.weight.medium" },
+				ui.show(function(): boolean
+					return said() ~= ""
+				end, function(): Node
+					return ui.text {
+						said,
+						literal = true,
+						truncate = true,
+						tabular = true,
+						text_size = "$font.size.xs",
+						color = function(): string
+							local s = standing(id)
+							return if s and s.left and s.left <= 0.2 and not s.note then "$zeron.hot.bg" else "$text.tertiary"
+						end,
+					}
+				end),
+			},
+		}
+	end
+
+	local function drawn_side(): Node
+		return ui.div {
+			w = DRAWN_SIDE_W,
+			shrink = 0,
+			relative = true,
+			ui.scroll {
+				absolute = true,
+				left = 0,
+				right = 0,
+				top = 0,
+				bottom = 0,
+				fade = { 12, 12 },
+				fade_overflow = true,
+				ui.column {
+					role = "tablist",
+					label = locale.t("ds.model_picker.agents"),
+					w_full = true,
+					p = "$space.1",
+					gap = "$zeron.list.gap",
+					drawn_tab(
+						STARRED,
+						locale.t("ds.model_picker.starred"),
+						ui.div {
+							shrink = 0,
+							color = function(): string
+								return if viewed() == STARRED then "$zeron.hot.bg" else "$text.secondary"
+							end,
+							Icon {
+								name = function(): Icon.Name
+									return if viewed() == STARRED then "star-bold" else "star"
+								end,
+								size = 16,
+							},
+						}
+					),
+					ui.each(ui.computed(listed), function(h: Harness): Node
+						return drawn_tab(
+							h.id,
+							h.label,
+							AgentMark { label = h.label, seed = h.id, mark = if h.icon then nil else h.mark, icon = h.icon, size = 18, bare = true }
+						)
+					end, {
+						key = function(h: Harness): string
+							return h.id
+						end,
+						w_full = true,
+						gap = "$zeron.list.gap",
+					}),
+					if props.on_more
+						then ui.button {
+							id = "model-picker-more",
+							w_full = true,
+							shrink = 0,
+							h = 34,
+							px = "$space.2",
+							gap = "$space.2",
+							items = "center",
+							justify = "start",
+							rounded = ui.raw(9, "more agents row corner"),
+							bg = "#00000000",
+							color = "$text.tertiary",
+							hover = { bg = "$hover", color = "$text.primary" },
+							active = { bg = "$pressed" },
+							on_click = props.on_more,
+							Icon { name = "plus", size = 15 },
+							ui.text { locale.t("ds.model_picker.more"), truncate = true, text_size = "$font.size.sm" },
+						}
+						else nil,
+				},
+			},
+		}
+	end
+
+	local function drawn_trailing(item: Dropdown.Item, lit: () -> boolean): Node
+		local function is_selected(): boolean
+			return shown_model:get() == item.value
+		end
+		return ui.row {
+			shrink = 0,
+			self = "center",
+			gap = "$space.1",
+			items = "center",
+			star(item, lit),
+			ui.show(is_selected, function(): Node
+				return ui.div {
+					shrink = 0,
+					color = "$text.primary",
+					Icon { name = "check", size = 16 },
+				}
+			end),
+		}
+	end
+
+	local function effort_say(level_id: string?): string
+		local fr = string.sub(locale.s("ds.model_picker.starred"), 1, 5) == "Favor"
+		if not level_id then
+			return if fr then "Ce modèle n’a pas de niveau d’effort" else "This model has no effort to set"
+		end
+		local id = string.lower(level_id)
+		if id == "minimal" or id == "low" then
+			return if fr then "Répond vite, vérifie peu" else "Answers fast, checks little"
+		elseif id == "medium" then
+			return if fr then "Pour les tâches du quotidien" else "For everyday tasks"
+		elseif id == "high" then
+			return if fr then "Réfléchit avant d’agir" else "Thinks before it acts"
+		elseif id == "xhigh" then
+			return if fr then "Planifie, puis vérifie son travail" else "Plans, then checks its work"
+		end
+		return if fr then "Prend son temps, pousse au maximum" else "Takes its time, uses the most"
+	end
+
+	local function drawn_effort_section(): Node
+		local lvl = ui.computed(levels)
+		local function active_index(): number
+			local list = lvl:get()
+			if #list == 0 then
+				return -1
+			end
+			local cur = shown_level:get()
+			for i, l in list do
+				if l.value == cur then
+					return i - 1
+				end
+			end
+			return 0
+		end
+		local function step_effort(to: (at: number, n: number) -> number)
+			local list = lvl:peek()
+			if #list == 0 then
+				return
+			end
+			local at = 1
+			for i, l in list do
+				if l.value == shown_level:peek() then
+					at = i
+				end
+			end
+			local next_l = list[math.clamp(to(at, #list), 1, #list)]
+			if next_l and next_l.value ~= shown_level:peek() then
+				props.effort:set(next_l.value)
+			end
+		end
+		local fast_toggle: Node? = nil
+		if fast then
+			local on = fast
+			fast_toggle = ui.show(has_fast, ui.row {
+				shrink = 0,
+				h = 24,
+				px = "$space.1",
+				gap = "$space.2",
+				items = "center",
+				rounded = "$radius.md",
+				cursor = "pointer",
+				color = function(): string
+					return if on:get() then "$text.primary" else "$text.secondary"
+				end,
+				hover = { color = "$text.primary" },
+				on_click = function()
+					on:toggle()
+				end,
+				ui.text { locale.t("ds.model_picker.fast_mode"), text_size = "$font.size.xs", shrink = 0 },
+				Switch {
+					value = on,
+					label = locale.t("ds.model_picker.fast_mode") :: any,
+				},
+			})
+		end
+		return ui.column {
+			w_full = true,
+			px = "$space.2",
+			py = "$space.2",
+			gap = "$zeron.space.hair",
+			ui.row {
+				w_full = true,
+				h = 24,
+				px = "$space.1",
+				gap = "$space.2",
+				items = "center",
+				ui.text {
+					locale.t("ds.model_picker.reasoning"),
+					shrink = 0,
+					text_size = "$font.size.sm",
+					weight = "$font.weight.medium",
+					color = "$text.primary",
+				},
+				ui.text {
+					function(): string
+						local list = lvl:get()
+						if #list == 0 then
+							return effort_say(nil)
+						end
+						return effort_say(shown_level:get())
+					end,
+					literal = true,
+					grow = 1,
+					min_w = 0,
+					truncate = true,
+					text_size = "$font.size.xs",
+					color = "$text.secondary",
+				},
+				fast_toggle,
+			},
+			ui.show(function(): boolean
+				return #lvl:get() > 0
+			end, ui.div {
+				w_full = true,
+				h = ui.raw(46, "animated effort art + level buttons"),
+				relative = true,
+				ui.column {
+					role = "radiogroup",
+					label = locale.t("ds.model_picker.reasoning"),
+					focusable = true,
+					focus = control.ring,
+					w_full = true,
+					h_full = true,
+					rounded = "$radius.md",
+					on_key = function(e: any): boolean
+						if e.key == "ArrowLeft" or e.key == "ArrowDown" then
+							step_effort(function(at)
+								return at - 1
+							end)
+						elseif e.key == "ArrowRight" or e.key == "ArrowUp" then
+							step_effort(function(at)
+								return at + 1
+							end)
+						elseif e.key == "Home" then
+							step_effort(function()
+								return 1
+							end)
+						elseif e.key == "End" then
+							step_effort(function(_, n)
+								return n
+							end)
+						else
+							return false
+						end
+						return true
+					end,
+					ui.each(lvl, function(l: EffortRow.Level): Node
+						local function on(): boolean
+							return shown_level:get() == l.value
+						end
+						return ui.button {
+							label = l.label,
+							tooltip = Tooltip { l.label },
+							role = "radio",
+							checked = on,
+							focusable = false,
+							w = function(): number
+								return (DRAWN_W - 24) / math.max(1, #lvl:get())
+							end,
+							shrink = 0,
+							h = ui.raw(46, "effort button height"),
+							px = "$zeron.space.hair",
+							pb = ui.raw(2, "level label under effort art"),
+							items = "end",
+							justify = "center",
+							rounded = "$radius.md",
+							bg = function(): string
+								return if on() then "$zeron.selected.flat.bg" else "#00000000"
+							end,
+							color = function(): string
+								return if on() then "$text.primary" else "$text.secondary"
+							end,
+							hover = { bg = "$hover", color = "$text.primary" },
+							active = { bg = "$pressed" },
+							on_click = function()
+								props.effort:set(l.value)
+							end,
+							ui.text {
+								l.label,
+								literal = true,
+								truncate = true,
+								text_size = "$font.size.xs",
+								weight = function(): string
+									return if on() then "$font.weight.medium" else "$font.weight.regular"
+								end,
+							},
+						}
+					end, {
+						key = function(l: EffortRow.Level): string
+							return `{l.value}/{l.label}`
+						end,
+						direction = "row",
+					}),
+				},
+				ui.div {
+					absolute = true,
+					left = 0,
+					right = 0,
+					top = 0,
+					h = ui.raw(29, "effort art canvas"),
+					pointer_events = "none",
+					theme_art.Switch(function(art): Node
+						if art.Effort then
+							return art.Effort {
+								count = function(): number
+									return #lvl:get()
+								end,
+								active = active_index,
+							}
+						end
+						return ui.div {}
+					end),
+				},
+			}),
+		}
+	end
+
+	local function drawn_foot(): Node
+		local effort_sec = drawn_effort_section()
+		local acc_row = account_row()
+		local function has_effort_or_fast(): boolean
+			local m = current()
+			return m ~= nil and ((m.efforts ~= nil and #m.efforts > 0) or (m.fast == true and fast ~= nil))
+		end
+		local function has_meta(): boolean
+			return #owned:get() > 0 or has_account_row()
+		end
+		return ui.column {
+			w_full = true,
+			ui.show(has_effort_or_fast, effort_sec),
+			ui.show(has_meta, ui.column {
+				w_full = true,
+				ui.show(has_effort_or_fast, ui.div { h = 1, w_full = true, bg = "$zeron.page.edge", aria_hidden = true }),
+				ui.column {
+					w_full = true,
+					p = "$space.1",
+					gap = "$zeron.list.gap",
+					ui.show(function(): boolean
+						return #owned:get() > 0
+					end, ui.column {
+						w_full = true,
+						ui.each(owned, function(it: Owned): Node
+							return option_row(it.option)
+						end, {
+							key = function(it: Owned): string
+								return `{it.model.value}/{it.option.id}`
+							end,
+							w_full = true,
+							gap = "$zeron.list.gap",
+						}),
+					}),
+					ui.show(has_account_row, acc_row),
+				},
+			}),
+		}
+	end
+
 	-- In the message box the choice reads as words: "Claude Opus 5.6, high".
 	local said_plain = props.tone == "outlined"
 	local function lower(word: string): string
 		return (string.gsub(string.lower(word), "É", "é"))
 	end
-	return Dropdown {
-		fold = props.fold,
-		loading = if props.loading
-			then function(): boolean
-				return (props.loading :: () -> boolean)() and current() == nil and named() == nil
-			end
-			else nil,
-		say = named,
-		say_mark = function(): Mark.Name?
-			local agent = chosen_agent()
-			return if agent and not agent.icon then agent.mark else nil
-		end,
-		value = shown_model,
-		items = items :: any,
-		tone = props.tone or "chip",
-		w_full = props.w_full,
-		mark = not said_plain,
-		detail = function(): string
-			local e = shown_effort()
-			for _, l in levels() do
-				if l.value == e then
-					local word = l.label or ""
-					return if said_plain then lower(word) else word
+	local function build_dropdown(drawn: boolean): Node
+		return Dropdown {
+			fold = if drawn and props.fold
+				then function(): number
+					return if (props.fold :: () -> number)() >= 2 then 2 else 0
 				end
-			end
-			return ""
-		end,
-		joined = said_plain,
-		trail = if said_plain then nil else usage_ring(),
-		roll_in_panel = true,
-		label = props.label or locale.t("ds.model_picker.model") :: any,
-		search = function(): string
-			if viewed() == STARRED then
-				return locale.s("ds.model_picker.search_starred")
-			end
-			local agent = agent_shown()
-			return if agent then locale.s("ds.model_picker.search_agent", { agent = agent.label }) else locale.s("ds.model_picker.search_all")
-		end,
-		filter = function(item: Dropdown.Item): boolean
-			if viewed() == STARRED then
-				return starred(item.value)
-			end
-			local m = by_id:get()[item.value]
-			return m ~= nil and m.harness == viewed()
-		end,
-		trailing_item = star,
-		empty = function(q: string): Dropdown.Empty
-			local agent = agent_shown()
-			local s = if agent then standing(agent.id) else nil
-			if agent and s and s.note then
-				return { title = `{agent.label} · {s.note}` }
-			end
-			if q == "" then
-				if viewed() == STARRED then
-					return { title = locale.s("ds.model_picker.no_starred"), hint = locale.s("ds.model_picker.no_starred_hint") }
+				else props.fold,
+			loading = if props.loading
+				then function(): boolean
+					return (props.loading :: () -> boolean)() and current() == nil and named() == nil
 				end
-				return {
-					title = locale.s("ds.model_picker.no_models"),
-					hint = if agent then locale.s("ds.model_picker.none_to_offer", { agent = agent.label }) else nil,
-				}
-			end
-			local where = if viewed() == STARRED
-				then locale.s("ds.model_picker.where_starred")
-				elseif agent then agent.label
-				else locale.s("ds.model_picker.where_models")
-			return { title = locale.s("ds.model_picker.not_found"), hint = locale.s("ds.model_picker.not_found_hint", { where = where, q = q }) }
-		end,
-		on_open = function()
-			tab:set(nil)
-			tab:set(sought())
-			if props.on_accounts_open then
-				props.on_accounts_open()
-			end
-		end,
-		keep_open = true,
-		on_choose = function(v: string)
-			props.model:set(v)
-		end,
-		width = PANEL_W,
-		list_tall = LIST_H,
-		seek = props.seek,
-		open_with = props.open_with,
-		showing = props.showing,
-		-- Under its own agent a model needs no mark.
-		marked = function(): boolean
-			return viewed() == STARRED
-		end,
-		side = side,
-		on_side = step,
-		actions = if props.standing
-			then {
-				{
-					label = function(): string
-						local s = standing(viewed())
-						return if s and s.fix then s.fix.label else ""
-					end,
-					icon = "arrow-right",
-					keep_open = true,
-					shown = function(): boolean
-						local s = standing(viewed())
-						return s ~= nil and s.fix ~= nil
-					end,
-					on_click = function()
-						local s = standing(viewed())
-						if s and s.fix then
-							s.fix.on_click()
+				else nil,
+			say = named,
+			say_mark = function(): Mark.Name?
+				local agent = chosen_agent()
+				return if agent and not agent.icon then agent.mark else nil
+			end,
+			value = shown_model,
+			items = items :: any,
+			tone = props.tone or "chip",
+			w_full = props.w_full,
+			mark = not said_plain,
+			detail = function(): string
+				local e = shown_effort()
+				for _, l in levels() do
+					if l.value == e then
+						local word = l.label or ""
+						if drawn then
+							return if word ~= "" then `· {lower(word)}` else ""
 						end
-					end,
+						return if said_plain then lower(word) else word
+					end
+				end
+				return ""
+			end,
+			joined = said_plain,
+			trail = if said_plain then nil else usage_ring(),
+			roll_in_panel = true,
+			label = props.label or locale.t("ds.model_picker.model") :: any,
+			search = function(): string
+				if viewed() == STARRED then
+					return locale.s("ds.model_picker.search_starred")
+				end
+				local agent = agent_shown()
+				return if agent then locale.s("ds.model_picker.search_agent", { agent = agent.label }) else locale.s("ds.model_picker.search_all")
+			end,
+			filter = function(item: Dropdown.Item): boolean
+				if viewed() == STARRED then
+					return starred(item.value)
+				end
+				local m = by_id:get()[item.value]
+				return m ~= nil and m.harness == viewed()
+			end,
+			trailing_item = if drawn then drawn_trailing else star,
+			empty = function(q: string): Dropdown.Empty
+				local agent = agent_shown()
+				local s = if agent then standing(agent.id) else nil
+				if agent and s and s.note then
+					return { title = `{agent.label} · {s.note}` }
+				end
+				if q == "" then
+					if viewed() == STARRED then
+						return { title = locale.s("ds.model_picker.no_starred"), hint = locale.s("ds.model_picker.no_starred_hint") }
+					end
+					return {
+						title = locale.s("ds.model_picker.no_models"),
+						hint = if agent then locale.s("ds.model_picker.none_to_offer", { agent = agent.label }) else nil,
+					}
+				end
+				local where = if viewed() == STARRED
+					then locale.s("ds.model_picker.where_starred")
+					elseif agent then agent.label
+					else locale.s("ds.model_picker.where_models")
+				return { title = locale.s("ds.model_picker.not_found"), hint = locale.s("ds.model_picker.not_found_hint", { where = where, q = q }) }
+			end,
+			on_open = function()
+				tab:set(nil)
+				tab:set(sought())
+				if props.on_accounts_open then
+					props.on_accounts_open()
+				end
+			end,
+			keep_open = true,
+			on_choose = function(v: string)
+				props.model:set(v)
+			end,
+			width = if drawn then DRAWN_W else PANEL_W,
+			list_tall = if drawn then DRAWN_LIST_H else LIST_H,
+			seek = props.seek,
+			open_with = props.open_with,
+			showing = props.showing,
+			-- Under its own agent a model needs no mark.
+			marked = function(): boolean
+				return viewed() == STARRED
+			end,
+			side = if drawn then drawn_side() else side,
+			on_side = step,
+			actions = if props.standing
+				then {
+					{
+						label = function(): string
+							local s = standing(viewed())
+							return if s and s.fix then s.fix.label else ""
+						end,
+						icon = "arrow-right",
+						keep_open = true,
+						shown = function(): boolean
+							local s = standing(viewed())
+							return s ~= nil and s.fix ~= nil
+						end,
+						on_click = function()
+							local s = standing(viewed())
+							if s and s.fix then
+								s.fix.on_click()
+							end
+						end,
+					},
+				}
+				else nil,
+			extra = if drawn
+				then drawn_foot()
+				else ui.column {
+					w_full = true,
+					gap = "$zeron.list.gap",
+					theme = { radius = { md = corner, sm = control.nest(corner, "$zeron.space.hair") } },
+					table.unpack(foot),
 				},
-			}
-			else nil,
-		extra = ui.column {
-			w_full = true,
-			gap = "$zeron.list.gap",
-			theme = { radius = { md = corner, sm = control.nest(corner, "$zeron.space.hair") } },
-			table.unpack(foot),
-		},
-		extra_when = function(): boolean
-			local m = current()
-			return m ~= nil
-				and ((m.efforts ~= nil and #m.efforts > 0) or (m.fast == true and fast ~= nil) or #ordered(m) > 0 or has_account_row())
-		end,
-		placement = props.placement,
-	}
+			extra_flush = drawn,
+			extra_full_width = drawn,
+			extra_when = function(): boolean
+				local m = current()
+				return m ~= nil
+					and ((m.efforts ~= nil and #m.efforts > 0) or (m.fast == true and fast ~= nil) or #ordered(m) > 0 or has_account_row())
+			end,
+			placement = props.placement,
+		}
+	end
+	return build_dropdown(theme_art.on())
 end)

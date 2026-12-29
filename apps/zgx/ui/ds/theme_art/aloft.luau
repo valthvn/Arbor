@@ -1,0 +1,819 @@
+-- Aloft: a swallow drawn in lines of dots. It leads, and each task is a flock that follows; what turns red is the person's turn.
+
+local parts = require("@self/parts")
+local motion = require("@ds/motion")
+
+local M = {}
+
+M.id = "aloft"
+M.name = "Aloft"
+M.home_top = 0.65
+M.ask_w = 96
+M.gutter = 0
+M.fleet_side = "top"
+
+local function line(a: number): string
+	return string.format("#d6e2f5%02x", math.floor(a * 255 + 0.5))
+end
+
+M.tokens = {
+	["zeron.drawn"] = 1,
+	["backdrop"] = "#0a0c109e",
+	["font.sans"] = '"Schibsted Grotesk"',
+	["font.mono"] = '"Geist Mono"',
+	["zeron.hot.bg"] = "#ff5f45",
+	["zeron.hot.ink"] = "#1a0703",
+	["zeron.page.bg"] = "#0f1217",
+	["zeron.page.edge"] = line(0.085),
+	["zeron.edge.strong"] = line(0.18),
+	["zeron.composer.solid"] = "#161a21",
+	["zeron.composer.tint"] = "#161a21",
+	["zeron.composer.edge"] = line(0.085),
+	["zeron.composer.radius"] = 16,
+	["zeron.prose.bubble.bg"] = line(0.1),
+	["zeron.prose.bubble.radius"] = 12,
+	["zeron.prose.code.inline"] = 12,
+	["zeron.prose.code_wash"] = line(0.1),
+	["zeron.selected.flat.bg"] = line(0.1),
+	["zeron.rule"] = line(0.085),
+	["zeron.status.input"] = "#ff5f45",
+	["zeron.status.dot.input"] = "#ff5f45",
+	["hover"] = line(0.06),
+	["zeron.composer.shadow"] = "0 24 60 -28 #000000",
+	["zeron.composer.rest"] = "0 24 60 -28 #000000",
+	["zeron.tone.success.wash"] = "#50be781c",
+	["zeron.tone.danger.wash"] = "#eb645a1f",
+}
+
+local LOGO = {
+	{ 12, 17.2, 1.55, 1 }, { 14.2, 14.4, 1.42, 1 }, { 16.3, 11.9, 1.29, 1 }, { 18.4, 9.6, 1.16, 1 }, { 20.6, 7.5, 1.03, 1 },
+	{ 9.8, 14.4, 1.42 }, { 7.7, 11.9, 1.29 }, { 5.6, 9.6, 1.16 }, { 3.4, 7.5, 1.03 },
+	{ 14.3, 18.5, 1.06 }, { 9.7, 18.5, 1.06 }, { 16.7, 16.2, 0.92 }, { 7.3, 16.2, 0.92 }, { 19.1, 14.1, 0.78 }, { 4.9, 14.1, 0.78 }, { 12, 21.2, 1.2 },
+}
+
+function M.Logo(size: number): Node
+	return parts.Logo(LOGO, size)
+end
+
+-- Five dots by five: a question, a tick, or a wave going by.
+local MARK = ui.shader([[
+fn fill(input:FillInput)->vec4<f32> {
+ let ink=input.params[0]; let state=input.params[1].x; let seed=input.params[1].y;
+ let u=input.size.x/5.; let c=clamp(floor(input.p/u),vec2(0.),vec2(4.));
+ let near=clamp(.5-(length(input.p-(c+.5)*u)-u*.4)*input.scale,0.,1.);
+ var ask=array<u32,5>(12u,18u,4u,0u,4u); var done=array<u32,5>(0u,1u,2u,20u,8u);
+ var a=0.; let row=u32(c.y); let bit=4u-u32(c.x);
+ if state>1.5 { a=f32((ask[row]>>bit)&1u); }
+ else if state<.5 { a=f32((done[row]>>bit)&1u); }
+ else { a=max(.1,1.-abs(c.y-(2.+1.7*sin(input.time*3.6-c.x*.95+seed)))*.85); }
+ return vec4(ink.rgb,ink.a*a*near);
+}
+]], { fps = 12 })
+
+function M.Mark(state: parts.State, size: number, seed: number?): Node
+	return parts.Mark(MARK, state, size, seed)
+end
+
+export type Pose = { yaw: number, roll: number, tilt: number, pitch: number, turn: number, rows: number }
+
+-- How far the body is round, along it.
+local BODY = { { 0, 0.002 }, { 0.05, 0.016 }, { 0.13, 0.044 }, { 0.4, 0.074 }, { 0.62, 0.06 }, { 1, 0.017 } }
+local function girth(z: number): number
+	local k = 1
+	while k < 5 and z > BODY[k + 1][1] do
+		k += 1
+	end
+	local a, b = BODY[k], BODY[k + 1]
+	local q = math.clamp((z - a[1]) / (b[1] - a[1]), 0, 1)
+	return a[2] + (b[2] - a[2]) * q * q * (3 - 2 * q)
+end
+
+local function placed(pose: Pose): (f: number, s: number, h: number) -> (number, number, number)
+	local cr, sr, cy, sy = math.cos(pose.roll), math.sin(pose.roll), math.cos(pose.yaw), math.sin(pose.yaw)
+	local ct, st, ca, sa = math.cos(pose.tilt), math.sin(pose.tilt), math.cos(pose.turn), math.sin(pose.turn)
+	return function(f: number, s: number, h: number): (number, number, number)
+		local h1, s1 = h * cr - s * sr, s * cr + h * sr
+		local x, z = f * cy + s1 * sy, s1 * cy - f * sy
+		local y, d = h1 * ct + z * st + x * pose.pitch, z * ct - h1 * st
+		local p = 1 / (1 + d * 0.2)
+		return (x * ca - y * sa) * p, -(y * ca + x * sa) * p, -d * 0.8
+	end
+end
+
+-- The bird at rest on its wings. For each dot: how light it is (red), whether it is in the theme's colour (green), and how far out along a wing (blue), which says how far it beats.
+local function bird(c: any, n: number, ox: number, oy: number, size: number, dot: number, pose: Pose)
+	local at = placed(pose)
+	local cr, sr, ct, st, cy = math.cos(pose.roll), math.sin(pose.roll), math.cos(pose.tilt), math.sin(pose.tilt), math.cos(pose.yaw)
+	local function put(f: number, s: number, h: number, lit: number, red: boolean, out: number)
+		local x, y, z = at(f, s, h)
+		if lit <= 0.05 then
+			return
+		end
+		local near = (z + 1) / 2
+		local light = math.min(1, (if red then 0.42 else 0.16) + near * 0.9) * math.min(1, lit)
+		local r = dot * (0.55 + math.max(0, near) * 0.8)
+		c:rect(ox + x * size - r / 2, oy + y * size - r / 2, r, r, parts.told(light, if red then 1 else 0, out))
+	end
+	local nw, nb = math.floor(n * 0.66), math.floor(n * 0.22)
+	local rows = pose.rows
+	local along = math.max(1, nw // 2 // rows)
+	for i = 0, nw - 1 do
+		local side = if i % 2 == 1 then 1 else -1
+		local j = i // 2
+		local r = j % rows
+		local u, v = math.min(0.995, (j // rows + (r % 2) * 0.5) / along), r / (rows - 1)
+		local lead = 0.14 + 0.5 * u - 0.22 * u * u - 0.78 * u ^ 2.6
+		local chord = 0.33 * (1 - u) ^ 0.62 * (1 + 0.12 * math.sin(math.pi * u))
+		local slope = 0.13 - 0.34 * u
+		put(
+			lead - v * chord,
+			side * (0.035 + u * (1 - 0.05 * u)),
+			0.035 + 0.13 * u - 0.17 * u * u + math.sin(math.pi * v) * 0.022 * (1 - u),
+			math.max(0.25, 0.62 + 0.38 * (1 - v) - side * slope * 0.5) * (0.55 + 0.45 * math.min(1, chord / 0.2)),
+			v < 0.3 and u > 0.03 and u < 0.72 - v * 0.9,
+			u
+		)
+	end
+	for j = 0, nb - 1 do
+		local a, z = (j % 18) / 18 * math.pi * 2, (j // 18 + (j % 2) * 0.5) / math.ceil(nb / 18)
+		local rad = girth(z)
+		local nx, nh = math.cos(a), math.sin(a)
+		local n1, n2 = nh * cr - nx * sr, nx * cr + nh * sr
+		put(0.45 - z * 0.84, nx * rad, nh * rad * 0.88, if n1 * st - n2 * cy * ct < -0.15 then 0 else 0.5 + 0.5 * math.max(0, nh), false, 0)
+	end
+	for j = 0, n - nw - nb - 1 do
+		local w, q = (j % 14) / 13 * 2 - 1, (j // 14) / math.ceil((n - nw - nb) / 14)
+		put(-0.35 - q * (0.15 + 0.27 * math.abs(w) ^ 1.7), w * (0.016 + q * 0.125), -0.01 * q, 0.85 - q * 0.3, false, 0)
+	end
+end
+
+local function rgb_of(hex: string): (number, number, number)
+	local h = string.gsub(hex, "^#", "")
+	if #h == 3 or #h == 4 then
+		h = string.gsub(h, "%x", "%0%0")
+	end
+	local r = tonumber(string.sub(h, 1, 2), 16)
+	local g = tonumber(string.sub(h, 3, 4), 16)
+	local b = tonumber(string.sub(h, 5, 6), 16)
+	if r and g and b then
+		return r / 255, g / 255, b / 255
+	end
+	return 1, 0.37, 0.27
+end
+
+-- Beats the wings, banks the bird, and smoothly parts dots near the pointer without redrawing them.
+-- params: ink, (hot.rgb, hover radius R); (mid.x, mid.y, size, far*len); (wing_angle, fast, ptr.x, ptr.y).
+local FLIGHT = ui.layer_shader([[
+fn beat(out:f32,t:f32,fast:f32)->f32 {
+ let strong=.35+.65*max(0.,sin(t*.42));
+ return sin(t*fast*1.6-out*1.25)*strong*pow(out,1.35);
+}
+fn layer(input:LayerInput)->vec4<f32> {
+ let ink=input.params[0]; let hot=input.params[1]; let mid=input.params[2].xy; let size=input.params[2].z; let far=input.params[2].w;
+ let wing=vec2(cos(input.params[3].x),sin(input.params[3].x)); let fast=input.params[3].y; let ptr=input.params[3].zw; let R=hot.a;
+ let t=input.time;
+ var p=input.p;
+ var near=0.;
+ var hole=1.;
+ if R>.5 {
+  let away=p-ptr;
+  let dist=length(away);
+  if dist<R {
+   let u=1.-dist/R;
+   near=u*u;
+   // Bounded radial push (dr/dd >= 0.22 everywhere, 0 -> 0): dots curve outward without ring smearing.
+   p-=away*(near*.78);
+   hole=mix(1.,smoothstep(R*.10,R*.34,dist),min(1.,R/80.));
+  }
+ }
+ // The whole bird turns a little about its body.
+ let turn=sin(t*.31)*.055+sin(t*.19)*.03; let bank=1.+sin(t*.27+1.)*.035;
+ var d=p-mid;
+ d=vec2(d.x*cos(turn)+d.y*sin(turn),(d.y*cos(turn)-d.x*sin(turn))*bank);
+ // How far out along the wings this is, seen across the way they beat.
+ let axis=vec2(-wing.y,wing.x);
+ var q=d;
+ for(var i=0;i<3;i++) {
+  let out=clamp((abs(dot(q,axis))/size-.05)/.8,0.,1.);
+  q=d-wing*beat(out,t,fast)*far*size;
+ }
+ var c=zgx_sample(mid+q);
+ if c.a<.01 { return vec4(0.); }
+ return vec4(mix(ink.rgb,hot.rgb,step(.5,c.g)),c.a*c.r*(.93+.07*sin(t*2.+c.b*9.))*hole);
+}
+]], { fps = parts.FPS })
+
+type FlightProps = { n: number, dot: number, pose: Pose, place: (w: number, h: number) -> (number, number, number), beats: () -> (number, number), ink: string?, hot: string?, pointer: (() -> { x: number, y: number }?)? }
+
+local Flight = ui.component(function(props: FlightProps): Node
+	local size = ui.use_state({ w = 0, h = 0 })
+	local init_far, _ = props.beats()
+	local far = ui.use_state(init_far)
+	local beating: any = nil
+	ui.effect(function()
+		local target, _ = props.beats()
+		if motion.reduced_now() then
+			far:set(target)
+		else
+			if beating then
+				beating:cancel()
+			end
+			beating = anime.animate(far, { value = target, duration = 450, ease = "out(3)" })
+		end
+	end)
+	local reach = ui.use_state(0)
+	local last_ptr = ui.use_state({ x = -1000, y = -1000 })
+	local hovering: any = nil
+	local was_target = 0
+	if props.pointer then
+		local pointer = props.pointer
+		ui.effect(function()
+			local p = pointer()
+			if p ~= nil then
+				last_ptr:set(p)
+			end
+			local target = if p ~= nil and not motion.reduced_now() then 1 else 0
+			if motion.reduced_now() then
+				if hovering then
+					hovering:cancel()
+					hovering = nil
+				end
+				was_target = 0
+				reach:set(0)
+			elseif target ~= was_target then
+				was_target = target
+				if hovering then
+					hovering:cancel()
+				end
+				hovering = anime.animate(reach, { value = target, duration = if target > 0 then 220 else 360, ease = "out(3)" })
+			end
+		end)
+	end
+	ui.on_cleanup(function()
+		if beating then
+			beating:cancel()
+		end
+		if hovering then
+			hovering:cancel()
+		end
+	end)
+	-- Straight up from its back, as the page sees it.
+	local at = placed(props.pose)
+	local x0, y0 = at(0, 0, 0)
+	local x1, y1 = at(0, 0, 1)
+	local len = math.max(0.001, math.sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2))
+	local wing_angle = math.atan2(y1 - y0, x1 - x0)
+	return parts.Moving {
+		layer = true,
+		shader = FLIGHT,
+		w_full = true,
+		h_full = true,
+		relative = true,
+		on_resize = function(now: { w: number, h: number })
+			local w, h = math.floor(now.w), math.floor(now.h)
+			local was = size:peek()
+			if math.abs(was.w - w) >= 2 or math.abs(was.h - h) >= 2 then
+				size:set({ w = w, h = h })
+			end
+		end,
+		params = function(): { any }
+			local s = size:get()
+			local x, y, r = props.place(s.w, s.h)
+			local _, fast = props.beats()
+			local hr, hg, hb = rgb_of((props.hot or ui.theme.get("zeron.hot.bg")) :: string)
+			local ptr = last_ptr:get()
+			local r_px = reach:get() * 110
+			return {
+				props.ink or ui.theme.get("text.primary"),
+				{ hr, hg, hb, r_px },
+				{ x, y, math.max(1, r), far:get() * len },
+				{ wing_angle, fast, ptr.x, ptr.y },
+			}
+		end,
+		ui.canvas {
+			w_full = true,
+			h_full = true,
+			draw = function(c: any)
+				local s = size:get()
+				if s.w > 0 and s.h > 0 then
+					local x, y, r = props.place(s.w, s.h)
+					bird(c, props.n, x, y, r, props.dot, props.pose)
+				end
+			end,
+		},
+	}
+end)
+
+local GLIDING: Pose = { yaw = 0.35, roll = -0.45, tilt = 0.7, pitch = 0.2, turn = 0.92, rows = 13 }
+local LEADING: Pose = { yaw = 0.5, roll = -0.3, tilt = 0.8, pitch = 0.26, turn = 0.1, rows = 10 }
+
+function M.Home(props: any): Node
+	return ui.div {
+		id = "theme-home",
+		w_full = true,
+		h = function(): any
+			return if props.top() > 0 then props.top() else "100%"
+		end,
+		relative = true,
+		ui.div {
+			absolute = true,
+			left = 0,
+			right = 0,
+			top = 0,
+			bottom = 62,
+			Flight {
+				n = 3600,
+				dot = 1.9,
+				pose = GLIDING,
+				pointer = props.pointer,
+				place = function(w: number, h: number): (number, number, number)
+					return w / 2, h * 0.49, math.min(h * 0.42, w * 0.4)
+				end,
+				beats = function(): (number, number)
+					-- Keep beat frequency constant so typing never phase-jumps sin(t * fast * 1.6);
+					-- Flight smoothly tweens wing amplitude instead.
+					return if props.jobs() > 0 then 0.28 else 0.2, 1.65
+				end,
+			},
+		},
+		ui.text {
+			ui.t("theme.aloft.hello"),
+			id = "theme-hello",
+			absolute = true,
+			left = 0,
+			right = 0,
+			bottom = 22,
+			align = "center",
+			text_size = ui.raw(32, "the page's one large line"),
+			line_height = 40,
+			weight = "$font.weight.semibold",
+			letter_spacing = -0.8,
+			color = "$text.primary",
+		},
+	}
+end
+
+-- A flock: dots that stay where they are in a stream, which is what moves.
+local FLOCK = ui.shader([[
+fn h2(c:vec2<f32>)->vec3<f32> {
+ let a=vec3(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)));
+ return fract(sin(a)*43758.5453);
+}
+fn fill(input:FillInput)->vec4<f32> {
+ let ink=input.params[0]; let hot=input.params[1];
+ let t=input.time; let w=input.size.x; let h=input.size.y;
+ let S=h*.43; let wide=w*.43;
+ let step=5.2; let drift=t*9.;
+ let col=floor((input.p.x+drift)/step);
+ var best=vec4(0.);
+ for(var i=-2;i<=2;i++) {
+  for(var r=0;r<9;r++) {
+   let k=vec2(col+f32(i),f32(r)); let e=h2(k);
+   let x=(k.x+e.x)*step-drift;
+   let u=(x-w*.5)/wide; if abs(u)>1. { continue; }
+   let v=e.y+e.z-1.;
+   let f=u*2.3-t*.62; let th=.3+.26*sin(u*2.1+t*.43); let tw=f*1.15+sin(t*.31)*1.4;
+   let y=h*.5+S*(sin(f)*.32+sin(f*2.1-t*.3)*.09+cos(tw)*v*th*1.4);
+   let z=(sin(tw)*v*th*2.4+cos(f)*.4+1.)*.5;
+   let d=abs(input.p-vec2(x,y)); let s=.85*(.55+max(z,0.)*.8);
+   let near=clamp(.5-(max(d.x,d.y)-s)*input.scale,0.,1.);
+   let red=u>.8+e.x*.16;
+   let a=near*min(1.,select(.16,.42,red)+z*.9)*smoothstep(1.,.93,abs(u));
+   if a>best.a { best=vec4(select(ink.rgb,hot.rgb,red),a); }
+  }
+ }
+ return best;
+}
+]], { fps = parts.FPS })
+
+function M.Working(): Node
+	return ui.row {
+		w_full = true,
+		justify = "center",
+		parts.Moving {
+			shader = FLOCK,
+			w_full = true,
+			max_w = 480,
+			h = 112,
+			params = { "$text.primary", "$zeron.hot.bg", parts.ZERO, parts.ZERO },
+		},
+	}
+end
+
+-- From the bird to each task, a stream of dots to its name: at work it runs, waiting it stands and ends in red.
+-- params: ink, hot; how many, where they begin; a bit for each that waits.
+local STREAMS = ui.shader([[
+fn h2(c:vec2<f32>)->vec3<f32> {
+ let a=vec3(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)));
+ return fract(sin(a)*43758.5453);
+}
+fn fill(input:FillInput)->vec4<f32> {
+ let ink=input.params[0]; let hot=input.params[1]; let n=input.params[2].x; let origin=input.params[2].yz; let waits=u32(input.params[2].w);
+ let t=input.time; let w=input.size.x-4.; let h=input.size.y; let step=7.5;
+ if input.p.x<origin.x-2. { return vec4(0.); }
+ var best=vec4(0.);
+ for(var k=0;k<i32(n);k++) {
+  let still=((waits>>u32(k))&1u)==1u;
+  let drift=select(t*18.,0.,still);
+  let to=(f32(k)+.5)*h/n;
+  let col=floor((input.p.x-origin.x-drift)/step);
+  for(var i=-1;i<=1;i++) {
+   for(var r=0;r<5;r++) {
+    let e=h2(vec2(col+f32(i)+f32(k)*77.,f32(r)+f32(k)*13.));
+    let x=origin.x+(col+f32(i)+e.x)*step+drift; let u=(x-origin.x)/(w-origin.x);
+    if u<0. || u>1. { continue; }
+    let q=clamp((u-.04)/.8,0.,1.); let s=q*q*(3.-2.*q);
+    let y=origin.y+(to-origin.y)*s+(e.y+e.z-1.)*(sin(3.1416*min(1.,u*1.02))*7.+2.2)+sin(u*9.-t*select(1.5,.3,still)+f32(k)*2.)*5.*sin(3.1416*u);
+    let d=abs(input.p-vec2(x,y));
+    let near=clamp(.5-(max(d.x,d.y)-.8*(.55+e.y*.7))*input.scale,0.,1.);
+    let red=still && u>.7+e.z*.14;
+    let a=near*min(1.,.4+e.y*.45+select(0.,.3,red))*min(1.,u*9.);
+    if a>best.a { best=vec4(select(ink.rgb,hot.rgb,red),a); }
+   }
+  }
+ }
+ return best;
+}
+]], { fps = parts.FPS })
+
+local NAMES = 236
+local function bird_size(w: number, h: number): number
+	return math.min(128, w * 0.17, h * 0.42)
+end
+
+M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
+	local tasks = props.tasks
+	local size = ui.use_state({ w = 0, h = 0 })
+	return ui.div {
+		w_full = true,
+		h_full = true,
+		relative = true,
+		on_resize = function(now: { w: number, h: number })
+			size:set(now)
+		end,
+		ui.div {
+			absolute = true,
+			left = 0,
+			top = 0,
+			bottom = 0,
+			w = function(): number
+				return bird_size(size:get().w, size:get().h) * 2.1
+			end,
+			Flight {
+				n = 1500,
+				dot = 1.75,
+				pose = LEADING,
+				place = function(w: number, h: number): (number, number, number)
+					return w * 0.47, h * 0.5, w / 2.1
+				end,
+				beats = function(): (number, number)
+					return 0.2, 1.5
+				end,
+			},
+		},
+		parts.Moving {
+			id = "theme-fleet",
+			shader = STREAMS,
+			absolute = true,
+			left = 0,
+			top = 0,
+			bottom = 0,
+			right = NAMES,
+			params = function(): { any }
+				local s = size:get()
+				local r = bird_size(s.w, s.h)
+				local list, waits = tasks(), 0
+				for i, task in list do
+					if task.state == "ask" then
+						waits += 2 ^ (i - 1)
+					end
+				end
+				return { "$text.primary", "$zeron.hot.bg", { #list, r * 1.5, s.h * 0.5, waits }, parts.ZERO }
+			end,
+		},
+	}
+end)
+
+function M.fleet_label(i: number, n: number, w: number, h: number): { left: number, top: number, w: number }
+	return { left = w - NAMES + 4, top = (i - 0.5) * h / n - 23, w = NAMES - 12 }
+end
+
+-- A question mark made of dots, which breathe; flies up on allow, dims quietly on refuse.
+local ASK = ui.shader([[
+fn stroke(p:vec2<f32>)->f32 {
+ // An arc open at its left, its tail down to the middle, and the point under it.
+ let c=p-vec2(0.,-.31); let a=atan2(c.y,c.x);
+ var d=1e3;
+ if !(a>.88 && a<2.98) { d=abs(length(c)-.42); }
+ let e0=vec2(cos(.88),sin(.88))*.42+vec2(0.,-.31); let e1=vec2(0.,.31);
+ var q=e0; for(var i=1;i<=8;i++) { let u=f32(i)/8.; let m=vec2(0.,.12); let b=mix(mix(e0,m,u),mix(m,e1,u),u); let ab=b-q; let h=clamp(dot(p-q,ab)/dot(ab,ab),0.,1.); d=min(d,length(p-q-ab*h)); q=b; }
+ return min(d-.135,length(p-vec2(0.,.75))-.155);
+}
+fn fill(input:FillInput)->vec4<f32> {
+ let ink=input.params[0]; let hot=input.params[1]; let fly=input.params[2].x; let dim=input.params[2].y;
+ let S=input.size.y*.45; let t=input.time; let cell=3.;
+ let c=floor(input.p/cell); var a=0.;
+ for(var i=0;i<4;i++) {
+  let k=c+vec2(f32(i%2),f32(i/2))-.5; let at=(k+.5)*cell;
+  let shifted=at+vec2(-fly*14.,fly*22.);
+  if stroke((shifted-input.size*.5)/S)>0. { continue; }
+  let e=fract(sin(dot(k,vec2(127.1,311.7)))*43758.5453);
+  let spread=vec2(sin(t*1.6+e*6.),cos(t*1.3+e*9.))*(.5+fly*5.5);
+  let d=abs(input.p-at-spread);
+  a=max(a,clamp(.5-(max(d.x,d.y)-.7-e*.5)*input.scale,0.,1.)*(.55+.45*e)*(1.-fly*.75)*(1.-dim*.55));
+ }
+ return vec4(mix(hot.rgb,ink.rgb,max(fly,dim*.6)),a);
+}
+]], { fps = parts.FPS })
+
+M.Ask = ui.component(function(props: { answer: (() -> string?)? }?): Node
+	local fly = ui.use_state(0)
+	local dim = ui.use_state(0)
+	local function answered(): string?
+		return if props and props.answer then props.answer() else nil
+	end
+	ui.effect(function()
+		local ans = answered()
+		local tf = if ans == "allow" then 1 else 0
+		local td = if ans == "refuse" then 1 else 0
+		if motion.reduced_now() then
+			fly:set(tf)
+			dim:set(td)
+		else
+			anime.animate(fly, { value = tf, duration = 700, ease = "out(3)" })
+			anime.animate(dim, { value = td, duration = 400, ease = "out(3)" })
+		end
+	end)
+	return parts.Moving {
+		shader = ASK,
+		w = 96,
+		h = 84,
+		shrink = 0,
+		params = function(): { any }
+			return { "$text.primary", "$zeron.hot.bg", { fly:get(), dim:get(), 0, 0 }, parts.ZERO }
+		end,
+	}
+end)
+
+-- A line of dots in the box to write in: a ripple where a word lands, a light going along while a task works, all in the theme's colour for a question.
+-- params: ink, hot; which (0 at rest, 1 at work, 2 asked, 3 listening), how fresh the last key is, how far along it fell.
+local WIRE = ui.shader([[
+fn fill(input:FillInput)->vec4<f32> {
+ let ink=input.params[0]; let hot=input.params[1]; let which=input.params[2].x; let fresh=input.params[2].y; let at=input.params[2].z;
+ let t=input.time; let w=input.size.x; let h=input.size.y; let n=floor(w/7.); let x0=(w-(n-1.)*7.)*.5;
+ let i=clamp(round((input.p.x-x0)/7.),0.,n-1.); let u=i/max(n-1.,1.);
+ var e=0.; var red=false;
+ if which>2.5 { e=max(0.,sin(u*40.+t*6.)*.5+sin(u*23.-t*9.)*.5)*sin(3.1416*u)*(.65+.35*sin(t*5.)); red=e>.5; }
+ else if which>1.5 { e=.35+.3*sin(t*2.4); red=true; }
+ else if which>.5 { e=max(0.,1.-abs(u-(t*.28)%1.2+.1)*9.); }
+ else if fresh>0. {
+  let away=abs(u-at); let q=away-(1.-fresh)*.7;
+  e=max(0.,1.-abs(q)*11.)*fresh; red=away<.03; if red { e=max(e,fresh); }
+ }
+ let y=h*.5-select(e*h*.3,0.,which>1.5 && which<2.5);
+ let a=clamp(.5-(length(input.p-vec2(x0+i*7.,y))-(.9+e*.9))*input.scale,0.,1.)*(.2+.8*e);
+ return vec4(select(ink.rgb,hot.rgb,red),a);
+}
+]], { fps = parts.FPS })
+
+M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string }): Node
+	local WHICH = { rest = 0, work = 1, ask = 2, voice = 3 }
+	local fresh = ui.use_state(0)
+	local was: number? = nil
+	local falling: any = nil
+	ui.effect(function()
+		local now = #props.text()
+		if was ~= nil and now ~= was and now > 0 and not motion.reduced_now() then
+			if falling then
+				falling:cancel()
+			end
+			fresh:set(1)
+			falling = anime.animate(fresh, { value = 0, duration = 1100, ease = "linear" })
+		end
+		was = now
+	end)
+	return parts.Moving {
+		id = "theme-wire",
+		shader = WIRE,
+		w_full = true,
+		h = 14,
+		runs = function(): boolean
+			return props.state() ~= "rest"
+		end,
+		params = function(): { any }
+			return { "$text.primary", "$zeron.hot.bg", { WHICH[props.state()], fresh:get(), math.min(0.96, 0.03 + #props.text() / 92), 0 }, parts.ZERO }
+		end,
+	}
+end)
+
+function M.Call(talking: () -> number): Node
+	return Flight {
+		n = 4400,
+		dot = 2,
+		pose = GLIDING,
+		place = function(w: number, h: number): (number, number, number)
+			return w / 2, h * 0.52, math.min(h * 0.42, w * 0.4)
+		end,
+		beats = function(): (number, number)
+			return if talking() > 0.9 then 0.32 else 0.2, 2.4
+		end,
+	}
+end
+
+-- Dotted voice waveform in Aloft's style (responds to loudness, peaks turn vermilion).
+function M.Voice(loud: () -> number, h: number): Node
+	return parts.Moving {
+		shader = WIRE,
+		w_full = true,
+		h = h,
+		params = function(): { any }
+			return { "$text.primary", "$zeron.hot.bg", { 3, loud(), 0.5, 0 }, parts.ZERO }
+		end,
+	}
+end
+
+-- A bot's 24-hour flight path: looked (dot cluster), found (vermilion flock), coming (faint dot).
+M.Day = ui.component(function(props: { hours: () -> { string? }, tall: boolean? }): Node
+	return ui.div {
+		w_full = true,
+		h = if props.tall then 84 else 68,
+		relative = true,
+		parts.Drawn(function(c: any, w: number, h: number)
+			local hours = props.hours()
+			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local mid_y = h * 0.56
+			local function at(i: number): number
+				return 12 + (i / 23) * (w - 24)
+			end
+			-- Dotted flight line
+			local x = 8
+			while x < w - 8 do
+				local wy = mid_y + math.sin(x * 0.035) * 4
+				c:circle(x, wy, 1, string.format("%s%02x", ink, 68))
+				x += 6
+			end
+			for i = 0, 23 do
+				local st = hours[i + 1]
+				local cx = at(i)
+				local cy = mid_y + math.sin(cx * 0.035) * 4
+				if st == "found" then
+					for j = 0, 10 do
+						local a = j * 2.4 + i
+						local r = math.sqrt(j / 11) * 9
+						c:circle(cx + math.cos(a) * r, cy - 10 + math.sin(a) * r * 0.75, 1.35, hot)
+					end
+				elseif st == "looked" then
+					for j = 0, 4 do
+						local a = j * 1.9 + i
+						local r = math.sqrt(j / 5) * 5
+						c:circle(cx + math.cos(a) * r, cy - 4 + math.sin(a) * r * 0.7, 1.15, string.format("%s%02x", ink, 195))
+					end
+				elseif st == "coming" then
+					c:circle(cx, cy, 1.6, string.format("%s%02x", ink, 110))
+				end
+			end
+		end),
+	}
+end)
+
+-- New bot preview: swallow hovering and speeding up its wing beats as the bot is described.
+M.Seed = ui.component(function(props: { full: () -> number }): Node
+	return ui.div {
+		w_full = true,
+		h = 200,
+		relative = true,
+		overflow = "hidden",
+		Flight {
+			n = 1600,
+			dot = 1.5,
+			pose = GLIDING,
+			place = function(w: number, h: number): (number, number, number)
+				return w / 2, h * 0.5, math.min(h * 0.4, w * 0.35)
+			end,
+			beats = function(): (number, number)
+				local f = props.full()
+				return 0.14 + f * 0.16, 1.65
+			end,
+		},
+	}
+end)
+
+-- Bot sign in dots (small swallow/wing cluster).
+function M.Bot(size: number, seed: number?): Node
+	local dots = {}
+	local s = 24 / 7
+	for y = 0, 6 do
+		for x = 0, 6 do
+			if (x - 3) ^ 2 + (y - 3) ^ 2 <= 9.5 then
+				table.insert(dots, {
+					(x + 0.5) * s,
+					(y + 0.5) * s,
+					(0.28 + 0.13 * math.sin(#dots * 2.7 + (seed or 0) * 3)) * s,
+					if x >= 4 and y <= 2 then 1 else 0,
+				})
+			end
+		end
+	end
+	return parts.Logo(dots, size)
+end
+
+function M.Preview(): Node
+	return Flight {
+		n = 1300,
+		dot = 1.2,
+		pose = GLIDING,
+		ink = "#eef1f5",
+		hot = "#ff5f45",
+		place = function(w: number, h: number): (number, number, number)
+			return w / 2, h * 0.48, h * 0.39
+		end,
+		beats = function(): (number, number)
+			return 0.2, 1.5
+		end,
+	}
+end
+
+-- One effort higher, one bird larger; the chosen level beats its wings in vermilion.
+M.Effort = ui.component(function(props: { count: () -> number, active: () -> number }): Node
+	local now = ui.use_state(2.0)
+	ui.every(50, function()
+		if ui.window.active:peek() ~= false and not motion.reduced_now() then
+			now:set(now:peek() + 0.05 * (if motion.calm:peek() then motion.CALM else 1))
+		end
+	end)
+	local MINI_POSE: Pose = { yaw = 0.35, roll = -0.45, tilt = 0.7, pitch = 0.2, turn = 0.92, rows = 4 }
+	local cr, sr, cy, sy = math.cos(MINI_POSE.roll), math.sin(MINI_POSE.roll), math.cos(MINI_POSE.yaw), math.sin(MINI_POSE.yaw)
+	local ct, st, ca, sa = math.cos(MINI_POSE.tilt), math.sin(MINI_POSE.tilt), math.cos(MINI_POSE.turn), math.sin(MINI_POSE.turn)
+	local function draw_mini_bird(c: any, n: number, ox: number, oy: number, S: number, t_bird: number, beat_hz: number, v: number, on: boolean, ink: string, hot: string)
+		local nw, nb = math.floor(n * 0.66), math.floor(n * 0.22)
+		local pow = 0.35 + 0.65 * math.max(0, math.sin(t_bird * 0.42))
+		local function flap(u: number): number
+			return math.sin(t_bird * beat_hz * 1.6 - u * 1.25) * 0.22 * pow
+		end
+		local r = if on then 0.58 else 0.48
+		local d_px = r * 2
+		local function put(f: number, s: number, h_val: number, red: boolean, lit: number)
+			local h1, s1 = h_val * cr - s * sr, s * cr + h_val * sr
+			local x3, z3 = f * cy + s1 * sy, s1 * cy - f * sy
+			local y3, dist = h1 * ct + z3 * st + x3 * MINI_POSE.pitch, z3 * ct - h1 * st
+			local p = 1 / (1 + dist * 0.2)
+			local px = (x3 * ca - y3 * sa) * p
+			local py = -(y3 * ca + x3 * sa) * p
+			local alpha = math.clamp(v * (if lit == 0 then 0.4 else 0.95), 0, 1)
+			local col = if on and red then hot else ink
+			c:rect(ox + px * S - r, oy + py * S - r, d_px, d_px, string.format("%s%02x", col, math.floor(alpha * 255 + 0.5)))
+		end
+		local along = math.max(1, nw // 2 // 4)
+		for i = 0, nw - 1 do
+			local side = if i % 2 == 1 then 1 else -1
+			local j = i // 2
+			local row_i = j % 4
+			local u = math.min(0.995, (j // 4 + (row_i % 2) * 0.5) / along)
+			local vf = row_i / 3
+			local le = 0.14 + 0.5 * u - 0.22 * u * u - 0.78 * (u ^ 2.6)
+			local ch = 0.33 * ((1 - u) ^ 0.62) * (1 + 0.12 * math.sin(math.pi * u))
+			local f = le - vf * ch
+			local s = side * (0.035 + u * (1 - 0.05 * u))
+			local hv = 0.035 + 0.13 * u - 0.17 * u * u + flap(u) * (u ^ 1.35) + math.sin(math.pi * vf) * 0.022 * (1 - u)
+			local red = vf < 0.3 and u > 0.03 and u < 0.72 - vf * 0.9
+			put(f, s, hv, red, 1)
+		end
+		for j = 0, nb - 1 do
+			local a = (j % 18) / 18 * math.pi * 2
+			local z = (j // 18 + (j % 2) * 0.5) / math.ceil(nb / 18)
+			local rad = girth(z)
+			put(0.45 - z * 0.84, math.cos(a) * rad, math.sin(a) * rad * 0.88, false, 1)
+		end
+		for j = 0, n - nw - nb - 1 do
+			local wv = (j % 14) / 13 * 2 - 1
+			local q = (j // 14) / math.ceil((n - nw - nb) / 14)
+			put(-0.35 - q * (0.15 + 0.27 * (math.abs(wv) ^ 1.7)), wv * (0.016 + q * 0.125), -0.01 * q, false, 1)
+		end
+	end
+	return ui.canvas {
+		w_full = true,
+		h = ui.raw(29, "effort birds canvas height"),
+		aria_hidden = true,
+		pointer_events = "none",
+		draw = function(c: any, w: number, h: number)
+			local t = now:get()
+			local n = math.max(1, props.count())
+			local active = props.active()
+			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local y = h * 0.52
+			for i = 0, n - 1 do
+				local frac = if n > 1 then i / (n - 1) else 0.5
+				local on = i == active
+				local v = if active < 0 then 0.2 elseif on then 1 elseif i < active then 0.62 else 0.34
+				local S = 9 + frac * 6.4
+				local x = (i + 0.5) * w / n
+				local dots = 110 + math.floor(frac * 104)
+				draw_mini_bird(c, dots, x, y, S, if on then t else 2 + i, 1.4 + frac * 2.0, v, on, ink, hot)
+			end
+		end,
+	}
+end)
+
+return M

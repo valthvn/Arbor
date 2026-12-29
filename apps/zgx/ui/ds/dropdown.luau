@@ -45,7 +45,7 @@ export type Menu = {
 }
 export type Action = { label: string | Message | () -> string, icon: Icon.Name, on_click: (() -> ())?, shown: (() -> boolean)?, keep_open: boolean? }
 export type Empty = { title: string | Message, hint: (string | Message)? }
-export type Tone = "filled" | "ghost" | "chip" | "outlined" | "field"
+export type Tone = "filled" | "ghost" | "plain" | "chip" | "outlined" | "field"
 export type Props = {
 	value: State<string?>,
 	items: { Item } | State<{ Item }> | () -> { Item },
@@ -63,6 +63,9 @@ export type Props = {
 	open_with: State<number>?,
 	showing: State<boolean>?,
 	extra_when: (() -> boolean)?,
+	extra_flush: boolean?,
+	extra_full_width: boolean?,
+	leading_item: ((item: Item, selected: () -> boolean) -> Node?)?,
 	trailing_item: ((item: Item, lit: () -> boolean) -> Node?)?,
 	wrap_item: ((item: Item, row: Node) -> Node)?,
 	list_when: (() -> boolean)?,
@@ -73,6 +76,7 @@ export type Props = {
 	keep_open: boolean?,
 	on_choose: ((value: string) -> ())?,
 	head: Node?,
+	after_search: Node?,
 	-- A column of its own at the panel's left; Left and Right step through it while nothing is searched for.
 	side: Node?,
 	marked: (() -> boolean)?,
@@ -205,6 +209,21 @@ local TRIGGER = {
 		color = "$text.primary",
 		hover = { bg = "$hover" },
 		active = { bg = "$pressed" },
+		label = nil,
+		detail = "$text.tertiary",
+		glyph = 16,
+	},
+	-- Words alone, as a drawn theme has them under what is written.
+	plain = {
+		h = 28,
+		px = 10,
+		gap = "$space.1",
+		rounded = 7,
+		text_size = "$font.size.md",
+		bg = "#00000000",
+		color = "$text.secondary",
+		hover = { bg = "$hover", color = "$text.primary" },
+		active = { bg = "$pressed", color = "$text.primary" },
 		label = nil,
 		detail = "$text.tertiary",
 		glyph = 16,
@@ -683,6 +702,9 @@ return ui.component(function(props: Props): Node
 				else glyph())
 		end
 	end
+	if tone == "plain" then
+		leading = nil
+	end
 	local rolls = if props.roll_in_panel
 		then function(): boolean
 			return open:peek()
@@ -913,15 +935,15 @@ return ui.component(function(props: Props): Node
 		if props.terse then ui.row { shrink = 0, h_full = true, items = "center", tooltip = Tooltip { chosen }, leading } else leading,
 		if props.terse
 			then ui.show(function(): boolean
-				return not (props.terse :: () -> boolean)() and (props.fold == nil or props.fold() < 2)
+				return not (props.terse :: () -> boolean)() and (leading == nil or props.fold == nil or props.fold() < 2)
 			end, label_node)
-			elseif props.fold
+			elseif props.fold and (leading ~= nil or tone == "filled" or tone == "outlined" or tone == "field")
 			then ui.show(function()
 				return (props.fold :: () -> number)() < 2
 			end, label_node)
 			else label_node,
 		detail,
-		props.trail,
+		if tone == "plain" then nil else props.trail,
 		if tone == "filled" or tone == "outlined" or tone == "field"
 			then ui.div {
 				shrink = 0,
@@ -1014,6 +1036,9 @@ return ui.component(function(props: Props): Node
 					}
 					section(field)
 				end
+				if props.after_search then
+					table.insert(rows, gated(props.after_search))
+				end
 				local function trailing(item: Item): Node?
 					return if props.trailing_item
 						then props.trailing_item(item, function(): boolean
@@ -1026,6 +1051,17 @@ return ui.component(function(props: Props): Node
 						return ui.div {}
 					end
 					local item_label = item.label or ""
+					local function is_selected(): boolean
+						return value:get() == item.value
+					end
+					local lead_slot: Node? = if props.marked
+						then ui.show(
+							props.marked,
+							tile(item),
+							if props.leading_item then props.leading_item(item, is_selected) else nil
+						)
+						elseif props.leading_item then props.leading_item(item, is_selected)
+						else tile(item)
 					local r = row({
 						role = "option",
 						label = if item.hint
@@ -1033,9 +1069,7 @@ return ui.component(function(props: Props): Node
 								return if hint_shown(item) then `{item_label} {item.hint}` else item_label
 							end
 							else nil,
-						selected = function(): boolean
-							return value:get() == item.value
-						end,
+						selected = is_selected,
 						bg = function()
 							if value:get() == item.value then
 								return "$zeron.menu.selected"
@@ -1062,7 +1096,7 @@ return ui.component(function(props: Props): Node
 							else nil,
 						opacity = if item.disabled then ui.raw(0.45, "a choice out of reach, dimmed") else nil,
 						cursor = if item.disabled then "default" else nil,
-						if props.marked then ui.show(props.marked, tile(item)) else tile(item),
+						lead_slot,
 						if item.description
 							then ui.column {
 								grow = 1,
@@ -1310,9 +1344,17 @@ return ui.component(function(props: Props): Node
 			for _, row in browse() do
 				table.insert(rows, row)
 			end
+			local full_extra: Node? = nil
 			if props.extra then
-				local foot = ui.column { w_full = true, rule(), ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", props.extra } }
-				table.insert(rows, if props.extra_when then ui.show(props.extra_when, foot) else foot)
+				local foot = if props.extra_flush
+					then ui.column { w_full = true, rule(), props.extra }
+					else ui.column { w_full = true, rule(), ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", props.extra } }
+				local shown_foot = if props.extra_when then ui.show(props.extra_when, foot) else foot
+				if props.extra_full_width and props.side then
+					full_extra = shown_foot
+				else
+					table.insert(rows, shown_foot)
+				end
 			end
 			local function finish(col: { [any]: any }): Node
 				if corridor and not props.submenu then
@@ -1384,6 +1426,7 @@ return ui.component(function(props: Props): Node
 						ui.div { w = 1, shrink = 0, bg = "$border.subtle", aria_hidden = true },
 						ui.column { grow = 1, min_w = 0, gap = 0, table.unpack(rows) },
 					},
+					full_extra,
 				}
 			end
 			return finish { w_full = true, gap = 0, table.unpack(rows) }

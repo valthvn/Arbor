@@ -10,6 +10,7 @@ local sessions = require("@account/sessions")
 local store = require("@app/screens/chat/store")
 local route = require("@app/screens/shell/route")
 local face = require("@ds/bot_face")
+local theme_art = require("@ds/theme_art")
 
 local M = {}
 
@@ -246,6 +247,11 @@ local function failure(err: any)
 end
 
 function M.open()
+	-- A drawn theme has a page for it.
+	if theme_art.on() then
+		require("@app/screens/bots/new").show()
+		return
+	end
 	reset_form()
 	fill_default_model:set(true)
 	store.load_catalog()
@@ -499,6 +505,33 @@ local function submit()
 			apply_changes(created.id, drafts :: { any }, true, created.chat_id or created.chatId)
 		end, failure)
 	end
+end
+
+-- What a drawn theme's page for a new Bot writes in (screens/bots/new).
+M.fields = { name = name, mission = mission, project = project, busy = busy, error = error_text }
+
+function M.begin()
+	reset_form()
+	fill_default_model:set(true)
+	store.load_catalog()
+end
+
+-- Makes the Bot described, with these Routines. `only_tells`: it may not even ask to change something.
+function M.create(drafts: { { instruction: string, when: bots.When, enabled: boolean, id: string? } }, only_tells: boolean)
+	if busy:peek() then
+		return
+	end
+	local req = request_for()
+	req.only_tells = only_tells
+	error_text:set("")
+	busy:set(true)
+	bots.create(req):after(function(created: any)
+		if type(created) ~= "table" or not created.id then
+			failure("The engine didn't return the new Bot")
+			return
+		end
+		apply_changes(created.id, drafts, true, created.chat_id or created.chatId)
+	end, failure)
 end
 
 local function toggle_paused()

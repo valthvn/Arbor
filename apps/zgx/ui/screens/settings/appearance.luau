@@ -1,5 +1,6 @@
 -- Settings → Appearance: how Zeron looks on this Mac, the shell's own look (screens/shell/appearance: the scheme, which setup chose too; a new chat's wallpaper an
 
+local choice_rows = require("@ds/choice_rows")
 local ds = require("@ds")
 local material = require("@ds/material")
 local math_ = require("@ds/math")
@@ -11,6 +12,8 @@ local wallpaper = require("@app/screens/settings/wallpaper")
 local plugin_settings = require("@app/screens/plugins/settings")
 local motion = require("@ds/motion")
 local prefers = require("@ds/prefers")
+local control = require("@ds/control")
+local theme_art = require("@ds/theme_art")
 
 local M = {}
 
@@ -18,6 +21,7 @@ M.ID = "appearance"
 M.TITLE = "Appearance"
 
 search.index(M.ID, ui.t("settings.appearance.title"), ui.t("settings.appearance.terms"), {
+	{ key = "theme", title = ui.t("theme.choose.label"), about = ui.t("theme.choose.description"), terms = ui.t("theme.choose.terms") },
 	{ key = "scheme", title = ui.t("settings.appearance.scheme.label"), about = ui.t("settings.appearance.scheme.description"), terms = ui.t("settings.appearance.scheme.terms") },
 	{ key = "backdrop", title = ui.t("settings.appearance.backdrop.label"), about = ui.t("settings.appearance.backdrop.description"), terms = ui.t("settings.appearance.backdrop.terms") },
 	{ key = "bots", title = ui.t("settings.appearance.bots.label"), about = ui.t("settings.appearance.bots.description"), terms = ui.t("settings.appearance.bots.terms") },
@@ -247,6 +251,86 @@ local function adjust_dialog(): Node
 	}
 end
 
+local function theme_card(id: string): Node
+	local function on(): boolean
+		return appearance.theme() == id
+	end
+	local function choose()
+		appearance.wear(id)
+	end
+	local name = theme_art.of(id).name
+	return ui.column {
+		id = `theme-{id}`,
+		role = "radio",
+		checked = on,
+		label = name,
+		focusable = true,
+		focus = control.ring,
+		cursor = "pointer",
+		grow = 1,
+		basis = 0,
+		min_w = 140,
+		gap = ui.raw(10, "a picture to its name"),
+		rounded = ui.raw(10, "a picture's corner"),
+		on_click = choose,
+		on_key = function(e: any): boolean
+			if e.key == " " or e.key == "Enter" then
+				choose()
+				return true
+			end
+			return false
+		end,
+		ui.div {
+			w_full = true,
+			h = 124,
+			shrink = 0,
+			relative = true,
+			overflow = "hidden",
+			rounded = ui.raw(10, "a picture's corner"),
+			border = function(): number
+				return if on() then 2 else 1
+			end,
+			border_over = true,
+			border_color = function(): string
+				return if on() then "$text.primary" else "$border.strong"
+			end,
+			ui.div { w_full = true, h_full = true, relative = true, bg = ui.raw(theme_art.of(id).tokens["zeron.page.bg"], "a theme shown in its own colours, whichever is worn"), theme_art.of(id).Preview() },
+		},
+		ui.row {
+			w_full = true,
+			gap = ui.raw(10, "its sign to its name"),
+			items = "center",
+			choice_rows.Dot(on),
+			ui.row {
+				min_w = 0,
+				gap = ui.raw(10, "its name to what it is"),
+				items = "center",
+				ui.text { name, shrink = 0, literal = type(name) == "string", text_size = "$font.size.md", weight = "$font.weight.medium", color = "$text.primary" },
+				ui.text { ui.t(`theme.{id}.about`), truncate = true, text_size = "$font.size.sm", color = "$text.secondary" },
+			},
+		},
+	}
+end
+
+local function themes(side: number?): Node
+	local cards: { [any]: any } = { w_full = true, px = side or "$space.4", gap = "$space.4", flex_wrap = true, role = "radiogroup", label = ui.t("theme.choose.label") }
+	for _, id in theme_art.IDS do
+		table.insert(cards, theme_card(id))
+	end
+	return search.anchor("theme", ui.row(cards))
+end
+
+M.Themes = function(): Node
+	return ui.div { w_full = true, themes(0) }
+end
+
+-- What only Helm's own look has: a drawn theme sets these itself.
+local function own_look(row: Node): Node
+	return ui.show(function(): boolean
+		return not theme_art.on()
+	end, row)
+end
+
 local pick = ui.state("settings_wallpaper_pick", nil :: string?)
 ui.effect(function()
 	local now = if appearance.provider:get() then nil else appearance.wallpaper:get()
@@ -259,7 +343,7 @@ function M.view(): Node
 	return ds.Settings.Page {
 		title = ui.t("settings.appearance.title"),
 		description = ui.t("settings.appearance.description"),
-		ds.Settings.Section {
+		own_look(ds.Settings.Section {
 			ds.Settings.Group {
 				row("scheme", {
 					label = ui.t("settings.appearance.scheme.label"),
@@ -304,7 +388,7 @@ function M.view(): Node
 					control = ds.Switch { value = material.frosted, label = ui.t("settings.appearance.glass.label") },
 				}),
 			},
-		},
+		}),
 		ds.Settings.Section {
 			title = ui.t("settings.appearance.motion"),
 			ds.Settings.Group {
@@ -431,7 +515,7 @@ function M.view(): Node
 				}),
 			},
 		},
-		ds.Settings.Section {
+		own_look(ds.Settings.Section {
 			title = ui.t("settings.appearance.new_chat"),
 			description = ui.t("settings.appearance.new_chat_description"),
 			ui.column {
@@ -546,7 +630,7 @@ function M.view(): Node
 					},
 				},
 			},
-		},
+		}),
 		adjust_dialog(),
 	}
 end

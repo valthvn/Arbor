@@ -1,3 +1,4 @@
+local theme_art = require("@self/theme_art")
 local Icon = require("@self/icon")
 local Hint = require("@self/hint")
 local control = require("@self/control")
@@ -147,6 +148,8 @@ function M.wrap(props: WrapProps): Node
 end
 
 function M.frame(props: FrameProps): Node
+	-- A drawn theme's fields are the box to write in, smaller: its edge says that one has the keyboard.
+	local drawn = theme_art.on()
 	local size: control.Size = props.size or "md"
 	local focused = props.focused
 	local hovered = props.hovered
@@ -163,9 +166,13 @@ function M.frame(props: FrameProps): Node
 		px = control.PAD[size],
 		gap = "$space.2",
 		items = "center",
-		rounded = control.RADIUS[size],
+		overflow = "hidden",
+		rounded = if drawn then ui.raw(10, "a field's corner in the drawn themes") else control.RADIUS[size],
 		border = 1,
 		bg = function()
+			if drawn then
+				return "$zeron.composer.solid"
+			end
 			if joined() then
 				return "$zeron.menu.solid"
 			end
@@ -174,6 +181,8 @@ function M.frame(props: FrameProps): Node
 		border_color = function()
 			if invalid() then
 				return "$zeron.field.edge_error"
+			elseif drawn then
+				return if focused:get() or joined() then "$zeron.edge.strong" else "$zeron.page.edge"
 			elseif focused:get() or joined() then
 				return "$zeron.field.edge_focus"
 			elseif hovered:get() then
@@ -189,7 +198,7 @@ function M.frame(props: FrameProps): Node
 		end,
 	}
 	local function has_focus(): boolean
-		return focused:get() and not joined()
+		return focused:get() and not joined() and not drawn
 	end
 	for k, v in control.ring_when(has_focus, invalid) do
 		p[k] = v
@@ -201,7 +210,7 @@ function M.frame(props: FrameProps): Node
 	end
 	if props.joined then
 		local r = p.rounded
-		local corner: number = if type(r) == "number"
+		local corner: number = if drawn then 10 elseif type(r) == "number"
 			then r
 			elseif r == "$radius.full" then (control.H[size] :: number) / 2
 			else ((ui.theme.get(string.sub(tostring(r), 2)) :: number?) or 0)

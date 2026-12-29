@@ -2,7 +2,9 @@
 
 local motion = require("@ds/motion")
 local ds = require("@ds")
+local control = require("@ds/control")
 local locale = require("@ds/locale")
+local theme_art = require("@ds/theme_art")
 local route = require("@app/screens/shell/route")
 
 local M = {}
@@ -99,6 +101,9 @@ local SECTIONS: { Section } = {
 	{ id = "advanced", pages = { "browser", "browser_history", "mcp", "appshots", "plugins", "templates", "about" } },
 }
 local LAST = SECTIONS[#SECTIONS]
+-- The page a drawn theme opens them at (screens/settings/main), which Helm's own list hasn't.
+local MAIN = "main"
+M.MAIN = MAIN
 
 -- A section's pages that are there. One no section names, a plugin's own among them, is under the last, before About.
 local function pages_of(section: Section): { Page }
@@ -119,7 +124,7 @@ local function pages_of(section: Section): { Page }
 	end
 	local own: { Page } = {}
 	for _, id in order:get() do
-		if pages[id] and not placed[id] then
+		if pages[id] and not placed[id] and id ~= MAIN then
 			table.insert(own, pages[id])
 		end
 	end
@@ -176,13 +181,128 @@ end
 
 -- What the window's top line says: the section, or its page when it isn't the first.
 function M.heading_of(id: string): string
+	if id == MAIN then
+		return locale.s("settings.shell.heading")
+	end
 	for _, s in SECTIONS do
 		if s ~= LAST and s.pages[1] == id then
-			return locale.s(`settings.section.{s.id}`)
+			return locale.s(if s.id == "nemo" and theme_art.on() then "theme.section" else `settings.section.{s.id}`)
 		end
 	end
 	return M.title_of(id)
 end
+
+-- In a drawn theme they are in the page, their list at its left: the tasks stay where they are.
+local function DrawnNav(): Node
+	local main = require("@app/screens/settings/main")
+	local function entry(id: string, words: any, icon: string?, inner: boolean, on: () -> boolean, press: () -> ()): Node
+		return ui.row {
+			id = `settings-nav-{id}`,
+			class = "settings-nav-row",
+			role = "link",
+			selected = on,
+			focusable = true,
+			focus = control.ring,
+			w_full = true,
+			h = 32,
+			shrink = 0,
+			pl = if inner then ui.raw(36, "level with the words over it") else ui.raw(10, "a row's words, in from its wash"),
+			pr = ui.raw(10, "a row's words, in from its wash"),
+			gap = ui.raw(10, "a sign to its words"),
+			items = "center",
+			rounded = ui.raw(7, "a row's corner in the drawn themes"),
+			cursor = "pointer",
+			bg = function(): string
+				return if on() then "$zeron.selected.flat.bg" else "#00000000"
+			end,
+			color = function(): string
+				return if on() then "$text.primary" else "$text.secondary"
+			end,
+			hover = { bg = "$hover", color = "$text.primary" },
+			on_click = press,
+			on_key = function(e: any): boolean?
+				if e.key == "Enter" or e.key == " " then
+					press()
+					return true
+				end
+				return nil
+			end,
+			if inner then nil else ui.div { w = 16, shrink = 0, items = "center", if icon then ds.Icon { name = icon :: any, size = 16 } else nil },
+			ui.text { words, literal = type(words) == "string", grow = 1, min_w = 0, truncate = true, text_size = "$font.size.md" },
+		}
+	end
+	local function at(): string
+		return route.current:get().page or ""
+	end
+	local first: { Node } = {}
+	for _, part in main.PARTS do
+		table.insert(first, entry(part, ui.t(`theme.settings.{part}`), main.ICONS[part], false, function(): boolean
+			return at() == MAIN and main.at:get() == part
+		end, function()
+			main.show(part)
+		end))
+	end
+	local ICONS = { general = "settings-minimalistic", appearance = "tuning", nemo = "microphone", subscriptions = "widget", projects = "folder-with-files", shortcuts = "keyboard", advanced = "remote-server" }
+	local rest = ui.presence(function(): string
+		return `{at()}|{#order:get()}|{#extra_pages()}`
+	end, function(): Node
+		local rows: { Node } = {}
+		local open = if at() == MAIN then "" else M.section_of(at())
+		for _, section in SECTIONS do
+			local list = pages_of(section)
+			local lead = list[1]
+			if lead then
+				local alone = section ~= LAST
+				table.insert(rows, entry(section.id, if section.id == "nemo" then locale.s("theme.section") elseif section.id == "appearance" then locale.s("theme.settings.text") else locale.s(`settings.section.{section.id}`), (ICONS :: any)[section.id], false, function(): boolean
+					return at() == lead.id and alone
+				end, function()
+					M.scroll:set(0)
+					route.settings(lead.id)
+				end))
+				if section.id == open then
+					for i = if alone then 2 else 1, #list do
+						local page = list[i]
+						table.insert(rows, entry(page.id, title_of(page.id, page.title), nil, true, function(): boolean
+							return at() == page.id
+						end, function()
+							M.scroll:set(0)
+							route.settings(page.id)
+						end))
+					end
+				end
+			end
+		end
+		return ui.column { w_full = true, gap = "$zeron.space.hair", table.unpack(rows) }
+	end, { w_full = true })
+	return ui.column {
+		w_full = true,
+		h_full = true,
+		min_h = 0,
+		gap = "$space.2",
+		ui.show(function(): boolean
+			return replaces == nil or not (replaces :: () -> boolean)()
+		end, ui.scroll {
+			w_full = true,
+			grow = 1,
+			min_h = 0,
+			fade = { 8, 12 },
+			fade_overflow = true,
+			ui.column {
+				w_full = true,
+				pb = "$space.4",
+				gap = "$zeron.space.hair",
+				ui.column { w_full = true, gap = "$zeron.space.hair", table.unpack(first) },
+				ui.text { ui.t("theme.settings.more"), role = "heading", pt = ui.raw(14, "between two groups"), pb = "$space.1", pl = ui.raw(10, "level with the rows"), text_size = "$font.size.sm", color = "$text.secondary" },
+				rest,
+				ui.slot("settings.nav", { w_full = true, gap = "$zeron.list.gap" }),
+			},
+		}),
+		-- To look for a setting: at the foot of the list, out of the way.
+		if head then ui.column { w_full = true, shrink = 0, max_h = "100%", pb = "$space.4", head() } else nil,
+	}
+end
+
+local NAV_W = 208
 
 function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 	local inset = props ~= nil and props.inset == true
@@ -213,12 +333,13 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 	ds.Settings.said_above = inset
 	if inset then
 		ui.effect(function()
-			local w = list_open:get() * list_w()
+			local w = if theme_art.on() then 0 else list_open:get() * list_w()
 			if M.nav_w:peek() ~= w then
 				M.nav_w:set(w)
 			end
 		end)
 	end
+	local row_w = ui.use_state(0)
 	local target = M.scroll:peek()
 	local shown = ui.use_state(target)
 	local settled = target <= 0
@@ -252,8 +373,19 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 			shown:set(want)
 		end
 	end)
+	-- Helm's own look has no such page: its themes are in Appearance.
+	ui.effect(function()
+		if not theme_art.on() and route.current:get().page == MAIN then
+			ui.after(0, function()
+				route.settings("appearance")
+			end)
+		end
+	end)
 	return ui.row {
 		id = "settings",
+		on_resize = function(size: Size)
+			row_w:set(size.w)
+		end,
 		w_full = true,
 		h_full = true,
 		min_h = 0,
@@ -271,15 +403,18 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 			overflow = if inset then "hidden" else nil,
 			w = if inset
 				then function(): number
-					return ui.raw(list_open:get() * list_w(), "the list's width, folding")
+					return if theme_art.on() then NAV_W else ui.raw(list_open:get() * list_w(), "the list's width, folding")
 				end
 				else nil,
 			hidden = if inset
 				then function(): boolean
-					return list_open:get() <= 0
+					-- A narrow page has no room for it.
+					return if theme_art.on() then (row_w:get() > 0 and row_w:get() < 640) else list_open:get() <= 0
 				end
 				else nil,
-			ds.Settings.Nav {
+			theme_art.Switch(function(): Node
+				return ui.column { id = "settings-drawn-nav", w_full = true, h_full = true, pt = ui.raw(bar() + 22, "level with the page beside it"), px = "$space.3", DrawnNav() }
+			end, function(): Node return ds.Settings.Nav {
 				card = inset,
 				value = ui.computed(function(): string?
 					return route.current:get().page
@@ -316,7 +451,11 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 						},
 						ui.text { ui.t("settings.shell.heading"), text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary" },
 					},
-					require("@app/screens/shell/nemo").Card { quiet = true },
+					theme_art.Switch(function(): Node
+						return ui.div { h = 4 }
+					end, function(): Node
+						return require("@app/screens/shell/nemo").Card { quiet = true }
+					end, { w_full = true, shrink = 0 }),
 				},
 				items = function(): { any }
 					local out: { any } = {}
@@ -328,7 +467,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 							local alone = section ~= LAST
 							table.insert(out, {
 								value = if alone then first.id else `section:{section.id}`,
-								label = ui.t(`settings.section.{section.id}`),
+								label = if section.id == "nemo" and theme_art.on() then locale.s("theme.section") else ui.t(`settings.section.{section.id}`),
 								open = section.id == open,
 								class = "settings-nav-section",
 							})
@@ -356,7 +495,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 					text_size = "$font.size.xs",
 					color = "$text.tertiary",
 				},
-			},
+			} end, { w_full = true, h_full = true }),
 			if inset then nil else ui.div { id = "settings-nav-drag", absolute = true, left = 0, right = 0, top = 0, h = TITLE_H, window_drag = true },
 		},
 		ui.column {
@@ -387,7 +526,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 					end,
 					w_full = true,
 					px = "$space.6",
-					pt = "$space.5",
+					pt = if theme_art.on() then ui.raw(24, "under the page's first line") else "$space.5",
 					pb = "$space.8",
 					items = "center",
 					ui.presence(function(): string

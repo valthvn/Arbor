@@ -1,10 +1,10 @@
 -- Nemo's face says what they are doing, to the eye and to a screen reader.
 
 local MOODS = {
-	{ "idle", "Nemo, the captain", "Ask me anything." },
-	{ "listening", "Nemo, the captain, listening", "Listening" },
-	{ "thinking", "Nemo, the captain, thinking", "Thinking" },
-	{ "speaking", "Nemo, the captain, speaking", "Speaking" },
+	{ "idle", "Lead", "Ask me anything." },
+	{ "listening", "Lead, listening", "Listening" },
+	{ "thinking", "Lead, thinking", "Thinking" },
+	{ "speaking", "Lead, speaking", "Speaking" },
 }
 
 local function open(): any

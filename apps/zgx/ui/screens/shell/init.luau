@@ -17,6 +17,7 @@ local host = require("@app/screens/settings/host")
 local appearance = require("@app/screens/shell/appearance")
 local motion = require("@ds/motion")
 local CommandPalette = require("@ds/command_palette")
+local theme_art = require("@ds/theme_art")
 
 local TITLE_H = 38
 
@@ -193,7 +194,12 @@ return function(): Node
 		end
 	end
 	runs["shell.toggle_files_tab"] = panel_call("toggle_files")
-	runs["shell.toggle_terminal"] = panel_call("toggle_terminal")
+	local beside = panel_call("toggle_terminal")
+	runs["shell.toggle_terminal"] = function()
+		if not require("@app/screens/shell/terminal_dock").toggle() then
+			beside()
+		end
+	end
 	runs["shell.model_picker"] = function()
 		local panel: any = boundary.load("@app/screens/panel")
 		if panel and panel.model_in_lane and (panel.model_in_lane :: any)() == true then
@@ -415,7 +421,10 @@ return function(): Node
 				ui.div {
 					h_full = true,
 					shrink = 0,
-					hidden = in_settings,
+					-- A drawn theme has its settings in the page: the tasks stay.
+					hidden = function(): boolean
+						return in_settings() and not theme_art.on()
+					end,
 					boundary.screen(boundary.named("shell.boundary.screen.sidebar"), "@app/screens/shell/sidebar", function(Sidebar): Node
 						return Sidebar { collapsed = collapsed :: any, limit = sidebar_limit, direct = sidebar_direct, top = ds.TitleBar.bar_height }
 					end),
@@ -560,7 +569,11 @@ return function(): Node
 		boundary.screen(boundary.named("shell.boundary.screen.call"), "@app/screens/shell/call", function(call): Node
 			return call.Host(function(): boolean
 				-- Nemo's card isn't on the screen.
-				return collapsed:get() or route.current:get().name == "settings"
+				local now = route.current:get()
+				if theme_art.on() then
+					return not (now.name == "session" and route.is_nemo(now.session))
+				end
+				return collapsed:get() or now.name == "settings"
 			end)
 		end, { pass = true }),
 		ds.toast.Host {},

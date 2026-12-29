@@ -1080,6 +1080,7 @@ mod tests {
             reasoning: None,
             chat_id: format!("bot-{id}"),
             paused: false,
+            only_tells: false,
             created_at: chrono::Utc::now(),
         };
         assert_eq!(resolve_bot(&[bot("one", "Scout")], "sCoUt").unwrap().id, "one");

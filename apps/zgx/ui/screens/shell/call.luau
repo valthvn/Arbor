@@ -7,6 +7,7 @@ local glass = require("@ds/glass")
 local dictation = require("@app/screens/chat/dictation")
 local keys = require("@app/screens/shell/keys")
 local locale = require("@ds/locale")
+local theme_art = require("@ds/theme_art")
 local prefs = require("@app/screens/settings/prefs")
 local route = require("@app/screens/shell/route")
 local store = require("@app/screens/chat/store")
@@ -658,6 +659,25 @@ function M.Buttons(): Node
 	end)
 end
 
+-- The same, on Lead's own page in a drawn theme.
+function M.Lead(): Node
+	return ui.show(M.on, function(): Node
+		return MuteAndHangUp("lead")
+	end, function(): Node
+		return ds.Button {
+			ds.Icon { name = "phone", size = 16 },
+			ui.text { ui.t("theme.call.start"), weight = "$font.weight.medium" },
+			id = "lead-call-start",
+			tone = "secondary",
+			size = "sm",
+			px = ui.raw(9, "a word to its edge"),
+			gap = ui.raw(6, "the sign to its word"),
+			text_size = "$font.size.md",
+			on_click = M.start,
+		}
+	end)
+end
+
 function M.Microphone(): Node
 	local released = -1000
 	return ds.Button {
@@ -724,7 +744,7 @@ local function Bar(): Node
 			function(): string
 				local mood = api.mood()
 				local muted = api.line:get().muted and mood ~= "speaking" and mood ~= "thinking"
-				return `Nemo · {locale.s(if muted then "shell.nemo.muted" elseif mood == "idle" then "shell.nemo.listening" else `shell.nemo.{mood}`)}`
+				return `{locale.s("theme.lead")} · {locale.s(if muted then "shell.nemo.muted" elseif mood == "idle" then "shell.nemo.listening" else `shell.nemo.{mood}`)}`
 			end,
 			text_size = "$font.size.sm",
 			color = "$text.primary",
@@ -746,8 +766,12 @@ function M.Host(no_card: () -> boolean): Node
 	local function bar(): boolean
 		return M.on:get() and no_card()
 	end
+	-- Lead's page says what it heard itself, during a call.
+	local function there(): boolean
+		return require("@app/screens/chat/lead").calling()
+	end
 	return ui.show(function(): boolean
-		return M.phase:get() ~= nil or bar()
+		return not there() and (M.phase:get() ~= nil or bar())
 	end, function(): Node
 		return ui.column {
 			absolute = true,

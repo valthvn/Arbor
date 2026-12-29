@@ -17,6 +17,10 @@ local lex = require("@self/syntax/lex")
 
 local M = {}
 
+-- Whether a drawn theme is worn, here or in a plugin.
+function M.drawn(): boolean
+	return ((ui.theme.get("zeron.drawn") :: number?) or 0) == 1
+end
 M.RADIUS = "$radius.xl"
 M.EDGE = 1
 function M.text_inset(): number
@@ -134,6 +138,31 @@ end
 export type File = { path: string, status: string, add: number, del: number }
 
 function M.file_row(f: File, check: Node?, label: string?, opts: { h: number?, px: any? }?): Node
+	if M.drawn() then
+		local said = label or f.path
+		local dir, name = string.match(said, "^(.*/)([^/]+)$")
+		return ui.row {
+			w_full = true,
+			h = (opts and opts.h) or 36,
+			pl = (opts and opts.px) or "$space.4",
+			pr = "$space.2",
+			gap = "$space.2",
+			items = "center",
+			check,
+			ui.text {
+				name or said,
+				literal = true,
+				shrink = 0,
+				max_w = "70%",
+				truncate = true,
+				text_size = "$font.size.md",
+				weight = "$font.weight.medium",
+				color = if f.status == "deleted" then "$text.secondary" else "$text.primary",
+			},
+			FadeText { dir or "", literal = true, grow = 1, min_w = 0, text_size = "$font.size.sm", color = "$text.secondary" },
+			Badge.DiffStat { added = f.add, removed = f.del, size = "md" },
+		}
+	end
 	return ui.row {
 		w_full = true,
 		h = (opts and opts.h) or 36,
@@ -440,11 +469,19 @@ function M.pairs(lines: { Line }): { Pair }
 end
 
 local NUM, SIGN = 36, 16
+local NUM_SIZE, NUM_INK = "$font.size.xs", "$text.tertiary"
 function M.gutter(narrow: boolean?): number
 	return Inline.SLOT + (if narrow then NUM else NUM * 2) + SIGN
 end
 
 M.HUNK_H, M.LINE_H = 24, 22
+-- The measures of the theme worn, before a diff is laid out. A drawn theme leaves a space where lines were left out.
+function M.measure()
+	local on = M.drawn()
+	M.HUNK_H, M.LINE_H = if on then 12 else 24, if on then 20 else 22
+	NUM, SIGN = if on then 22 else 36, if on then 28 else 16
+	NUM_SIZE, NUM_INK = if on then "$font.size.sm" else "$font.size.xs", if on then "$text.secondary" else "$text.tertiary"
+end
 
 local function code(l: Line, runs_of: { Run }?, wrap: boolean?): Node
 	local base: { [any]: any } = {
@@ -552,10 +589,10 @@ local DiffLine = ui.component(function(props: { line: Line, narrow: boolean?, on
 	}
 	local numbers: { Node } = { ui.div(slot) }
 	if props.narrow then
-		table.insert(numbers, ui.text { tostring(l.new or l.old or ""), w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = "$font.size.xs", color = "$text.tertiary", tabular = true })
+		table.insert(numbers, ui.text { tostring(l.new or l.old or ""), w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = NUM_SIZE, color = NUM_INK, tabular = true })
 	else
-		table.insert(numbers, ui.text { if l.old then tostring(l.old) else "", w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = "$font.size.xs", color = "$text.tertiary", tabular = true })
-		table.insert(numbers, ui.text { if l.new then tostring(l.new) else "", w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = "$font.size.xs", color = "$text.tertiary", tabular = true })
+		table.insert(numbers, ui.text { if l.old then tostring(l.old) else "", w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = NUM_SIZE, color = NUM_INK, tabular = true })
+		table.insert(numbers, ui.text { if l.new then tostring(l.new) else "", w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = NUM_SIZE, color = NUM_INK, tabular = true })
 	end
 	table.insert(numbers, ui.text { if l.kind == " " then "" else l.kind, w = SIGN, shrink = 0, align = "center", font = "$font.mono", text_size = "$font.size.sm", color = ink })
 	local kids: { Node } = numbers
@@ -589,6 +626,9 @@ end)
 M.DiffLine = DiffLine
 
 function M.hunk_row(l: Line): Node
+	if M.drawn() then
+		return ui.div { class = "diff-hunk", label = l.text, w_full = true, h = M.HUNK_H }
+	end
 	local ranges, context = string.match(l.text, "^(@@ [^@]* @@)%s*(.*)$")
 	return ui.row {
 		class = "diff-hunk",
@@ -633,7 +673,7 @@ local function half(l: Line?, side: string, runs_of: { Run }?, wrap: boolean?, s
 		overflow = "hidden",
 		bg = wash,
 		slot,
-		ui.text { if n then tostring(n) else "", w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = "$font.size.xs", color = "$text.tertiary", tabular = true },
+		ui.text { if n then tostring(n) else "", w = NUM, shrink = 0, align = "right", font = "$font.mono", text_size = NUM_SIZE, color = NUM_INK, tabular = true },
 		ui.text { if kind == " " then "" else kind, w = SIGN, shrink = 0, align = "center", font = "$font.mono", text_size = "$font.size.sm", color = ink },
 		code(l, runs_of, wrap),
 	}

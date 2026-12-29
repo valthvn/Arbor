@@ -37,6 +37,22 @@ return function(zeron: any, Repo: any, words: any)
 		local id = m.id
 		local filter = ui.state(`git.{id}.filter`, "")
 		local open = ui.state(`git.{id}.open`, {} :: { [string]: boolean })
+		-- A drawn theme shows the first files' changes at once.
+		local begun = ui.state(`git.{id}.begun`, false)
+		ui.effect(function()
+			local list = m.files:get()
+			if begun:peek() or #list == 0 or not git.drawn() then
+				return
+			end
+			begun:set(true)
+			local first: { [string]: boolean } = {}
+			for i = 1, math.min(2, #list) do
+				if (list[i].add or 0) + (list[i].del or 0) <= 200 then
+					first[list[i].path] = true
+				end
+			end
+			open:set(first)
+		end)
 		local folded = ui.state(`git.{id}.folded`, {} :: { [string]: boolean })
 		local chosen = ui.state(`git.{id}.chosen`, "")
 		local list_offset = ui.state(`git.{id}.list_scroll`, 0)
@@ -616,7 +632,7 @@ return function(zeron: any, Repo: any, words: any)
 		end
 		local dock = ui.presence(dock_phase, function(key: string): Node
 			if key == "none" then
-				return ui.row { id = "git-dock-foot", w_full = true, shrink = 0, pt = "$space.2", justify = "end", gap = "$space.1", items = "center", branch_slot(), sync_node() }
+				return ui.row { id = "git-dock-foot", w_full = true, shrink = 0, pt = "$space.2", px = if git.drawn() then "$space.2" else 0, justify = "end", gap = "$space.1", items = "center", branch_slot(), sync_node() }
 			end
 			local inner: Node
 			if key == "pushing" then
@@ -739,6 +755,7 @@ return function(zeron: any, Repo: any, words: any)
 				w_full = true,
 				shrink = 0,
 				pt = "$space.3",
+				px = if git.drawn() then "$space.2" else 0,
 				ui.div { w_full = true, shrink = 0, pt = "$space.3", border_sides = { 1, 0, 0, 0 }, border_color = "$zeron.settings.rule", inner },
 			}
 		end, { w_full = true, shrink = 0 })
@@ -770,8 +787,7 @@ return function(zeron: any, Repo: any, words: any)
 			grow = 1,
 			min_h = 0,
 			gap = 0,
-			state_notice,
-			act_notice,
+			ui.div { w_full = true, px = if git.drawn() then "$space.2" else 0, state_notice, act_notice },
 			body,
 			dock,
 			discard_dialog,

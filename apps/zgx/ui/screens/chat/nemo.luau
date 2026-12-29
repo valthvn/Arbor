@@ -10,6 +10,8 @@ local prefs = require("@app/screens/settings/prefs")
 local Memory = require("@app/screens/chat/memory")
 local first_call = require("@app/screens/shell/first_call")
 
+local theme_art = require("@ds/theme_art")
+
 local M = {}
 
 -- The agents that can be Nemo's brain, as in the engine (zeron_proto::nemo::can_be_brain).
@@ -50,6 +52,8 @@ function M.refresh()
 		M.brains:set(brains or {})
 	end, function() end)
 end
+
+M.failed = failed
 
 local function opened(fresh: boolean)
 	if busy:peek() then
@@ -179,6 +183,7 @@ end
 
 function M.Bar(shown: () -> boolean): Node
 	local value = ui.state("nemo_brain_value", AUTO :: string?)
+	local more = ui.state("nemo_more", nil :: string?)
 	ui.effect(function()
 		value:set(value_of(M.brains:get().chosen) or AUTO)
 	end)
@@ -206,6 +211,25 @@ function M.Bar(shown: () -> boolean): Node
 				ui.text { ui.t("chat.nemo.brain_hint"), text_size = "$font.size.xs", color = "$text.tertiary" },
 			},
 			trigger = function(menu: any): Node
+				if theme_art.on() then
+					return ds.Button {
+						ui.text {
+							function(): string
+								local name = running_on()
+								return if name == "" then locale.s("chat.nemo.brain") else name
+							end,
+							literal = true,
+							weight = "$font.weight.medium",
+						},
+						id = "nemo-brain",
+						label = ui.t("chat.nemo.brain"),
+						tone = "ghost",
+						size = "sm",
+						px = ui.raw(10, "a word to its edge"),
+						text_size = "$font.size.md",
+						on_click = menu.toggle,
+					}
+				end
 				return ds.Button {
 					function(): string
 						local name = running_on()
@@ -218,7 +242,29 @@ function M.Bar(shown: () -> boolean): Node
 				}
 			end,
 		},
-		ui.row {
+		if theme_art.on() then ds.Dropdown {
+			value = more,
+			items = function(): { any }
+				local out: { any } = { { value = "memory", label = locale.s("chat.nemo.memory.button") } }
+				if started() then
+					table.insert(out, { value = "fresh", label = locale.s("chat.nemo.fresh") })
+				end
+				return out
+			end,
+			label = ui.t("chat.nemo.more") :: any,
+			width = 200,
+			on_choose = function(what: any)
+				more:set(nil)
+				if what == "memory" then
+					Memory.show()
+				elseif what == "fresh" then
+					M.start_over()
+				end
+			end,
+			trigger = function(menu: any): Node
+				return ds.IconButton { id = "nemo-more", icon = "more-horizontal", label = ui.t("chat.nemo.more"), size = "sm", tone = "quiet", on_click = menu.toggle }
+			end,
+		} else ui.row {
 			shrink = 0,
 			gap = "$space.1",
 			ds.Button {
@@ -347,7 +393,7 @@ function M.Asks(which: () -> string?): Node
 		ui.column {
 			w_full = true,
 			max_w = function(): number
-				return prefs.conversation_width:get() + 24
+				return prefs.column()
 			end,
 			Rule(),
 			ui.each(ids, function(id: string): Node
@@ -389,14 +435,27 @@ function M.Welcome(): Node
 		end,
 		ui.show(function(): boolean
 			-- Already at the top of the left column when it is open.
-			return side() > 0 and require("@app/screens/shell/view").collapsed:get()
+			return not theme_art.on() and side() > 0 and require("@app/screens/shell/view").collapsed:get()
 		end, Portrait { id = "nemo-portrait", size = side }),
+		theme_art.Switch(function(art): Node
+			return ui.div {
+				w_full = true,
+				h = function(): number
+					return math.floor(room:get() * 0.42)
+				end,
+				relative = true,
+				overflow = "hidden",
+				art.Call(function(): number
+					return 0
+				end),
+			}
+		end, nil, { w_full = true }),
 		ui.column {
 			items = "center",
 			gap = "$space.2",
 			max_w = 440,
 			ui.text { ui.t("chat.nemo.hello"), text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary", align = "center" },
-			ui.text { ui.t("chat.nemo.what"), text_size = "$font.size.sm", color = "$text.secondary", align = "center" },
+			ui.text { function(): string return locale.s(if theme_art.on() then "theme.welcome" else "chat.nemo.what") end, text_size = "$font.size.sm", color = "$text.secondary", align = "center" },
 		},
 		ui.show(first_call.coming, ui.text {
 			function(): string

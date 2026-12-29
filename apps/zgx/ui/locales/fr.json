@@ -66,7 +66,9 @@
       "none": "Aucune routine",
       "run_now": "Lancer maintenant",
       "enabled": "Routine activée",
-      "last_failed": "Impossible de lancer cette routine"
+      "last_failed": "Impossible de lancer cette routine",
+      "every_hour": "Toutes les heures",
+      "workdays": "En semaine à {time}"
     },
     "marker": {
       "nothing_new": "rien de neuf",
@@ -1382,7 +1384,7 @@
       }
     },
     "search": {
-      "placeholder": "Rechercher un réglage",
+      "placeholder": "Rechercher…",
       "results": "Réglages trouvés",
       "empty": "Aucun réglage ne correspond."
     },
@@ -1539,7 +1541,7 @@
       "desktop": {
         "label": "Notifications du bureau",
         "terms": "alertes système alerts banners system",
-        "description": "Quand une tâche finit, a besoin de toi ou s’arrête sur une erreur. Pendant un appel, c’est Nemo qui te le dit."
+        "description": "Quand une tâche finit, a besoin de toi ou s’arrête sur une erreur. Pendant un appel, c’est Lead qui te le dit."
       },
       "agent_updates": {
         "label": "Mises à jour des agents",
@@ -1581,7 +1583,7 @@
         "limited": "En pause : quota épuisé",
         "untitled": "Une tâche",
         "several": "Du nouveau pour {n} tâches",
-        "asks": "Nemo a besoin de ton accord",
+        "asks": "Lead a besoin de ton accord",
         "updates": "Des mises à jour d’agents sont prêtes",
         "bot_found_title": "{name} a trouvé quelque chose",
         "bot_failed_title": "{name} n’a pas pu finir",
@@ -2175,16 +2177,16 @@
         "separator": ", "
       },
       "nemo": {
-        "title": "Voix de Nemo",
-        "unsupported": "La voix de Nemo n’existe pas encore pour ce système. Les réponses restent écrites.",
+        "title": "Voix de Lead",
+        "unsupported": "La voix de Lead n’existe pas encore pour ce système. Les réponses restent écrites.",
         "speaks": {
-          "label": "Langue de Nemo",
-          "description": "Nemo répond dans la langue que tu parles, ou toujours dans celle que tu choisis.",
+          "label": "Langue de Lead",
+          "description": "Lead répond dans la langue que tu parles, ou toujours dans celle que tu choisis.",
           "auto": "La même que toi"
         },
         "hears": {
           "label": "Langue que tu parles",
-          "description": "La dire d’avance aide pour les phrases courtes. Pour Nemo et pour la dictée.",
+          "description": "La dire d’avance aide pour les phrases courtes. Pour Lead et pour la dictée.",
           "tells": "{name} reconnaît la langue par lui-même.",
           "auto": "Reconnue"
         },
@@ -2198,7 +2200,7 @@
         "scottish": "Accent écossais",
         "listen": "Écouter",
         "stop": "Arrêter",
-        "shortcut": "Parler à Nemo",
+        "shortcut": "Parler à Lead",
         "shortcut_description": "Maintiens pour parler, relâche pour envoyer."
       },
       "language": {
@@ -2235,7 +2237,7 @@
       },
       "words": {
         "title": "Tes mots",
-        "description": "Les noms que Nemo et la dictée doivent écrire à ta façon : un projet, un outil, une personne. Les mots techniques courants, comme GitHub, sont déjà connus.",
+        "description": "Les noms que Lead et la dictée doivent écrire à ta façon : un projet, un outil, une personne. Les mots techniques courants, comme GitHub, sont déjà connus.",
         "label": "Des mots, un par ligne",
         "placeholder": "Helm\nZeron = zéro rond",
         "hint": "Après un signe égal, ce qui est écrit à la place quand c’est mal entendu."
@@ -2246,16 +2248,16 @@
         "description": "Écouter ou parler en passant par une autre entreprise, avec ta propre clé. C’est payé sur ton compte chez elle, et ce qui est dit quitte ton ordinateur. Sans service, tout reste ici.",
         "here": "Cet ordinateur",
         "usual": "Voix habituelle",
-        "voice": "Voix de Nemo chez {name}",
+        "voice": "Voix de Lead chez {name}",
         "both": "Écoute et parle",
         "listens": "Écoute seulement",
         "listen": {
           "label": "Qui écoute",
-          "description": "Pour Nemo et pour la dictée. Un service reçoit tes enregistrements."
+          "description": "Pour Lead et pour la dictée. Un service reçoit tes enregistrements."
         },
         "speak": {
           "label": "Qui parle",
-          "description": "Un service reçoit le texte des réponses de Nemo."
+          "description": "Un service reçoit le texte des réponses de Lead."
         },
         "key": {
           "title": "Ta clé pour {name}",
@@ -2449,7 +2451,7 @@
     "section": {
       "general": "Général",
       "appearance": "Apparence",
-      "nemo": "Nemo et sa voix",
+      "nemo": "Lead et sa voix",
       "subscriptions": "Abonnements",
       "projects": "Projets",
       "shortcuts": "Raccourcis",
@@ -2624,7 +2626,7 @@
         "update_watch": "La veille des mises à jour",
         "search": "Rechercher",
         "new_project": "Nouveau projet",
-        "call": "Parler à Nemo"
+        "call": "Parler à Lead"
       }
     },
     "title_bar": {
@@ -2664,8 +2666,8 @@
         "shell_reload": "Recharger Helm",
         "shell_reload_interface": "Recharger l’interface",
         "shell_dictate": "Maintenir pour dicter",
-        "shell_talk_to_nemo": "Maintenir pour parler à Nemo",
-        "shell_call_nemo": "Appeler Nemo ou raccrocher",
+        "shell_talk_to_nemo": "Maintenir pour parler à Lead",
+        "shell_call_nemo": "Appeler Lead ou raccrocher",
         "shell_mute_nemo": "Couper ou rétablir le micro de l’appel",
         "shell_focus_composer": "Aller à la zone de saisie"
       },
@@ -2816,12 +2818,12 @@
       "stop_delegated_failed": "Impossible d’arrêter les sous-agents"
     },
     "nemo": {
-      "open": "Aller à Nemo",
+      "open": "Aller à Lead",
       "portrait": {
-        "idle": "Nemo, le capitaine",
-        "listening": "Nemo, le capitaine, écoute",
-        "thinking": "Nemo, le capitaine, réfléchit",
-        "speaking": "Nemo, le capitaine, parle"
+        "idle": "Lead",
+        "listening": "Lead, écoute",
+        "thinking": "Lead, réfléchit",
+        "speaking": "Lead, parle"
       },
       "off_call": "Demande-moi ce que tu veux.",
       "listening": "Écoute",
@@ -2829,38 +2831,38 @@
       "speaking": "Parle",
       "muted": "Micro coupé",
       "call": {
-        "hold": "Maintenir pour parler à Nemo",
+        "hold": "Maintenir pour parler à Lead",
         "hold_hint": "Garde-le enfoncé pendant que tu parles, puis relâche.",
         "listening": "Je t’écoute…",
         "hearing": "Je comprends ce que tu as dit…",
         "send_now": "Envoyer maintenant",
-        "nothing_heard": "Nemo n’a rien entendu",
-        "no_model": "Nemo ne peut pas encore t’entendre",
+        "nothing_heard": "Lead n’a rien entendu",
+        "no_model": "Lead ne peut pas encore t’entendre",
         "no_model_body": "Télécharge un modèle de parole : il écoute sur cet ordinateur, et rien de ce que tu dis n’en sort.",
         "no_microphone": "Aucun microphone trouvé",
         "no_microphone_body": "Branches-en un, ou choisis-le dans les réglages.",
-        "couldnt_listen": "Nemo n’a pas pu écouter",
-        "couldnt_send": "Nemo n’a pas reçu tes mots",
-        "couldnt_speak": "Nemo n’a pas pu parler",
-        "no_voice": "Nemo te répondra par écrit",
+        "couldnt_listen": "Lead n’a pas pu écouter",
+        "couldnt_send": "Lead n’a pas reçu tes mots",
+        "couldnt_speak": "Lead n’a pas pu parler",
+        "no_voice": "Lead te répondra par écrit",
         "no_voice_body": "Télécharge sa voix pour l’entendre.",
         "set_up": "Préparer",
-        "start": "Appeler Nemo",
+        "start": "Appeler Lead",
         "hang_up": "Raccrocher",
         "mute": "Couper le microphone",
         "unmute": "Rétablir le microphone",
-        "bar": "L’appel avec Nemo",
+        "bar": "L’appel avec Lead",
         "busy": "Le microphone est occupé",
         "busy_body": "Une dictée ou une autre fenêtre l’utilise. Réessaie quand ce sera fini.",
-        "offer": "En parler avec Nemo ?"
+        "offer": "En parler avec Lead ?"
       },
       "first_call": {
-        "rings": "Nemo t’appelle",
+        "rings": "Lead t’appelle",
         "rings_body": "Parle-lui comme à n’importe qui.",
         "answer": "Décrocher",
-        "stopped": "La voix de Nemo n’est pas encore là",
+        "stopped": "La voix de Lead n’est pas encore là",
         "stopped_body": "Le téléchargement s’est arrêté. Il reprendra là où il en était.",
-        "coming": "La voix de Nemo arrive ({percent} %). Il t’appellera dès qu’elle est là."
+        "coming": "La voix de Lead arrive ({percent} %). Il t’appellera dès qu’elle est là."
       },
       "yes": "Oui",
       "see": "Voir",
@@ -2874,10 +2876,10 @@
       "window": "{window} : il reste {percent} %"
     },
     "shown": {
-      "page": "Nemo a une page à te montrer : {title}",
-      "preview": "Nemo veut te montrer l’aperçu de « {title} »",
-      "file": "Nemo veut te montrer un fichier de « {title} »",
-      "changes": "Nemo veut te montrer les changements de « {title} »",
+      "page": "Lead a une page à te montrer : {title}",
+      "preview": "Lead veut te montrer l’aperçu de « {title} »",
+      "file": "Lead veut te montrer un fichier de « {title} »",
+      "changes": "Lead veut te montrer les changements de « {title} »",
       "see": "Voir"
     }
   },
@@ -2887,7 +2889,7 @@
       "title": "Bienvenue\ndans Helm",
       "language": "Langue",
       "lines": {
-        "nemo": "Nemo est ton capitaine : dis-lui ce que tu veux construire, il met des agents de code au travail.",
+        "nemo": "Dis à Lead ce que tu veux construire, il met des agents de code au travail.",
         "agents": "Chaque agent et chaque ligne de code restent à portée de main.",
         "account": "Pas de compte à créer : tu utilises les abonnements que tu as déjà."
       },
@@ -2903,13 +2905,13 @@
       "this_mac": "cet ordinateur"
     },
     "voice": {
-      "title": "Parle à Nemo",
-      "body": "Maintiens une touche ou lance un appel : Nemo t’écoute et te répond à voix haute. Ta voix est comprise ici, elle ne quitte jamais cet ordinateur.",
+      "title": "Parle à Lead",
+      "body": "Maintiens une touche ou lance un appel : Lead t’écoute et te répond à voix haute. Ta voix est comprise ici, elle ne quitte jamais cet ordinateur.",
       "skip": "Continuer sans la voix",
       "download": {
-        "label": "La voix de Nemo",
+        "label": "La voix de Lead",
         "looking": "Je regarde ce qu’il y a sur cet ordinateur…",
-        "unsupported": "Le processeur de cet ordinateur ne peut pas faire tourner la voix. Tu peux toujours écrire à Nemo.",
+        "unsupported": "Le processeur de cet ordinateur ne peut pas faire tourner la voix. Tu peux toujours écrire à Lead.",
         "ready": "Prête.",
         "failed": "Le téléchargement s’est arrêté. Il reprendra là où il en était.",
         "downloading": "{done} sur {total}. Tu peux continuer pendant ce temps.",
@@ -2931,7 +2933,7 @@
     "project": {
       "title": "Ton premier projet",
       "body": "Un projet est un dossier où travaillent tes agents. Tu peux en ajouter d’autres après.",
-      "finish": "Rencontrer Nemo",
+      "finish": "Rencontrer Lead",
       "folder": {
         "label": "Ouvrir un dossier",
         "description": "Du code que tu as déjà sur cet ordinateur.",
@@ -3103,7 +3105,7 @@
         "failed": "Impossible de télécharger le nouveau modèle Cohere",
         "retry": "Réessayer"
       },
-      "on_call": "Tu es en appel avec Nemo",
+      "on_call": "Tu es en appel avec Lead",
       "on_call_body": "Raccroche pour dicter."
     },
     "turn_state": {
@@ -3155,22 +3157,22 @@
       "apart": "Dans une copie à part : ton projet n’a pas changé."
     },
     "nemo": {
-      "brain": "Cerveau de Nemo",
+      "brain": "Cerveau de Lead",
       "brain_on": "Cerveau : {model}",
-      "brain_hint": "Ce avec quoi Nemo réfléchit. Un changement s’applique à la prochaine conversation ; tes tâches gardent leurs propres agents.",
+      "brain_hint": "Ce avec quoi Lead réfléchit. Un changement s’applique à la prochaine conversation ; tes tâches gardent leurs propres agents.",
       "auto": "Choisi par Helm",
       "auto_hint": "Un modèle rapide, sur l’abonnement où il reste le plus",
-      "brain_next": "La prochaine conversation de Nemo l’utilisera",
+      "brain_next": "La prochaine conversation de Lead l’utilisera",
       "fresh": "Nouvelle conversation",
-      "placeholder": "Dis à Nemo ce que tu veux faire",
+      "placeholder": "Dis à Lead ce que tu veux faire",
       "hello": "On fait quoi ?",
-      "what": "Dis ce que tu veux, avec tes mots. Nemo trouve le projet, met des agents au travail et te prévient quand c’est fini.",
-      "failed": "Impossible d’ouvrir la conversation de Nemo",
-      "no_brain_title": "Nemo a besoin d’un agent pour réfléchir",
+      "what": "Dis ce que tu veux, avec tes mots. Lead trouve le projet, met des agents au travail et te prévient quand c’est fini.",
+      "failed": "Impossible d’ouvrir la conversation de Lead",
+      "no_brain_title": "Lead a besoin d’un agent pour réfléchir",
       "no_brain_body": "Installe Claude Code ou Codex et connecte-toi, puis reviens ici.",
       "no_brain_action": "Préparer",
       "ask": {
-        "label": "Ce que Nemo te demande",
+        "label": "Ce que Lead te demande",
         "allow": "Autoriser",
         "refuse": "Refuser",
         "failed": "Ça n’a pas pu se faire",
@@ -3188,17 +3190,18 @@
       },
       "memory": {
         "button": "Mémoire",
-        "title": "Ce que Nemo retient",
-        "body": "Tes préférences et l’essentiel de chaque projet, dans des fichiers texte sur cet ordinateur. Nemo les lit au début de chaque conversation. Ce que tu changes ou supprimes le reste.",
-        "empty": "Rien pour l’instant. Dis à Nemo « retiens que… », ou laisse Nemo noter ce qui compte au fil de vos échanges.",
+        "title": "Ce que Lead retient",
+        "body": "Tes préférences et l’essentiel de chaque projet, dans des fichiers texte sur cet ordinateur. Lead les lit au début de chaque conversation. Ce que tu changes ou supprimes le reste.",
+        "empty": "Rien pour l’instant. Dis à Lead « retiens que… », ou laisse Lead noter ce qui compte au fil de vos échanges.",
         "preferences": "Tes préférences",
         "lines": "{n, plural, one {# ligne} other {# lignes}}",
         "open": "Ouvrir",
         "sure": "Supprimer définitivement ce souvenir ?",
-        "unread": "Impossible de lire la mémoire de Nemo",
+        "unread": "Impossible de lire la mémoire de Lead",
         "unopened": "Impossible d’ouvrir le fichier",
         "undeleted": "Impossible de supprimer le souvenir"
-      }
+      },
+      "more": "Plus"
     },
     "quota": {
       "label": "Cette tâche n’a plus de quota",
@@ -3968,6 +3971,241 @@
       "install": "Installer",
       "unverified_body": "Helm ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source.",
       "unverified_body_from": "Helm ne peut pas confirmer qui l’a fait. Ne l’installe que si tu fais confiance à sa source : {where}."
+    }
+  },
+  "theme": {
+    "lead": "Lead",
+    "tasks": "{n, plural, one {# tâche} other {# tâches}}",
+    "new_from_bot": "{n, plural, one {# neuf} other {# neufs}}",
+    "left": "Reste {list}",
+    "more_done": "{n, plural, one {# autre} other {# autres}}",
+    "to_review": "+{added} −{removed} à relire",
+    "group": {
+      "ask": "À toi",
+      "work": "En cours",
+      "done": "Fini"
+    },
+    "asks": {
+      "input": "a une question",
+      "approval": "attend ton accord",
+      "plan": "a un plan à te montrer",
+      "failed": "a rencontré un problème",
+      "limited": "a atteint sa limite",
+      "woke": "est de retour"
+    },
+    "coppice": {
+      "hello": "Qu’est-ce qu’on fait pousser ?",
+      "about": "un arbre qui pousse"
+    },
+    "aloft": {
+      "hello": "Qu’est-ce qu’il y a à faire ?",
+      "about": "un oiseau de points"
+    },
+    "runs": "{n, plural, =0 {rien en cours} one {mène # tâche} other {mène # tâches}}{p, plural, =0 {} =1 {} other { dans # projets}}",
+    "placeholder": {
+      "lead": "Dis à Lead ce que tu veux…",
+      "task": "Ajoute une précision…",
+      "home": "Dis tout. Lead répartit.",
+      "solo": "Un agent, une tâche. @ fichiers, / commandes",
+      "bot": "Demande ce que tu veux à {name}…"
+    },
+    "welcome": "Dis ce que tu veux. Lead le découpe en tâches, les suit et te prévient quand c’est à toi.",
+    "choose": {
+      "label": "Thème",
+      "description": "Les couleurs, la police et le dessin qui bouge. Coppice et Aloft sont toujours sombres.",
+      "terms": "thème theme couleurs colours colors coppice aloft oiseau bird arbre tree dessin drawing"
+    },
+    "send": "Envoyer",
+    "stop": "Arrêter",
+    "solo": "Solo",
+    "fleet": "Ce que Lead a en main",
+    "who": {
+      "label": "Qui s’en occupe"
+    },
+    "asks_you": "t’attend",
+    "call": {
+      "start": "Appeler",
+      "mute": "Couper le micro",
+      "unmute": "Remettre le micro",
+      "write": "Écrire plutôt",
+      "end": "Raccrocher",
+      "on": "en appel, {time}"
+    },
+    "section": "Lead et sa voix",
+    "bot": {
+      "today": "Aujourd’hui",
+      "today_said": "Aujourd’hui : {looked} passages, {found} avec une trouvaille, {coming} à venir",
+      "looked": "Passé",
+      "found": "A trouvé",
+      "coming": "À venir",
+      "remembers": "Ce qu’il retient",
+      "asks": "Les bots demandent toujours avant de changer quoi que ce soit.",
+      "only_tells": "Ce bot lit et raconte, rien de plus. Il ne change rien.",
+      "a_bot": "un bot",
+      "on": "un bot, sur {project}",
+      "next": "{says}, prochain passage : {when}",
+      "give": "Confier à Lead",
+      "give_named": "Confier à Lead : {title}",
+      "given": "Chez Lead",
+      "not_given": "Impossible de le confier à Lead",
+      "hand_over": "{name} a trouvé ceci, occupe-t’en s’il te plaît : {title}",
+      "watching": "Surveille {project}",
+      "waiting": "Attend son prochain passage",
+      "next_check": "prochain passage : {when}",
+      "new": "Nouveau bot",
+      "next_check_at": "prochain passage à {when}"
+    },
+    "new_bot": {
+      "what": "Que doit-il faire ?",
+      "what_hint": "Dis-le comme à un collègue.",
+      "start": "Partir de",
+      "issues": {
+        "title": "Trier les nouvelles issues",
+        "name": "Tri",
+        "mission": "Lis chaque nouvelle issue. Regroupe les doublons et dis-moi lesquelles comptent."
+      },
+      "builds": {
+        "title": "Surveiller les builds",
+        "name": "Builds",
+        "mission": "Surveille les builds. Quand l’un casse, trouve la modification en cause."
+      },
+      "deps": {
+        "title": "Vérifier les dépendances",
+        "name": "Entretien",
+        "mission": "Cherche les dépendances dépassées ou risquées, et dis ce qu’une mise à jour casserait."
+      },
+      "day": {
+        "title": "Résumer ma journée",
+        "name": "Soir",
+        "mission": "Résume ce qui a avancé aujourd’hui et ce qui m’attend, en cinq lignes."
+      },
+      "name_hint": "Donne-lui un nom",
+      "when": "Quand il passe",
+      "runs": {
+        "hour": "Toutes les heures",
+        "hour_about": "Bien pour les builds et les issues",
+        "morning": "Chaque matin",
+        "morning_about": "Un compte rendu à 09:00",
+        "evening": "Chaque soir",
+        "evening_about": "Un compte rendu à 18:00",
+        "change": "Quand quelque chose change",
+        "change_about": "Il regarde toutes les 15 minutes et ne parle que du nouveau"
+      },
+      "may": "Ce qu’il peut faire",
+      "does": {
+        "tell": "Seulement me raconter",
+        "tell_about": "Il lit et raconte",
+        "ask": "Proposer des changements",
+        "ask_about": "Il te demande avant chacun"
+      },
+      "yours": "Ton nouveau bot",
+      "day_like": "Une journée normale",
+      "on": "{when}, sur {project}",
+      "line": {
+        "hour": "Toutes les heures",
+        "morning": "Chaque jour à 09:00",
+        "evening": "Chaque jour à 18:00",
+        "change": "Toutes les 15 minutes"
+      },
+      "first": "Premier passage : {when}. Il t’écrit dans son propre chat, et tu peux tout changer plus tard.",
+      "needs": "Il lui faut un nom et quelque chose à faire.",
+      "routine": {
+        "hour": "Regarde ce qui est nouveau pour ta mission",
+        "morning": "Compte rendu du matin : ce qui est nouveau et ce qui m’attend",
+        "evening": "Compte rendu du soir : ce qui a avancé et ce qui m’attend",
+        "change": "Cherche ce qui a changé depuis la dernière fois, et ne parle que si c’est le cas"
+      },
+      "create": "Créer le bot"
+    },
+    "listening": "J’écoute, {time}",
+    "parts": "Les tâches que ça ferait",
+    "ask": {
+      "say": "Ou dis ce qu’il faut changer…",
+      "refuse": "Refuser",
+      "always_task": "Toujours pour cette tâche",
+      "allowed": "Autorisé",
+      "refused": "Refusé"
+    },
+    "start": {
+      "split": "Corrige le bug de connexion, écris ses tests, puis mets à jour le changelog",
+      "issues": "Lis les issues ouvertes et dis-moi ce qui compte",
+      "next": "Que reste-t-il avant la prochaine version ?"
+    },
+    "terminal": {
+      "title": "Terminal",
+      "agent": "Agent",
+      "shell": "Shell",
+      "close": "Fermer le terminal",
+      "nothing": "Aucune commande pour l’instant.",
+      "above": "{n} lignes au-dessus",
+      "own": "dans {project}",
+      "copy": "sa propre copie de {project}"
+    },
+    "settings": {
+      "look": "Apparence",
+      "look_about": "Toujours sombre. Choisis l’ambiance.",
+      "motion": "Animations",
+      "motion_about": "Essaie sur les images au-dessus",
+      "motion_full": "Toutes",
+      "motion_calm": "Calmes",
+      "motion_off": "Aucune",
+      "agents": "Agents",
+      "agents_about": "Les comptes à qui Lead peut confier du travail.",
+      "signed_in": "Connecté",
+      "signed_in_plan": "Connecté, forfait {plan}",
+      "signed_out": "Pas connecté",
+      "left": "{pct} % restants",
+      "left_until": "{pct} % restants, remise à zéro : {when}",
+      "no_agent": "Aucun compte pour l’instant.",
+      "add_agent": "En ajouter un",
+      "access": "Permissions",
+      "access_about": "Ce qu’une nouvelle tâche peut faire sans te demander. Chaque tâche peut avoir la sienne.",
+      "access_read_only": "Regarde, ne touche à rien",
+      "access_supervised": "Demande avant chaque changement",
+      "access_edits": "Modifie les fichiers, demande avant les commandes",
+      "access_auto": "Demande seulement si ça semble risqué",
+      "access_full": "Ne demande jamais",
+      "notify": "Notifications",
+      "notify_about": "Quand l’app peut t’interrompre.",
+      "sounds": "Choisir les sons",
+      "more": "Le reste",
+      "text": "Texte et largeur"
+    },
+    "search": {
+      "hint": "Tâches, chats, fichiers, actions",
+      "clear": "Effacer",
+      "tasks": "Tâches",
+      "said": "Dans les chats",
+      "files": "Fichiers",
+      "go": "Aller à",
+      "ask": "Demander à Lead",
+      "archived": "Archivée",
+      "you_in": "Toi, dans {where}",
+      "none": "Rien ici sous ce nom.",
+      "keys_move": "Bouger",
+      "keys_open": "Ouvrir",
+      "keys_close": "Échap pour fermer"
+    },
+    "on_it": "C’est parti.",
+    "ago": {
+      "minutes": "{n} min",
+      "hours": "{n} h"
+    },
+    "took": {
+      "seconds": "{s} s",
+      "minutes": "{m} min {s} s",
+      "hours": "{h} h {m} min"
+    },
+    "files_to_review": "{n, plural, one {1 fichier à relire} other {# fichiers à relire}}",
+    "wants": "veut lancer {command}",
+    "working_for": "au travail depuis {time}",
+    "step": {
+      "read": "{n, plural, one {1 fichier lu} other {# fichiers lus}}",
+      "read_one": "A lu {what}",
+      "change": "{n, plural, one {1 fichier modifié} other {# fichiers modifiés}}",
+      "change_one": "A modifié {what}",
+      "run": "{n, plural, one {1 commande lancée} other {# commandes lancées}}",
+      "run_one": "A lancé {what}"
     }
   }
 }

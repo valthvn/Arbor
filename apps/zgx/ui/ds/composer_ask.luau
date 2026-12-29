@@ -5,6 +5,7 @@ local Button = require("@self/button")
 local control = require("@self/control")
 local SelectionMenu = require("@self/selection_menu")
 local locale = require("@self/locale")
+local theme_art = require("@self/theme_art")
 
 local M = {}
 
@@ -44,6 +45,9 @@ export type ApprovalProps = {
 	can_always: () -> boolean,
 	on_approve: ((scope: "once" | "always") -> ())?,
 	on_deny: (() -> ())?,
+	on_say: ((text: string) -> ())?,
+	-- What was just answered, while that still shows.
+	answer: (() -> string?)?,
 }
 
 local function head(kind: string | () -> string, page: string?, on_close: (() -> ())?, close_hint: (() -> string)?): Node
@@ -254,8 +258,160 @@ local function deadline(at: number): Node
 	}
 end
 
+local function quiet(words: Message, on_click: (() -> ())?): Node
+	return Button { ui.text { words, weight = "$font.weight.medium" }, size = "sm", tone = "ghost", px = ui.raw(10, "a word to its edge"), text_size = "$font.size.md", on_click = on_click }
+end
+local function yes(id: string, words: Message, on_click: () -> ()): Node
+	return Button { ui.text { words }, id = id, size = "md", h = 32, tone = "hot", px = ui.raw(14, "a word to its edge"), rounded = ui.raw(9, "the box's corner less the button's inset"), on_click = on_click }
+end
+
+-- The same, in a drawn theme: the question with the theme's sign, a line to answer in words, then the answers.
+local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: any }): Node
+	local props, art = given.props, given.art
+	local a = props.approval
+	local words = ui.use_state("")
+	local function text(): string
+		return string.match(words:peek(), "^%s*(.-)%s*$") or ""
+	end
+	local function written(): boolean
+		return string.find(words:get(), "%S") ~= nil
+	end
+	local function say()
+		if props.on_say and text() ~= "" then
+			props.on_say(text())
+			words:set("")
+		end
+	end
+	-- Nothing more to do here once it is answered.
+	local function left_to_do(): number
+		return if props.answer and props.answer() then 0 else 1
+	end
+	local notes: { Node } = {}
+	if a.detail then
+		table.insert(notes, ui.text { a.detail, literal = true, wrap = true, text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.secondary" })
+	end
+	if a.reason then
+		table.insert(notes, fact(locale.t("ds.composer_ask.why"), a.reason))
+	end
+	if a.cwd then
+		table.insert(notes, fact(locale.t("ds.composer_ask.where"), if a.device then `{a.cwd} · {a.device}` else a.cwd))
+	end
+	return ui.column {
+		w_full = true,
+		role = "group",
+		label = locale.t("ds.composer_ask.approval"),
+		relative = true,
+		ui.div { id = "theme-ask", absolute = true, right = 17, top = 5, pointer_events = "none", art.Ask { answer = props.answer } },
+		ui.column {
+			w_full = true,
+			min_h = 100,
+			justify = "center",
+			pl = ui.raw(19, "level with the words of the box"),
+			pr = ui.raw(art.ask_w + 40, "beside the theme's own sign"),
+			py = "$space.3",
+			gap = "$space.1",
+			ui.text {
+				a.title or locale.s(`ds.composer_ask.what.{a.what or "other"}`),
+				literal = true,
+				wrap = true,
+				live = "polite",
+				text_size = ui.raw(16, "the question"),
+				line_height = 24,
+				weight = "$font.weight.medium",
+				color = "$text.primary",
+			},
+			if props.answer then ui.show(function(): boolean
+				return (props.answer :: any)() ~= nil
+			end, ui.text {
+				function(): string
+					return locale.s(if (props.answer :: any)() == "refuse" then "theme.ask.refused" else "theme.ask.allowed")
+				end,
+				role = "status",
+				literal = true,
+				text_size = "$font.size.md",
+				line_height = 20,
+				color = "$text.secondary",
+			}) else nil,
+			if a.command
+				then ui.scroll {
+					w_full = true,
+					hidden = function(): boolean
+						return props.answer ~= nil and props.answer() ~= nil
+					end,
+					max_h = 132,
+					SelectionMenu { w_full = true, ui.text {
+						a.command,
+						literal = true,
+						wrap = true,
+						font = "$font.mono",
+						text_size = "$font.size.sm",
+						line_height = 20,
+						color = "$text.secondary",
+					} },
+				}
+				else nil,
+			table.unpack(notes),
+		},
+		if a["until"] then ui.row { px = ui.raw(19, "level with the words of the box"), pb = "$space.2", opacity = left_to_do, deadline(a["until"]) } else nil,
+		ui.div { h = 1, mx = ui.raw(19, "level with the words of the box"), bg = "$zeron.page.edge" },
+		if props.on_say
+			then ui.input {
+				id = "ask-say",
+				value = words,
+				label = locale.t("theme.ask.say"),
+				placeholder = locale.t("theme.ask.say"),
+				w_full = true,
+				h = 48,
+				rounded = 0,
+				px = ui.raw(19, "level with the words of the box"),
+				pb = ui.raw(2, "a little over its middle, as the box to write in"),
+				border = 0,
+				focus = { border = 0, outline = 0 },
+				bg = "#00000000",
+				placeholder_color = "$text.secondary",
+				text_size = ui.raw(15, "as the box to write in"),
+				color = "$text.primary",
+				on_key = function(e: any): boolean
+					if e.key == "Enter" then
+						say()
+						return true
+					end
+					return false
+				end,
+			}
+			else nil,
+		ui.row {
+			w_full = true,
+			h = 54,
+			opacity = left_to_do,
+			pointer_events = function(): string
+				return if left_to_do() == 1 then "auto" else "none"
+			end,
+			px = ui.raw(7, "as the box to write in"),
+			pt = ui.raw(6, "as the box to write in"),
+			gap = "$space.1",
+			items = "center",
+			quiet(locale.t("theme.ask.refuse"), props.on_deny),
+			ui.div { grow = 1 },
+			ui.show(function(): boolean
+				return props.can_always() and not written()
+			end, quiet(locale.t("theme.ask.always_task"), function()
+				if props.on_approve then
+					props.on_approve("always")
+				end
+			end)),
+			-- What is written goes before a yes.
+			ui.show(written, yes("ask-send", locale.t("theme.send"), say), yes("ask-allow", locale.t("ds.composer.allow"), function()
+				if props.on_approve then
+					props.on_approve("once")
+				end
+			end)),
+		},
+	}
+end)
+
 -- What the agent asks leave for, in place of the box to write in: what, why, where, and the answers.
-M.Approval = ui.component(function(props: ApprovalProps): Node
+local HelmApproval = ui.component(function(props: ApprovalProps): Node
 	local a = props.approval
 	local what = a.what or "other"
 	return ui.column {
@@ -265,6 +421,7 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 		gap = "$space.2",
 		role = "group",
 		label = locale.t("ds.composer_ask.approval"),
+		relative = true,
 		ui.row {
 			w_full = true,
 			gap = "$space.2",
@@ -293,8 +450,9 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 			color = "$text.primary",
 		},
 		if a.command
-			then ui.scroll {
-				w_full = true,
+			then ui.row { w_full = true, ui.scroll {
+				grow = 1,
+				min_w = 0,
 				max_h = 176,
 				px = "$space.3",
 				py = "$space.2",
@@ -311,7 +469,7 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 					line_height = "$zeron.prose.code.line",
 					color = "$text.primary",
 				} },
-			}
+			} }
 			else nil,
 		if a.detail
 			then ui.text { a.detail, literal = true, wrap = true, text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.secondary" }
@@ -351,5 +509,13 @@ M.Approval = ui.component(function(props: ApprovalProps): Node
 		},
 	}
 end)
+
+function M.Approval(props: ApprovalProps): Node
+	return theme_art.Switch(function(art): Node
+		return DrawnApproval { props = props, art = art }
+	end, function(): Node
+		return HelmApproval(props)
+	end, { w_full = true })
+end
 
 return M

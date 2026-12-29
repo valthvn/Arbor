@@ -16,6 +16,7 @@ local MarkdownFind = require("@self/markdown_find")
 local AttachmentMentions = require("@self/attachment_mentions")
 local locale = require("@self/locale")
 local look = require("@self/look")
+local theme_art = require("@self/theme_art")
 
 export type LinkEntry = Links.Entry
 export type Props = {
@@ -711,7 +712,7 @@ local function runs_now(list: { MarkdownRun }, style: { [string]: any }?, ctx: C
 			span.font = look.code_family()
 			span.bg = "$zeron.prose.code_wash"
 			span.color = accented_ink
-			span.padding = { 4, 1 }
+			span.padding = if theme_art.on() then { 5, 2 } else { 4, 1 }
 			span.radius = ui.raw(4.5, "Helm's inline code corner")
 			span.text_size = inline
 		end

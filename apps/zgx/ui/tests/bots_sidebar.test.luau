@@ -29,7 +29,7 @@ test("Messages is the default: 50-point rows with the state and one-line news, c
 	app:frames(20)
 	local _, _, w, h = box(app, "#bot-row-veille")
 	expect(h).to_be(50)
-	expect(w > 240 and w <= 256).to_be(true)
+	expect(w > 220 and w <= 256).to_be(true)
 	expect(app:has('#bot-row-relecture >> "working"')).to_be(true)
 	expect(app:has('#bot-row-courrier >> "waiting"')).to_be(true)
 	expect(app:has("#bot-row-veille >> \"3 nouveautés utiles ce matin\"")).to_be(true)

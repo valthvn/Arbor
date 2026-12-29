@@ -18,6 +18,8 @@ export type Bot = {
 	reasoning: string?,
 	chat_id: string,
 	paused: boolean,
+	-- It reads and reports: it can't ask to change something either.
+	only_tells: boolean?,
 	created_at: number?,
 	state: ("working" | "waiting")?,
 	unread: number?,
@@ -92,6 +94,7 @@ local function bot_req(req: { [string]: any }): { [string]: any }
 		harness = req.harness,
 		model = req.model,
 		reasoning = req.reasoning,
+		only_tells = req.only_tells,
 	}
 end
 

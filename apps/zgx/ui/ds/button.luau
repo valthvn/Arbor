@@ -36,6 +36,19 @@ local recipe = ui.variants {
 				hover = { bg = "$accent.hover" },
 				active = { bg = "$zeron.accent.active" },
 			},
+			-- What waits for the person, in a drawn theme's one colour for that.
+			hot = {
+				bg = "$zeron.hot.bg",
+				color = "$zeron.hot.ink",
+				hover = { opacity = 0.88 },
+				active = { opacity = 0.78 },
+			},
+			-- Nothing to do yet: quiet, not a faded colour.
+			rest = {
+				bg = "$zeron.selected.flat.bg",
+				color = "$text.secondary",
+				disabled = { opacity = 1 },
+			},
 			danger = {
 				bg = "$zeron.destructive.bg",
 				color = "$zeron.destructive.text",
@@ -62,7 +75,7 @@ local recipe = ui.variants {
 	defaults = { tone = "primary", size = "md", shape = "rounded", icon = false },
 }
 
-export type Tone = "primary" | "secondary" | "ghost" | "accent" | "danger"
+export type Tone = "primary" | "secondary" | "ghost" | "accent" | "hot" | "rest" | "danger"
 export type Size = "xs" | "sm" | "md" | "lg"
 export type Shape = "rounded" | "pill"
 export type Props = Merge<ContainerProps, {
@@ -79,6 +92,8 @@ local INK: { [string]: string } = {
 	secondary = "$text.primary",
 	ghost = "$text.secondary",
 	accent = "$accent.text",
+	hot = "$zeron.hot.ink",
+	rest = "$text.secondary",
 	danger = "$zeron.destructive.text",
 }
 local SPIN: { [string]: number } = { sm = 12, md = 14, lg = 16 }

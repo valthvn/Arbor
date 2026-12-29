@@ -1449,10 +1449,15 @@ impl SessionsEngine {
         request.cwd = crate::repos::resolve_chat_cwd(&request.cwd, &scratch_root)
             .map_err(EngineError::Other)?;
         if is_nemo_chat(chat_id) && !zeron_proto::nemo::can_be_brain(harness_id) {
-            return Err(EngineError::Other("Nemo runs on Claude Code or Codex".into()));
+            return Err(EngineError::Other("Lead runs on Claude Code or Codex".into()));
         }
         if is_bot_chat(chat_id) {
-            request.access = zeron_proto::bots::BOT_ACCESS;
+            request.access = self
+                .inner
+                .bots
+                .get()
+                .and_then(crate::bots::WeakBots::upgrade)
+                .map_or(zeron_proto::bots::BOT_ACCESS, |bots| bots.access_for_chat(chat_id));
         }
         zeron_proto::invocation::validate_harness_invocations(&request.prompt, harness_id)
             .map_err(EngineError::Other)?;

@@ -14,6 +14,10 @@ function M.setup()
 	end)
 	ui.theme.tokens {
 		zeron = {
+			-- What waits for the person, in a drawn theme (ds/theme_art): the one colour it keeps for that.
+			hot = { bg = "{accent}", ink = "{accent.text}" },
+			-- The page, where it is a card of its own.
+			page = { bg = "{zeron.window}", edge = "{border}" },
 			space = { hair = 2, tight = 6, snug = 10 },
 			dropdown = { chip = { ink = "{text.tertiary}", ink_hover = "{text.secondary}", detail = "{text.disabled}" } },
 			list = { gap = 2 },

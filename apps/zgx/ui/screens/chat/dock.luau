@@ -2,6 +2,8 @@
 
 local prefs = require("@app/screens/settings/prefs")
 
+local theme_art = require("@ds/theme_art")
+
 local M = {}
 
 M.GAP = 8
@@ -12,14 +14,20 @@ M.LIFT = 48
 function M.hero_offset(): number
 	return M.TITLE_H / 2 - M.LIFT
 end
-M.SIDES = ui.raw(20, "the composer's room from the page's edges")
+M.SIDES = function(): any
+	return ui.raw(if theme_art.on() then 24 else 20, "the composer's room from the page's edges")
+end
 
 function M.head(): number
 	return (ui.theme.get("zeron.files.head") :: number?) or 40
 end
 
+-- How far a docked box stands from the page's foot: more where the page is a card.
+function M.foot(): number
+	return if theme_art.on() then 16 else M.GAP
+end
 function M.page_pad(): any
-	return ui.raw(M.FOOTER + M.GAP, "the docked composer's footer line and its gap to the foot")
+	return ui.raw(M.FOOTER + M.foot(), "the docked composer's footer line and its gap to the foot")
 end
 
 function M.room(height: () -> number, target: (() -> number)?): { foot: () -> number, foot_target: (() -> number)? }
@@ -50,7 +58,7 @@ function M.Dock(props: DockProps): Node
 			pointer_events = "none",
 			left = 0,
 			right = 0,
-			bottom = M.GAP,
+			bottom = M.foot,
 			px = M.SIDES,
 			justify = "center",
 			ui.div {
@@ -58,7 +66,7 @@ function M.Dock(props: DockProps): Node
 				w_full = true,
 				pointer_events = "auto",
 				max_w = function(): number
-					return prefs.conversation_width:get() + 24
+					return prefs.column()
 				end,
 				on_resize = function(size: { w: number, h: number })
 					if math.abs(props.height:peek() - size.h) >= 0.5 then

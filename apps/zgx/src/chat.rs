@@ -613,7 +613,7 @@ struct Pending {
 
 impl Pending {
     fn value(&self) -> Value {
-        let (words, chats) = split_chats(&self.words);
+        let (words, chats) = split_chats(&without_picks(&self.words));
         let (words, comments) = split_comments(&words);
         let (words, quotes) = split_quotes(&words);
         let (words, picks) = split_annotations(&words);
@@ -3966,6 +3966,13 @@ fn local_paths(req: &Value) -> Vec<String> {
         .collect()
 }
 
+/// What the person chose under the box for the tasks Lead makes of a message (ui/screens/chat/lead.luau writes it): for Lead, not shown.
+const PICKS_HEADER: &str = "For the tasks this needs, unless I said otherwise:";
+
+fn without_picks(words: &str) -> String {
+    split_block_raw(words, PICKS_HEADER).0
+}
+
 const QUOTES_HEADER: &str = "Selected from this conversation:";
 
 fn split_quotes(words: &str) -> (String, Vec<(String, String)>) {
@@ -5058,7 +5065,7 @@ pub(crate) fn message(entry: &Json, model: Option<&str>) -> Option<Value> {
             });
             let (words, mut paths) = split_attachments(body);
             let (words, shots) = crate::appshots::split_appshots(&words);
-            let (words, chats) = split_chats(&words);
+            let (words, chats) = split_chats(&without_picks(&words));
             let (words, comments) = split_comments(&words);
             let (words, quotes) = split_quotes(&words);
             let (words, picks) = split_annotations(&words);
@@ -7921,6 +7928,8 @@ mod tests {
         assert_eq!((words.as_str(), quotes.len()), ("", 1));
         let plain = "See: Selected from this conversation: is a header";
         assert_eq!(split_quotes(plain), (plain.to_owned(), Vec::new()));
+        assert_eq!(without_picks("Ship it\n\nFor the tasks this needs, unless I said otherwise:\n- Project: atlas\n- Access: supervised"), "Ship it");
+        assert_eq!(without_picks("Ship it"), "Ship it");
     }
 
     #[test]

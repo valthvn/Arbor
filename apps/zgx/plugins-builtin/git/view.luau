@@ -318,12 +318,15 @@ return function(zeron: any, Repo: any, words: any)
 		local width = ui.use_state("")
 		local scope_wrapped = ui.use_state(false)
 
+		-- A drawn theme's lines of code reach the panel's edges.
+		local edge = view == "changes" and git.drawn()
 		local head = ui.row {
 			id = "git-head",
 			w_full = true,
 			min_h = 40,
 			py = "$space.2",
-			pr = ui.raw(git.end_inset(), "the card's edge and its head's trailing inset"),
+			pl = if edge then "$space.2" else 0,
+			pr = ui.raw(git.end_inset() + if edge then 8 else 0, "the card's edge and its head's trailing inset"),
 			shrink = 0,
 			gap = "$space.1",
 			items = "start",
@@ -423,7 +426,7 @@ return function(zeron: any, Repo: any, words: any)
 					shows:set(now)
 				end
 			end,
-			px = "$space.2",
+			px = if edge then 0 else "$space.2",
 			pt = if view == "commit" then "$space.3" else nil,
 			pb = "$space.2",
 			gap = "$space.2",
