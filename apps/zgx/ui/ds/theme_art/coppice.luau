@@ -103,7 +103,7 @@ fn layer(input:LayerInput)->vec4<f32> {
  if c.a>.004 {
   let u=c.r*1.1; let leaf=c.g; let b=c.b*31.; let flowers=b>15.5; let k=floor(select(b,b-16.,flowers)+.5);
    let grown=GROWN; let light=LIGHT;
-  if u<=grown {
+  if grown>.01 && u<=grown {
    var a=select(.62,.3+(leaf-.25)/.75*.6,leaf>.2);
    let wave=(t*.32+k*.27)%1.5;
    if light>0. { a=min(1.,a+exp(-pow((u-wave)/.07,2.))*.9*light); }

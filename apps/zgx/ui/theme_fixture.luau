@@ -199,7 +199,7 @@ local page = ui.state("theme_page", "home")
 ui.effect(function()
 	local now = page:get()
 	ui.after(0, function()
-		if now == "home" or now == "typed" or now == "spoken" or now == "search" then
+		if now == "home" or now == "typed" or now == "sent" or now == "spoken" or now == "search" then
 			route.new_chat()
 		elseif now == "settings" then
 			route.settings("main")
@@ -217,6 +217,7 @@ ui.effect(function()
 			require("@app/screens/shell/terminal_dock").toggle()
 		end
 		local text = require("@app/screens/chat/shared").text
+		require("@app/screens/chat/shared").sent:set(if now == "sent" then { n = 3 } else nil)
 		text:set(if now == "typed" then "Fix the login bug, write its tests, then update the changelog" else "")
 		ui.shared("dictation", { phase = "idle" } :: any):set({ phase = if now == "spoken" then "listening" else "idle", target = "main" })
 		if now == "new_bot" then

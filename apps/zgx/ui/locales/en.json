@@ -4011,7 +4011,7 @@
       "lead": "Tell Lead what you want…",
       "task": "Add a detail…",
       "home": "Say it all. Lead splits it.",
-      "solo": "One agent, one task. @ files, / commands",
+      "solo": "One agent, one task.",
       "bot": "Ask {name} anything…"
     },
     "welcome": "Say what you want done. Lead splits it into tasks, follows them and tells you when it needs you.",
