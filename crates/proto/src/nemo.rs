@@ -90,7 +90,7 @@ pub struct Approval {
     pub asked_at: chrono::DateTime<chrono::Utc>,
 }
 
-/// What can be put before the person in the right panel.
+/// What can be put before the person in the right panel or opened in the window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Showing {
@@ -99,6 +99,8 @@ pub enum Showing {
     Changes,
     /// A page Nemo wrote.
     Page,
+    /// Focus a task's conversation directly.
+    Task,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

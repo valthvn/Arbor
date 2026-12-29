@@ -1,4 +1,4 @@
--- Lead, in a drawn theme: who takes a new message, the tasks Lead has in hand drawn beside the conversation, and a call with them.
+-- Lead, in a drawn theme: the tasks Lead has in hand drawn beside the conversation, and a call with them.
 
 local ds = require("@ds")
 local api = require("@account/nemo")
@@ -14,68 +14,6 @@ local M = {}
 
 local MOST = 5
 local BESIDE, OVER = 461, 206
-
--- A new message goes to Lead, who splits it, or to one agent alone.
-M.who = ui.persist("chat_who", "lead")
-
-function M.takes(): boolean
-	return theme_art.on() and M.who:get() ~= "solo"
-end
-
-function M.Who(): Node
-	return theme_art.Switch(function(): Node
-		return ui.div {
-			id = "chat-who",
-			pr = "$space.1",
-			pointer_events = "auto",
-			ds.Segmented {
-				value = M.who,
-				sunk = true,
-				label = ui.t("theme.who.label"),
-				options = {
-					{ value = "lead", label = ui.t("theme.lead") },
-					{ value = "solo", label = ui.t("theme.solo") },
-				} :: any,
-			},
-		}
-	end)
-end
-
--- The tasks these words sound like, in the person's own words: what is listed and drawn as they write. Lead alone decides.
-local MARKS = { " and then ", ", then ", " then ", ", and ", " and ", "; ", ". ", ", ", " et puis ", ", puis ", " puis ", " et " }
-function M.list(text: string): { string }
-	local flat = string.gsub(text, "%s+", " ")
-	local low = string.lower(flat)
-	local out: { string } = {}
-	local at, from = 1, 1
-	local function take(to: number)
-		local part = string.match(string.sub(flat, from, to), "^%s*(.-)[%s%.,;]*$") or ""
-		if #part > 3 and #out < 4 then
-			table.insert(out, string.upper(string.sub(part, 1, 1)) .. string.sub(part, 2))
-		end
-	end
-	while at <= #low do
-		local met: string? = nil
-		for _, mark in MARKS do
-			if string.sub(low, at, at + #mark - 1) == mark and (met == nil or #mark > #met) then
-				met = mark
-			end
-		end
-		if met then
-			take(at - 1)
-			at += #met
-			from = at
-		else
-			at += 1
-		end
-	end
-	take(#flat)
-	return out
-end
-
-function M.parts(text: string): number
-	return #M.list(text)
-end
 
 local function on_lead(): boolean
 	local now = route.current:get()
@@ -98,21 +36,6 @@ function M.room(w: number, h: number): Room
 		return { left = if w >= 860 then math.min(BESIDE, math.floor(w * 0.44)) else 0, top = 0 }
 	end
 	return { left = 0, top = if h >= 520 and w >= 560 then OVER else 0 }
-end
-
--- What was chosen under the box, for the tasks Lead makes of the message. Lead reads it; the conversation doesn't show it (src/chat.rs `PICKS_HEADER`).
-function M.with_picks(text: string, picks: { project: string?, model: string?, effort: string?, access: string? }): string
-	local lines: { string } = {}
-	if picks.project then
-		table.insert(lines, `- Project: {picks.project}`)
-	end
-	if picks.model then
-		table.insert(lines, `- Model: {picks.model}{if picks.effort then `, effort {picks.effort}` else ""}`)
-	end
-	if picks.access then
-		table.insert(lines, `- Access: {picks.access}`)
-	end
-	return if #lines == 0 then text else `{text}\n\nFor the tasks this needs, unless I said otherwise:\n{table.concat(lines, "\n")}`
 end
 
 function M.says(): string

@@ -169,6 +169,7 @@ impl EngineRpc {
                 let title = p.title.as_deref().map(str::trim).filter(|t| !t.is_empty()).unwrap_or(CHAT_TITLE);
                 crate::showing::page(previews()?, title, html)
             }
+            Showing::Task => Ok(crate::showing::task(&task()?, nemo)),
         }
         .map_err(failed)?;
         if nemo.show(shown) { Ok(()) } else { Err(failed("Arbor's window isn't open, so there is nowhere to show it")) }

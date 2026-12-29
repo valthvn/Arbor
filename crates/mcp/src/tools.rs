@@ -3328,11 +3328,12 @@ mod tests {
         assert_eq!(
             names,
             [
-                "list_projects", "list_tasks", "read_task", "list_agents", "start_task", "message_task", "set_task_model",
-                "answer_task", "stop_task", "continue_task", "keep_task", "discard_task", "push_project", "show",
-                "read_memory", "remember", "forget", "list_bots", "create_bot", "read_bot", "change_bot",
-                "pause_bot", "delete_bot", "message_bot", "run_routine", "add_routine", "change_routine",
-                "remove_routine"
+                "list_projects", "create_project", "create_directory", "create_group", "list_tasks", "read_task",
+                "list_agents", "list_models", "start_task", "launch_team", "message_task", "set_task_model",
+                "configure_task", "rename_task", "set_lead_brain", "answer_task", "stop_task", "continue_task",
+                "keep_task", "discard_task", "push_project", "show", "read_memory", "remember", "forget",
+                "list_bots", "create_bot", "read_bot", "change_bot", "pause_bot", "delete_bot", "message_bot",
+                "run_routine", "add_routine", "change_routine", "remove_routine"
             ]
         );
         for tool in nemo.list() {

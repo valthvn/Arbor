@@ -207,12 +207,33 @@ return function(props: Props): Node
 				new_bot.show()
 			end }
 		end),
-		-- A drawn theme has no card for Lead in its column: calling them is here.
+		-- Lead's call control: full button on Lead's page, or compact icon when the sidebar is collapsed elsewhere.
 		ui.show(function(): boolean
 			local now = route.current:get()
 			return theme_art.on() and now.name == "session" and route.is_nemo(now.session)
 		end, function(): Node
 			return require("@app/screens/shell/call").Lead()
+		end),
+		ui.show(function(): boolean
+			local now = route.current:get()
+			local on_lead = now.name == "session" and route.is_nemo(now.session)
+			return theme_art.on() and not on_lead and require("@app/screens/shell/view").collapsed:get() and not require("@account/nemo").on_call()
+		end, function(): Node
+			local call = require("@app/screens/shell/call")
+			return ds.IconButton {
+				id = "titlebar-lead-call",
+				label = ui.t("shell.nemo.call.start"),
+				tooltip = `{locale.s("theme.call.start")} {locale.s("theme.lead")} {ui.shortcut_text("cmd+shift+l")}`,
+				tooltip_side = "bottom",
+				w = size,
+				h = size,
+				tone = "bar",
+				on_click = function()
+					require("@app/screens/chat/nemo").open()
+					call.start()
+				end,
+				ds.Icon { name = "phone", size = 16 },
+			}
 		end),
 		place("changes", if theme_art.on() then "file-diff" else "plus-minus"),
 		place("terminal", if theme_art.on() then "terminal" else "prompt"),

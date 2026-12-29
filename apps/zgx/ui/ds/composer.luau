@@ -109,8 +109,6 @@ export type Props = {
 	branches_empty: ((query: string) -> Dropdown.Empty)?,
 	branch_fixed: (() -> Fixed?)?,
 	on_send: ((text: string) -> ())?,
-	-- Who takes a new message, first in the toolbar: while `lead` answers, the other choices are Lead's own and go.
-	who: { node: Node, lead: () -> boolean }?,
 	on_stop: (() -> ())?,
 	on_escape: (() -> boolean)?,
 	on_attach: (() -> ())?,
@@ -181,8 +179,6 @@ export type Props = {
 	toolbar_id: string?,
 	-- What stands in the toolbar instead of the pickers, while it is shown.
 	own_bar: { shown: () -> boolean, node: Node }?,
-	-- In a drawn theme: the tasks what is written would make, listed under it from two on.
-	parts: (() -> { string })?,
 	-- In a drawn theme: the first message's box, whose words are larger.
 	large: (() -> boolean)?,
 	-- Answers a request for leave with words in place of a yes or a no.
@@ -859,7 +855,7 @@ fn fill(input: FillInput) -> vec4<f32> {
 local lightboxes = 0
 
 -- What goes between the words and the buttons in a drawn theme: a line for each task, or the voice as it is heard.
-local PART_H, HEARD_H = 28, 30
+local HEARD_H = 30
 
 return ui.component(function(props: Props): Node
 	local value = props.value
@@ -1089,27 +1085,21 @@ return ui.component(function(props: Props): Node
 		return (if w > 0 then w else 1000) < NARROW
 	end
 
-	local listed = ui.computed(function(): { string }
-		local parts = if theme_art.on() and props.parts and not dictating() then props.parts() else {}
-		return if #parts > 1 then parts else {}
-	end)
 	local function hears(): boolean
 		local art = theme_art.current()
 		return dictating() and art ~= nil and art.Voice ~= nil
 	end
-	-- Lead or one agent, before the button that attaches: how wide that is.
-	local who_w = ui.use_state(0)
 	local function skin(): Layout.Skin?
 		if not theme_art.on() or read(props.expanded) ~= true then
 			return nil
 		end
 		local large = props.large ~= nil and props.large()
 		return if large
-			then { top = 17, bottom = 14, least = 57, side = 19, actions = 53, edge = 7, inset = 9, lead = if dictating() then 0 else who_w:get() }
-			else { top = 13, bottom = 10, least = 47, side = 19, actions = 53, edge = 7, inset = 9, lead = if dictating() then 0 else who_w:get() }
+			then { top = 17, bottom = 14, least = 57, side = 19, actions = 53, edge = 7, inset = 9, lead = 0 }
+			else { top = 13, bottom = 10, least = 47, side = 19, actions = 53, edge = 7, inset = 9, lead = 0 }
 	end
 	local function band(): number
-		return if hears() then HEARD_H + 6 elseif #listed:get() > 0 then #listed:get() * PART_H else 0
+		return if hears() then HEARD_H + 6 else 0
 	end
 	local previous_text_expanded = ui.use_state(read(props.expanded) == true)
 	local function layout_input(): Layout.Input
@@ -2186,73 +2176,21 @@ return ui.component(function(props: Props): Node
 				if asking() then
 					return nil
 				end
-				return if hears() then "voice" elseif #listed:get() > 0 then "parts" else nil
-			end, function(kind: string): Node
-				if kind == "voice" then
-					return ui.div {
-						w_full = true,
-						(theme_art.current() :: any).Voice(function(): number
-							local all = if spoken and spoken.levels then spoken.levels:get() else {}
-							local most = 0
-							for i = math.max(1, #all - 5), #all do
-								most = math.max(most, all[i])
-							end
-							return if #all == 0 then 0.35 else math.clamp(0.15 + most * 1.4, 0.15, 1)
-						end, HEARD_H),
-					}
-				end
-				return ui.column {
-					role = "list",
-					label = locale.t("theme.parts"),
+				return if hears() then "voice" else nil
+			end, function(_kind: string): Node
+				return ui.div {
 					w_full = true,
-					ui.each(listed, function(_part: string, i: number, now: State<string>): Node
-						return ui.row {
-							role = "listitem",
-							w_full = true,
-							h = PART_H,
-							gap = ui.raw(10, "a task's sign to its words"),
-							items = "center",
-							theme_art.Switch(function(art): Node
-								return art.Mark("work", 13, i * 1.7)
-							end),
-							FadeText {
-								function(): string
-									return now:get()
-								end,
-								grow = 1,
-								min_w = 0,
-								text_size = "$font.size.md",
-								color = "$text.primary",
-							},
-						}
-					end, {
-						key = function(_part: string, i: number): string
-							return tostring(i)
-						end,
-						w_full = true,
-					}),
+					(theme_art.current() :: any).Voice(function(): number
+						local all = if spoken and spoken.levels then spoken.levels:get() else {}
+						local most = 0
+						for i = math.max(1, #all - 5), #all do
+							most = math.max(most, all[i])
+						end
+						return if #all == 0 then 0.35 else math.clamp(0.15 + most * 1.4, 0.15, 1)
+					end, HEARD_H),
 				}
 			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 200 }, exit = { opacity = 0, duration = 80 } }),
 		},
-		if props.who
-			then ui.show(theme_art.on, function(): Node
-				return ui.div {
-					absolute = true,
-					left = ui.raw(7, "the box's edge to its first button"),
-					bottom = ui.raw(8, "level with the buttons"),
-					hidden = function(): boolean
-						return dictating() or asking()
-					end,
-					on_resize = function(size: Size)
-						local w = if size.w > 0 then size.w + 4 else 0
-						if math.abs(who_w:peek() - w) >= 0.5 then
-							who_w:set(w)
-						end
-					end,
-					(props.who :: any).node,
-				}
-			end)
-			else nil,
 		ui.div {
 			absolute = true,
 			left = presented(function(g) return g.controls.leading.left end),
@@ -2299,22 +2237,15 @@ return ui.component(function(props: Props): Node
 	local footer: Node? = nil
 	do
 		local left: { Child } = {}
-		local who = props.who
-		local function solo_only(): boolean
-			return who ~= nil and who.lead() and not theme_art.on()
-		end
 		local drawn = theme_art.on()
 		table.insert(left, ui.row {
 			on_resize = measure(model_w, "w"),
 			items = "center",
 			shrink = 0,
-			if who then ui.show(function(): boolean
-				return not theme_art.on()
-			end, who.node) else nil,
-			ui.row { items = "center", shrink = 0, hidden = solo_only, model },
+			model,
 		})
 		if access then
-			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, hidden = solo_only, access })
+			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, access })
 		end
 		if props.branch then
 			local checkout = props.checkout
@@ -2520,7 +2451,7 @@ return ui.component(function(props: Props): Node
 					min_w = 0,
 					hidden = if drawn then function(): boolean
 						return fixed ~= nil and fixed() ~= nil
-					end else solo_only,
+					end else nil,
 					if static
 						then ui.show(function(): boolean
 							return (fixed :: any)() ~= nil

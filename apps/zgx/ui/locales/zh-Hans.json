@@ -2880,6 +2880,7 @@
       "preview": "Lead 想给你看“{title}”的预览",
       "file": "Lead 想给你看“{title}”的一个文件",
       "changes": "Lead 想给你看“{title}”的更改",
+      "task": "Lead 打开了“{title}”",
       "see": "查看"
     }
   },
@@ -4005,11 +4006,11 @@
     "placeholder": {
       "lead": "告诉 Lead 你想要什么…",
       "task": "补充细节…",
-      "home": "全都说出来，Lead 来拆分。",
+      "home": "描述一个任务…",
       "solo": "一个智能体，一个任务。@ 文件，/ 命令",
       "bot": "随便问 {name}…"
     },
-    "welcome": "说出你想完成的事。Lead 会拆成任务并跟进，需要你时会告诉你。",
+    "welcome": "Lead 统筹你的整个工作区：随时通话或发消息，即可启动任务、切换模型、调度智能体团队或管理项目。",
     "choose": {
       "label": "主题",
       "description": "颜色、字体和会动的图案。Coppice 和 Aloft 始终为深色。",

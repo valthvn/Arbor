@@ -11,7 +11,7 @@ export type Ask = { id: string, what: string, target: string, title: string, det
 -- Something put before the person (zeron_proto::nemo::Shown), numbered in the order it came to this window's app.
 export type Shown = {
 	n: number,
-	what: "preview" | "file" | "changes" | "page",
+	what: "preview" | "file" | "changes" | "page" | "task",
 	task: string?,
 	title: string,
 	url: string?,

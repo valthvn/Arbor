@@ -2880,6 +2880,7 @@
       "preview": "Lead wants to show you the preview of “{title}”",
       "file": "Lead wants to show you a file of “{title}”",
       "changes": "Lead wants to show you the changes of “{title}”",
+      "task": "Lead opened “{title}”",
       "see": "See it"
     }
   },
@@ -4006,11 +4007,11 @@
     "placeholder": {
       "lead": "Tell Lead what you want…",
       "task": "Add a detail…",
-      "home": "Say it all. Lead splits it.",
+      "home": "Describe a task…",
       "solo": "One agent, one task.",
       "bot": "Ask {name} anything…"
     },
-    "welcome": "Say what you want done. Lead splits it into tasks, follows them and tells you when it needs you.",
+    "welcome": "Lead orchestrates your workspace: call or write anytime to start tasks, switch models, run agent teams, or manage projects.",
     "choose": {
       "label": "Theme",
       "description": "Colours, type and the drawing that moves. Coppice and Aloft are always dark.",
