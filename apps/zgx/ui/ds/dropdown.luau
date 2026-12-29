@@ -63,6 +63,8 @@ export type Props = {
 	open_with: State<number>?,
 	showing: State<boolean>?,
 	extra_when: (() -> boolean)?,
+	extra_flush: boolean?,
+	leading_item: ((item: Item, selected: () -> boolean) -> Node?)?,
 	trailing_item: ((item: Item, lit: () -> boolean) -> Node?)?,
 	wrap_item: ((item: Item, row: Node) -> Node)?,
 	list_when: (() -> boolean)?,
@@ -73,6 +75,7 @@ export type Props = {
 	keep_open: boolean?,
 	on_choose: ((value: string) -> ())?,
 	head: Node?,
+	after_search: Node?,
 	-- A column of its own at the panel's left; Left and Right step through it while nothing is searched for.
 	side: Node?,
 	marked: (() -> boolean)?,
@@ -1032,6 +1035,9 @@ return ui.component(function(props: Props): Node
 					}
 					section(field)
 				end
+				if props.after_search then
+					table.insert(rows, gated(props.after_search))
+				end
 				local function trailing(item: Item): Node?
 					return if props.trailing_item
 						then props.trailing_item(item, function(): boolean
@@ -1044,6 +1050,17 @@ return ui.component(function(props: Props): Node
 						return ui.div {}
 					end
 					local item_label = item.label or ""
+					local function is_selected(): boolean
+						return value:get() == item.value
+					end
+					local lead_slot: Node? = if props.marked
+						then ui.show(
+							props.marked,
+							tile(item),
+							if props.leading_item then props.leading_item(item, is_selected) else nil
+						)
+						elseif props.leading_item then props.leading_item(item, is_selected)
+						else tile(item)
 					local r = row({
 						role = "option",
 						label = if item.hint
@@ -1051,9 +1068,7 @@ return ui.component(function(props: Props): Node
 								return if hint_shown(item) then `{item_label} {item.hint}` else item_label
 							end
 							else nil,
-						selected = function(): boolean
-							return value:get() == item.value
-						end,
+						selected = is_selected,
 						bg = function()
 							if value:get() == item.value then
 								return "$zeron.menu.selected"
@@ -1080,7 +1095,7 @@ return ui.component(function(props: Props): Node
 							else nil,
 						opacity = if item.disabled then ui.raw(0.45, "a choice out of reach, dimmed") else nil,
 						cursor = if item.disabled then "default" else nil,
-						if props.marked then ui.show(props.marked, tile(item)) else tile(item),
+						lead_slot,
 						if item.description
 							then ui.column {
 								grow = 1,
@@ -1329,7 +1344,9 @@ return ui.component(function(props: Props): Node
 				table.insert(rows, row)
 			end
 			if props.extra then
-				local foot = ui.column { w_full = true, rule(), ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", props.extra } }
+				local foot = if props.extra_flush
+					then ui.column { w_full = true, rule(), props.extra }
+					else ui.column { w_full = true, rule(), ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", props.extra } }
 				table.insert(rows, if props.extra_when then ui.show(props.extra_when, foot) else foot)
 			end
 			local function finish(col: { [any]: any }): Node
