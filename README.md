@@ -4,7 +4,7 @@
 
 **Arbor** is a free, open-source, local-first desktop development environment for orchestrating coding agents — by voice or text.
 
-One lead orchestrator (**Nemo**) runs tasks across your own AI coding subscriptions (such as Claude Code and Codex), tracks progress, manages recurring **Bots**, and surfaces diffs, files, previews, and terminals in one desktop workspace. Everything runs locally on your machine with no cloud account required.
+One permanent orchestrator (**Lead**) runs tasks and agent teams across your own AI coding subscriptions (such as Claude Code and Codex), switches models/providers, creates projects and groups, manages recurring **Bots**, and surfaces diffs, files, previews, and terminals in one desktop workspace. Everything runs locally on your machine with no cloud account required.
 
 ## Architecture at a glance
 

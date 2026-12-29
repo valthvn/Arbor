@@ -131,7 +131,7 @@ impl Catalogue {
     ) -> Result<()> {
         ensure!(
             self.supported(),
-            "Nemo's voice isn't made for this system yet"
+            "Lead's voice isn't made for this system yet"
         );
         let mut before = 0;
         for need in self.needs(voices) {
@@ -684,7 +684,7 @@ impl Piper {
         let voice = self.cast.voice(language);
         ensure!(
             self.there(language),
-            "{}, one of Nemo's voices, isn't on this computer. Download it in Settings.",
+            "{}, one of Lead's voices, isn't on this computer. Download it in Settings.",
             voice.name
         );
         // Names inside its own folder: Piper on Windows can't open a path with an accent in it.
@@ -711,9 +711,9 @@ impl Piper {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .context("Nemo's voice couldn't start")?;
-        let asked = child.stdin.take().context("Nemo's voice couldn't start")?;
-        let sound = BufReader::new(child.stdout.take().context("Nemo's voice couldn't start")?);
+            .context("Lead's voice couldn't start")?;
+        let asked = child.stdin.take().context("Lead's voice couldn't start")?;
+        let sound = BufReader::new(child.stdout.take().context("Lead's voice couldn't start")?);
         Ok(Running {
             child,
             asked,
@@ -729,7 +729,7 @@ impl Piper {
         let running = self
             .running
             .get_mut(&language)
-            .context("Nemo's voice couldn't start")?;
+            .context("Lead's voice couldn't start")?;
         writeln!(running.asked, "{}", json!({ "text": sentence }))?;
         running.asked.flush()?;
         read_wave(&mut running.sound)
@@ -758,7 +758,7 @@ impl Synth for Piper {
             .inspect_err(|_| {
                 self.running.remove(&language);
             })
-            .context("Nemo's voice stopped")
+            .context("Lead's voice stopped")
     }
 }
 
@@ -769,13 +769,13 @@ pub(crate) fn read_wave(from: &mut impl Read) -> Result<Sound> {
     let number =
         |at: usize| u32::from_le_bytes([head[at], head[at + 1], head[at + 2], head[at + 3]]);
     if &head[..4] != b"RIFF" || &head[36..40] != b"data" {
-        bail!("Nemo's voice gave something else than sound")
+        bail!("Lead's voice gave something else than sound")
     }
     let (rate, size) = (number(24), number(40) as usize);
     // Ten minutes: a sentence never comes near.
     ensure!(
         (8_000..=96_000).contains(&rate) && size <= rate as usize * 2 * 600,
-        "Nemo's voice gave something else than sound"
+        "Lead's voice gave something else than sound"
     );
     let mut bytes = vec![0; size];
     from.read_exact(&mut bytes)?;

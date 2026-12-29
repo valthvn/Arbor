@@ -146,10 +146,12 @@ fn approvals(state: &State) -> Vec<Approval> {
 
 impl Nemo {
     pub fn open(store_root: &Path) -> Self {
-        let path = store_root.join("nemo.json");
-        let state: State = match std::fs::read(&path) {
+        let path = store_root.join("lead.json");
+        let legacy = store_root.join("nemo.json");
+        let source = if path.exists() || !legacy.exists() { &path } else { &legacy };
+        let state: State = match std::fs::read(source) {
             Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|error| {
-                tracing::error!(%error, "Nemo's settings couldn't be read; starting over");
+                tracing::error!(%error, "Lead's settings couldn't be read; starting over");
                 State::default()
             }),
             Err(_) => State::default(),

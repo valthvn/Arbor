@@ -511,7 +511,7 @@ impl EngineRpc {
                     Ok(true) => return,
                     Ok(false) => tokio::time::sleep(TELL_EVERY).await,
                     Err(error) => {
-                        tracing::warn!(%error, "Nemo wasn't told what the person answered");
+                        tracing::warn!(%error, "Lead wasn't told what the person answered");
                         return;
                     }
                 }

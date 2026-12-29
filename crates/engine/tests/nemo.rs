@@ -849,7 +849,7 @@ async fn nemo_creates_lists_and_looks_after_bots_with_routines() {
         .unwrap()
         .1
         .clone();
-    assert!(prompt.contains("Message from Arbor chat Nemo"), "the Bot can tell it came through Nemo: {prompt}");
+    assert!(prompt.contains("Message from Arbor chat Lead"), "the Bot can tell it came through Lead: {prompt}");
 
     ship.until("the Bot message ends", |s| {
         s.core

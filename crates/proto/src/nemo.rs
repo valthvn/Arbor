@@ -4,14 +4,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::{HarnessId, ReasoningLevel};
 
-pub const CHAT_PREFIX: &str = "nemo-";
-pub const CHAT_TITLE: &str = "Nemo";
+pub const CHAT_PREFIX: &str = "lead-";
+pub const LEGACY_CHAT_PREFIX: &str = "nemo-";
+pub const CHAT_TITLE: &str = "Lead";
 
-/// Set by the engine on Nemo's runs: the agent is started with Arbor's tools and none of its own.
+/// Set by the engine on Lead's runs: the agent is started with Arbor's tools and none of its own.
 pub const ORCHESTRATOR_ENV: &str = "ARBOR_ORCHESTRATOR";
 
 pub fn is_nemo_chat(chat_id: &str) -> bool {
-    chat_id.starts_with(CHAT_PREFIX)
+    chat_id.starts_with(CHAT_PREFIX) || chat_id.starts_with(LEGACY_CHAT_PREFIX)
 }
 
 /// Nemo's conversation, a Bot's conversation, or a voice session: none is a task, and what they start is.
@@ -125,9 +126,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn nemos_chat_is_told_from_a_task() {
+    fn leads_chat_is_told_from_a_task() {
+        assert!(is_nemo_chat("lead-1f"));
         assert!(is_nemo_chat("nemo-1f"));
+        assert!(!is_nemo_chat("9f1c2a3b-lead-1"));
         assert!(!is_nemo_chat("9f1c2a3b-nemo-1"));
+        assert!(is_lead_chat("lead-1f"));
         assert!(is_lead_chat("nemo-1f"));
         assert!(is_lead_chat("bot-1f"));
         assert!(!is_nemo_chat("bot-1f"));
