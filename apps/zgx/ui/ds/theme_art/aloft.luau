@@ -18,6 +18,7 @@ end
 
 M.tokens = {
 	["zeron.drawn"] = 1,
+	["backdrop"] = "#0a0c109e",
 	["font.sans"] = '"Schibsted Grotesk"',
 	["font.mono"] = '"Geist Mono"',
 	["zeron.hot.bg"] = "#ff5f45",
@@ -30,11 +31,18 @@ M.tokens = {
 	["zeron.composer.edge"] = line(0.085),
 	["zeron.composer.radius"] = 16,
 	["zeron.prose.bubble.bg"] = line(0.1),
+	["zeron.prose.bubble.radius"] = 12,
+	["zeron.prose.code.inline"] = 12,
+	["zeron.prose.code_wash"] = line(0.1),
 	["zeron.selected.flat.bg"] = line(0.1),
 	["zeron.rule"] = line(0.085),
 	["zeron.status.input"] = "#ff5f45",
 	["zeron.status.dot.input"] = "#ff5f45",
 	["hover"] = line(0.06),
+	["zeron.composer.shadow"] = "0 24 60 -28 #000000",
+	["zeron.composer.rest"] = "0 24 60 -28 #000000",
+	["zeron.tone.success.wash"] = "#50be781c",
+	["zeron.tone.danger.wash"] = "#eb645a1f",
 }
 
 local LOGO = {
@@ -404,7 +412,7 @@ function M.fleet_label(i: number, n: number, w: number, h: number): { left: numb
 	return { left = w - NAMES + 4, top = (i - 0.5) * h / n - 23, w = NAMES - 12 }
 end
 
--- A question mark made of dots, which breathe.
+-- A question mark made of dots, which breathe; flies up on allow, dims quietly on refuse.
 local ASK = ui.shader([[
 fn stroke(p:vec2<f32>)->f32 {
  // An arc open at its left, its tail down to the middle, and the point under it.
@@ -416,28 +424,50 @@ fn stroke(p:vec2<f32>)->f32 {
  return min(d-.135,length(p-vec2(0.,.75))-.155);
 }
 fn fill(input:FillInput)->vec4<f32> {
- let hot=input.params[1]; let S=input.size.y*.45; let t=input.time; let cell=3.;
+ let ink=input.params[0]; let hot=input.params[1]; let fly=input.params[2].x; let dim=input.params[2].y;
+ let S=input.size.y*.45; let t=input.time; let cell=3.;
  let c=floor(input.p/cell); var a=0.;
  for(var i=0;i<4;i++) {
   let k=c+vec2(f32(i%2),f32(i/2))-.5; let at=(k+.5)*cell;
-  if stroke((at-input.size*.5)/S)>0. { continue; }
+  let shifted=at+vec2(-fly*14.,fly*22.);
+  if stroke((shifted-input.size*.5)/S)>0. { continue; }
   let e=fract(sin(dot(k,vec2(127.1,311.7)))*43758.5453);
-  let d=abs(input.p-at-vec2(sin(t*1.6+e*6.),cos(t*1.3+e*9.))*.5);
-  a=max(a,clamp(.5-(max(d.x,d.y)-.7-e*.5)*input.scale,0.,1.)*(.55+.45*e));
+  let spread=vec2(sin(t*1.6+e*6.),cos(t*1.3+e*9.))*(.5+fly*5.5);
+  let d=abs(input.p-at-spread);
+  a=max(a,clamp(.5-(max(d.x,d.y)-.7-e*.5)*input.scale,0.,1.)*(.55+.45*e)*(1.-fly*.75)*(1.-dim*.55));
  }
- return vec4(hot.rgb,a);
+ return vec4(mix(hot.rgb,ink.rgb,max(fly,dim*.6)),a);
 }
 ]], { fps = parts.FPS })
 
-function M.Ask(): Node
+M.Ask = ui.component(function(props: { answer: (() -> string?)? }?): Node
+	local fly = ui.use_state(0)
+	local dim = ui.use_state(0)
+	local function answered(): string?
+		return if props and props.answer then props.answer() else nil
+	end
+	ui.effect(function()
+		local ans = answered()
+		local tf = if ans == "allow" then 1 else 0
+		local td = if ans == "refuse" then 1 else 0
+		if motion.reduced_now() then
+			fly:set(tf)
+			dim:set(td)
+		else
+			anime.animate(fly, { value = tf, duration = 700, ease = "out(3)" })
+			anime.animate(dim, { value = td, duration = 400, ease = "out(3)" })
+		end
+	end)
 	return parts.Moving {
 		shader = ASK,
 		w = 96,
 		h = 84,
 		shrink = 0,
-		params = { "$text.primary", "$zeron.hot.bg", parts.ZERO, parts.ZERO },
+		params = function(): { any }
+			return { "$text.primary", "$zeron.hot.bg", { fly:get(), dim:get(), 0, 0 }, parts.ZERO }
+		end,
 	}
-end
+end)
 
 -- A line of dots in the box to write in: a ripple where a word lands, a light going along while a task works, all in the theme's colour for a question.
 -- params: ink, hot; which (0 at rest, 1 at work, 2 asked, 3 listening), how fresh the last key is, how far along it fell.
@@ -502,6 +532,104 @@ function M.Call(talking: () -> number): Node
 			return if talking() > 0.9 then 0.32 else 0.2, 2.4
 		end,
 	}
+end
+
+-- Dotted voice waveform in Aloft's style (responds to loudness, peaks turn vermilion).
+function M.Voice(loud: () -> number, h: number): Node
+	return parts.Moving {
+		shader = WIRE,
+		w_full = true,
+		h = h,
+		params = function(): { any }
+			return { "$text.primary", "$zeron.hot.bg", { 3, loud(), 0.5, 0 }, parts.ZERO }
+		end,
+	}
+end
+
+-- A bot's 24-hour flight path: looked (dot cluster), found (vermilion flock), coming (faint dot).
+M.Day = ui.component(function(props: { hours: () -> { string? }, tall: boolean? }): Node
+	return ui.div {
+		w_full = true,
+		h = if props.tall then 84 else 68,
+		relative = true,
+		parts.Drawn(function(c: any, w: number, h: number)
+			local hours = props.hours()
+			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local mid_y = h * 0.56
+			local function at(i: number): number
+				return 12 + (i / 23) * (w - 24)
+			end
+			-- Dotted flight line
+			local x = 8
+			while x < w - 8 do
+				local wy = mid_y + math.sin(x * 0.035) * 4
+				c:circle(x, wy, 1, string.format("%s%02x", ink, 68))
+				x += 6
+			end
+			for i = 0, 23 do
+				local st = hours[i + 1]
+				local cx = at(i)
+				local cy = mid_y + math.sin(cx * 0.035) * 4
+				if st == "found" then
+					for j = 0, 10 do
+						local a = j * 2.4 + i
+						local r = math.sqrt(j / 11) * 9
+						c:circle(cx + math.cos(a) * r, cy - 10 + math.sin(a) * r * 0.75, 1.35, hot)
+					end
+				elseif st == "looked" then
+					for j = 0, 4 do
+						local a = j * 1.9 + i
+						local r = math.sqrt(j / 5) * 5
+						c:circle(cx + math.cos(a) * r, cy - 4 + math.sin(a) * r * 0.7, 1.15, string.format("%s%02x", ink, 195))
+					end
+				elseif st == "coming" then
+					c:circle(cx, cy, 1.6, string.format("%s%02x", ink, 110))
+				end
+			end
+		end),
+	}
+end)
+
+-- New bot preview: swallow hovering and speeding up its wing beats as the bot is described.
+M.Seed = ui.component(function(props: { full: () -> number }): Node
+	return ui.div {
+		w_full = true,
+		h = 200,
+		relative = true,
+		overflow = "hidden",
+		Flight {
+			n = 1600,
+			dot = 1.5,
+			pose = GLIDING,
+			place = function(w: number, h: number): (number, number, number)
+				return w / 2, h * 0.5, math.min(h * 0.4, w * 0.35)
+			end,
+			beats = function(): (number, number)
+				local f = props.full()
+				return 0.14 + f * 0.14, 1.1 + f * 1.2
+			end,
+		},
+	}
+end)
+
+-- Bot sign in dots (small swallow/wing cluster).
+function M.Bot(size: number, seed: number?): Node
+	local dots = {}
+	local s = 24 / 7
+	for y = 0, 6 do
+		for x = 0, 6 do
+			if (x - 3) ^ 2 + (y - 3) ^ 2 <= 9.5 then
+				table.insert(dots, {
+					(x + 0.5) * s,
+					(y + 0.5) * s,
+					(0.28 + 0.13 * math.sin(#dots * 2.7 + (seed or 0) * 3)) * s,
+					if x >= 4 and y <= 2 then 1 else 0,
+				})
+			end
+		end
+	end
+	return parts.Logo(dots, size)
 end
 
 function M.Preview(): Node
