@@ -1236,6 +1236,7 @@ return ui.component(function(props: Props): Node
 		model_at[tonumber(k) :: number] = v
 	end
 	local model_says: string? = nil
+	local theme_was: string? = nil
 	local level = was.level
 	local tried = ui.use_state(0)
 	local retry = false
@@ -1246,6 +1247,17 @@ return ui.component(function(props: Props): Node
 	local where_seen = false
 	local fold = ui.computed(function(): number
 		tried:get()
+		local theme_now = `{theme_art.worn:get()}:{ui.theme.current:get()}`
+		if theme_now ~= theme_was then
+			if theme_was ~= nil then
+				table.clear(model_at)
+				table.clear(access_at)
+				where_icon = nil
+				level = 0
+				burst_steps = 0
+			end
+			theme_was = theme_now
+		end
 		local f, r, m = footer_w:get(), right_w:get(), model_w:get()
 		if f <= 0 or m <= 0 then
 			return level
@@ -1405,48 +1417,53 @@ return ui.component(function(props: Props): Node
 	if props.access then
 		local plan = props.plan
 		local allowed = props.allowed
-		access = Dropdown {
-			fold = function()
-				return math.min(left_fold(fold:get()), 2)
-			end,
-			accent = if plan
-				then function()
-					return plan:get()
-				end
-				else nil,
-			value = props.access,
-			items = function(): { Dropdown.Item }
-				local chosen = props.access and props.access:get()
-				return ACCESS(access_refused, chosen)
-			end,
-			tone = if theme_art.on() then "plain" else "chip",
-			-- What limits the agent is said in words; full access is the way it is.
-			terse = if theme_art.on() then nil else function(): boolean
-				return (props.access :: State<string>):get() == "full"
-			end,
-			label = locale.t("ds.composer.access.label") :: any,
-			search = false,
-			width = 300,
-			detail = if plan
-				then function()
-					return if plan:get() then locale.s("ds.composer.plan.short") else ""
-				end
-				else nil,
-			extra = if plan or allowed
-				then ui.column {
-					w_full = true,
-					gap = "$zeron.list.gap",
-					if plan then plan_row(plan) else nil,
-					if allowed then allowed_rows(allowed, props.on_withdraw, plan ~= nil) else nil,
-				}
-				else nil,
-			extra_when = if plan or not allowed
-				then nil
-				else function(): boolean
-					return #allowed:get() > 0
+		access = ui.presence(function(): string
+			return if theme_art.on() then "plain" else "chip"
+		end, function(tone: string): Node
+			local drawn = tone == "plain"
+			return Dropdown {
+				fold = function()
+					return math.min(left_fold(fold:get()), 2)
 				end,
-			placement = { side = "bottom", align = "start", offset = 6 },
-		}
+				accent = if plan
+					then function()
+						return plan:get()
+					end
+					else nil,
+				value = props.access,
+				items = function(): { Dropdown.Item }
+					local chosen = props.access and props.access:get()
+					return ACCESS(access_refused, chosen)
+				end,
+				tone = tone :: any,
+				-- What limits the agent is said in words; full access is the way it is.
+				terse = if drawn then nil else function(): boolean
+					return (props.access :: State<string>):get() == "full"
+				end,
+				label = locale.t("ds.composer.access.label") :: any,
+				search = false,
+				width = 300,
+				detail = if plan
+					then function()
+						return if plan:get() then locale.s("ds.composer.plan.short") else ""
+					end
+					else nil,
+				extra = if plan or allowed
+					then ui.column {
+						w_full = true,
+						gap = "$zeron.list.gap",
+						if plan then plan_row(plan) else nil,
+						if allowed then allowed_rows(allowed, props.on_withdraw, plan ~= nil) else nil,
+					}
+					else nil,
+				extra_when = if plan or not allowed
+					then nil
+					else function(): boolean
+						return #allowed:get() > 0
+					end,
+				placement = { side = "bottom", align = "start", offset = 6 },
+			}
+		end)
 	end
 	local mic = ui.show(dictating, Button {
 		tone = "accent",
@@ -2291,13 +2308,13 @@ return ui.component(function(props: Props): Node
 			on_resize = measure(model_w, "w"),
 			items = "center",
 			shrink = 0,
-			if who and not drawn then ui.show(function(): boolean
+			if who then ui.show(function(): boolean
 				return not theme_art.on()
 			end, who.node) else nil,
-			ui.row { items = "center", shrink = 0, hidden = if drawn then nil else solo_only, model },
+			ui.row { items = "center", shrink = 0, hidden = solo_only, model },
 		})
 		if access then
-			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, hidden = if drawn then nil else solo_only, access })
+			table.insert(left, ui.div { on_resize = measure(access_w, "w"), shrink = 0, hidden = solo_only, access })
 		end
 		if props.branch then
 			local checkout = props.checkout

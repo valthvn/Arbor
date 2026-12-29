@@ -1336,7 +1336,7 @@ return ui.component(function(props: Props): Node
 		return Dropdown {
 			fold = if drawn and props.fold
 				then function(): number
-					return if (props.fold :: () -> number)() >= 2 then 2 else 0
+					return if (props.fold :: () -> number)() >= 2 then 1 else 0
 				end
 				else props.fold,
 			loading = if props.loading

@@ -935,9 +935,9 @@ return ui.component(function(props: Props): Node
 		if props.terse then ui.row { shrink = 0, h_full = true, items = "center", tooltip = Tooltip { chosen }, leading } else leading,
 		if props.terse
 			then ui.show(function(): boolean
-				return not (props.terse :: () -> boolean)() and (props.fold == nil or props.fold() < 2)
+				return not (props.terse :: () -> boolean)() and (leading == nil or props.fold == nil or props.fold() < 2)
 			end, label_node)
-			elseif props.fold
+			elseif props.fold and leading ~= nil
 			then ui.show(function()
 				return (props.fold :: () -> number)() < 2
 			end, label_node)
