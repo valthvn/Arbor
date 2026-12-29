@@ -6,7 +6,6 @@ local Dictation = require("@app/screens/chat/dictation")
 local motion = require("@ds/motion")
 local Placement = require("@app/screens/chat/composer_place")
 local theme_art = require("@ds/theme_art")
-local Lead = require("@app/screens/chat/lead")
 local T = require("@ds/transcript")
 local prefs = require("@app/screens/settings/prefs")
 local store = require("@app/screens/chat/store")
@@ -673,10 +672,10 @@ local function Composer(props: Props?): Node
 	local LEAVING = 1100
 	local left_at = 0
 	local turn_now: (() -> ())? = nil
-	local function leaving(text: string)
+	local function leaving(_text: string)
 		if theme_art.on() and new_chat() then
 			left_at = os.clock()
-			shared.sent:set { n = if Lead.takes() then math.max(1, Lead.parts(text)) else 1 }
+			shared.sent:set { n = 1 }
 		else
 			own_notice:set { key = "chat.composer.starting", spinner = true }
 		end
@@ -806,36 +805,6 @@ local function Composer(props: Props?): Node
 				end
 				deliver(mid)
 			end, mid, if lane then `lane.{lane}` else nil)
-			return
-		end
-		if Lead.takes() then
-			leaving(text)
-			local for_tasks = nil
-			for _, p in sessions.projects:peek() do
-				if p.id == project:peek() then
-					for_tasks = p.name
-				end
-			end
-			local told = Lead.with_picks(text_out, { project = for_tasks, model = model:peek(), effort = effort:peek(), access = access:peek() })
-			require("@account/nemo").open(false):after(function(chat: any)
-				own_notice:set(nil)
-				local lead, mid = chat.chatId, store.new_id()
-				T.sent_here(mid)
-				arrive(lead)
-				store.send({ session = lead, text = told, attachments = attachments, appshots = Appshots.of_cargo(carried), message_id = mid } :: any)
-					:after(function() end, function(e: any)
-						own_notice:set { tone = "danger", key = send_error_key(e), dismissable = true }
-						ComposerAtoms.apply(shared.text, shared.atoms, if #raw_atoms > 0 then raw_draft else text_out, raw_atoms)
-						shared.restore_cargo_of(lead, carried)
-					end)
-			end, function(e: any)
-				stayed()
-				Nemo.failed(e)
-				if shared.text:peek() == "" then
-					ComposerAtoms.apply(shared.text, shared.atoms, if #raw_atoms > 0 then raw_draft else text_out, raw_atoms)
-				end
-				shared.restore_cargo_of("", carried)
-			end)
 			return
 		end
 		local req: store.Request = {
@@ -1047,20 +1016,11 @@ local function Composer(props: Props?): Node
 					return locale.s(if theme_art.on() then "theme.placeholder.bot" else "bots.placeholder", { name = bot.name })
 				end
 				if theme_art.on() then
-					return locale.s(if not new_chat() then "theme.placeholder.task" elseif Lead.takes() then "theme.placeholder.home" else "theme.placeholder.solo")
+					return locale.s(if not new_chat() then "theme.placeholder.task" else "theme.placeholder.home")
 				end
 				return locale.s("chat.composer.placeholder")
 			end) :: any,
-			who = {
-				node = ui.show(shown_new, Lead.Who()),
-				lead = function(): boolean
-					return shown_new() and Lead.takes()
-				end,
-			},
 			large = shown_new,
-			parts = function(): { string }
-				return if new_chat() and Lead.takes() then Lead.list(shared.text:get()) else {}
-			end,
 			on_say = function(text: string)
 				local id = session_id:peek()
 				asks.on_deny()

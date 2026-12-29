@@ -64,6 +64,10 @@ pub(crate) fn changes(task: &Chat, nemo: &Nemo) -> Shown {
     of_task(Showing::Changes, task, nemo)
 }
 
+pub(crate) fn task(task: &Chat, nemo: &Nemo) -> Shown {
+    of_task(Showing::Task, task, nemo)
+}
+
 pub(crate) fn file(task: &Chat, nemo: &Nemo, path: &str, line: Option<u32>) -> Result<Shown, EngineError> {
     let root = task.cwd.as_deref().ok_or_else(|| refuse("this task has no folder"))?;
     let root = Path::new(root).canonicalize().map_err(|_| refuse("this task's folder isn't there any more"))?;

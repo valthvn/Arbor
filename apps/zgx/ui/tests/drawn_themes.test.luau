@@ -51,15 +51,16 @@ test("Lead's page draws what they have in hand, each a press from its task", fun
 	end
 end)
 
-test("a new message goes to Lead, or to one agent, whose choices then show", function()
+test("a new task is always solo with no Lead/Solo split, and Lead stays always clickable and callable from the sidebar", function()
 	local app = open(nil, "coppice")
-	expect(app:has('#chat-who >> role:radio "Lead"')).to_be(true)
-	-- What is chosen there is for one agent, or for the tasks Lead makes.
+	expect(app:has("#chat-who")).to_be(false)
 	expect(app:tree("#composer-toolbar"):find('button "Model"[^\n]*hidden') == nil).to_be(true)
-	app:click('#chat-who >> role:radio "Solo"')
+	expect(app:has("#nav-lead")).to_be(true)
+	expect(app:has("#nav-lead-call")).to_be(true)
+	app:click("#nav-lead")
 	app:frames(20)
-	expect(app:state("chat_who")).to_be("solo")
-	expect(app:tree("#composer-toolbar"):find('button "Model"[^\n]*hidden') == nil).to_be(true)
+	expect(app:has("#lead-fleet")).to_be(true)
+	expect(app:has("#lead-call-start")).to_be(true)
 end)
 
 test("a task at work shows the theme's drawing before the box to write in, or along the words", function()

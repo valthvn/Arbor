@@ -2880,6 +2880,7 @@
       "preview": "Lead veut te montrer l’aperçu de « {title} »",
       "file": "Lead veut te montrer un fichier de « {title} »",
       "changes": "Lead veut te montrer les changements de « {title} »",
+      "task": "Lead a ouvert « {title} »",
       "see": "Voir"
     }
   },
@@ -4005,11 +4006,11 @@
     "placeholder": {
       "lead": "Dis à Lead ce que tu veux…",
       "task": "Ajoute une précision…",
-      "home": "Dis tout. Lead répartit.",
+      "home": "Décris une tâche…",
       "solo": "Un agent, une tâche. @ fichiers, / commandes",
       "bot": "Demande ce que tu veux à {name}…"
     },
-    "welcome": "Dis ce que tu veux. Lead le découpe en tâches, les suit et te prévient quand c’est à toi.",
+    "welcome": "Lead orchestre tout ton espace de travail : appelle-le ou écris-lui à tout moment pour lancer des tâches, changer de modèle, piloter une équipe d’agents ou créer des projets.",
     "choose": {
       "label": "Thème",
       "description": "Les couleurs, la police et le dessin qui bouge. Coppice et Aloft sont toujours sombres.",

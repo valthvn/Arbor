@@ -104,14 +104,11 @@ test("the terminal opens under a task, with the commands its agent ran", functio
 	expect(app:has("#terminal-under")).to_be(false)
 end)
 
-test("what is written for Lead is listed as the tasks it would make, from two on", function()
-	local app = open("typed")
-	local band = app:tree("#composer-band")
-	for _, words in { "Fix the login bug", "Write its tests", "Update the changelog" } do
-		expect(band:find(words, 1, true) ~= nil).to_be(true)
-	end
-	expect(app:has("#home-starts")).to_be(false)
+test("home starter suggestions show while empty and hide once typing begins", function()
 	expect(open("home"):has("#home-starts")).to_be(true)
+	local app = open("typed")
+	expect(app:has("#home-starts")).to_be(false)
+	expect(app:has("#chat-who")).to_be(false)
 end)
 
 test("a question can be answered in words, which take the place of a yes", function()

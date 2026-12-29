@@ -9,7 +9,6 @@ local control = require("@ds/control")
 local locale = require("@ds/locale")
 local prefs = require("@app/screens/settings/prefs")
 local theme_art = require("@ds/theme_art")
-local Lead = require("@app/screens/chat/lead")
 
 -- The card's own edge, in from the page's top (screens/shell/page).
 local CARD = 9
@@ -46,7 +45,7 @@ local function drawing(): Node
 					if string.find(text, "%S") == nil then
 						return 0
 					end
-					return if Lead.takes() then math.max(1, Lead.parts(text)) else 1
+					return 1
 				end,
 				top = function(): number
 					return shared.hero_top:get() - CARD

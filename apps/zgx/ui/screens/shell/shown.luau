@@ -43,6 +43,10 @@ local function show(it: api.Shown)
 		finished(it, id)
 		return
 	end
+	if it.what == "task" and it.task then
+		route.open_session(it.task)
+		return
+	end
 	-- A task's files and changes are seen in that task; a page or a preview beside whatever is in front.
 	local own = if it.url then nil else it.task
 	local with_nemo = route.is_nemo(id)

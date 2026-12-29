@@ -470,31 +470,108 @@ return ui.component(function(props: Props): Node
 						route.new_chat()
 					end,
 				},
-				row {
-					id = "nav-lead",
-					lead = theme_art.Switch(function(art): Node
-						return art.Logo(16)
+				ui.row {
+					w_full = true,
+					shrink = 0,
+					gap = "$space.1",
+					items = "center",
+					ui.div {
+						grow = 1,
+						min_w = 0,
+						row {
+							id = "nav-lead",
+							lead = theme_art.Switch(function(art): Node
+								return art.Logo(16)
+							end),
+							words = function(): string
+								return locale.s("theme.lead")
+							end,
+							note = function(): string
+								if nemo.on_call() then
+									local mood = nemo.mood()
+									if nemo.line:get().muted and mood ~= "speaking" and mood ~= "thinking" then
+										return locale.s("shell.nemo.muted")
+									end
+									return locale.s(if mood == "idle" then "shell.nemo.listening" else `shell.nemo.{mood}`)
+								end
+								if #nemo.asks:get() > 0 then
+									return locale.s("theme.asks_you")
+								end
+								local n = #tasks.running()
+								return if n > 0 then locale.s("theme.tasks", { n = n }) else ""
+							end,
+							note_ink = function(): string
+								if nemo.on_call() then
+									return "$accent"
+								end
+								return if #nemo.asks:get() > 0 then "$zeron.hot.bg" else "$text.secondary"
+							end,
+							selected = function(): boolean
+								local now = route.current:get()
+								return now.name == "session" and route.is_nemo(now.session)
+							end,
+							on_click = function()
+								require("@app/screens/chat/nemo").open()
+							end,
+						},
+					},
+					ui.show(function(): boolean
+						return nemo.on_call()
+					end, function(): Node
+						local call = require("@app/screens/shell/call")
+						return ui.row {
+							shrink = 0,
+							gap = ui.raw(2, "mute beside hang up"),
+							items = "center",
+							ds.IconButton {
+								id = "nav-lead-mute",
+								w = 24,
+								h = 24,
+								label = function(): string
+									return locale.s(if nemo.line:get().muted then "theme.call.unmute" else "theme.call.mute")
+								end,
+								tooltip = function(): string
+									return `{locale.s(if nemo.line:get().muted then "theme.call.unmute" else "theme.call.mute")} {ui.shortcut_text("cmd+shift+m")}`
+								end,
+								lit = function(): boolean
+									return nemo.line:get().muted
+								end,
+								on_click = function()
+									call.mute(not nemo.line:peek().muted)
+								end,
+								ds.Icon {
+									name = function(): ds.IconName
+										return if nemo.line:get().muted then "microphone-off" else "microphone"
+									end,
+									size = 14,
+								},
+							},
+							ds.IconButton {
+								id = "nav-lead-hang-up",
+								w = 24,
+								h = 24,
+								tone = "danger",
+								label = ui.t("theme.call.end"),
+								tooltip = `{locale.s("theme.call.end")} {ui.shortcut_text("cmd+shift+l")}`,
+								on_click = call.hang_up,
+								ds.Icon { name = "end-call", size = 14 },
+							},
+						}
+					end, function(): Node
+						local call = require("@app/screens/shell/call")
+						return ds.IconButton {
+							id = "nav-lead-call",
+							w = 26,
+							h = 26,
+							label = ui.t("shell.nemo.call.start"),
+							tooltip = `{locale.s("theme.call.start")} {locale.s("theme.lead")} {ui.shortcut_text("cmd+shift+l")}`,
+							on_click = function()
+								require("@app/screens/chat/nemo").open()
+								call.start()
+							end,
+							ds.Icon { name = "phone", size = 15 },
+						}
 					end),
-					words = function(): string
-						return locale.s("theme.lead")
-					end,
-					note = function(): string
-						if #nemo.asks:get() > 0 then
-							return locale.s("theme.asks_you")
-						end
-						local n = #tasks.running()
-						return if n > 0 then locale.s("theme.tasks", { n = n }) else ""
-					end,
-					note_ink = function(): string
-						return if #nemo.asks:get() > 0 then "$zeron.hot.bg" else "$text.secondary"
-					end,
-					selected = function(): boolean
-						local now = route.current:get()
-						return now.name == "session" and route.is_nemo(now.session)
-					end,
-					on_click = function()
-						require("@app/screens/chat/nemo").open()
-					end,
 				},
 				ui.each(ui.shared("plugins.pages", {} :: { any }), function(page: any): Node
 					return row {

@@ -327,6 +327,14 @@ impl EngineRpc {
             store.note_started(&target).map_err(failed)?;
             return Ok(None);
         }
+        if method == methods::MUTATE
+            && matches!(
+                params["op"].as_str(),
+                Some("createSpace" | "renameSpace" | "changeSidebarPin")
+            )
+        {
+            return Ok(None);
+        }
         if !matches!(method, 
             methods::KEEP_TASK | methods::DISCARD_TASK | methods::CONTINUE_TASK | methods::MUTATE | methods::QUEUE_COMMAND | methods::QUEUE_MESSAGE) {
             return Ok(None);
@@ -347,10 +355,30 @@ impl EngineRpc {
                     return Ok(None);
                 }
                 let config = &params["config"];
+                let harness_changed = task
+                    .config
+                    .as_ref()
+                    .and_then(|c| serde_json::to_value(c.harness).ok())
+                    .is_some_and(|cur| config["harness"] != cur);
+                let agent_prefix = if harness_changed {
+                    config["harness"].as_str().map(|h| format!("{h}/"))
+                } else {
+                    None
+                };
                 let detail = match (config["model"].as_str(), config["reasoning"].as_str()) {
-                    (Some(model), Some(effort)) => Some(format!("{model}, {effort} effort")),
-                    (Some(model), None) => Some(model.to_owned()),
-                    _ => None,
+                    (Some(model), Some(effort)) => Some(format!(
+                        "{}{model}, {effort} effort",
+                        agent_prefix.as_deref().unwrap_or("")
+                    )),
+                    (Some(model), None) => Some(format!(
+                        "{}{model}",
+                        agent_prefix.as_deref().unwrap_or("")
+                    )),
+                    (None, Some(effort)) => Some(format!(
+                        "{}{effort} effort",
+                        agent_prefix.as_deref().unwrap_or("")
+                    )),
+                    (None, None) => config["harness"].as_str().map(str::to_owned),
                 };
                 return ask(Asking::Model, &target, title, detail);
             }

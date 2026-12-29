@@ -86,10 +86,18 @@ fn nemo_may(method: &str, params: &Value) -> bool {
         | methods::NEMO_MEMORY
         | methods::REMEMBER
         | methods::FORGET
+        | methods::GET_NEMO_BRAIN
+        | methods::SET_NEMO_BRAIN
         | methods::CONTINUE_TASK
         | methods::KEEP_TASK
         | methods::DISCARD_TASK
         | methods::PUSH_PROJECT
+        | methods::ADD_REPO
+        | methods::CLONE_REPO
+        | methods::CREATE_REPO
+        | methods::LIST_WORKSPACE_DIRECTORY
+        | methods::CREATE_WORKSPACE_ENTRY
+        | methods::CREATE_WORKTREE
         | methods::QUEUE_MESSAGE
         | methods::LIST_BOTS
         | methods::WATCH_BOTS
@@ -104,7 +112,14 @@ fn nemo_may(method: &str, params: &Value) -> bool {
         | methods::RUN_ROUTINE_NOW => true,
         methods::MUTATE => matches!(
             params["op"].as_str(),
-            Some("createChat" | "renameChat" | "setChatConfig")
+            Some(
+                "createChat"
+                    | "renameChat"
+                    | "setChatConfig"
+                    | "createSpace"
+                    | "renameSpace"
+                    | "changeSidebarPin"
+            )
         ),
         methods::QUEUE_COMMAND => matches!(
             params["command"]["kind"].as_str(),
@@ -112,6 +127,10 @@ fn nemo_may(method: &str, params: &Value) -> bool {
         ),
         _ => false,
     }
+}
+
+fn is_orchestrator_caller(chat_id: &str) -> bool {
+    arbor_proto::nemo::is_nemo_chat(chat_id) || arbor_proto::voice::is_orchestrator_chat(chat_id)
 }
 
 impl EngineRpc {
@@ -123,10 +142,8 @@ impl EngineRpc {
                     .as_ref()
                     .map_or(arbor_proto::bots::BOT_ACCESS, |bots| bots.access_for_chat(chat_id)),
             )
-        } else if arbor_proto::nemo::is_nemo_chat(chat_id) {
+        } else if is_orchestrator_caller(chat_id) {
             Some(AccessMode::FullAccess)
-        } else if arbor_proto::nemo::is_lead_chat(chat_id) {
-            None
         } else {
             Some(match chat.and_then(|c| c.config.as_ref()) {
                 Some(config) => config.access,
@@ -145,7 +162,7 @@ impl EngineRpc {
         let Caller::Agent { chat } = arbor_rpc::caller() else {
             return Ok(params);
         };
-        let nemo = chat.as_deref().is_some_and(arbor_proto::nemo::is_nemo_chat);
+        let nemo = chat.as_deref().is_some_and(is_orchestrator_caller);
         let bot = chat.as_deref().is_some_and(is_bot_chat);
         if method == methods::DELETE_BOT {
             return Err(refused("Deleting a Bot is the person's decision"));
@@ -307,19 +324,12 @@ impl EngineRpc {
                     };
                     let config: ChatConfig = serde_json::from_value(params["config"].clone())
                         .map_err(|_| refused("A model change names the task's full config"))?;
-                    if config.harness != current.harness {
-                        return Err(refused(
-                            "Nemo keeps a task on its own agent: use continue_task to switch this task's agent, or start_task for a new task",
-                        ));
-                    }
-                    if config.access != current.access
-                        || config.plan != current.plan
-                        || config.model_options != current.model_options
-                    {
-                        return Err(refused("Nemo changes a task's model and effort only"));
+                    if config.access != current.access {
+                        return Err(refused("Nemo cannot widen or change a task's access level"));
                     }
                     Ok(params)
                 }
+                "createSpace" | "renameSpace" | "changeSidebarPin" if nemo => Ok(params),
                 "renameChat" | "setChatArchived" | "markChatSeen" => Ok(params),
                 op => Err(refused(format!(
                     "An agent can't {op}: only create, rename or archive chats (the person changes the rest in Arbor)"

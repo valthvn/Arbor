@@ -1564,3 +1564,114 @@ async fn nemo_shows_files_changes_pages_and_previews_and_a_finished_task_its_own
         assert!(raw(&ship).call(method, json!({})).await.is_err(), "{method}");
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn nemo_katana_ade_orchestration_controls_models_teams_projects_and_groups() {
+    let ship = Ship::new().await;
+
+    // 1. Discover models across available agents.
+    let models = ship.uses("list_models", json!({})).await;
+    let agents = models["agents"].as_array().unwrap();
+    assert!(agents.len() >= 2, "{models}");
+    assert!(models.to_string().contains("opus") && models.to_string().contains("gpt-6"), "{models}");
+
+    // 2. Start a task with effort, rename it, then switch both agent & model in place with configure_task.
+    let task = ship.start("site", "Initial title", "quick work").await;
+    ship.until("initial work finishes", |s| s.status(&task) == Some(SessionStatus::Idle)).await;
+
+    let renamed = ship.uses("rename_task", json!({ "task": task, "title": "Landing polish" })).await;
+    assert_eq!(renamed["renamed"], true, "{renamed}");
+    assert_eq!(ship.core.workspace.chat(&task).unwrap().unwrap().title.as_deref(), Some("Landing polish"));
+
+    let configured = ship
+        .uses(
+            "configure_task",
+            json!({
+                "task": "Landing polish",
+                "agent": "claude-code",
+                "model": "opus",
+                "effort": "high",
+                "prompt": "follow up on opus"
+            }),
+        )
+        .await;
+    assert_eq!(configured["changed"], true, "{configured}");
+    assert_eq!(configured["agent"], "claude-code", "{configured}");
+    assert_eq!(configured["model"], "opus", "{configured}");
+    let row = ship.core.workspace.chat(&task).unwrap().unwrap();
+    let cfg = row.config.unwrap();
+    assert_eq!(cfg.harness, HarnessId::ClaudeCode);
+    assert_eq!(cfg.model.as_deref(), Some("opus"));
+    assert_eq!(cfg.reasoning, Some(ReasoningLevel::High));
+    ship.until("follow up runs", |s| {
+        s.stage.worked.lock().unwrap().iter().any(|(body, _)| body.contains("follow up on opus"))
+    })
+    .await;
+
+    // 3. Launch a coordinated Katana team (leader model + worker model + sidebar group).
+    let team = ship
+        .uses(
+            "launch_team",
+            json!({
+                "project": "site",
+                "title": "Render squad",
+                "prompt": "Build the 3D scene and verify it",
+                "leader_agent": "claude-code",
+                "leader_model": "opus",
+                "leader_effort": "high",
+                "worker_agent": "codex",
+                "worker_model": "gpt-6",
+                "worker_effort": "high",
+                "worker_count": 4,
+                "group": "Katana Squad"
+            }),
+        )
+        .await;
+    let team_task = team["task"].as_str().unwrap().to_owned();
+    assert_eq!(team["leaderAgent"], "claude-code", "{team}");
+    assert_eq!(team["leaderModel"], "opus", "{team}");
+    assert_eq!(team["workerAgent"], "codex", "{team}");
+    assert_eq!(team["workerModel"], "gpt-6", "{team}");
+    assert!(team["groupId"].as_str().is_some(), "{team}");
+    ship.until("team leader starts", |s| {
+        s.stage.worked.lock().unwrap().iter().any(|(body, _)| {
+            body.contains("Lead Orchestrator") && body.contains("gpt-6") && body.contains("4 parallel worker sub-agents")
+        })
+    })
+    .await;
+
+    // 4. Create a new project folder and a subfolder inside it, plus a sidebar group.
+    let project_parent = ship.dir.path().join("workspace-root");
+    std::fs::create_dir_all(&project_parent).unwrap();
+    let created = ship
+        .uses(
+            "create_project",
+            json!({ "name": "katana-demo", "parent": project_parent.to_string_lossy() }),
+        )
+        .await;
+    assert_eq!(created["created"], true, "{created}");
+    assert!(std::path::Path::new(created["path"].as_str().unwrap()).is_dir());
+
+    let subdir = ship
+        .uses("create_directory", json!({ "project": "katana-demo", "path": "src/agents" }))
+        .await;
+    assert_eq!(subdir["path"], "src/agents", "{subdir}");
+    assert!(std::path::Path::new(created["path"].as_str().unwrap()).join("src/agents").is_dir());
+
+    let group = ship
+        .uses("create_group", json!({ "name": "My Tasks", "tasks": [team_task.clone()] }))
+        .await;
+    assert!(group["groupId"].as_str().is_some(), "{group}");
+
+    // 5. Switch Lead's own brain and open a task directly with show(what="task").
+    let brain = ship
+        .uses("set_lead_brain", json!({ "agent": "codex", "model": "gpt-5", "effort": "low" }))
+        .await;
+    assert_eq!(brain["brain"]["chosen"]["harness"], "codex", "{brain}");
+    assert_eq!(brain["brain"]["chosen"]["model"], "gpt-5", "{brain}");
+
+    let mut shown = ship.client.subscribe(methods::WATCH_SHOWN, json!({})).await.unwrap();
+    ship.uses("show", json!({ "what": "task", "task": team_task })).await;
+    let opened = tokio::time::timeout(Duration::from_secs(5), shown.recv()).await.unwrap().unwrap();
+    assert_eq!((&opened["what"], &opened["task"]), (&json!("task"), &json!(team_task)));
+}
