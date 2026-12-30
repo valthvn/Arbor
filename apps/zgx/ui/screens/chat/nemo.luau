@@ -21,7 +21,8 @@ local AUTO = "auto"
 
 M.brains = ui.state("nemo_brains", {} :: api.Brains)
 local current = ui.state("nemo_chat", nil :: string?)
-local busy = ui.state("nemo_opening", false)
+-- Kept per-VM (not ui.state) so a hot reload mid-request can never leave Lead permanently locked out.
+local in_flight: { fresh: boolean, from: route.Current }? = nil
 
 local function said(err: any): string
 	return if type(err) == "table" and err.message then tostring(err.message) else tostring(err)
@@ -55,22 +56,37 @@ end
 
 M.failed = failed
 
+local function same_route(a: route.Current, b: route.Current): boolean
+	return a.name == b.name and a.session == b.session and a.page == b.page and a.plugin == b.plugin
+end
+
 local function opened(fresh: boolean)
-	if busy:peek() then
-		return
+	local from = route.current:peek()
+	if in_flight then
+		if not fresh or in_flight.fresh then
+			in_flight.from = from
+			return
+		end
 	end
-	busy:set(true)
-	local from = route.chat:peek().session
+	local pending = { fresh = fresh, from = from }
+	in_flight = pending
 	api.open(fresh):after(function(chat: any)
-		busy:set(false)
+		if in_flight == pending then
+			in_flight = nil
+		end
+		if type(chat) ~= "table" or type(chat.chatId) ~= "string" or chat.chatId == "" then
+			return
+		end
 		current:set(chat.chatId)
 		M.refresh()
 		-- The person may have gone elsewhere since.
-		if route.chat:peek().session == from then
+		if same_route(route.current:peek(), pending.from) then
 			route.open_session(chat.chatId)
 		end
 	end, function(err: any)
-		busy:set(false)
+		if in_flight == pending then
+			in_flight = nil
+		end
 		failed(err)
 	end)
 end
@@ -287,6 +303,10 @@ function M.Bar(shown: () -> boolean): Node
 end
 
 local answering = ui.state("nemo_answering", {} :: { [string]: boolean })
+-- A reload drops in-flight answer callbacks; clear any stale lock so buttons stay clickable.
+if next(answering:peek()) ~= nil then
+	answering:set({})
+end
 
 function M.answer(ask: api.Ask, allow: boolean)
 	if answering:peek()[ask.id] then
