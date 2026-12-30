@@ -28,13 +28,65 @@ pub(super) fn orchestrator_allows(params: &Value) -> bool {
     ) {
         return false;
     }
-    !matches!(
+    if matches!(
         super::normalize::typed_call(tool),
         ToolCall::Exec { .. }
             | ToolCall::EditFile { .. }
             | ToolCall::WriteFile { .. }
             | ToolCall::ApplyPatch { .. }
-    )
+    ) {
+        return false;
+    }
+    let title = tool["title"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if title.starts_with("mcp__") {
+        return true;
+    }
+    let head = title.split([' ', ':', '(']).next().unwrap_or_default();
+    if matches!(
+        head,
+        "write"
+            | "edit"
+            | "multiedit"
+            | "notebookedit"
+            | "bash"
+            | "shell"
+            | "exec"
+            | "delete"
+            | "remove"
+            | "move"
+            | "apply_patch"
+            | "write_file"
+            | "edit_file"
+            | "write_to_file"
+            | "replace_file_content"
+            | "multi_replace_file_content"
+            | "run_command"
+            | "send_command_input"
+    ) {
+        return false;
+    }
+    if let Some(raw) = tool.get("rawInput").and_then(Value::as_object) {
+        let is_exec = raw.contains_key("command") || raw.contains_key("CommandLine");
+        let has_target_file = raw.contains_key("file_path")
+            || raw.contains_key("filePath")
+            || raw.contains_key("TargetFile")
+            || raw.contains_key("path");
+        let is_write_or_edit = has_target_file
+            && (raw.contains_key("content")
+                || raw.contains_key("CodeContent")
+                || raw.contains_key("old_string")
+                || raw.contains_key("new_string")
+                || raw.contains_key("ReplacementContent")
+                || raw.contains_key("ReplacementChunks"));
+        if is_exec || is_write_or_edit {
+            return false;
+        }
+    }
+    true
 }
 
 pub(super) fn outcome(options: &[Value], allow: bool) -> Value {
