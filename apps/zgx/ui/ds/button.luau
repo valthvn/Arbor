@@ -40,8 +40,8 @@ local recipe = ui.variants {
 			hot = {
 				bg = "$zeron.hot.bg",
 				color = "$zeron.hot.ink",
-				hover = { opacity = 0.88 },
-				active = { opacity = 0.78 },
+				hover = { bg = "$zeron.hot.hover" },
+				active = { bg = "$zeron.hot.active" },
 			},
 			-- Nothing to do yet: quiet, not a faded colour.
 			rest = {

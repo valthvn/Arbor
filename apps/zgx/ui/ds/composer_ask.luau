@@ -270,6 +270,8 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 	local props, art = given.props, given.art
 	local a = props.approval
 	local words = ui.use_state("")
+	local card_w = ui.use_state(0)
+	local ptr = ui.use_state(nil :: { x: number, y: number }?)
 	local function text(): string
 		return string.match(words:peek(), "^%s*(.-)%s*$") or ""
 	end
@@ -301,7 +303,34 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 		role = "group",
 		label = locale.t("ds.composer_ask.approval"),
 		relative = true,
-		ui.div { id = "theme-ask", absolute = true, right = 17, top = 5, pointer_events = "none", art.Ask { answer = props.answer } },
+		on_resize = function(now: { w: number, h: number })
+			card_w:set(now.w)
+		end,
+		on_pointer_move = function(ev: any)
+			ptr:set({ x = ev.local_x, y = ev.local_y })
+		end,
+		on_hover = function(inside: boolean)
+			if not inside then
+				ptr:set(nil)
+			end
+		end,
+		ui.div {
+			id = "theme-ask",
+			absolute = true,
+			right = 17,
+			top = 5,
+			pointer_events = "none",
+			art.Ask {
+				answer = props.answer,
+				pointer = function(): { x: number, y: number }?
+					local p, w = ptr:get(), card_w:get()
+					if not p or w <= 0 then
+						return nil
+					end
+					return { x = p.x - (w - 17 - art.ask_w), y = p.y - 5 }
+				end,
+			},
+		},
 		ui.column {
 			w_full = true,
 			min_h = 100,

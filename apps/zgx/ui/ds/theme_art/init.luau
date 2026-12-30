@@ -36,10 +36,10 @@ export type Art = {
 	-- Where the i-th of n names goes, over the drawing.
 	fleet_label: (i: number, n: number, w: number, h: number) -> { left: number, top: number, w: number },
 	-- For a question, over the corner of its card, and how wide it is.
-	-- `answer`: "allow" or "refuse" once it is given.
-	Ask: (props: { answer: (() -> string?)? }) -> Node,
+	-- `answer`: "allow" or "refuse" once it is given. `pointer`: pointer relative to the glyph box, or nil.
+	Ask: (props: { answer: (() -> string?)?, pointer: (() -> { x: number, y: number }?)? }) -> Node,
 	ask_w: number,
-	Call: (talking: () -> number) -> Node,
+	Call: (talking: () -> number, mood: (() -> string)?) -> Node,
 	Preview: () -> Node,
 	-- What follows the voice as it is heard, in dictation and in a call, `h` points tall (`w` optional).
 	Voice: ((loud: () -> number, h: number, w: number?) -> Node)?,

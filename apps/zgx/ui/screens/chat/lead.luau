@@ -281,7 +281,7 @@ function M.Call(): Node
 			theme_art.Switch(function(art): Node
 				return art.Call(function(): number
 					return if api.mood() == "speaking" then 1 elseif api.line:get().muted then 0.2 else 0.85
-				end)
+				end, api.mood)
 			end, nil, { w_full = true, h_full = true }),
 		},
 		-- Coppice places full-width voice grass above the transcript; Aloft places its 320px voice wire below.

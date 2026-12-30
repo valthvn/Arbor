@@ -557,11 +557,12 @@ ui.effect(function()
 	local phase = M.phase:get()
 	local mood: api.Mood? = nil
 	local line = api.line:get()
+	local speech = api.speaking:get().phase
 	if phase == "starting" or phase == "listening" or line.phase == "hearing" then
 		mood = "listening"
-	elseif api.speaking:get().phase == "speaking" then
+	elseif speech == "speaking" then
 		mood = "speaking"
-	elseif phase ~= nil or asked:get() or line.phase == "finishing" then
+	elseif phase ~= nil or asked:get() or line.phase == "finishing" or speech == "preparing" or (line.phase ~= "off" and api.busy:get()) then
 		mood = "thinking"
 	elseif line.phase ~= "off" and not line.muted and not api.busy:get() then
 		mood = "listening"

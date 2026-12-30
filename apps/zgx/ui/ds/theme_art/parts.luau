@@ -19,7 +19,7 @@ function M.inked(params: { any }): { any }
 end
 
 -- A box a shader draws or moves, whose clock runs only while it shows, in the window in front, and with motion allowed. `still`: the time it stands at otherwise.
-export type Moving = { shader: any, params: { any } | () -> { any }, layer: boolean?, fps: number?, still: number?, phase: number?, runs: (() -> boolean)?, [any]: any }
+export type Moving = { shader: any, params: { any } | () -> { any }, layer: boolean?, fps: number?, still: number?, phase: number?, runs: (() -> boolean)?, always_seen: boolean?, [any]: any }
 
 local Moving = ui.component(function(given: { of: Moving }): Node
 	local props = given.of
@@ -28,13 +28,13 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 	local el: any = nil
 	local playing: any = nil
 	local mounted = ui.use_state(false)
-	local seen = ui.use_state(false)
+	local seen = ui.use_state(props.always_seen == true)
 	local function runs(): boolean
-		return seen:get() and not motion.reduced() and ui.window.active:get() ~= false and (props.runs == nil or props.runs())
+		return (props.always_seen == true or seen:get()) and not motion.reduced() and ui.window.active:get() ~= false and (props.runs == nil or props.runs())
 	end
 	local box: { [any]: any } = { pointer_events = "none", aria_hidden = true }
 	for k, v in props :: any do
-		if k ~= "shader" and k ~= "params" and k ~= "layer" and k ~= "fps" and k ~= "still" and k ~= "phase" and k ~= "runs" then
+		if k ~= "shader" and k ~= "params" and k ~= "layer" and k ~= "fps" and k ~= "still" and k ~= "phase" and k ~= "runs" and k ~= "always_seen" then
 			box[k] = v
 		end
 	end

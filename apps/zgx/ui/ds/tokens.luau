@@ -36,7 +36,7 @@ function M.setup()
 			shade = { message = "alpha({text.primary}, 0.6)", corner = "alpha({text.primary}, 0.42)", wave = "alpha({text.primary}, 0.47)" },
 			outline = "alpha({text.primary}, 0.3)",
 			-- What waits for the person, in a drawn theme (ds/theme_art): the one colour it keeps for that.
-			hot = { bg = "{accent}", ink = "{accent.text}" },
+			hot = { bg = "{accent}", ink = "{accent.text}", hover = "{accent.hover}", active = "{zeron.accent.active}" },
 			-- 1 while a drawn theme is worn, for what a plugin draws (ds/git): it can't read which.
 			drawn = 0,
 			-- The page, where it is a card of its own.

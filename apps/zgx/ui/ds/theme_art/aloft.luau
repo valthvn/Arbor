@@ -24,6 +24,8 @@ M.tokens = {
 	["font.mono"] = '"Geist Mono"',
 	["zeron.hot.bg"] = "#ff5f45",
 	["zeron.hot.ink"] = "#1a0703",
+	["zeron.hot.hover"] = "#e35741",
+	["zeron.hot.active"] = "#cc503d",
 	["zeron.page.bg"] = "#0f1217",
 	["zeron.page.edge"] = line(0.085),
 	["zeron.edge.strong"] = line(0.17),
@@ -173,14 +175,16 @@ end
 -- Beats the wings, banks the bird, and smoothly parts dots near the pointer (or vibrates gently while speaking on a call) without redrawing them.
 -- params: ink, (hot.rgb, hover radius R > 0 or -talk_intensity < 0); (mid.x, mid.y, size, far*len); (wing_angle, fast, ptr.x, ptr.y).
 local FLIGHT = ui.layer_shader([[
-fn beat(out:f32,t:f32,fast:f32)->f32 {
- let strong=.35+.65*max(0.,sin(t*.42));
+fn beat(out:f32,t:f32,fast:f32,live:f32)->f32 {
+ let strong=mix(.35+.65*max(0.,sin(t*.42)),1.,live);
  return sin(t*fast*1.6-out*1.25)*strong*pow(out,1.35);
 }
 fn layer(input:LayerInput)->vec4<f32> {
  let ink=input.params[0]; let hot=input.params[1]; let mid=input.params[2].xy; let size=input.params[2].z; let far=input.params[2].w;
  let wing=vec2(cos(input.params[3].x),sin(input.params[3].x)); let fast=input.params[3].y; let ptr=input.params[3].zw; let R=hot.a;
  let t=input.time;
+ let live=max(0.,-R);
+ let poise=clamp(far*6.+live,0.,1.);
  var p=input.p;
  var hole=1.;
  if R>.5 {
@@ -193,14 +197,15 @@ fn layer(input:LayerInput)->vec4<f32> {
    p-=away*(near*.78);
    hole=mix(1.,smoothstep(R*.10,R*.34,dist),min(1.,R/80.));
   }
- } else if R<-.001 {
-  // Speech vibration jitter when Lead speaks on a call (K7-Call data-talk).
-  let q=max(0.,sin(t*7.3)*sin(t*2.9+1.)+.3)*.022*(-R)*size;
-  let hc=floor(p.x*.35)*1.7+floor(p.y*.35)*2.3;
-  p+=vec2(sin(hc+t*20.),cos(hc*1.3+t*18.))*q;
+ } else if live>.001 {
+  // Active call shimmer/vibration when Lead is thinking (K7-Call data-talk).
+  let pulse=.42+.58*max(0.,sin(t*7.3)*sin(t*2.9+1.)+.45);
+  let q=pulse*.022*live*size;
+  let hc=floor(p.x*.28)*1.7+floor(p.y*.28)*2.3;
+  p+=vec2(sin(hc+t*18.),cos(hc*1.3+t*16.))*q;
  }
- // The whole bird turns a little about its body.
- let turn=sin(t*.31)*.055+sin(t*.19)*.03; let bank=1.+sin(t*.27+1.)*.035;
+ // The whole bird turns a little about its body; stays poised when idle on a call.
+ let turn=(sin(t*.31)*.055+sin(t*.19)*.03)*poise; let bank=1.+sin(t*.27+1.)*.035*poise;
  var d=p-mid;
  d=vec2(d.x*cos(turn)+d.y*sin(turn),(d.y*cos(turn)-d.x*sin(turn))*bank);
  // How far out along the wings this is, seen across the way they beat.
@@ -208,15 +213,16 @@ fn layer(input:LayerInput)->vec4<f32> {
  var q=d;
  for(var i=0;i<3;i++) {
   let out=clamp((abs(dot(q,axis))/size-.05)/.8,0.,1.);
-  q=d-wing*beat(out,t,fast)*far*size;
+  q=d-wing*beat(out,t,fast,live)*far*size;
  }
  var c=zgx_sample(mid+q);
  if c.a<.01 { return vec4(0.); }
- return vec4(mix(ink.rgb,hot.rgb,step(.5,c.g)),c.a*c.r*(.93+.07*sin(t*2.+c.b*9.))*hole);
+ let shimmer=mix(1.,.93+.07*sin(t*2.+c.b*9.),poise)+live*.12*sin(t*6.5+c.b*12.);
+ return vec4(mix(ink.rgb,hot.rgb,step(.5,c.g)),min(1.,c.a*c.r*shimmer)*hole);
 }
 ]], { fps = parts.FPS })
 
-type FlightProps = { n: number, dot: number, pose: Pose, place: (w: number, h: number) -> (number, number, number), beats: () -> (number, number), ink: string?, hot: string?, pointer: (() -> { x: number, y: number }?)?, talk: (() -> number)? }
+type FlightProps = { n: number, dot: number, pose: Pose, place: (w: number, h: number) -> (number, number, number), beats: () -> (number, number), ink: string?, hot: string?, pointer: (() -> { x: number, y: number }?)?, talk: (() -> number)?, always_seen: boolean? }
 
 local Flight = ui.component(function(props: FlightProps): Node
 	local size = ui.use_state({ w = 0, h = 0 })
@@ -231,9 +237,30 @@ local Flight = ui.component(function(props: FlightProps): Node
 			if beating then
 				beating:cancel()
 			end
-			beating = anime.animate(far, { value = target, duration = 450, ease = "out(3)" })
+			beating = anime.animate(far, { value = target, duration = 420, ease = "out(3)" })
 		end
 	end)
+	local init_talk = if props.talk then props.talk() else 0
+	local talk_amp = ui.use_state(init_talk)
+	local talking_tween: any = nil
+	if props.talk then
+		local talk_fn = props.talk
+		ui.effect(function()
+			local target = if motion.reduced_now() then 0 else talk_fn()
+			if motion.reduced_now() then
+				if talking_tween then
+					talking_tween:cancel()
+					talking_tween = nil
+				end
+				talk_amp:set(0)
+			else
+				if talking_tween then
+					talking_tween:cancel()
+				end
+				talking_tween = anime.animate(talk_amp, { value = target, duration = if target > 0 then 260 else 380, ease = "out(3)" })
+			end
+		end)
+	end
 	local reach = ui.use_state(0)
 	local last_ptr = ui.use_state({ x = -1000, y = -1000 })
 	local hovering: any = nil
@@ -266,6 +293,9 @@ local Flight = ui.component(function(props: FlightProps): Node
 		if beating then
 			beating:cancel()
 		end
+		if talking_tween then
+			talking_tween:cancel()
+		end
 		if hovering then
 			hovering:cancel()
 		end
@@ -286,6 +316,7 @@ local Flight = ui.component(function(props: FlightProps): Node
 	return parts.Moving {
 		layer = true,
 		shader = FLIGHT,
+		always_seen = props.always_seen,
 		w_full = true,
 		h_full = true,
 		relative = true,
@@ -302,7 +333,8 @@ local Flight = ui.component(function(props: FlightProps): Node
 			local _, fast = props.beats()
 			local hr, hg, hb = rgb_of((props.hot or ui.theme.get("zeron.hot.bg")) :: string)
 			local ptr = last_ptr:get()
-			local r_or_talk = if props.talk and props.talk() > 0 then -props.talk() else reach:get() * 110
+			local ta = talk_amp:get()
+			local r_or_talk = if ta > 0.001 then -ta else reach:get() * 110
 			return {
 				props.ink or ui.theme.get("text.primary"),
 				{ hr, hg, hb, r_or_talk },
@@ -441,7 +473,7 @@ function M.Working(): Node
 	}
 end
 
--- From the bird to each task, a stream of dots to its name: at work it runs briskly, done drifts calmly, waiting pulses in red.
+-- From the bird to each task, a stream of dots to its name: at work it streams across 5 speed lanes (K4-Lead), done drifts calmly, waiting pulses in red.
 -- params: ink, hot; (count, origin.x, origin.y, waits_mask); (done_mask, 0, 0, 0).
 local STREAMS = ui.shader([[
 fn h2(c:vec2<f32>)->vec3<f32> {
@@ -452,25 +484,29 @@ fn fill(input:FillInput)->vec4<f32> {
  let ink=input.params[0]; let hot=input.params[1]; let n=input.params[2].x; let origin=input.params[2].yz; let waits=u32(input.params[2].w); let dones=u32(input.params[3].x);
  let t=input.time; let w=input.size.x-4.; let h=input.size.y; let step=7.5;
  if input.p.x<origin.x-2. { return vec4(0.); }
+ let span=max(240.,w-origin.x);
  var best=vec4(0.);
  for(var k=0;k<i32(n);k++) {
   let ask=((waits>>u32(k))&1u)==1u;
   let done=!ask && (((dones>>u32(k))&1u)==1u);
-  let drift=t*select(select(28.,9.,done),4.,ask);
-  let wave_t=select(select(2.2,.75,done),1.6,ask);
-  let wave_amp=select(select(5.5,2.5,done),3.5,ask);
+  let wave_t=select(select(1.5,.55,done),.35,ask);
+  let wave_amp=select(select(6.,3.,done),4.5,ask);
   let to=(f32(k)+.5)*h/n;
-  let col=floor((input.p.x-origin.x-drift)/step);
-  for(var i=-1;i<=1;i++) {
-   for(var r=0;r<5;r++) {
+  for(var r=0;r<5;r++) {
+   // Exact K4-Lead speed spread: (0.05 + lane * 0.05) * span px/s so fast dots overtake slower ones.
+   let lane=f32(r)*.25;
+   let speed=select(select(.05+lane*.05,.018+lane*.012,done),.006+lane*.004,ask);
+   let drift=t*span*speed;
+   let col=floor((input.p.x-origin.x-drift)/step);
+   for(var i=-1;i<=1;i++) {
     let e=h2(vec2(col+f32(i)+f32(k)*77.,f32(r)+f32(k)*13.));
-    let x=origin.x+(col+f32(i)+e.x)*step+drift; let u=(x-origin.x)/(w-origin.x);
+    let x=origin.x+(col+f32(i)+e.x)*step+drift; let u=(x-origin.x)/span;
     if u<0. || u>1. { continue; }
     let q=clamp((u-.04)/.8,0.,1.); let s=q*q*(3.-2.*q);
-    let y=origin.y+(to-origin.y)*s+(e.y+e.z-1.)*(sin(3.1416*min(1.,u*1.02))*7.+2.2)+sin(u*9.-t*wave_t+f32(k)*2.)*wave_amp*sin(3.1416*u);
+    let y=origin.y+(to-origin.y)*s+(e.y+e.z-1.)*(sin(3.1416*min(1.,u*1.02))*10.+2.2)+sin(u*9.-t*wave_t+f32(k)*2.)*wave_amp*sin(3.1416*u);
     let d=abs(input.p-vec2(x,y));
-    let near=clamp(.5-(max(d.x,d.y)-.8*(.55+e.y*.7))*input.scale,0.,1.);
-    let red=ask && u>.68+e.z*.14;
+    let near=clamp(.5-(max(d.x,d.y)-.85*(.55+e.y*.7))*input.scale,0.,1.);
+    let red=ask && u>.7+e.z*.14;
     let pulse=select(1.,.82+.18*sin(t*3.2+f32(k)),red);
     let fade=select(1.,.65,done);
     let a=near*min(1.,.4+e.y*.45+select(0.,.3,red))*min(1.,u*9.)*fade*pulse;
@@ -523,6 +559,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 				n = 1500,
 				dot = 1.75,
 				pose = LEADING,
+				always_seen = true,
 				pointer = function(): { x: number, y: number }?
 					local p = ptr:get()
 					return if p then { x = p.x - 12, y = p.y } else nil
@@ -545,6 +582,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 		parts.Moving {
 			id = "theme-fleet",
 			shader = STREAMS,
+			always_seen = true,
 			absolute = true,
 			left = 12,
 			top = 0,
@@ -552,7 +590,9 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 			right = NAMES + 12,
 			params = function(): { any }
 				local s = size:get()
-				local r = bird_size(math.max(0, s.w - 24), s.h)
+				local w_eff = if s.w > 0 then s.w else 900
+				local h_eff = if s.h > 0 then s.h else 264
+				local r = bird_size(math.max(0, w_eff - 24), h_eff)
 				local list, waits, dones = tasks(), 0, 0
 				for i, task in list do
 					if task.state == "ask" then
@@ -561,7 +601,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 						dones += 2 ^ (i - 1)
 					end
 				end
-				return { "$text.primary", "$zeron.hot.bg", { #list, r * 1.45, s.h * 0.5, waits }, { dones, 0, 0, 0 } }
+				return { "$text.primary", "$zeron.hot.bg", { #list, r * 1.45, h_eff * 0.5, waits }, { dones, 0, 0, 0 } }
 			end,
 		},
 	}
@@ -571,7 +611,7 @@ function M.fleet_label(i: number, n: number, w: number, h: number): { left: numb
 	return { left = w - NAMES - 8, top = (i - 0.5) * h / n - 23, w = NAMES - 4 }
 end
 
--- A question mark made of dots, which breathe; morphs into a white dotted checkmark on allow, disperses downward on refuse.
+-- A question mark made of dots, which breathe and smoothly part near the pointer (K6-Review); morphs into a white dotted checkmark on allow, disperses downward on refuse.
 local ASK = ui.shader([[
 fn seg(p:vec2<f32>,a:vec2<f32>,b:vec2<f32>)->f32 {
  let ab=b-a; let h=clamp(dot(p-a,ab)/dot(ab,ab),0.,1.); return length(p-a-ab*h);
@@ -592,8 +632,21 @@ fn stroke_done(p:vec2<f32>)->f32 {
 }
 fn fill(input:FillInput)->vec4<f32> {
  let ink=input.params[0]; let hot=input.params[1]; let done=input.params[2].x; let gone=input.params[2].y;
+ let ptr=input.params[3].xy; let R=input.params[3].z;
  let S=input.size.y*.45; let t=input.time; let cell=3.;
- let c=floor(input.p/cell); var out=vec4(0.);
+ var p=input.p;
+ var hole=1.;
+ if R>.5 {
+  let away=p-ptr;
+  let dist=length(away);
+  if dist<R {
+   let u=1.-dist/R;
+   let near=u*u;
+   p-=away*(near*.75);
+   hole=mix(1.,smoothstep(R*.08,R*.32,dist),min(1.,R/70.));
+  }
+ }
+ let c=floor(p/cell); var out=vec4(0.);
  let mid=input.size*.5;
  for(var i=0;i<4;i++) {
   let k=c+vec2(f32(i%2),f32(i/2))-.5; let at=(k+.5)*cell;
@@ -605,15 +658,15 @@ fn fill(input:FillInput)->vec4<f32> {
   let in_ask=stroke_ask((ask_shift-mid)/S)<=0.;
   if in_ask && done<.98 && gone<.98 {
    let blast=vec2(e2-.5,e-.5)*sin(done*3.1416)*16.;
-   let d=abs(input.p-at-breath-blast);
-   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*(.58+.42*e)*(1.-done)*(1.-gone);
+   let d=abs(p-at-breath-blast);
+   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*(.58+.42*e)*(1.-done)*(1.-gone)*hole;
    if a>out.a { out=vec4(hot.rgb,a); }
   }
   // Done checkmark converges in crisp foreground white.
   if done>.02 && stroke_done((at-mid)/S)<=0. {
    let blast=vec2(e2-.5,e-.5)*sin(done*3.1416)*16.;
-   let d=abs(input.p-at-breath-blast);
-   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*(.58+.42*e)*done;
+   let d=abs(p-at-breath-blast);
+   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*(.58+.42*e)*done*hole;
    if a>out.a { out=vec4(ink.rgb,a); }
   }
  }
@@ -621,9 +674,13 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]], { fps = parts.FPS })
 
-M.Ask = ui.component(function(props: { answer: (() -> string?)? }?): Node
+M.Ask = ui.component(function(props: { answer: (() -> string?)?, pointer: (() -> { x: number, y: number }?)? }?): Node
 	local done = ui.use_state(0)
 	local gone = ui.use_state(0)
+	local reach = ui.use_state(0)
+	local last_ptr = ui.use_state({ x = -1000, y = -1000 })
+	local hovering: any = nil
+	local was_target = 0
 	local function answered(): string?
 		return if props and props.answer then props.answer() else nil
 	end
@@ -639,13 +696,44 @@ M.Ask = ui.component(function(props: { answer: (() -> string?)? }?): Node
 			anime.animate(gone, { value = tg, duration = 900, ease = "out(3)" })
 		end
 	end)
+	if props and props.pointer then
+		local pointer = props.pointer
+		ui.effect(function()
+			local p = pointer()
+			if p ~= nil then
+				last_ptr:set(p)
+			end
+			local target = if p ~= nil and not motion.reduced_now() then 1 else 0
+			if motion.reduced_now() then
+				if hovering then
+					hovering:cancel()
+					hovering = nil
+				end
+				was_target = 0
+				reach:set(0)
+			elseif target ~= was_target then
+				was_target = target
+				if hovering then
+					hovering:cancel()
+				end
+				hovering = anime.animate(reach, { value = target, duration = if target > 0 then 220 else 360, ease = "out(3)" })
+			end
+		end)
+	end
+	ui.on_cleanup(function()
+		if hovering then
+			hovering:cancel()
+		end
+	end)
 	return parts.Moving {
 		shader = ASK,
+		always_seen = true,
 		w = 96,
 		h = 84,
 		shrink = 0,
 		params = function(): { any }
-			return { "$text.primary", "$zeron.hot.bg", { done:get(), gone:get(), 0, 0 }, parts.ZERO }
+			local ptr = last_ptr:get()
+			return { "$text.primary", "$zeron.hot.bg", { done:get(), gone:get(), 0, 0 }, { ptr.x, ptr.y, reach:get() * 80, 0 } }
 		end,
 	}
 end)
@@ -711,19 +799,27 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 	}
 end)
 
-function M.Call(talking: () -> number): Node
+function M.Call(talking: () -> number, mood: (() -> string)?): Node
+	local function thinking(): boolean
+		return mood ~= nil and mood() == "thinking"
+	end
 	return Flight {
 		n = 4400,
 		dot = 2,
 		pose = GLIDING,
+		always_seen = true,
 		place = function(w: number, h: number): (number, number, number)
 			return w / 2, h * 0.52, math.min(h * 0.42, w * 0.4)
 		end,
 		beats = function(): (number, number)
-			return if talking() > 0.9 then 0.32 else 0.2, 2.4
+			if mood == nil then
+				return 0.2, 1.65
+			end
+			-- Keep beat frequency constant so mood transitions never phase-jump; tween amplitude smoothly instead.
+			return if thinking() then 0.34 else 0, 2.4
 		end,
 		talk = function(): number
-			return if talking() > 0.9 then 1 else 0
+			return if thinking() then 1 else 0
 		end,
 	}
 end
@@ -732,6 +828,7 @@ end
 function M.Voice(loud: () -> number, h: number, w: number?): Node
 	return parts.Moving {
 		shader = WIRE,
+		always_seen = true,
 		w = w,
 		w_full = if w == nil then true else nil,
 		h = h,
