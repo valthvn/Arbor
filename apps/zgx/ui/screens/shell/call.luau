@@ -41,6 +41,13 @@ local combo_held = ui.state("nemo_combo_held", nil :: string?)
 -- Set from the press until the microphone's own state tells.
 local starting = ui.state("nemo_call_starting", false)
 local calling = ui.state("nemo_calling", false)
+-- A reload drops in-flight call callbacks; clear stale locks so calls can start again.
+if starting:peek() then
+	starting:set(false)
+end
+if calling:peek() then
+	calling:set(false)
+end
 -- What Nemo just asked aloud, and nothing was said since: the only thing a spoken yes can allow.
 local asking = ui.state("nemo_asking", nil :: string?)
 -- What was being asked when the person began to speak.

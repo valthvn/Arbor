@@ -1070,3 +1070,70 @@ fn a_width_changed_in_one_step_keeps_the_reading_place() {
     let moved = drift(&trace, from);
     assert!(moved.is_empty(), "the reading place moved as the width changed in one step:\n{}", moved.join("\n"));
 }
+
+#[test]
+fn clicking_lead_still_opens_after_a_reload_mid_open() {
+    let calls = Rc::new(std::cell::Cell::new(0usize));
+    let calls_in = calls.clone();
+    let mut app = TestApp::new(move |runtime: &Runtime| {
+        let host = ScriptHost::new(runtime, ui_dir().join("app.luau"));
+        host.shared("window", "main");
+        host.shared("nemo.first_call", "text");
+        let catalog = host.shared(
+            "chat.catalog",
+            Value::from_json(r#"{"state":"ready","harnesses":[],"models":[]}"#).unwrap(),
+        );
+        for &name in INVOKES {
+            let catalog = catalog.clone();
+            host.action(name, move |_| {
+                if name == "chat.catalog" {
+                    catalog.set(Value::from_json(r#"{"state":"ready","harnesses":[],"models":[]}"#).unwrap());
+                }
+            });
+        }
+        for &name in CALLS {
+            if name == "nemo.open" {
+                let calls = calls_in.clone();
+                host.async_action(name, move |_| {
+                    let n = calls.get() + 1;
+                    calls.set(n);
+                    async move {
+                        if n == 1 {
+                            std::future::pending::<()>().await;
+                        }
+                        Ok(Value::from_json(r#"{"chatId":"lead-1"}"#).unwrap())
+                    }
+                });
+                continue;
+            }
+            let answer = ANSWERS
+                .iter()
+                .find(|(n, _)| *n == name)
+                .map(|(_, json)| (*json).to_owned())
+                .or_else(|| made_answer(name))
+                .and_then(|json| Value::from_json(&json))
+                .unwrap_or(Value::Nil);
+            host.async_action(name, move |_| {
+                let answer = answer.clone();
+                async move { Ok(answer) }
+            });
+        }
+        host
+    });
+    app.ui.scene.borrow_mut().resize(1240., 820.);
+    app.frames(10);
+    assert_eq!(calls.get(), 1, "first_call started opening Lead");
+    assert_eq!(route(&app), "/", "first open has not settled yet");
+
+    // A plugin/template reload arrives while the first nemo.open is still in flight.
+    app.host.reload().expect("reload mid-open");
+    app.frames(20);
+    assert_eq!(app.error(), None, "the reload failed");
+
+    // Clicking Lead afterwards must not be stuck on a stale in-flight lock.
+    app.click("#nemo-card");
+    app.frames(30);
+    assert_eq!(app.error(), None, "clicking Lead errored");
+    assert_eq!(calls.get(), 2, "clicking Lead started a fresh open");
+    assert_eq!(route(&app), "/session/lead-1", "Lead's page opened");
+}
