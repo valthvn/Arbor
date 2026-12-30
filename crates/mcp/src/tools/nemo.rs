@@ -198,7 +198,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
             name: SET_LEAD_BRAIN,
             description: "Change Lead's own orchestrator brain (agent, model, effort) for the next Lead conversation, or reset it to automatic.",
             input_schema: json!({ "type": "object", "properties": {
-                "agent": { "type": "string", "description": "Orchestrator agent id (claude-code or codex)." },
+                "agent": { "type": "string", "description": "Orchestrator agent id (claude-code, codex, or antigravity)." },
                 "model": { "type": "string", "description": "Optional model id offered by that agent." },
                 "effort": { "type": "string", "description": "Optional reasoning effort." },
                 "auto": { "type": "boolean", "description": "Set true to let Arbor pick Lead's brain automatically." }
@@ -1320,12 +1320,14 @@ impl Tools {
                 .as_deref()
                 .map(str::trim)
                 .filter(|a| !a.is_empty())
-                .ok_or_else(|| anyhow::anyhow!("specify `agent` (claude-code or codex) or `auto: true`"))?;
+                .ok_or_else(|| {
+                    anyhow::anyhow!("specify `agent` (claude-code, codex, or antigravity) or `auto: true`")
+                })?;
             let harness = HarnessId::from_slug(slug)
                 .ok_or_else(|| anyhow::anyhow!("unknown agent {slug:?}"))?;
             anyhow::ensure!(
                 arbor_proto::nemo::can_be_brain(harness),
-                "Lead's brain runs on claude-code or codex"
+                "Lead's brain runs on claude-code, codex, or antigravity"
             );
             let (model, reasoning) = self
                 .resolve_model_and_effort(harness, args.model.as_deref(), args.effort.as_deref())

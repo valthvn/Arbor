@@ -3170,7 +3170,7 @@
       "what": "Dis ce que tu veux, avec tes mots. Lead trouve le projet, met des agents au travail et te prévient quand c’est fini.",
       "failed": "Impossible d’ouvrir la conversation de Lead",
       "no_brain_title": "Lead a besoin d’un agent pour réfléchir",
-      "no_brain_body": "Installe Claude Code ou Codex et connecte-toi, puis reviens ici.",
+      "no_brain_body": "Installe Claude Code, Codex ou Antigravity et connecte-toi, puis reviens ici.",
       "no_brain_action": "Préparer",
       "ask": {
         "label": "Ce que Lead te demande",

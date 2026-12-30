@@ -18,6 +18,77 @@ pub(super) fn allowed_without_asking(access: AccessMode, params: &Value) -> bool
     action(params).is_none_or(|action| approval::allowed_without_asking(access, action))
 }
 
+/// Lead runs in orchestrator mode: allow Arbor's MCP coordination and read/think calls
+/// automatically, while rejecting direct code edits and local shell execution.
+pub(super) fn orchestrator_allows(params: &Value) -> bool {
+    let tool = &params["toolCall"];
+    if matches!(
+        tool["kind"].as_str(),
+        Some("edit" | "delete" | "move" | "execute")
+    ) {
+        return false;
+    }
+    if matches!(
+        super::normalize::typed_call(tool),
+        ToolCall::Exec { .. }
+            | ToolCall::EditFile { .. }
+            | ToolCall::WriteFile { .. }
+            | ToolCall::ApplyPatch { .. }
+    ) {
+        return false;
+    }
+    let title = tool["title"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if title.starts_with("mcp__") {
+        return true;
+    }
+    let head = title.split([' ', ':', '(']).next().unwrap_or_default();
+    if matches!(
+        head,
+        "write"
+            | "edit"
+            | "multiedit"
+            | "notebookedit"
+            | "bash"
+            | "shell"
+            | "exec"
+            | "delete"
+            | "remove"
+            | "move"
+            | "apply_patch"
+            | "write_file"
+            | "edit_file"
+            | "write_to_file"
+            | "replace_file_content"
+            | "multi_replace_file_content"
+            | "run_command"
+            | "send_command_input"
+    ) {
+        return false;
+    }
+    if let Some(raw) = tool.get("rawInput").and_then(Value::as_object) {
+        let is_exec = raw.contains_key("command") || raw.contains_key("CommandLine");
+        let has_target_file = raw.contains_key("file_path")
+            || raw.contains_key("filePath")
+            || raw.contains_key("TargetFile")
+            || raw.contains_key("path");
+        let is_write_or_edit = has_target_file
+            && (raw.contains_key("content")
+                || raw.contains_key("CodeContent")
+                || raw.contains_key("old_string")
+                || raw.contains_key("new_string")
+                || raw.contains_key("ReplacementContent")
+                || raw.contains_key("ReplacementChunks"));
+        if is_exec || is_write_or_edit {
+            return false;
+        }
+    }
+    true
+}
+
 pub(super) fn outcome(options: &[Value], allow: bool) -> Value {
     let kinds: &[&str] = if allow {
         &["allow_once"]
@@ -203,5 +274,17 @@ mod tests {
         );
         let asked = question("Antigravity", &permission(json!({ "kind": "execute" })));
         assert_eq!(asked.options, ["Yes", "No"]);
+    }
+
+    #[test]
+    fn orchestrator_allows_mcp_and_reads_but_blocks_edits_and_exec() {
+        assert!(orchestrator_allows(&permission(json!({ "kind": "other", "title": "mcp__arbor__start_task" }))));
+        assert!(orchestrator_allows(&permission(json!({ "kind": "read" }))));
+        assert!(orchestrator_allows(&permission(json!({ "kind": "think" }))));
+        assert!(!orchestrator_allows(&permission(json!({ "kind": "edit", "locations": [{ "path": "/w/a.rs" }] }))));
+        assert!(!orchestrator_allows(&permission(json!({ "kind": "delete" }))));
+        assert!(!orchestrator_allows(&permission(json!({ "kind": "move" }))));
+        assert!(!orchestrator_allows(&permission(json!({ "kind": "execute", "rawInput": { "command": "rm -rf /" } }))));
+        assert!(!orchestrator_allows(&permission(json!({ "title": "Write", "rawInput": { "file_path": "/w/a.rs", "content": "x" } }))));
     }
 }

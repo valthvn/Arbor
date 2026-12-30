@@ -3170,7 +3170,7 @@
       "what": "Say what you want done, in your own words. Lead finds the project, puts agents to work and tells you when it's done.",
       "failed": "Couldn't open Lead's conversation",
       "no_brain_title": "Lead needs an agent to think with",
-      "no_brain_body": "Install Claude Code or Codex and sign in to it, then come back.",
+      "no_brain_body": "Install Claude Code, Codex, or Antigravity and sign in to it, then come back.",
       "no_brain_action": "Set up",
       "ask": {
         "label": "What Lead asks you",

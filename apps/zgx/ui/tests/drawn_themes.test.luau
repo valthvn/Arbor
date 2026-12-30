@@ -68,6 +68,55 @@ test("a new task is always solo with no Lead/Solo split, and Lead stays always c
 	app:click("#nav-lead")
 	app:frames(20)
 	expect(app:has("#lead-fleet")).to_be(true)
+	-- Returning from New task to Lead keeps Lead's Fleet visible, even after all tasks settle to done.
+	app:click("#nav-new")
+	app:frames(20)
+	expect(app:has("#lead-fleet")).to_be(false)
+	local now = table.clone(app:state("sessions") :: any)
+	local settled = {}
+	for i, c in now.chats do
+		local copy = table.clone(c)
+		copy.status = nil
+		copy.working_since = nil
+		settled[i] = copy
+	end
+	now.chats = settled
+	app:set_state("sessions", now)
+	app:set_state("chat.asks", {})
+	app:set_state("account/task_changes.luau::task_changes", {})
+	app:click("#nav-lead")
+	app:frames(20)
+	expect(app:has("#lead-fleet")).to_be(true)
+	expect(app:count(".lead-task")).to_be(5)
+end)
+
+test("Lead's brain picker uses the modern ModelPicker and offers Antigravity", function()
+	local app = open("lead", "aloft")
+	app:set_state("chat.catalog", {
+		state = "ready",
+		complete = true,
+		harnesses = {
+			{ id = "claude-code", label = "Claude", mark = "claude" },
+			{ id = "codex", label = "Codex", mark = "codex" },
+			{ id = "antigravity", label = "Antigravity", mark = "antigravity" },
+			{ id = "opencode", label = "OpenCode", mark = "opencode" },
+		},
+		models = {
+			{ value = "claude-code/sonnet", label = "Sonnet", harness = "claude-code" },
+			{ value = "codex/gpt-5", label = "GPT-5", harness = "codex" },
+			{ value = "antigravity/gemini-4-flash", label = "Gemini 4 Flash", harness = "antigravity" },
+			{ value = "opencode/other", label = "Other", harness = "opencode" },
+		},
+	})
+	app:frames(20)
+	expect(app:has("#nemo-brain")).to_be(true)
+	app:click("#nemo-brain")
+	app:frames(30)
+	expect(app:has('role:tab "Antigravity"')).to_be(true)
+	expect(app:has('role:tab "OpenCode"')).to_be(false)
+	app:click('role:tab "Antigravity"')
+	app:frames(20)
+	expect(app:has('"Gemini 4 Flash"')).to_be(true)
 end)
 
 test("a task at work shows the theme's drawing before the box to write in, or along the words", function()

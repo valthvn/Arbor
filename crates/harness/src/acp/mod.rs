@@ -5102,6 +5102,7 @@ fn handle_server_request_live(
     session_id: &str,
     questions: &mut PendingQuestions,
     access: AccessMode,
+    orchestrates: bool,
     agent_name: &str,
 ) -> Vec<AgentEvent> {
     if params
@@ -5117,6 +5118,11 @@ fn handle_server_request_live(
     }
     let options = permission_options(params);
     if !is_user_question(&options) {
+        if orchestrates {
+            let allow = permission::orchestrator_allows(params);
+            client.respond(&id, permission::outcome(&options, allow));
+            return Vec::new();
+        }
         if access.is_full_access() {
             return handle_server_request(client, id, method, params);
         }
@@ -6943,6 +6949,7 @@ async fn run_session(session: Session) {
                                     &session_id,
                                     &mut questions,
                                     access,
+                                    request.orchestrates(),
                                     agent_name,
                                 ) {
                                     if !send(&event_tx, ev).await {
@@ -7437,6 +7444,7 @@ async fn run_session(session: Session) {
                             &session_id,
                             &mut questions,
                             access,
+                            request.orchestrates(),
                             agent_name,
                         ) {
                             if !send(&event_tx, ev).await {
@@ -7595,8 +7603,11 @@ async fn run_session(session: Session) {
                                         &method,
                                         &params,
                                         &request_input,
-                                &session_id, &mut questions,
-                                access, agent_name,
+                                        &session_id,
+                                        &mut questions,
+                                        access,
+                                        request.orchestrates(),
+                                        agent_name,
                                     ) {
                                         if !send(&event_tx, ev).await {
                                             consumer_gone = true;

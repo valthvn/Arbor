@@ -88,17 +88,26 @@ local Moving = ui.component(function(given: { of: Moving }): Node
 			playing:pause()
 		end
 	end)
+	local last: { [string]: any } = {}
 	local function tell(told: { any })
 		local set: { [string]: any } = {}
+		local any_set = false
 		for v = 1, 4 do
 			local row = told[v]
 			if type(row) == "table" then
 				for i = 1, 4 do
-					set[`{prefix}Param{(v - 1) * 4 + i - 1}`] = row[i]
+					local key = `{prefix}Param{(v - 1) * 4 + i - 1}`
+					if last[key] ~= row[i] then
+						last[key] = row[i]
+						set[key] = row[i]
+						any_set = true
+					end
 				end
 			end
 		end
-		anime.utils.set(el, set :: any)
+		if any_set then
+			anime.utils.set(el, set :: any)
+		end
 	end
 	if type(props.params) == "function" then
 		local params = props.params :: () -> { any }

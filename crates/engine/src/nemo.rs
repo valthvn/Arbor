@@ -272,7 +272,9 @@ impl Nemo {
         if let Some(brain) = &brain
             && !can_be_brain(brain.harness)
         {
-            return Err(EngineError::Other("Lead runs on Claude Code or Codex".into()));
+            return Err(EngineError::Other(
+                "Lead runs on Claude Code, Codex, or Antigravity".into(),
+            ));
         }
         self.update(|state| state.brain = brain)
     }
@@ -323,16 +325,17 @@ pub(crate) fn most_quota_left(ready: &[HarnessId], accounts: &AgentAccountsSnaps
             .and_then(arbor_proto::AgentAccount::left_fraction)
             .unwrap_or(UNKNOWN_LEFT)
     };
-    [HarnessId::Codex, HarnessId::ClaudeCode]
+    [HarnessId::Antigravity, HarnessId::Codex, HarnessId::ClaudeCode]
         .into_iter()
         .filter(|h| ready.contains(h))
         .max_by(|a, b| left(*a).total_cmp(&left(*b)))
 }
 
-/// A fast model at low effort: Nemo talks and hands work over, agents do the thinking.
+/// A fast model at low effort: Lead talks and hands work over, agents do the thinking.
 pub(crate) fn quick_brain(harness: HarnessId, models: &[Model]) -> Brain {
     let family: &[&str] = match harness {
         HarnessId::ClaudeCode => &["sonnet"],
+        HarnessId::Antigravity => &["flash", "helium"],
         _ => &["mini"],
     };
     let model = models
@@ -376,6 +379,7 @@ mod tests {
         );
         assert_eq!(pick(&[]), Some(ClaudeCode));
         assert_eq!(most_quota_left(&[Codex], &accounts(&[])), Some(Codex));
+        assert_eq!(most_quota_left(&[HarnessId::Antigravity], &accounts(&[])), Some(HarnessId::Antigravity));
         assert_eq!(most_quota_left(&[], &accounts(&[])), None);
     }
 
@@ -438,6 +442,10 @@ mod tests {
         let nemo = Nemo::open(dir.path());
         assert_eq!(nemo.chosen(), None);
         let codex = Brain { harness: HarnessId::Codex, model: Some("m".into()), reasoning: Some(ReasoningLevel::Low) };
+        nemo.choose(Some(codex.clone())).unwrap();
+        let agy = Brain { harness: HarnessId::Antigravity, model: Some("gemini-flash".into()), reasoning: Some(ReasoningLevel::Low) };
+        nemo.choose(Some(agy.clone())).unwrap();
+        assert_eq!(Nemo::open(dir.path()).chosen(), Some(agy));
         nemo.choose(Some(codex.clone())).unwrap();
         assert!(nemo.choose(Some(Brain { harness: HarnessId::Opencode, model: None, reasoning: None })).is_err());
         assert_eq!(Nemo::open(dir.path()).chosen(), Some(codex));

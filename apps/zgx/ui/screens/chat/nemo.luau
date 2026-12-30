@@ -6,6 +6,7 @@ local locale = require("@ds/locale")
 local api = require("@account/nemo")
 local route = require("@app/screens/shell/route")
 local store = require("@app/screens/chat/store")
+local shared = require("@app/screens/chat/shared")
 local prefs = require("@app/screens/settings/prefs")
 local Memory = require("@app/screens/chat/memory")
 local first_call = require("@app/screens/shell/first_call")
@@ -14,9 +15,9 @@ local theme_art = require("@ds/theme_art")
 
 local M = {}
 
--- The agents that can be Nemo's brain, as in the engine (zeron_proto::nemo::can_be_brain).
-local BRAINS = { ["claude-code"] = true, codex = true }
-local NAMES = { ["claude-code"] = "Claude Code", codex = "Codex" }
+-- The agents that can be Lead's brain, as in the engine (arbor_proto::nemo::can_be_brain).
+local BRAINS = { ["claude-code"] = true, codex = true, antigravity = true }
+local NAMES = { ["claude-code"] = "Claude Code", codex = "Codex", antigravity = "Antigravity" }
 local AUTO = "auto"
 
 M.brains = ui.state("nemo_brains", {} :: api.Brains)
@@ -30,7 +31,7 @@ end
 
 local function failed(err: any)
 	local words = said(err)
-	if string.find(words, "Claude Code or Codex", 1, true) then
+	if string.find(words, "Claude Code", 1, true) and string.find(words, "Codex", 1, true) then
 		ds.toast.show {
 			key = "nemo",
 			tone = "warning",
@@ -107,22 +108,28 @@ local function started(): boolean
 	return store.messages:len() > 0
 end
 
-function M.choose(value: string)
+function M.choose(value: string, reasoning: string?)
 	local brain: api.Brain? = nil
 	if value ~= AUTO then
 		local harness, model = string.match(value, "^([^/]+)/(.*)$")
 		if not harness then
 			return
 		end
-		local low = false
-		for _, m in store.catalog:peek().models :: { any } do
-			if m.value == value then
-				for _, e in m.efforts or {} do
-					low = low or e.value == "low"
+		local chosen_reasoning = reasoning
+		if chosen_reasoning == nil then
+			local low = false
+			for _, m in store.catalog:peek().models :: { any } do
+				if m.value == value then
+					for _, e in m.efforts or {} do
+						low = low or e.value == "low"
+					end
 				end
 			end
+			if low then
+				chosen_reasoning = "low"
+			end
 		end
-		brain = { harness = harness, model = model, reasoning = if low then "low" else nil }
+		brain = { harness = harness, model = model, reasoning = chosen_reasoning }
 	end
 	api.set_brain(brain):after(function(brains: api.Brains?)
 		M.brains:set(brains or {})
@@ -156,33 +163,21 @@ local function name_of(brain: api.Brain?): string
 	return brain.model or NAMES[brain.harness] or brain.harness
 end
 
-local function items(): { any }
-	local next = M.brains:get().next
-	local out: { any } = {
-		{
-			value = AUTO,
-			label = locale.s("chat.nemo.auto"),
-			icon = "magic-stick",
-			description = locale.s("chat.nemo.auto_hint"),
-		},
-	}
-	local marks: { [string]: any } = {}
+local function brain_harnesses(): { ds.Harness }
+	local out: { ds.Harness } = {}
 	for _, h in store.catalog:get().harnesses :: { any } do
-		marks[h.id] = h.mark
+		if BRAINS[h.id] then
+			table.insert(out, h)
+		end
 	end
+	return out
+end
+
+local function brain_models(): { ds.Model }
+	local out: { ds.Model } = {}
 	for _, m in store.catalog:get().models :: { any } do
 		if BRAINS[m.harness] then
-			table.insert(out, { value = m.value, label = m.label, mark = marks[m.harness], hint = NAMES[m.harness] })
-		end
-	end
-	local chosen = value_of(M.brains:get().chosen)
-	if chosen and next then
-		local listed = false
-		for _, item in out do
-			listed = listed or item.value == chosen
-		end
-		if not listed then
-			table.insert(out, { value = chosen, label = name_of(next) })
+			table.insert(out, m)
 		end
 	end
 	return out
@@ -198,33 +193,93 @@ local function running_on(): string
 end
 
 function M.Bar(shown: () -> boolean): Node
-	local value = ui.state("nemo_brain_value", AUTO :: string?)
+	local model = ui.state("nemo_brain_model", nil :: string?)
+	local effort = ui.state("nemo_brain_effort", nil :: string?)
 	local more = ui.state("nemo_more", nil :: string?)
+	local accounts = shared.model_accounts()
 	ui.effect(function()
-		value:set(value_of(M.brains:get().chosen) or AUTO)
+		local brains = M.brains:get()
+		local active = brains.chosen or brains.next
+		local next_model = value_of(active)
+		local next_effort = if active then active.reasoning else nil
+		if model:peek() ~= next_model then
+			model:set(next_model)
+		end
+		if effort:peek() ~= next_effort then
+			effort:set(next_effort)
+		end
 	end)
 	ui.effect(function()
 		if shown() then
 			M.refresh()
 		end
 	end)
+	local function brain_missing(): { ds.Harness }
+		local out: { ds.Harness } = {}
+		for _, h in accounts.agents.missing() do
+			if BRAINS[h.id] then
+				table.insert(out, h)
+			end
+		end
+		return out
+	end
 	return ui.row {
 		id = "nemo-bar",
 		w_full = true,
 		items = "center",
 		justify = "between",
 		gap = "$space.2",
-		ds.Dropdown {
-			value = value,
-			items = items,
+		ds.ModelPicker {
+			model = model,
+			effort = effort,
+			harnesses = brain_harnesses,
+			models = brain_models,
+			loading = function(): boolean
+				return store.catalog:get().complete ~= true
+			end,
+			model_label = function(): string?
+				local name = running_on()
+				return if name ~= "" then name else nil
+			end,
+			accounts = accounts.accounts,
+			account_group = accounts.account_group,
+			on_account = accounts.on_account,
+			on_accounts_open = accounts.on_accounts_open,
+			missing = brain_missing,
+			standing = accounts.agents.standing,
+			about = accounts.agents.about,
+			on_more = accounts.agents.on_more,
 			label = ui.t("chat.nemo.brain") :: any,
-			width = 280,
+			placement = { side = "top", align = "start", offset = 6 },
 			on_open = M.refresh,
-			on_choose = M.choose,
-			head = ui.div {
+			on_choose = function(v: string)
+				M.choose(v)
+			end,
+			on_effort = function(e: string)
+				local current_model = model:peek()
+				if current_model and current_model ~= "" then
+					M.choose(current_model, e)
+				end
+			end,
+			head = ui.row {
+				w_full = true,
 				px = "$space.3",
 				py = "$space.2",
-				ui.text { ui.t("chat.nemo.brain_hint"), text_size = "$font.size.xs", color = "$text.tertiary" },
+				gap = "$space.2",
+				items = "center",
+				justify = "between",
+				ui.text { ui.t("chat.nemo.brain_hint"), grow = 1, min_w = 0, text_size = "$font.size.xs", color = "$text.tertiary" },
+				ui.show(function(): boolean
+					return M.brains:get().chosen ~= nil
+				end, ds.Button {
+					ui.t("chat.nemo.auto"),
+					id = "nemo-brain-auto",
+					tone = "ghost",
+					size = "xs",
+					on_click = function()
+						M.choose(AUTO)
+					end,
+				}),
 			},
 			trigger = function(menu: any): Node
 				if theme_art.on() then
