@@ -91,6 +91,7 @@ function M.setup()
 			composer = {
 				tint = "alpha({zeron.window}, 0.88)",
 				solid = "{surface.overlay}",
+				focus = "{zeron.composer.solid}",
 				edge = "{zeron.outline}",
 				shadow = "{shadow.lg}",
 				rest = "0 0 0 0 #00000000",

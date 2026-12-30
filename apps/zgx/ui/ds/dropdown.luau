@@ -943,7 +943,7 @@ return ui.component(function(props: Props): Node
 			end, label_node)
 			else label_node,
 		detail,
-		if tone == "plain" then nil else props.trail,
+		props.trail,
 		if tone == "filled" or tone == "outlined" or tone == "field"
 			then ui.div {
 				shrink = 0,

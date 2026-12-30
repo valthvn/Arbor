@@ -1339,7 +1339,7 @@ return ui.component(function(props: Props): Node
 				active = { bg = "#00000000" },
 				w_full = true,
 				items = "center",
-				gap = "$space.2",
+				gap = if theme_art.on() then ui.raw(10, "a step's sign to its words") else "$space.2",
 				cursor = "pointer",
 				color = "$text.secondary",
 				hover = { color = "$text.primary", bg = "#00000000" },
@@ -1374,6 +1374,21 @@ return ui.component(function(props: Props): Node
 							return status.StatusIcon { kind = "working", size = LOADER }
 						end),
 					})
+					else nil,
+				if props.drawn
+					then ui.presence(function(): string?
+						local art = theme_art.current()
+						return if art and not art.Knot and not live() then art.id else nil
+					end, function(id: string): Node
+						return ui.div {
+							w = 13,
+							h = 13,
+							shrink = 0,
+							items = "center",
+							justify = "center",
+							theme_art.of(id).Mark("done", 13),
+						}
+					end)
 					else nil,
 				FadeText { title, roll = working, glide = false, shrink = 1, min_w = 0, text_size = function(): string
 					return if theme_art.on() then "$font.size.md" else "$font.size.sm"

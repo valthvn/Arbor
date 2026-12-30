@@ -11,6 +11,8 @@ export type Task = { id: string, state: State }
 export type HomeProps = {
 	-- How many tasks what is written would make.
 	jobs: () -> number,
+	-- Whether a task was just sent from home.
+	sent: (() -> boolean)?,
 	-- Where the composer's top stands, in the page.
 	top: () -> number,
 	-- The pointer in the page, or nil.
@@ -39,10 +41,10 @@ export type Art = {
 	ask_w: number,
 	Call: (talking: () -> number) -> Node,
 	Preview: () -> Node,
-	-- What follows the voice as it is heard, in dictation and in a call, `h` points tall.
-	Voice: ((loud: () -> number, h: number) -> Node)?,
-	-- A bot's hours, from midnight: "looked", "found" something, "coming", or nil. `tall`: a day like any other, for one not made yet.
-	Day: ((props: { hours: () -> { string? }, tall: boolean? }) -> Node)?,
+	-- What follows the voice as it is heard, in dictation and in a call, `h` points tall (`w` optional).
+	Voice: ((loud: () -> number, h: number, w: number?) -> Node)?,
+	-- A bot's hours, from midnight: "looked", "found" something, "coming", or nil. `tall`: a day like any other, for one not made yet. `rows`: per-routine rows.
+	Day: ((props: { hours: () -> { string? }, rows: (() -> { { string? } })?, tall: boolean? }) -> Node)?,
 	-- A new bot as it is described, `full` from 0 to 1.
 	Seed: ((props: { full: () -> number }) -> Node)?,
 	-- A bot's sign. Its own face otherwise.

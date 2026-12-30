@@ -111,7 +111,13 @@ return function(props: Props): Node
 		return if not bot_messages() then 0 elseif theme_art.on() then bot_screen.SIDE else 320
 	end
 	local function conversation_top(): number
-		return if bot_faces() then 72 elseif to_the_top() then HEAD else lead_room:get().top
+		if bot_faces() then
+			return 72
+		elseif to_the_top() then
+			return HEAD
+		end
+		local top = lead_room:get().top
+		return if top > 0 then HEAD + top else 0
 	end
 	-- What the terminal takes under a task's conversation in a drawn theme.
 	local function conversation_foot(): number
@@ -290,7 +296,10 @@ return function(props: Props): Node
 		return ui.div {
 			absolute = true,
 			left = 0,
-			top = 0,
+			top = function(): number
+				local room = lead_room:get()
+				return if room.top > 0 then HEAD else 0
+			end,
 			w = function(): any
 				local room = lead_room:get()
 				return if room.left > 0 then room.left else "100%"
@@ -305,8 +314,12 @@ return function(props: Props): Node
 				absolute = true,
 				right = 0,
 				bottom = 0,
-				w = if lead_room:peek().left > 0 then 1 else "100%",
-				h = if lead_room:peek().left > 0 then "100%" else 1,
+				w = function(): any
+					return if lead_room:get().left > 0 then 1 else "100%"
+				end,
+				h = function(): any
+					return if lead_room:get().left > 0 then "100%" else 1
+				end,
 				bg = "$zeron.page.edge",
 				pointer_events = "none",
 			},

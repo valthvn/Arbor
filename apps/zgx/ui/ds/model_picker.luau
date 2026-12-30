@@ -1100,6 +1100,23 @@ return ui.component(function(props: Props): Node
 
 	local function drawn_effort_section(): Node
 		local lvl = ui.computed(levels)
+		local fallback_levels = ui.computed(function(): { EffortRow.Level }
+			local list = lvl:get()
+			if #list > 0 then
+				return list
+			end
+			local fr = string.sub(locale.s("ds.model_picker.starred"), 1, 5) == "Favor"
+			return {
+				{ value = "low", label = if fr then "Faible" else "Low" },
+				{ value = "medium", label = if fr then "Moyen" else "Medium" },
+				{ value = "high", label = if fr then "Élevé" else "High" },
+				{ value = "xhigh", label = if fr then "Très élevé" else "Extra high" },
+				{ value = "max", label = "Max" },
+			}
+		end)
+		local function has_levels(): boolean
+			return #lvl:get() > 0
+		end
 		local function active_index(): number
 			local list = lvl:get()
 			if #list == 0 then
@@ -1135,27 +1152,37 @@ return ui.component(function(props: Props): Node
 		local fast_toggle: Node? = nil
 		if fast then
 			local on = fast
-			fast_toggle = ui.show(has_fast, ui.row {
+			fast_toggle = ui.row {
 				shrink = 0,
 				h = 24,
 				px = "$space.1",
 				gap = "$space.2",
 				items = "center",
 				rounded = "$radius.md",
-				cursor = "pointer",
+				cursor = function(): string
+					return if has_fast() then "pointer" else "default"
+				end,
+				opacity = function(): number
+					return if has_fast() then 1 else 0.5
+				end,
 				color = function(): string
-					return if on:get() then "$text.primary" else "$text.secondary"
+					return if has_fast() and on:get() then "$text.primary" else "$text.secondary"
 				end,
 				hover = { color = "$text.primary" },
 				on_click = function()
-					on:toggle()
+					if has_fast() then
+						on:toggle()
+					end
 				end,
 				ui.text { locale.t("ds.model_picker.fast_mode"), text_size = "$font.size.xs", shrink = 0 },
 				Switch {
 					value = on,
+					disabled = function(): boolean
+						return not has_fast()
+					end,
 					label = locale.t("ds.model_picker.fast_mode") :: any,
 				},
-			})
+			}
 		end
 		return ui.column {
 			w_full = true,
@@ -1192,21 +1219,22 @@ return ui.component(function(props: Props): Node
 				},
 				fast_toggle,
 			},
-			ui.show(function(): boolean
-				return #lvl:get() > 0
-			end, ui.div {
+			ui.div {
 				w_full = true,
 				h = ui.raw(46, "animated effort art + level buttons"),
 				relative = true,
 				ui.column {
 					role = "radiogroup",
 					label = locale.t("ds.model_picker.reasoning"),
-					focusable = true,
+					focusable = has_levels,
 					focus = control.ring,
 					w_full = true,
 					h_full = true,
 					rounded = "$radius.md",
 					on_key = function(e: any): boolean
+						if not has_levels() then
+							return false
+						end
 						if e.key == "ArrowLeft" or e.key == "ArrowDown" then
 							step_effort(function(at)
 								return at - 1
@@ -1228,18 +1256,21 @@ return ui.component(function(props: Props): Node
 						end
 						return true
 					end,
-					ui.each(lvl, function(l: EffortRow.Level): Node
+					ui.each(fallback_levels, function(l: EffortRow.Level): Node
 						local function on(): boolean
-							return shown_level:get() == l.value
+							return has_levels() and shown_level:get() == l.value
 						end
 						return ui.button {
 							label = l.label,
 							tooltip = Tooltip { l.label },
 							role = "radio",
 							checked = on,
+							disabled = function(): boolean
+								return not has_levels()
+							end,
 							focusable = false,
 							w = function(): number
-								return (DRAWN_W - 24) / math.max(1, #lvl:get())
+								return (DRAWN_W - 16) / math.max(1, #fallback_levels:get())
 							end,
 							shrink = 0,
 							h = ui.raw(46, "effort button height"),
@@ -1248,6 +1279,9 @@ return ui.component(function(props: Props): Node
 							items = "end",
 							justify = "center",
 							rounded = "$radius.md",
+							opacity = function(): number
+								return if has_levels() then 1 else 0.5
+							end,
 							bg = function(): string
 								return if on() then "$zeron.selected.flat.bg" else "#00000000"
 							end,
@@ -1257,6 +1291,9 @@ return ui.component(function(props: Props): Node
 							hover = { bg = "$hover", color = "$text.primary" },
 							active = { bg = "$pressed" },
 							on_click = function()
+								if not has_levels() then
+									return
+								end
 								props.effort:set(l.value)
 								if props.on_effort then
 									props.on_effort(l.value)
@@ -1276,6 +1313,7 @@ return ui.component(function(props: Props): Node
 						key = function(l: EffortRow.Level): string
 							return `{l.value}/{l.label}`
 						end,
+						w_full = true,
 						direction = "row",
 					}),
 				},
@@ -1290,7 +1328,8 @@ return ui.component(function(props: Props): Node
 						if art.Effort then
 							return art.Effort {
 								count = function(): number
-									return #lvl:get()
+									local n = #lvl:get()
+									return if n > 0 then n else 5
 								end,
 								active = active_index,
 							}
@@ -1298,7 +1337,7 @@ return ui.component(function(props: Props): Node
 						return ui.div {}
 					end),
 				},
-			}),
+			},
 		}
 	end
 
@@ -1306,8 +1345,7 @@ return ui.component(function(props: Props): Node
 		local effort_sec = drawn_effort_section()
 		local acc_row = account_row()
 		local function has_effort_or_fast(): boolean
-			local m = current()
-			return m ~= nil and ((m.efforts ~= nil and #m.efforts > 0) or (m.fast == true and fast ~= nil))
+			return current() ~= nil
 		end
 		local function has_meta(): boolean
 			return #owned:get() > 0 or has_account_row()
@@ -1347,6 +1385,27 @@ return ui.component(function(props: Props): Node
 	local function lower(word: string): string
 		return (string.gsub(string.lower(word), "É", "é"))
 	end
+	local function drawn_trail(): Node?
+		local ring = if props.tone == "plain" then nil else usage_ring()
+		if not fast then
+			return ring
+		end
+		local on = fast
+		return ui.row {
+			shrink = 0,
+			gap = "$space.1",
+			items = "center",
+			ui.show(function(): boolean
+				return has_fast() and on:get()
+			end, ui.div {
+				id = "model-picker-fast-bolt",
+				shrink = 0,
+				color = "$zeron.hot.bg",
+				Icon { name = "fast-tier-bold", size = 13 },
+			}),
+			ring,
+		}
+	end
 	local function build_dropdown(drawn: boolean): Node
 		return Dropdown {
 			fold = if drawn and props.fold
@@ -1375,7 +1434,7 @@ return ui.component(function(props: Props): Node
 					if l.value == e then
 						local word = l.label or ""
 						if drawn then
-							return if word ~= "" then `· {lower(word)}` else ""
+							return word
 						end
 						return if said_plain then lower(word) else word
 					end
@@ -1383,7 +1442,7 @@ return ui.component(function(props: Props): Node
 				return ""
 			end,
 			joined = said_plain,
-			trail = if said_plain then nil else usage_ring(),
+			trail = if said_plain then nil elseif drawn then drawn_trail() else usage_ring(),
 			roll_in_panel = true,
 			label = props.label or locale.t("ds.model_picker.model") :: any,
 			search = function(): string
@@ -1486,6 +1545,9 @@ return ui.component(function(props: Props): Node
 			extra_full_width = drawn,
 			extra_when = function(): boolean
 				local m = current()
+				if drawn then
+					return m ~= nil
+				end
 				return m ~= nil
 					and ((m.efforts ~= nil and #m.efforts > 0) or (m.fast == true and fast ~= nil) or #ordered(m) > 0 or has_account_row())
 			end,

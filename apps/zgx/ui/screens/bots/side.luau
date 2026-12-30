@@ -55,7 +55,7 @@ local function legend(kind: string, words: Message): Node
 end
 
 -- A day's drawing over its hours. `said`: what it shows, in words.
-function M.Hours(props: { hours: () -> { string? }, said: () -> string, tall: boolean? }): Node
+function M.Hours(props: { hours: () -> { string? }, rows: (() -> { { string? } })?, said: () -> string, tall: boolean? }): Node
 	return theme_art.Switch(function(art): Node
 		if not art.Day then
 			return said(props.said)
@@ -64,7 +64,7 @@ function M.Hours(props: { hours: () -> { string? }, said: () -> string, tall: bo
 			w_full = true,
 			role = "img",
 			label = props.said,
-			(art.Day :: any) { hours = props.hours, tall = props.tall },
+			(art.Day :: any) { hours = props.hours, rows = props.rows, tall = props.tall },
 			ui.row {
 				w_full = true,
 				mt = "$space.1",
@@ -164,6 +164,9 @@ M.Side = ui.component(function(props: { bot: string }): Node
 	local hours = ui.computed(function(): { string? }
 		return Day.today(id, store.messages:get() :: any, minute:get()) :: any
 	end)
+	local day_rows = ui.computed(function(): { { string? } }
+		return Day.today_rows(id, store.messages:get() :: any, minute:get()) :: any
+	end)
 	local function count(kind: string): number
 		local n = 0
 		for i = 1, 24 do
@@ -236,6 +239,9 @@ M.Side = ui.component(function(props: { bot: string }): Node
 						M.Hours {
 							hours = function(): { string? }
 								return hours:get()
+							end,
+							rows = function(): { { string? } }
+								return day_rows:get()
 							end,
 							said = function(): string
 								return locale.s("theme.bot.today_said", { looked = count("looked") + count("found"), found = count("found"), coming = count("coming") })

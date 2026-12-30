@@ -4020,6 +4020,7 @@
     "stop": "Arrêter",
     "solo": "Solo",
     "fleet": "Ce que Lead a en main",
+    "review": "Examiner",
     "who": {
       "label": "Qui s’en occupe"
     },
@@ -4109,6 +4110,7 @@
         "change": "Toutes les 15 minutes"
       },
       "first": "Premier passage : {when}. Il t’écrit dans son propre chat, et tu peux tout changer plus tard.",
+      "first_change": "Il se réveille au prochain changement. Il t’écrit dans son propre chat, et tu peux tout changer plus tard.",
       "needs": "Il lui faut un nom et quelque chose à faire.",
       "routine": {
         "hour": "Regarde ce qui est nouveau pour ta mission",

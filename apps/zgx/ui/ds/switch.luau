@@ -1,6 +1,7 @@
 export type Props = {
 	value: State<boolean>,
 	label: Label?,
+	disabled: (boolean | () -> boolean)?,
 	on_change: ((on: boolean) -> ())?,
 }
 
@@ -15,7 +16,16 @@ return function(props: Props): Node
 	if drawn then
 		W, H, KNOB, INSET = 30, 18, 14, 2
 	end
+	local function off(): boolean
+		if type(props.disabled) == "function" then
+			return (props.disabled :: () -> boolean)()
+		end
+		return props.disabled == true
+	end
 	local function flip()
+		if off() then
+			return
+		end
 		value:toggle()
 		if props.on_change then
 			props.on_change(value:peek())
@@ -24,9 +34,15 @@ return function(props: Props): Node
 	return ui.div {
 		role = "switch",
 		checked = value,
+		disabled = off,
 		label = props.label,
 		focusable = true,
-		cursor = "pointer",
+		cursor = function(): string
+			return if off() then "default" else "pointer"
+		end,
+		opacity = function(): number
+			return if off() then 0.5 else 1
+		end,
 		focus = { outline = 1, outline_offset = 1, outline_color = "$focus.ring" },
 		on_click = flip,
 		on_key = function(e)

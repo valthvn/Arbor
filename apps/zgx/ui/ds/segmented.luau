@@ -2,6 +2,7 @@ export type Option = { value: any, label: string | Message | () -> string }
 export type Props = {
 	value: State<any>,
 	options: { Option },
+	on_change: ((value: any) -> ())?,
 	segment: number?,
 	fill: boolean?,
 	-- Set into the box to write in, darker than it.
@@ -55,6 +56,12 @@ return ui.component(function(props: Props): Node
 	end)
 	local segments: { Node } = {}
 	local refs: { any } = {}
+	local function pick(v: any)
+		value:set(v)
+		if props.on_change then
+			props.on_change(v)
+		end
+	end
 	for _, option in props.options do
 		local function chosen(): boolean
 			return value:get() == option.value
@@ -79,11 +86,11 @@ return ui.component(function(props: Props): Node
 				items = "center",
 				justify = "center",
 				on_click = function()
-					value:set(option.value)
+					pick(option.value)
 				end,
 				on_key = function(e)
 					if e.key == " " or e.key == "Enter" then
-						value:set(option.value)
+						pick(option.value)
 						return true
 					end
 					return false

@@ -380,15 +380,29 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 				end,
 			}
 			else nil,
+		if art.Wire
+			then ui.div {
+				w_full = true,
+				px = ui.raw(20, "the wire's inset"),
+				(art.Wire :: any) {
+					state = function(): "rest" | "work" | "ask" | "voice"
+						return if left_to_do() == 1 then "ask" else "rest"
+					end,
+					text = function(): string
+						return words:get()
+					end,
+				},
+			}
+			else nil,
 		ui.row {
 			w_full = true,
-			h = 54,
+			h = if art.Wire then 48 else 54,
 			opacity = left_to_do,
 			pointer_events = function(): string
 				return if left_to_do() == 1 then "auto" else "none"
 			end,
 			px = ui.raw(7, "as the box to write in"),
-			pt = ui.raw(6, "as the box to write in"),
+			pt = if art.Wire then 0 else ui.raw(6, "as the box to write in"),
 			gap = "$space.1",
 			items = "center",
 			quiet(locale.t("theme.ask.refuse"), props.on_deny),

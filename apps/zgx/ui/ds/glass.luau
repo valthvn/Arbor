@@ -1,4 +1,5 @@
 local material = require("@self/material")
+local theme_art = require("@self/theme_art")
 
 export type Kind = "menu" | "island"
 
@@ -22,7 +23,8 @@ function M.style(props: { [any]: any }, kind: Kind?): { [any]: any }
 		props.border_color = "$border.subtle"
 		return props
 	end
-	props.rounded = props.rounded or "$radius.lg"
+	local drawn = theme_art.on()
+	props.rounded = props.rounded or (if drawn then ui.raw(14, "a drawn menu's corner") else "$radius.lg")
 	props.bg = function()
 		return if material.menus_see_through() then "$zeron.menu.tint" else "$zeron.menu.solid"
 	end
@@ -30,7 +32,7 @@ function M.style(props: { [any]: any }, kind: Kind?): { [any]: any }
 		return if material.menus_see_through() then "$zeron.menu.blur" else 0
 	end
 	props.border = 1
-	props.border_color = "$border"
+	props.border_color = if drawn then "$zeron.edge.strong" else "$border"
 	props.shadow = "$zeron.menu.shadow"
 	return props
 end

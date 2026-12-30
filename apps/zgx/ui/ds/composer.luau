@@ -1087,7 +1087,11 @@ return ui.component(function(props: Props): Node
 
 	local function hears(): boolean
 		local art = theme_art.current()
-		return dictating() and art ~= nil and art.Voice ~= nil
+		return dictating() and art ~= nil and (art.Voice ~= nil or art.Wire ~= nil)
+	end
+	local function has_voice_band(): boolean
+		local art = theme_art.current()
+		return dictating() and art ~= nil and art.Voice ~= nil and art.Wire == nil
 	end
 	local function skin(): Layout.Skin?
 		if not theme_art.on() or read(props.expanded) ~= true then
@@ -1099,7 +1103,7 @@ return ui.component(function(props: Props): Node
 			else { top = 13, bottom = 10, least = 47, side = 19, actions = 53, edge = 7, inset = 9, lead = 0 }
 	end
 	local function band(): number
-		return if hears() then HEARD_H + 6 else 0
+		return if has_voice_band() then HEARD_H + 6 else 0
 	end
 	local previous_text_expanded = ui.use_state(read(props.expanded) == true)
 	local function layout_input(): Layout.Input
@@ -2151,8 +2155,8 @@ return ui.component(function(props: Props): Node
 		end, function(id: string): Node
 			return ui.div {
 				absolute = true,
-				left = 16,
-				right = 16,
+				left = 20,
+				right = 20,
 				bottom = 42,
 				pointer_events = "none",
 				(theme_art.of(id).Wire :: any) {
@@ -2176,7 +2180,7 @@ return ui.component(function(props: Props): Node
 				if asking() then
 					return nil
 				end
-				return if hears() then "voice" else nil
+				return if has_voice_band() then "voice" else nil
 			end, function(_kind: string): Node
 				return ui.div {
 					w_full = true,
@@ -2633,7 +2637,10 @@ return ui.component(function(props: Props): Node
 					return if writing:get() and theme_art.on() then "$zeron.edge.strong" else "$zeron.composer.edge"
 				end,
 				bg = function()
-					return if material.see_through() then "$zeron.composer.tint" else "$zeron.composer.solid"
+					if material.see_through() then
+						return "$zeron.composer.tint"
+					end
+					return if writing:get() and theme_art.on() then "$zeron.composer.focus" else "$zeron.composer.solid"
 				end,
 				backdrop_blur = function()
 					return if material.see_through() then 16 else 0

@@ -14,7 +14,7 @@ local tasks = require("@app/screens/shell/tasks")
 local M = {}
 
 local MOST = 5
-local BESIDE, OVER = 461, 206
+local BESIDE, OVER = 461, 264
 
 local function on_lead(): boolean
 	local now = route.current:get()
@@ -56,6 +56,7 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 	end
 	local first = at()
 	local state = if first then first.state else "work"
+	local top_fleet = art.fleet_side == "top"
 	local function place(): any
 		local _, i, n = at()
 		local s = size:get()
@@ -73,44 +74,15 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 		end
 		return if task.state == "done" then Status.KINDS.done.long else ""
 	end
-	return ui.column {
-		class = "lead-task",
-		role = "button",
-		label = function(): string
-			local task = at()
-			return if task then `{task.title}, {detail_of(task)}` else ""
-		end,
-		focusable = true,
-		focus = control.ring,
-		absolute = true,
-		left = function(): number
-			return place().left
-		end,
-		top = function(): number
-			return place().top
-		end,
-		w = function(): number
-			return place().w
-		end,
-		px = "$zeron.space.snug",
-		py = "$zeron.space.tight",
+	local inner = ui.column {
+		grow = 1,
+		min_w = 0,
 		gap = ui.raw(3, "its name to what it does"),
-		rounded = "$radius.lg",
-		cursor = "pointer",
-		hover = { bg = "$hover" },
-		on_click = open,
-		on_key = function(e: any): boolean?
-			if (e.key == "Enter" or e.key == " ") and not (e.cmd or e.ctrl or e.alt) then
-				open()
-				return true
-			end
-			return nil
-		end,
 		ui.row {
 			w_full = true,
 			gap = "$space.2",
 			items = "center",
-			art.Mark(state, 13, #id),
+			if not top_fleet then art.Mark(state, 13, #id) else nil,
 			ds.FadeText {
 				function(): string
 					local task = at()
@@ -132,8 +104,54 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 			truncate = true,
 			text_size = "$font.size.sm",
 			line_height = "$font.line.sm",
-			color = if state == "ask" then "$zeron.hot.bg" else "$text.secondary",
+			color = if state == "ask" and not top_fleet then "$zeron.hot.bg" else "$text.secondary",
 		},
+	}
+	return ui.row {
+		class = "lead-task",
+		role = "button",
+		label = function(): string
+			local task = at()
+			return if task then `{task.title}, {detail_of(task)}` else ""
+		end,
+		focusable = true,
+		focus = control.ring,
+		absolute = true,
+		left = function(): number
+			return place().left
+		end,
+		top = function(): number
+			return place().top
+		end,
+		w = function(): number
+			return place().w
+		end,
+		px = "$zeron.space.snug",
+		py = "$zeron.space.tight",
+		gap = if top_fleet then "$space.3" else "$space.2",
+		items = "center",
+		rounded = "$radius.lg",
+		cursor = "pointer",
+		hover = { bg = "$hover" },
+		on_click = open,
+		on_key = function(e: any): boolean?
+			if (e.key == "Enter" or e.key == " ") and not (e.cmd or e.ctrl or e.alt) then
+				open()
+				return true
+			end
+			return nil
+		end,
+		if top_fleet then art.Mark(state, 13, #id) else nil,
+		inner,
+		if top_fleet and state == "ask"
+			then ui.text {
+				ui.t("theme.review"),
+				shrink = 0,
+				text_size = "$font.size.md",
+				weight = "$font.weight.medium",
+				color = "$zeron.hot.bg",
+			}
+			else nil,
 	}
 end
 
@@ -245,6 +263,10 @@ function M.Call(): Node
 		local mood = api.mood()
 		return locale.s(if api.line:get().muted then "shell.nemo.muted" elseif mood == "thinking" then "shell.nemo.thinking" else "shell.nemo.listening")
 	end
+	local function voice_level(): number
+		local mood = api.mood()
+		return if api.line:get().muted then 0.1 elseif mood == "speaking" then 1 elseif mood == "thinking" then 0.65 else 0.85
+	end
 	return ui.column {
 		id = "lead-call",
 		w_full = true,
@@ -262,17 +284,18 @@ function M.Call(): Node
 				end)
 			end, nil, { w_full = true, h_full = true }),
 		},
+		-- Coppice places full-width voice grass above the transcript; Aloft places its 320px voice wire below.
 		theme_art.Switch(function(art): Node
-			if not art.Voice then
+			if not art.Voice or art.Wire ~= nil then
 				return ui.div {}
 			end
-			return (art.Voice :: any)(function(): number
-				local mood = api.mood()
-				return if api.line:get().muted then 0.1 elseif mood == "speaking" then 1 elseif mood == "thinking" then 0.35 else 0.85
-			end, 34)
+			return (art.Voice :: any)(voice_level, 34)
 		end, nil, { w_full = true, shrink = 0 }),
 		ui.row {
-			mt = ui.raw(28, "the grass to the words"),
+			mt = function(): any
+				local art = theme_art.current()
+				return ui.raw(if art and art.Wire ~= nil then 10 else 28, "the drawing to the words")
+			end,
 			h = 20,
 			gap = "$space.2",
 			items = "center",
@@ -299,8 +322,20 @@ function M.Call(): Node
 			weight = "$font.weight.medium",
 			color = "$text.primary",
 		},
+		theme_art.Switch(function(art): Node
+			if not art.Voice or art.Wire == nil then
+				return ui.div {}
+			end
+			return ui.div {
+				mt = ui.raw(24, "what is said to the voice line"),
+				(art.Voice :: any)(voice_level, 26, 320),
+			}
+		end, nil, { shrink = 0 }),
 		ui.row {
-			mt = ui.raw(34, "what is said to the buttons"),
+			mt = function(): any
+				local art = theme_art.current()
+				return ui.raw(if art and art.Wire ~= nil then 24 else 34, "what is said to the buttons")
+			end,
 			gap = "$space.2",
 			ds.Button {
 				ds.Icon { name = "microphone", size = 16 },

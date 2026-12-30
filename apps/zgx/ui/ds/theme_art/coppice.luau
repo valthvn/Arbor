@@ -30,7 +30,15 @@ M.tokens = {
 	["zeron.edge.strong"] = line(0.18),
 	["zeron.composer.solid"] = "#15201a",
 	["zeron.composer.tint"] = "#15201a",
+	["zeron.composer.focus"] = "#15201a",
 	["zeron.composer.edge"] = line(0.09),
+	["popover.bg"] = "#15201a",
+	["zeron.menu.solid"] = "#15201a",
+	["zeron.switch.track"] = line(0.18),
+	["zeron.switch.knob"] = "#94a698",
+	["zeron.secondary.bg"] = line(0.1),
+	["zeron.secondary.hover"] = line(0.14),
+	["zeron.secondary.active"] = line(0.18),
 	["zeron.prose.bubble.bg"] = line(0.1),
 	["zeron.selected.flat.bg"] = line(0.1),
 	["zeron.rule"] = line(0.09),
@@ -521,8 +529,9 @@ M.Day = ui.component(function(props: { hours: () -> { string? }, tall: boolean? 
 			local now = at(reach) + 6
 			local x = 4
 			while x < w - 4 do
-				local grown = props.tall or x < now
-				put(if not grown then "." elseif math.cos(x * 0.03) > 0.4 then "~" else "-", x, branch(x), if grown then 0.65 else 0.25)
+				local grown = (props.tall and few > 0) or x < now
+				local alpha = if props.tall and few == 0 then 0.3 elseif grown then 0.65 else 0.25
+				put(if not grown then "." elseif math.cos(x * 0.03) > 0.4 then "~" else "-", x, branch(x), alpha)
 				x += 6.2
 			end
 			for i = 0, HOURS - 1 do
@@ -738,7 +747,7 @@ M.Effort = ui.component(function(props: { count: () -> number, active: () -> num
 			end
 			for i = 0, n - 1 do
 				local frac = if n > 1 then i / (n - 1) else 0.5
-				local v = if active < 0 then 0.25 elseif i == active then 1 elseif i < active then 0.82 else 0.34
+				local v = if active < 0 then 0 elseif i == active then 1 elseif i < active then 0.82 else 0.34
 				local x0 = (i + 0.5) * w / n
 				local L = (5 + frac * 14.4) * (if active < 0 then v else 1)
 				local function sway(d: number): number

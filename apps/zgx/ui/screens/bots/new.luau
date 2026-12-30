@@ -300,8 +300,10 @@ local function preview(beside: boolean): Node
 							tall = true,
 							hours = function(): { string? }
 								local out = table.create(24, "")
-								for hour in Day.of_when(WHEN[when:get()]) do
-									out[hour + 1] = "looked"
+								if when:get() ~= "change" then
+									for hour in Day.of_when(WHEN[when:get()]) do
+										out[hour + 1] = "looked"
+									end
 								end
 								return out
 							end,
@@ -314,6 +316,9 @@ local function preview(beside: boolean): Node
 					gap = ui.raw(10, "what comes next, then its button"),
 					ui.text {
 						function(): string
+							if when:get() == "change" then
+								return locale.s("theme.new_bot.first_change")
+							end
 							return locale.s("theme.new_bot.first", { when = format.when_at(first_at()) })
 						end,
 						literal = true,

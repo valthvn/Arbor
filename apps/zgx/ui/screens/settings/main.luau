@@ -125,12 +125,12 @@ end
 local function gauge(left: () -> number): Node
 	return ui.canvas {
 		w = DOTS * PITCH,
-		h = 6,
+		h = 8,
 		aria_hidden = true,
 		draw = function(c: any)
 			local full = math.floor(left() * DOTS + 0.5)
 			for i = 1, DOTS do
-				c:circle((i - 0.5) * PITCH, 3, if i <= full then 2 else 1.2, if i <= full then "$text.primary" else "$text.tertiary")
+				c:circle((i - 0.5) * PITCH, 4, if i <= full then 2.3 else 1.0, if i <= full then "$text.primary" else "$text.secondary")
 			end
 		end,
 	}

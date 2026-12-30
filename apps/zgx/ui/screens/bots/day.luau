@@ -67,4 +67,50 @@ function M.today(bot_id: string, messages: { any }, now: number): { Hour? }
 	return hours
 end
 
+-- One 24-hour row per routine, for themes that show each routine on its own line.
+function M.today_rows(bot_id: string, messages: { any }, now: number): { { Hour? } }
+	local all = M.today(bot_id, messages, now)
+	local routines = bots.routines_of(bot_id)
+	if #routines == 0 then
+		return { all }
+	end
+	local d = os.date("*t", now) :: any
+	local rows: { { Hour? } } = {}
+	local claimed: { [number]: boolean } = {}
+	for _, routine in routines do
+		local row: { Hour? } = table.create(24, "" :: any)
+		if routine.enabled then
+			local when = routine.when
+			local next_at = routine.next_at
+			local from = nil
+			if when.kind == "every" and next_at then
+				local n = os.date("*t", math.floor(next_at)) :: any
+				from = if n.yday == d.yday then n.hour * 60 + n.min else 24 * 60
+			end
+			local future = M.of_when(when, DAYS[d.wday], from)
+			for hour in M.of_when(when, DAYS[d.wday], nil) do
+				local st = all[hour + 1]
+				local ahead = if when.kind == "weekly" then hour > d.hour or (hour == d.hour and (when.minute or 0) > d.min) else future[hour] == true and hour >= d.hour
+				if st == "found" and not claimed[hour] then
+					row[hour + 1] = "found"
+					claimed[hour] = true
+				elseif st == "looked" or st == "found" then
+					row[hour + 1] = "looked"
+					claimed[hour] = true
+				elseif ahead and (when.kind == "weekly" or future[hour]) then
+					row[hour + 1] = "coming"
+				end
+			end
+		end
+		table.insert(rows, row)
+	end
+	for hour = 0, 23 do
+		local st = all[hour + 1]
+		if (st == "looked" or st == "found") and not claimed[hour] and rows[1] then
+			rows[1][hour + 1] = st
+		end
+	end
+	return rows
+end
+
 return M

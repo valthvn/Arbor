@@ -4021,6 +4021,7 @@
     "stop": "Stop",
     "solo": "Solo",
     "fleet": "What Lead has in hand",
+    "review": "Review",
     "who": {
       "label": "Who takes it"
     },
@@ -4110,6 +4111,7 @@
         "change": "Every 15 minutes"
       },
       "first": "First check: {when}. It writes to you in its own chat, and you can change all this later.",
+      "first_change": "It wakes up at the next change. It writes to you in its own chat, and you can change all this later.",
       "needs": "It needs a name and something to do.",
       "routine": {
         "hour": "Check what is new for your mission",
