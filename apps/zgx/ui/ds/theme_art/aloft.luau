@@ -504,7 +504,16 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 	local now = ui.use_state(6.4)
 	ui.every(40, function()
 		if ui.window.active:peek() ~= false and not motion.reduced_now() then
-			now:set(now:peek() + 0.04 * (if motion.calm:peek() then motion.CALM else 1))
+			local any_live = false
+			for _, task in tasks() do
+				if task.state == "work" or task.state == "ask" then
+					any_live = true
+					break
+				end
+			end
+			if any_live then
+				now:set(now:peek() + 0.04 * (if motion.calm:peek() then motion.CALM else 1))
+			end
 		end
 	end)
 	return ui.div {
@@ -600,9 +609,11 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 					local st = list[idx].state
 					local is_work = st == "work"
 					local is_ask = st == "ask"
+					local is_live = is_work or is_ask
+					local ts = if is_live then t else 6.4
 					local wave_t = if is_work then 1.5 elseif is_ask then 1.1 else 0.85
-					local wave_amp = if is_work then 6 elseif is_ask then 5.5 else 4.5
-					local fade = if is_work or is_ask then 1 else 0.72
+					local wave_amp = if is_work then 6 elseif is_ask then 5.5 else 3.5
+					local fade = if is_live then 1 else 0.58
 					local pulse_red = if is_ask then 0.82 + 0.18 * sin(t * 3.2 + k) else 1
 					local y1 = (k + 0.5) * h / n
 					local dy = y1 - y0
@@ -610,8 +621,8 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 					for i = 1, STRAND_N do
 						local p = dots[i]
 						local a, d, spread_off, base_z = p[1], p[3], p[4], p[5]
-						local spd = if is_work then 0.05 + d * 0.05 elseif is_ask then 0.016 + d * 0.016 else 0.025 + d * 0.02
-						local u = (a + t * spd) % 1
+						local spd = if is_work then 0.05 + d * 0.05 elseif is_ask then 0.016 + d * 0.016 else 0
+						local u = (a + ts * spd) % 1
 						local q = (u - 0.04) / 0.8
 						if q < 0 then
 							q = 0
@@ -625,7 +636,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 						end
 						local sp = sin(pi * u_sp) * sp0 + 2.2
 						local x = x0 + span * u
-						local y = y0 + dy * sm + spread_off * sp + sin(u * 9 - t * wave_t + k * 2) * wave_amp * sin(pi * u)
+						local y = y0 + dy * sm + spread_off * sp + sin(u * 9 - ts * wave_t + k * 2) * wave_amp * sin(pi * u)
 						local red = is_ask and u > 0.7 + d * 0.14
 						local z = base_z + (if red then 0.3 else 0)
 						local lit = min(1, u * 9)
@@ -785,7 +796,7 @@ fn fill(input:FillInput)->vec4<f32> {
  let i=clamp(round((input.p.x-x0)/7.),0.,n-1.); let u=i/max(n-1.,1.);
  var e=0.; var red=false;
  if which>2.5 {
-  let gain=select(clamp(fresh,.15,1.),1.,fresh<=.001);
+  let gain=clamp(fresh,0.,1.);
   e=max(0.,sin(u*40.+t*6.)*.5+sin(u*23.-t*9.)*.5)*sin(3.1416*u)*(.65+.35*sin(t*5.))*gain;
   red=e>.5;
  }
@@ -806,11 +817,14 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]], { fps = parts.FPS })
 
-M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string }): Node
+M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)? }): Node
 	local WHICH = { rest = 0, work = 1, ask = 2, voice = 3 }
 	local fresh = ui.use_state(0)
 	local was: number? = nil
 	local falling: any = nil
+	local function voice_gain(): number
+		return if props.loud then math.clamp(props.loud(), 0, 1) else 0
+	end
 	ui.effect(function()
 		local now = #props.text()
 		if was ~= nil and now ~= was and now > 0 and not motion.reduced_now() then
@@ -825,14 +839,19 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 	return parts.Moving {
 		id = "theme-wire",
 		shader = WIRE,
+		always_seen = true,
 		w_full = true,
 		h = 14,
 		runs = function(): boolean
-			return props.state() ~= "rest"
+			local st = props.state()
+			if st == "voice" then
+				return voice_gain() > 0.001
+			end
+			return st ~= "rest"
 		end,
 		params = function(): { any }
 			local st = props.state()
-			return { "$text.primary", "$zeron.hot.bg", { WHICH[st], if st == "voice" then 1 else fresh:get(), math.min(0.96, 0.03 + #props.text() / 92), 0 }, parts.ZERO }
+			return { "$text.primary", "$zeron.hot.bg", { WHICH[st], if st == "voice" then voice_gain() else fresh:get(), math.min(0.96, 0.03 + #props.text() / 92), 0 }, parts.ZERO }
 		end,
 	}
 end)
@@ -871,8 +890,11 @@ function M.Voice(loud: () -> number, h: number, w: number?): Node
 		w_full = if w == nil then true else nil,
 		h = h,
 		shrink = 0,
+		runs = function(): boolean
+			return loud() > 0.001
+		end,
 		params = function(): { any }
-			return { "$text.primary", "$zeron.hot.bg", { 3, loud(), 0.5, 0 }, parts.ZERO }
+			return { "$text.primary", "$zeron.hot.bg", { 3, math.clamp(loud(), 0, 1), 0.5, 0 }, parts.ZERO }
 		end,
 	}
 end

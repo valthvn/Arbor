@@ -93,7 +93,7 @@ end
 
 -- The drawing says, for each character: how far along its stem it is (red), whether it is a leaf and how light (green), and which stem, and whether it flowers (blue). This gives it its colour and its place.
 -- params: ink, hot; how much has grown and is lit; pointer and its reach.
-local function grove_shader(grown: string, light: string, falls: string): any
+local function grove_shader(grown: string, light: string, falls: string, sway: string?): any
 	local source = string.gsub([[
 fn fallen(p:vec2<f32>,size:vec2<f32>,t:f32,origin:vec2<f32>,s:f32)->f32 {
  var a=0.;
@@ -109,7 +109,7 @@ fn fallen(p:vec2<f32>,size:vec2<f32>,t:f32,origin:vec2<f32>,s:f32)->f32 {
 fn layer(input:LayerInput)->vec4<f32> {
  let ink=input.params[0]; let hot=input.params[1]; let how=input.params[2]; let at=input.params[3];
  let t=input.time; let p=input.p; let up=1.-p.y/input.size.y;
- var sway=sin(t*.8+p.y*.012)*(1.5+up*6.)+sin(t*2.1+floor(p.y/9.)*1.7+floor(p.x/11.)*2.3)*.7*up;
+ var sway=(sin(t*.8+p.y*.012)*(1.5+up*6.)+sin(t*2.1+floor(p.y/9.)*1.7+floor(p.x/11.)*2.3)*.7*up)*SWAY;
  var q=vec2(p.x-floor(sway*input.scale+.5)/input.scale,p.y);
  var near=0.;
  if at.z>0. {
@@ -141,11 +141,13 @@ fn layer(input:LayerInput)->vec4<f32> {
  }
  return out;
 }
-]], "%u%u%u%u%u", { GROWN = grown, LIGHT = light, FALLS = falls })
+]], "%u%u%u%u%u?", { GROWN = grown, LIGHT = light, FALLS = falls, SWAY = sway or "1." })
 	return ui.layer_shader(source, { fps = parts.FPS })
 end
 -- how: grown, -, -, light running up the stems. The last of `at`: where petals fall from.
 local GROVE = grove_shader("how.x", "select(how.w,0.,flowers)", "vec2(at.w,input.size.y*how.z)")
+-- Still grove for completed stems: no sway, no traveling light wave, no falling petals.
+local GROVE_STILL = grove_shader("how.x", "0.", "vec2(0.)", "0.")
 -- how: how far each of the four shoots has come. The last of `at`: the light in them, once they are on their way.
 local SHOOTS = grove_shader("how[u32(clamp(k-3.,0.,3.))]", "at.w", "select(vec2(0.),vec2(input.size.x*.5-.32*min(input.size.x,1000.),input.size.y*.36+14.),at.w>0. && how.x>.8)")
 
@@ -328,7 +330,7 @@ M.Home = ui.component(function(props: any): Node
 	}
 end)
 
--- Lead's tasks: a stem each, to the height of its name.
+-- Lead's tasks: a stem each, to the height of its name. Completed stems stand still; working and asking stems stay alive.
 M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 	local tasks = props.tasks
 	local grown = growing()
@@ -340,17 +342,72 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 		end
 		return false
 	end
+	local function active(): boolean
+		for _, task in tasks() do
+			if task.state == "work" or task.state == "ask" then
+				return true
+			end
+		end
+		return false
+	end
 	local box = ui.ref()
+	local function draw_group(want_done: boolean): (c: any, w: number, h: number) -> ()
+		return function(c: any, w: number, h: number)
+			local list = tasks()
+			for i, task in list do
+				local is_done = task.state == "done"
+				if is_done == want_done then
+					local s = if w < 380 then 8 else 9
+					stem(c, i - 1, w * 0.24 + (i - 3) * s * 0.9, h * 0.99, w * 0.46, h * M.fleet_at(i, #list), {
+						s = s,
+						every = 4,
+						leaves = if is_done then 4 else 9,
+						bend = 0.04,
+						flowers = task.state == "ask",
+					})
+				end
+			end
+		end
+	end
 	return ui.div {
 		ref = box,
 		w_full = true,
 		h_full = true,
+		relative = true,
+		parts.Moving {
+			id = "theme-fleet-done",
+			layer = true,
+			shader = GROVE_STILL,
+			always_seen = true,
+			absolute = true,
+			left = 0,
+			top = 0,
+			right = 0,
+			bottom = 0,
+			runs = function(): boolean
+				return false
+			end,
+			params = function(): { any }
+				return {
+					ui.theme.get("text.primary"),
+					ui.theme.get("zeron.hot.bg"),
+					{ grown:get(), 0, 0, 0 },
+					parts.ZERO,
+				}
+			end,
+			parts.Drawn(draw_group(true)),
+		},
 		parts.Moving {
 			id = "theme-fleet",
 			layer = true,
 			shader = GROVE,
-			w_full = true,
-			h_full = true,
+			always_seen = true,
+			absolute = true,
+			left = 0,
+			top = 0,
+			right = 0,
+			bottom = 0,
+			runs = active,
 			params = function(): { any }
 				return {
 					ui.theme.get("text.primary"),
@@ -359,19 +416,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 					{ 0, 0, 0, if hot() then (box.width or 0) * 0.46 else 0 },
 				}
 			end,
-			parts.Drawn(function(c: any, w: number, h: number)
-				local list = tasks()
-				for i, task in list do
-					local s = if w < 380 then 8 else 9
-					stem(c, i - 1, w * 0.24 + (i - 3) * s * 0.9, h * 0.99, w * 0.46, h * M.fleet_at(i, #list), {
-						s = s,
-						every = 4,
-						leaves = if task.state == "done" then 4 else 9,
-						bend = 0.04,
-						flowers = task.state == "ask",
-					})
-				end
-			end),
+			parts.Drawn(draw_group(false)),
 		},
 	}
 end)
@@ -475,11 +520,15 @@ fn fill(input:FillInput)->vec4<f32> {
 function M.Voice(loud: () -> number, h: number): Node
 	return parts.Moving {
 		shader = GRASS,
+		always_seen = true,
 		w_full = true,
 		h = h,
 		shrink = 0,
+		runs = function(): boolean
+			return loud() > 0.001
+		end,
 		params = function(): { any }
-			return { "$text.primary", "$zeron.hot.bg", { loud(), 0, 0, 0 }, parts.ZERO }
+			return { "$text.primary", "$zeron.hot.bg", { math.clamp(loud(), 0, 1), 0, 0, 0 }, parts.ZERO }
 		end,
 	}
 end
@@ -627,7 +676,7 @@ end
 -- The branch along a conversation, a length of it for each message, that goes on from the one before. It ends in a bud while the task works.
 -- params: ink, hot; working, how far down the conversation it begins.
 local VINE = ui.shader([[
-fn along(y:f32,t:f32)->f32 { return 14.+sin(y*.021+1.)*5.+sin(t*.8+y*.01)*1.2; }
+fn along(y:f32,t:f32,work:f32)->f32 { return 14.+sin(y*.021+1.)*5.+sin(t*.8+y*.01)*1.2*work; }
 fn fill(input:FillInput)->vec4<f32> {
  let ink=input.params[0]; let hot=input.params[1]; let work=input.params[2].x; let start=input.params[2].y; let upto=input.params[2].z-start;
  let t=input.time; let h=input.size.y; let end=h-work*8.;
@@ -638,14 +687,14 @@ fn fill(input:FillInput)->vec4<f32> {
   let at=(here+f32(i)+.5)*pitch;
   let slope=(sin((at+start+4.)*.021+1.)*5.-sin((at+start-4.)*.021+1.)*5.)/8.;
   let lean=select(0.,sign(slope)*.36,abs(slope)>.05);
-  let d=vec2(input.p.x-along(at+start,t)-(input.p.y-at)*lean,input.p.y-at);
+  let d=vec2(input.p.x-along(at+start,t,work)-(input.p.y-at)*lean,input.p.y-at);
   bar=max(bar,clamp(.5-(length(vec2(d.x,max(abs(d.y)-7.,0.)))-.5)*input.scale,0.,1.));
  }
  let at=(here+.5)*pitch;
  let wave=(t*130.)%(h+260.);
  var out=vec4(ink.rgb,bar*(.5+work*exp(-pow((at-wave)/34.,2.))*.5)*step(at,min(end,upto)));
  if work>.5 && upto>0. {
-  let foot=min(end,upto); let endx=along(foot+start,t);
+  let foot=min(end,upto); let endx=along(foot+start,t,work);
   for(var i=0;i<9;i++) {
    let g=f32(i)*2.4+t*.4; let r=sqrt(f32(i)/9.)*(6.+sin(t*2.)*1.6);
    let d=input.p-vec2(endx+cos(g)*r,foot+sin(g)*r*.8); var b=0.;
@@ -667,6 +716,7 @@ function M.Along(working: () -> boolean, from: () -> number, upto: () -> number)
 		w = 48,
 		h_full = true,
 		phase = (ui.now() / 1000) % 600,
+		runs = working,
 		params = function(): { any }
 			return { "$text.primary", "$zeron.hot.bg", { if working() then 1 else 0, from(), upto(), 0 }, parts.ZERO }
 		end,

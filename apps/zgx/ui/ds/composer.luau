@@ -2166,6 +2166,27 @@ return ui.component(function(props: Props): Node
 					text = function(): string
 						return value:get()
 					end,
+					loud = function(): number
+						if not dictating() then
+							return 0
+						end
+						if spoken and spoken.phase then
+							local p = spoken.phase:get()
+							if p == "starting" or p == "finalizing" or p == "late" then
+								return 0
+							end
+						end
+						local all = if spoken and spoken.levels then spoken.levels:get() else nil
+						if not all or #all == 0 then
+							return 0
+						end
+						-- Meter::newest() puts the most recent 60 ms sample at index 1.
+						local most = math.max(all[1] or 0, all[2] or 0)
+						if most <= 0.22 then
+							return 0
+						end
+						return math.clamp((most - 0.22) / 0.65, 0, 1)
+					end,
 				},
 			}
 		end, { absolute = true, left = 0, right = 0, top = 0, bottom = 0, pointer_events = "none" }),
@@ -2185,12 +2206,25 @@ return ui.component(function(props: Props): Node
 				return ui.div {
 					w_full = true,
 					(theme_art.current() :: any).Voice(function(): number
-						local all = if spoken and spoken.levels then spoken.levels:get() else {}
-						local most = 0
-						for i = math.max(1, #all - 5), #all do
-							most = math.max(most, all[i])
+						if not dictating() then
+							return 0
 						end
-						return if #all == 0 then 0.35 else math.clamp(0.15 + most * 1.4, 0.15, 1)
+						if spoken and spoken.phase then
+							local p = spoken.phase:get()
+							if p == "starting" or p == "finalizing" or p == "late" then
+								return 0
+							end
+						end
+						local all = if spoken and spoken.levels then spoken.levels:get() else nil
+						if not all or #all == 0 then
+							return 0
+						end
+						-- Meter::newest() puts the most recent 60 ms sample at index 1.
+						local most = math.max(all[1] or 0, all[2] or 0)
+						if most <= 0.22 then
+							return 0
+						end
+						return math.clamp((most - 0.22) / 0.65, 0, 1)
 					end, HEARD_H),
 				}
 			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 200 }, exit = { opacity = 0, duration = 80 } }),
