@@ -12,6 +12,7 @@ local prefs = require("@app/screens/settings/prefs")
 local route = require("@app/screens/shell/route")
 local store = require("@app/screens/chat/store")
 local first_call = require("@app/screens/shell/first_call")
+local setup = require("@app/screens/voice_setup")
 
 local M = {}
 
@@ -131,7 +132,19 @@ end
 
 local function voiceless()
 	api.speech("status"):after(function(s: any)
-		voice_ready:set(s ~= nil and s.installed == true)
+		if s ~= nil and s.installed == true then
+			voice_ready:set(true)
+			return
+		end
+		local use = setup.usable(s)
+		if use then
+			api.speech("use", use):after(function()
+				api.speech("warm"):after(function() end, function() end)
+			end, function() end)
+			voice_ready:set(true)
+			return
+		end
+		voice_ready:set(false)
 		if s and not s.installed then
 			ds.toast.show {
 				key = "nemo-voice",

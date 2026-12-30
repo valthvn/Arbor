@@ -222,6 +222,9 @@ impl Service {
             answer.language = (self.only).unwrap_or_else(|| speaking::language_of(&sentence, answer.language));
             spoken.push((sentence, answer.language));
         }
+        for (_, language) in &mut spoken {
+            *language = self.installed_language(*language);
+        }
         let speaker = self.talk(spoken[0].1)?;
         for (sentence, language) in spoken {
             speaker.say(sentence, language);
@@ -229,12 +232,32 @@ impl Service {
         Ok(())
     }
 
+    /// If the requested language's voice is not installed locally (e.g. Auto mode with only French
+    /// installed), fall back to another language that is installed so speech doesn't fail.
+    fn installed_language(&self, wanted: Language) -> Language {
+        if self.cast.guest.is_some() {
+            return wanted;
+        }
+        let Ok(models) = self.models() else {
+            return wanted;
+        };
+        let all = catalogue();
+        if all.installed(&models, self.cast.voice(wanted)) {
+            return wanted;
+        }
+        Language::ALL
+            .into_iter()
+            .find(|&l| all.installed(&models, self.cast.voice(l)))
+            .unwrap_or(wanted)
+    }
+
     fn language(&self, args: &Json) -> Language {
         if let Some(only) = self.only {
             return only;
         }
         let before = self.answer.as_ref().map_or_else(speaking::system_language, |a| a.language);
-        speaking::language_of(args["heard"].as_str().unwrap_or_default(), before)
+        let detected = speaking::language_of(args["heard"].as_str().unwrap_or_default(), before);
+        self.installed_language(detected)
     }
 
     fn begin(&mut self, id: String, args: &Json) -> Language {

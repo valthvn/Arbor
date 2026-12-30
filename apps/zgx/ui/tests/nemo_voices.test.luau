@@ -88,3 +88,21 @@ test("the language heard is only asked for where a model can be told", function(
 	app:frames(20)
 	expect(app:error()).to_be_nil()
 end)
+
+test("installing a single language voice (e.g. Siwis in French) in Auto mode makes Lead voice ready", function()
+	local app = open()
+	expect(app:state("settings_nemo_speaks")).to_be("")
+	expect(app:state("nemo_voice_ready")).to_be(false)
+	-- Download Siwis (French) only, leaving English voices uninstalled.
+	app:click(`{PAGE} >> role:button "Download"[2]`)
+	app:set_state("speech_download", { phase = "downloading", voice = "siwis", bytes = 10000000, total = 90000000 })
+	app:frames(5)
+	app:set_state("speech_download", { phase = "ready", voice = "siwis" })
+	app:frames(20)
+	expect(app:state("settings_nemo_voice_fr")).to_be("siwis")
+	expect(app:state("nemo_voice_ready")).to_be(true)
+	-- Settings still shows both French and English voices so the user can add another later.
+	expect(shows(app, "French voices")).to_be(true)
+	expect(shows(app, "English voices")).to_be(true)
+	expect(app:error()).to_be_nil()
+end)

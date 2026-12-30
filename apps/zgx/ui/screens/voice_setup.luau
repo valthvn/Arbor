@@ -38,11 +38,59 @@ local function pick(list: { any }): any?
 	return list[1]
 end
 
+-- When "Auto" language is chosen but only one language has an installed voice (e.g. Siwis in French),
+-- or when the chosen voice isn't installed while another voice in that language is, return the
+-- effective { speaks, fr, en } that can actually speak.
+function M.usable(s: any): { speaks: string, fr: string, en: string }?
+	if type(s) ~= "table" or type(s.voices) ~= "table" then
+		return nil
+	end
+	local by_lang: { [string]: string } = {}
+	for _, v in s.voices do
+		if v.installed and type(v.language) == "string" and type(v.id) == "string" then
+			if not by_lang[v.language] or v.in_use then
+				by_lang[v.language] = v.id
+			end
+		end
+	end
+	local wanted = prefs.nemo_speaks:peek()
+	if wanted ~= "" then
+		if by_lang[wanted] then
+			return {
+				speaks = wanted,
+				fr = by_lang.fr or prefs.nemo_voices.fr:peek(),
+				en = by_lang.en or prefs.nemo_voices.en:peek(),
+			}
+		end
+		return nil
+	end
+	local langs: { string } = {}
+	for lang in by_lang do
+		table.insert(langs, lang)
+	end
+	if #langs == 0 then
+		return nil
+	end
+	return {
+		speaks = if #langs == 1 then langs[1] else "",
+		fr = by_lang.fr or prefs.nemo_voices.fr:peek(),
+		en = by_lang.en or prefs.nemo_voices.en:peek(),
+	}
+end
+
 function M.refresh_voice()
 	host.call("speech.call", { op = "status" }):after(function(s: any)
 		if type(s) == "table" then
 			voice:set(s)
-			api.voice_ready:set(s.installed == true)
+			if s.installed == true then
+				api.voice_ready:set(true)
+			else
+				local use = M.usable(s)
+				api.voice_ready:set(use ~= nil)
+				if use then
+					host.call("speech.call", { op = "use", speaks = use.speaks, fr = use.fr, en = use.en }):after(function() end, function() end)
+				end
+			end
 		end
 	end, function(err: any)
 		refused:set(words_of(err))
@@ -102,7 +150,7 @@ local function has_model(): boolean
 end
 local function has_voice(): boolean
 	local v = voice:get()
-	return v ~= nil and (v.installed or (speaking:get().phase == "ready" and speaking:get().voice == nil))
+	return v ~= nil and (v.installed or M.usable(v) ~= nil or (speaking:get().phase == "ready" and speaking:get().voice == nil))
 end
 
 M.phase = ui.computed(function(): Phase
@@ -189,7 +237,16 @@ ui.effect(function()
 end)
 
 ui.effect(function()
-	local chosen = { op = "use", speaks = prefs.nemo_speaks:get(), fr = prefs.nemo_voices.fr:get(), en = prefs.nemo_voices.en:get() }
+	local speaks = prefs.nemo_speaks:get()
+	local fr, en = prefs.nemo_voices.fr:get(), prefs.nemo_voices.en:get()
+	local s = voice:peek()
+	if s and not s.installed and speaks == "" then
+		local use = M.usable(s)
+		if use then
+			speaks, fr, en = use.speaks, use.fr, use.en
+		end
+	end
+	local chosen = { op = "use", speaks = speaks, fr = fr, en = en }
 	-- A window without a voice has nothing to tell.
 	pcall(function()
 		host.call("speech.call", chosen):after(function()
