@@ -473,50 +473,24 @@ function M.Working(): Node
 	}
 end
 
--- From the bird to each task, a stream of dots to its name: at work it streams across 5 speed lanes (K4-Lead), done drifts calmly, waiting pulses in red.
--- params: ink, hot; (count, origin.x, origin.y, waits_mask); (done_mask, 0, 0, 0).
-local STREAMS = ui.shader([[
-fn h2(c:vec2<f32>)->vec3<f32> {
- let a=vec3(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)));
- return fract(sin(a)*43758.5453);
-}
-fn fill(input:FillInput)->vec4<f32> {
- let ink=input.params[0]; let hot=input.params[1]; let n=input.params[2].x; let origin=input.params[2].yz; let waits=u32(input.params[2].w); let dones=u32(input.params[3].x);
- let t=input.time; let w=input.size.x-4.; let h=input.size.y; let step=7.5;
- if input.p.x<origin.x-2. { return vec4(0.); }
- let span=max(240.,w-origin.x);
- var best=vec4(0.);
- for(var k=0;k<i32(n);k++) {
-  let ask=((waits>>u32(k))&1u)==1u;
-  let done=!ask && (((dones>>u32(k))&1u)==1u);
-  let wave_t=select(select(1.5,.55,done),.35,ask);
-  let wave_amp=select(select(6.,3.,done),4.5,ask);
-  let to=(f32(k)+.5)*h/n;
-  for(var r=0;r<5;r++) {
-   // Exact K4-Lead speed spread: (0.05 + lane * 0.05) * span px/s so fast dots overtake slower ones.
-   let lane=f32(r)*.25;
-   let speed=select(select(.05+lane*.05,.018+lane*.012,done),.006+lane*.004,ask);
-   let drift=t*span*speed;
-   let col=floor((input.p.x-origin.x-drift)/step);
-   for(var i=-1;i<=1;i++) {
-    let e=h2(vec2(col+f32(i)+f32(k)*77.,f32(r)+f32(k)*13.));
-    let x=origin.x+(col+f32(i)+e.x)*step+drift; let u=(x-origin.x)/span;
-    if u<0. || u>1. { continue; }
-    let q=clamp((u-.04)/.8,0.,1.); let s=q*q*(3.-2.*q);
-    let y=origin.y+(to-origin.y)*s+(e.y+e.z-1.)*(sin(3.1416*min(1.,u*1.02))*10.+2.2)+sin(u*9.-t*wave_t+f32(k)*2.)*wave_amp*sin(3.1416*u);
-    let d=abs(input.p-vec2(x,y));
-    let near=clamp(.5-(max(d.x,d.y)-.85*(.55+e.y*.7))*input.scale,0.,1.);
-    let red=ask && u>.7+e.z*.14;
-    let pulse=select(1.,.82+.18*sin(t*3.2+f32(k)),red);
-    let fade=select(1.,.65,done);
-    let a=near*min(1.,.4+e.y*.45+select(0.,.3,red))*min(1.,u*9.)*fade*pulse;
-    if a>best.a { best=vec4(select(ink.rgb,hot.rgb,red),a); }
-   }
-  }
- }
- return best;
-}
-]], { fps = parts.FPS })
+-- From the bird to each task, a stream of dots drawn directly with K4-Lead's exact parametric strand() motion.
+local STRAND_N = 320
+local STRAND_DOTS: { { { number } } } = {}
+for k = 0, 7 do
+	local row: { { number } } = {}
+	for i = 0, STRAND_N - 1 do
+		local a = parts.hash(i, k + 11)
+		local b = parts.hash(i, k + 31)
+		local d = parts.hash(i, k + 51)
+		row[i + 1] = { a, b, d, b + d - 1, 0.34 + b * 0.4 }
+	end
+	STRAND_DOTS[k + 1] = row
+end
+
+local HEX_BYTE: { [number]: string } = {}
+for b = 0, 255 do
+	HEX_BYTE[b] = string.format("%02x", b)
+end
 
 local NAMES = 300
 local function bird_size(w: number, h: number): number
@@ -527,12 +501,18 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 	local tasks = props.tasks
 	local size = ui.use_state({ w = 0, h = 0 })
 	local ptr = ui.use_state(nil :: { x: number, y: number }?)
+	local now = ui.use_state(6.4)
+	ui.every(40, function()
+		if ui.window.active:peek() ~= false and not motion.reduced_now() then
+			now:set(now:peek() + 0.04 * (if motion.calm:peek() then motion.CALM else 1))
+		end
+	end)
 	return ui.div {
 		w_full = true,
 		h_full = true,
 		relative = true,
-		on_resize = function(now: { w: number, h: number })
-			size:set(now)
+		on_resize = function(sz: { w: number, h: number })
+			size:set(sz)
 		end,
 		on_pointer_move = function(ev: any)
 			ptr:set({ x = ev.local_x, y = ev.local_y })
@@ -579,29 +559,87 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 				end,
 			},
 		},
-		parts.Moving {
+		ui.canvas {
 			id = "theme-fleet",
-			shader = STREAMS,
-			always_seen = true,
+			aria_hidden = true,
+			pointer_events = "none",
 			absolute = true,
 			left = 12,
 			top = 0,
 			bottom = 0,
 			right = NAMES + 12,
-			params = function(): { any }
-				local s = size:get()
-				local w_eff = if s.w > 0 then s.w else 900
-				local h_eff = if s.h > 0 then s.h else 264
-				local r = bird_size(math.max(0, w_eff - 24), h_eff)
-				local list, waits, dones = tasks(), 0, 0
-				for i, task in list do
-					if task.state == "ask" then
-						waits += 2 ^ (i - 1)
-					elseif task.state == "done" then
-						dones += 2 ^ (i - 1)
+			draw = function(c: any, w: number, h: number)
+				if w <= 0 or h <= 0 then
+					return
+				end
+				local list = tasks()
+				local n = #list
+				if n == 0 then
+					return
+				end
+				local t = now:get()
+				local s = size:peek()
+				local full_w = if s.w > 0 then math.max(0, s.w - 24) else w + NAMES
+				local r = bird_size(full_w, h)
+				local x0, y0 = r * 1.45, h * 0.5
+				local x1 = w - 4
+				if x1 <= x0 + 8 then
+					return
+				end
+				local span = x1 - x0
+				local sp0 = if h < 250 then 6 elseif h < 300 then 10 else 14
+				local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
+				local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+				local pi = math.pi
+				local sin = math.sin
+				local min = math.min
+				local max = math.max
+				local floor = math.floor
+				for idx = 1, n do
+					local k = idx - 1
+					local st = list[idx].state
+					local is_work = st == "work"
+					local is_ask = st == "ask"
+					local wave_t = if is_work then 1.5 elseif is_ask then 1.1 else 0.85
+					local wave_amp = if is_work then 6 elseif is_ask then 5.5 else 4.5
+					local fade = if is_work or is_ask then 1 else 0.72
+					local pulse_red = if is_ask then 0.82 + 0.18 * sin(t * 3.2 + k) else 1
+					local y1 = (k + 0.5) * h / n
+					local dy = y1 - y0
+					local dots = STRAND_DOTS[(k % 8) + 1]
+					for i = 1, STRAND_N do
+						local p = dots[i]
+						local a, d, spread_off, base_z = p[1], p[3], p[4], p[5]
+						local spd = if is_work then 0.05 + d * 0.05 elseif is_ask then 0.016 + d * 0.016 else 0.025 + d * 0.02
+						local u = (a + t * spd) % 1
+						local q = (u - 0.04) / 0.8
+						if q < 0 then
+							q = 0
+						elseif q > 1 then
+							q = 1
+						end
+						local sm = q * q * (3 - 2 * q)
+						local u_sp = u * 1.02
+						if u_sp > 1 then
+							u_sp = 1
+						end
+						local sp = sin(pi * u_sp) * sp0 + 2.2
+						local x = x0 + span * u
+						local y = y0 + dy * sm + spread_off * sp + sin(u * 9 - t * wave_t + k * 2) * wave_amp * sin(pi * u)
+						local red = is_ask and u > 0.7 + d * 0.14
+						local z = base_z + (if red then 0.3 else 0)
+						local lit = min(1, u * 9)
+						local al = min(1, (if red then 0.42 else 0.16) + z * 0.9) * lit * fade * (if red then pulse_red else 1)
+						if al >= 0.05 then
+							local ds = 1.75 * (0.55 + max(0, z) * 0.8)
+							local byte = floor(al * 255 + 0.5)
+							if byte > 255 then
+								byte = 255
+							end
+							c:rect(x - ds * 0.5, y - ds * 0.5, ds, ds, (if red then hot else ink) .. HEX_BYTE[byte])
+						end
 					end
 				end
-				return { "$text.primary", "$zeron.hot.bg", { #list, r * 1.45, h_eff * 0.5, waits }, { dones, 0, 0, 0 } }
 			end,
 		},
 	}
