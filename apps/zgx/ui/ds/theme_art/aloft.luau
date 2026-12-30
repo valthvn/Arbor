@@ -257,12 +257,19 @@ local Flight = ui.component(function(props: FlightProps): Node
 			hovering:cancel()
 		end
 	end)
-	-- Straight up from its back, as the page sees it.
+	-- Beat perpendicular to the wings' projected span, oriented toward the bird's back (+h),
+	-- so `axis = (-wing.y, wing.x)` in FLIGHT aligns with the actual wingtip span for every pose.
 	local at = placed(props.pose)
 	local x0, y0 = at(0, 0, 0)
 	local x1, y1 = at(0, 0, 1)
+	local xs, ys = at(0, 1, 0)
 	local len = math.max(0.001, math.sqrt((x1 - x0) ^ 2 + (y1 - y0) ^ 2))
-	local wing_angle = math.atan2(y1 - y0, x1 - x0)
+	local span_len = math.max(0.001, math.sqrt((xs - x0) ^ 2 + (ys - y0) ^ 2))
+	local px, py = -(ys - y0) / span_len, (xs - x0) / span_len
+	if px * (x1 - x0) + py * (y1 - y0) < 0 then
+		px, py = -px, -py
+	end
+	local wing_angle = math.atan2(py, px)
 	return parts.Moving {
 		layer = true,
 		shader = FLIGHT,
@@ -400,21 +407,24 @@ function M.Working(): Node
 	}
 end
 
--- From the bird to each task, a stream of dots to its name: at work it runs, waiting it stands and ends in red.
--- params: ink, hot; how many, where they begin; a bit for each that waits.
+-- From the bird to each task, a stream of dots to its name: at work it runs briskly, done drifts calmly, waiting pulses in red.
+-- params: ink, hot; (count, origin.x, origin.y, waits_mask); (done_mask, 0, 0, 0).
 local STREAMS = ui.shader([[
 fn h2(c:vec2<f32>)->vec3<f32> {
  let a=vec3(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)));
  return fract(sin(a)*43758.5453);
 }
 fn fill(input:FillInput)->vec4<f32> {
- let ink=input.params[0]; let hot=input.params[1]; let n=input.params[2].x; let origin=input.params[2].yz; let waits=u32(input.params[2].w);
+ let ink=input.params[0]; let hot=input.params[1]; let n=input.params[2].x; let origin=input.params[2].yz; let waits=u32(input.params[2].w); let dones=u32(input.params[3].x);
  let t=input.time; let w=input.size.x-4.; let h=input.size.y; let step=7.5;
  if input.p.x<origin.x-2. { return vec4(0.); }
  var best=vec4(0.);
  for(var k=0;k<i32(n);k++) {
-  let still=((waits>>u32(k))&1u)==1u;
-  let drift=select(t*18.,0.,still);
+  let ask=((waits>>u32(k))&1u)==1u;
+  let done=!ask && (((dones>>u32(k))&1u)==1u);
+  let drift=t*select(select(28.,9.,done),4.,ask);
+  let wave_t=select(select(2.2,.75,done),1.6,ask);
+  let wave_amp=select(select(5.5,2.5,done),3.5,ask);
   let to=(f32(k)+.5)*h/n;
   let col=floor((input.p.x-origin.x-drift)/step);
   for(var i=-1;i<=1;i++) {
@@ -423,11 +433,13 @@ fn fill(input:FillInput)->vec4<f32> {
     let x=origin.x+(col+f32(i)+e.x)*step+drift; let u=(x-origin.x)/(w-origin.x);
     if u<0. || u>1. { continue; }
     let q=clamp((u-.04)/.8,0.,1.); let s=q*q*(3.-2.*q);
-    let y=origin.y+(to-origin.y)*s+(e.y+e.z-1.)*(sin(3.1416*min(1.,u*1.02))*7.+2.2)+sin(u*9.-t*select(1.5,.3,still)+f32(k)*2.)*5.*sin(3.1416*u);
+    let y=origin.y+(to-origin.y)*s+(e.y+e.z-1.)*(sin(3.1416*min(1.,u*1.02))*7.+2.2)+sin(u*9.-t*wave_t+f32(k)*2.)*wave_amp*sin(3.1416*u);
     let d=abs(input.p-vec2(x,y));
     let near=clamp(.5-(max(d.x,d.y)-.8*(.55+e.y*.7))*input.scale,0.,1.);
-    let red=still && u>.7+e.z*.14;
-    let a=near*min(1.,.4+e.y*.45+select(0.,.3,red))*min(1.,u*9.);
+    let red=ask && u>.68+e.z*.14;
+    let pulse=select(1.,.82+.18*sin(t*3.2+f32(k)),red);
+    let fade=select(1.,.65,done);
+    let a=near*min(1.,.4+e.y*.45+select(0.,.3,red))*min(1.,u*9.)*fade*pulse;
     if a>best.a { best=vec4(select(ink.rgb,hot.rgb,red),a); }
    }
   }
@@ -444,6 +456,7 @@ end
 M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 	local tasks = props.tasks
 	local size = ui.use_state({ w = 0, h = 0 })
+	local ptr = ui.use_state(nil :: { x: number, y: number }?)
 	return ui.div {
 		w_full = true,
 		h_full = true,
@@ -451,23 +464,45 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 		on_resize = function(now: { w: number, h: number })
 			size:set(now)
 		end,
+		on_pointer_move = function(ev: any)
+			ptr:set({ x = ev.local_x, y = ev.local_y })
+		end,
+		on_hover = function(inside: boolean)
+			if not inside then
+				ptr:set(nil)
+			end
+		end,
 		ui.div {
 			absolute = true,
 			left = 0,
 			top = 0,
 			bottom = 0,
 			w = function(): number
-				return bird_size(size:get().w, size:get().h) * 2.1
+				local s = size:get()
+				if s.w > 0 and s.h > 0 then
+					return bird_size(s.w, s.h) * 2.1
+				end
+				-- Keep non-zero bounds on initial mount so Flight's visibility observer fires immediately.
+				return bird_size(900, 206) * 2.1
 			end,
 			Flight {
 				n = 1500,
 				dot = 1.75,
 				pose = LEADING,
+				pointer = function(): { x: number, y: number }?
+					return ptr:get()
+				end,
 				place = function(w: number, h: number): (number, number, number)
 					return w * 0.47, h * 0.5, w / 2.1
 				end,
 				beats = function(): (number, number)
-					return 0.2, 1.5
+					-- Keep beat frequency constant so task state changes never phase-jump sin(t * fast * 1.6).
+					for _, task in tasks() do
+						if task.state == "work" then
+							return 0.28, 1.65
+						end
+					end
+					return 0.22, 1.65
 				end,
 			},
 		},
@@ -482,13 +517,15 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 			params = function(): { any }
 				local s = size:get()
 				local r = bird_size(s.w, s.h)
-				local list, waits = tasks(), 0
+				local list, waits, dones = tasks(), 0, 0
 				for i, task in list do
 					if task.state == "ask" then
 						waits += 2 ^ (i - 1)
+					elseif task.state == "done" then
+						dones += 2 ^ (i - 1)
 					end
 				end
-				return { "$text.primary", "$zeron.hot.bg", { #list, r * 1.5, s.h * 0.5, waits }, parts.ZERO }
+				return { "$text.primary", "$zeron.hot.bg", { #list, r * 1.5, s.h * 0.5, waits }, { dones, 0, 0, 0 } }
 			end,
 		},
 	}

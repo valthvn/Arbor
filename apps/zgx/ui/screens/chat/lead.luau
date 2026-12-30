@@ -5,6 +5,7 @@ local api = require("@account/nemo")
 local bots = require("@account/bots")
 local control = require("@ds/control")
 local locale = require("@ds/locale")
+local Status = require("@ds/status")
 local theme_art = require("@ds/theme_art")
 local prefs = require("@app/screens/settings/prefs")
 local route = require("@app/screens/shell/route")
@@ -21,7 +22,7 @@ local function on_lead(): boolean
 end
 
 local listed = ui.computed(function(): { tasks.Task }
-	local all = tasks.running()
+	local all = tasks.fleet()
 	return if #all > MOST then table.move(all, 1, MOST, 1, {}) else all
 end)
 
@@ -63,12 +64,21 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 	local function open()
 		route.open_session(id)
 	end
+	local function detail_of(task: tasks.Task?): string
+		if not task then
+			return ""
+		end
+		if task.detail ~= "" then
+			return task.detail
+		end
+		return if task.state == "done" then Status.KINDS.done.long else ""
+	end
 	return ui.column {
 		class = "lead-task",
 		role = "button",
 		label = function(): string
 			local task = at()
-			return if task then `{task.title}, {task.detail}` else ""
+			return if task then `{task.title}, {detail_of(task)}` else ""
 		end,
 		focusable = true,
 		focus = control.ring,
@@ -115,8 +125,7 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 		},
 		ui.text {
 			function(): string
-				local task = at()
-				return if task then task.detail else ""
+				return detail_of(at())
 			end,
 			literal = true,
 			w_full = true,
@@ -129,7 +138,7 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 end
 
 -- The tasks in hand, drawn, each with its name on the drawing.
-function M.Fleet(): Node
+local Fleet = ui.component(function(): Node
 	local size = ui.use_state({ w = 0, h = 0 })
 	local keys = ui.computed(function(): { string }
 		local out: { string } = {}
@@ -181,6 +190,10 @@ function M.Fleet(): Node
 			}
 		end, nil, { w_full = true, h_full = true }),
 	}
+end)
+
+function M.Fleet(): Node
+	return Fleet {}
 end
 
 -- During a call the page is the drawing and what is said, unless the person would rather write.

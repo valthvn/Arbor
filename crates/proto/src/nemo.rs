@@ -20,9 +20,12 @@ pub fn is_lead_chat(chat_id: &str) -> bool {
     is_nemo_chat(chat_id) || crate::bots::is_bot_chat(chat_id) || crate::voice::is_orchestrator_chat(chat_id)
 }
 
-/// The agents that can be Nemo's brain.
+/// The agents that can be Lead's brain.
 pub fn can_be_brain(harness: HarnessId) -> bool {
-    matches!(harness, HarnessId::ClaudeCode | HarnessId::Codex)
+    matches!(
+        harness,
+        HarnessId::ClaudeCode | HarnessId::Codex | HarnessId::Antigravity
+    )
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -138,6 +141,7 @@ mod tests {
         assert!(is_lead_chat(&format!("{}1", crate::voice::ORCHESTRATOR_CHAT_PREFIX)));
         assert!(!is_lead_chat("9f1c2a3b"));
         assert!(can_be_brain(HarnessId::Codex));
+        assert!(can_be_brain(HarnessId::Antigravity));
         assert!(!can_be_brain(HarnessId::Opencode));
     }
 }

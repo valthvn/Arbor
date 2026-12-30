@@ -253,7 +253,9 @@ impl EngineRpc {
         let brain = self
             .next_brain()
             .await?
-            .ok_or_else(|| failed("Lead needs Claude Code or Codex: install one and sign in to it"))?;
+            .ok_or_else(|| {
+                failed("Lead needs Claude Code, Codex, or Antigravity: install one and sign in to it")
+            })?;
         let chat_id = format!("{CHAT_PREFIX}{}", uuid::Uuid::new_v4());
         self.workspace
             .create_chat(

@@ -159,7 +159,7 @@ local function send(text: string)
 			api.follow(nil, nil)
 		end
 		local why = words_of(err)
-		if string.find(why, "Claude Code or Codex", 1, true) then
+		if string.find(why, "Claude Code", 1, true) and string.find(why, "Codex", 1, true) then
 			warn(locale.s("chat.nemo.no_brain_title"), locale.s("chat.nemo.no_brain_body"), {
 				label = locale.s("chat.nemo.no_brain_action"),
 				run = function()

@@ -76,6 +76,12 @@ export type Props = {
 	open_with: State<number>?,
 	showing: State<boolean>?,
 	fold: (() -> number)?,
+	head: Node?,
+	trigger: ((menu: Dropdown.Menu) -> Node)?,
+	on_open: (() -> ())?,
+	on_choose: ((value: string) -> ())?,
+	on_effort: ((value: string) -> ())?,
+	keep_open: boolean?,
 }
 
 local LEAD = "lead"
@@ -876,6 +882,9 @@ return ui.component(function(props: Props): Node
 					value = shown_level,
 					on_change = function(v: string)
 						props.effort:set(v)
+						if props.on_effort then
+							props.on_effort(v)
+						end
 					end,
 					levels = levels,
 					accessory = if accessory then ui.show(has_fast, accessory) else nil,
@@ -1118,6 +1127,9 @@ return ui.component(function(props: Props): Node
 			local next_l = list[math.clamp(to(at, #list), 1, #list)]
 			if next_l and next_l.value ~= shown_level:peek() then
 				props.effort:set(next_l.value)
+				if props.on_effort then
+					props.on_effort(next_l.value)
+				end
 			end
 		end
 		local fast_toggle: Node? = nil
@@ -1246,6 +1258,9 @@ return ui.component(function(props: Props): Node
 							active = { bg = "$pressed" },
 							on_click = function()
 								props.effort:set(l.value)
+								if props.on_effort then
+									props.on_effort(l.value)
+								end
 							end,
 							ui.text {
 								l.label,
@@ -1410,13 +1425,21 @@ return ui.component(function(props: Props): Node
 			on_open = function()
 				tab:set(nil)
 				tab:set(sought())
+				if props.on_open then
+					props.on_open()
+				end
 				if props.on_accounts_open then
 					props.on_accounts_open()
 				end
 			end,
-			keep_open = true,
+			head = props.head,
+			trigger = props.trigger,
+			keep_open = if props.keep_open == nil then true else props.keep_open,
 			on_choose = function(v: string)
 				props.model:set(v)
+				if props.on_choose then
+					props.on_choose(v)
+				end
 			end,
 			width = if drawn then DRAWN_W else PANEL_W,
 			list_tall = if drawn then DRAWN_LIST_H else LIST_H,

@@ -110,6 +110,19 @@ function M.running(): { Task }
 	return out
 end
 
+-- Active tasks first, then recent completed tasks, so Lead's Fleet stays visible even after tasks settle.
+function M.fleet(): { Task }
+	local now = M.groups:get()
+	local out = table.clone(now.ask)
+	for _, task in now.work do
+		table.insert(out, task)
+	end
+	for _, task in now.done do
+		table.insert(out, task)
+	end
+	return out
+end
+
 function M.projects_of(list: { Task }): number
 	local seen, n = {}, 0
 	for _, task in list do

@@ -3170,7 +3170,7 @@
       "what": "用你自己的话说出想做的事。Lead 会找到项目、安排智能体工作，并在完成时告诉你。",
       "failed": "无法打开 Lead 的对话",
       "no_brain_title": "Lead 需要一个智能体来思考",
-      "no_brain_body": "请安装 Claude Code 或 Codex 并登录，然后再回来。",
+      "no_brain_body": "请安装 Claude Code、Codex 或 Antigravity 并登录，然后再回来。",
       "no_brain_action": "去设置",
       "ask": {
         "label": "Lead 向你请求的事项",
