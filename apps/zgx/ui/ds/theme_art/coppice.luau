@@ -354,11 +354,14 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 	local function draw_group(want_done: boolean): (c: any, w: number, h: number) -> ()
 		return function(c: any, w: number, h: number)
 			local list = tasks()
+			local n = #list
 			for i, task in list do
 				local is_done = task.state == "done"
 				if is_done == want_done then
 					local s = if w < 380 then 8 else 9
-					stem(c, i - 1, w * 0.24 + (i - 3) * s * 0.9, h * 0.99, w * 0.46, h * M.fleet_at(i, #list), {
+					local spread = math.min(s * 0.9, (s * 4.0) / math.max(4, n - 1))
+					local bx = w * 0.24 + (i - (n + 1) * 0.5) * spread
+					stem(c, (i - 1) % 16, bx, h * 0.99, w * 0.46, h * M.fleet_at(i, n), {
 						s = s,
 						every = 4,
 						leaves = if is_done then 4 else 9,
@@ -423,7 +426,12 @@ end)
 
 -- How far down the drawing the i-th of n tasks stands.
 function M.fleet_at(i: number, n: number): number
-	return if n <= 1 then 0.2 else 0.1 + (i - 1) * 0.74 / math.max(4, n - 1)
+	if n <= 1 then
+		return 0.2
+	elseif n <= 5 then
+		return 0.1 + (i - 1) * 0.74 / math.max(4, n - 1)
+	end
+	return 0.07 + (i - 1) * 0.82 / (n - 1)
 end
 
 function M.fleet_label(i: number, n: number, w: number, h: number): { left: number, top: number, w: number }

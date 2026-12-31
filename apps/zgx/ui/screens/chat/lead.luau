@@ -13,30 +13,42 @@ local tasks = require("@app/screens/shell/tasks")
 
 local M = {}
 
-local MOST = 5
-local BESIDE, OVER = 461, 264
+local ALOFT_PAGE = 5
+local COPPICE_MIN, COPPICE_MAX, COPPICE_ROW = 5, 14, 68
+local BESIDE, OVER, OVER_PAGED, PAGER_H = 461, 264, 290, 28
 
 local function on_lead(): boolean
 	local now = route.current:get()
 	return now.name == "session" and route.is_nemo(now.session)
 end
 
-local listed = ui.computed(function(): { tasks.Task }
-	local all = tasks.fleet()
-	return if #all > MOST then table.move(all, 1, MOST, 1, {}) else all
+local all_tasks = ui.computed(function(): { tasks.Task }
+	return tasks.fleet()
 end)
+
+local function capacity_for(art: any, h: number): number
+	if art and art.fleet_side == "top" then
+		return ALOFT_PAGE
+	end
+	if h <= 0 then
+		return 8
+	end
+	return math.clamp(math.floor((h - 56) / COPPICE_ROW), COPPICE_MIN, COPPICE_MAX)
+end
 
 -- The room the tasks take of the page: at its left, or over it. None where the conversation would be left too narrow.
 export type Room = { left: number, top: number }
 function M.room(w: number, h: number): Room
 	local art = theme_art.current()
-	if not art or not on_lead() or M.calling() or #listed:get() == 0 then
+	local total = #all_tasks:get()
+	if not art or not on_lead() or M.calling() or total == 0 then
 		return { left = 0, top = 0 }
 	end
 	if art.fleet_side == "left" then
 		return { left = if w >= 860 then math.min(BESIDE, math.floor(w * 0.44)) else 0, top = 0 }
 	end
-	return { left = 0, top = if h >= 520 and w >= 560 then OVER else 0 }
+	local top_h = if total > ALOFT_PAGE then OVER_PAGED else OVER
+	return { left = 0, top = if h >= 520 and w >= 560 then top_h else 0 }
 end
 
 function M.says(): string
@@ -44,9 +56,9 @@ function M.says(): string
 	return locale.s("theme.runs", { n = #all, p = tasks.projects_of(all) })
 end
 
-local function name_tag(art: any, id: string, size: State<{ w: number, h: number }>): Node
+local function name_tag(art: any, id: string, size: State<{ w: number, h: number }>, visible: () -> { tasks.Task }): Node
 	local function at(): (tasks.Task?, number, number)
-		local list = listed:get()
+		local list = visible()
 		for i, task in list do
 			if task.id == id then
 				return task, i, #list
@@ -155,17 +167,86 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 	}
 end
 
+local function pager_button(id: string, icon: string, label: string, enabled: () -> boolean, run: () -> ()): Node
+	local function fire()
+		if enabled() then
+			run()
+		end
+	end
+	return ui.div {
+		id = id,
+		role = "button",
+		label = label,
+		focusable = true,
+		focus = control.ring,
+		w = 24,
+		h = 22,
+		items = "center",
+		justify = "center",
+		rounded = "$radius.md",
+		cursor = function(): string
+			return if enabled() then "pointer" else "default"
+		end,
+		opacity = function(): number
+			return if enabled() then 0.85 else 0.28
+		end,
+		color = "$text.secondary",
+		hover = { bg = "$hover", color = "$text.primary" },
+		on_click = fire,
+		on_key = function(e: any): boolean?
+			if (e.key == "Enter" or e.key == " ") and not (e.cmd or e.ctrl or e.alt) then
+				fire()
+				return true
+			end
+			return nil
+		end,
+		ds.Icon { name = icon :: any, size = 12 },
+	}
+end
+
 -- The tasks in hand, drawn, each with its name on the drawing.
 local Fleet = ui.component(function(): Node
-	local size = ui.use_state({ w = 0, h = 0 })
+	local outer = ui.use_state({ w = 0, h = 0 })
+	local stage = ui.use_state({ w = 0, h = 0 })
+	local page = ui.use_state(1)
+	local wheel_acc = 0
+	local last_turn = 0
+
+	local function paging(): ({ tasks.Task }, number, number, number, number, number)
+		local art = theme_art.current()
+		local all = all_tasks:get()
+		local total = #all
+		local cap = capacity_for(art, outer:get().h)
+		local pages = math.max(1, math.ceil(total / cap))
+		local cur = math.clamp(page:get(), 1, pages)
+		local first = (cur - 1) * cap + 1
+		local last = math.min(total, first + cap - 1)
+		local slice = if total == 0 then {} else table.move(all, first, last, 1, {})
+		return slice, cur, pages, first, last, total
+	end
+
+	local visible = ui.computed(function(): { tasks.Task }
+		local slice = paging()
+		return slice
+	end)
+
 	local keys = ui.computed(function(): { string }
 		local out: { string } = {}
-		for _, task in listed:get() do
+		for _, task in visible:get() do
 			-- A task that changes hands has another sign.
 			table.insert(out, `{task.state}:{task.id}`)
 		end
 		return out
 	end)
+
+	local function step(delta: number)
+		local _, cur, pages = paging()
+		local target = math.clamp(cur + delta, 1, pages)
+		if target ~= cur then
+			page:set(target)
+		end
+	end
+
 	return ui.div {
 		id = "lead-fleet",
 		role = "group",
@@ -174,7 +255,32 @@ local Fleet = ui.component(function(): Node
 		h_full = true,
 		relative = true,
 		on_resize = function(now: { w: number, h: number })
-			size:set(now)
+			outer:set(now)
+		end,
+		on_wheel = function(e: any): boolean
+			local _, _, pages = paging()
+			if pages <= 1 then
+				return false
+			end
+			local dy = e.dy or 0
+			if dy == 0 then
+				return true
+			end
+			local t = ui.now()
+			if t - last_turn < 160 then
+				return true
+			end
+			wheel_acc += dy
+			if wheel_acc >= 36 then
+				wheel_acc = 0
+				last_turn = t
+				step(1)
+			elseif wheel_acc <= -36 then
+				wheel_acc = 0
+				last_turn = t
+				step(-1)
+			end
+			return true
 		end,
 		theme_art.Switch(function(art): Node
 			return ui.div {
@@ -186,25 +292,79 @@ local Fleet = ui.component(function(): Node
 					left = 0,
 					top = 0,
 					right = 0,
-					bottom = 0,
-					art.Fleet {
-						tasks = function(): { any }
-							return listed:get()
-						end,
-					},
-				},
-				ui.each(keys, function(key: string): Node
-					return name_tag(art, string.match(key, "^[^:]+:(.*)$") or key, size)
-				end, {
-					key = function(key: string): string
-						return key
+					bottom = function(): number
+						local _, _, pages = paging()
+						return if pages > 1 then PAGER_H else 0
 					end,
-					absolute = true,
-					left = 0,
-					top = 0,
-					right = 0,
-					bottom = 0,
-				}),
+					on_resize = function(now: { w: number, h: number })
+						stage:set(now)
+					end,
+					ui.div {
+						absolute = true,
+						left = 0,
+						top = 0,
+						right = 0,
+						bottom = 0,
+						art.Fleet {
+							tasks = function(): { any }
+								return visible:get()
+							end,
+						},
+					},
+					ui.each(keys, function(key: string): Node
+						return name_tag(art, string.match(key, "^[^:]+:(.*)$") or key, stage, function(): { tasks.Task }
+							return visible:get()
+						end)
+					end, {
+						key = function(key: string): string
+							return key
+						end,
+						absolute = true,
+						left = 0,
+						top = 0,
+						right = 0,
+						bottom = 0,
+					}),
+				},
+				ui.show(function(): boolean
+					local _, _, pages = paging()
+					return pages > 1
+				end, function(): Node
+					return ui.row {
+						id = "lead-fleet-pager",
+						absolute = true,
+						right = ui.raw(12, "aligned with the task names"),
+						bottom = ui.raw(4, "under the tasks"),
+						h = PAGER_H - 4,
+						items = "center",
+						gap = "$space.1",
+						pager_button("lead-fleet-prev", "alt-arrow-left", "Previous tasks", function(): boolean
+							local _, cur = paging()
+							return cur > 1
+						end, function()
+							step(-1)
+						end),
+						ui.text {
+							function(): string
+								local _, _, _, first, last, total = paging()
+								return if first == last then `{first} / {total}` else `{first}–{last} / {total}`
+							end,
+							id = "lead-fleet-range",
+							literal = true,
+							tabular = true,
+							font = "$font.mono",
+							text_size = "$font.size.xs",
+							color = "$text.secondary",
+							px = "$space.1",
+						},
+						pager_button("lead-fleet-next", "alt-arrow-right", "Next tasks", function(): boolean
+							local _, cur, pages = paging()
+							return cur < pages
+						end, function()
+							step(1)
+						end),
+					}
+				end),
 			}
 		end, nil, { w_full = true, h_full = true }),
 	}
