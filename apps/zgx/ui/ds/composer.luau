@@ -2174,6 +2174,10 @@ return ui.component(function(props: Props): Node
 					font_size = function(): number
 						return if props.large and props.large() then 17 else 15
 					end,
+					wrap_w = function(): number
+						local ew = editor_width:get()
+						return if type(ew) == "number" and ew > 0 then ew else Layout.measurement(pill_w:get(), 19).width
+					end,
 					loud = function(): number
 						if not dictating() then
 							return 0

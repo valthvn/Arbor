@@ -260,3 +260,14 @@ test("ModelPicker shows disabled Effort bar and Fast toggle on models without ef
 	end
 end)
 
+test("Aloft Wire renders cleanly when typing wrapped unbroken words and newlines", function()
+	local app = open("home", "aloft")
+	expect(app:has("#theme-wire")).to_be(true)
+	app:set_state("chat.composer.text", "edkmaejgzemrlgkjztmljhzmrlhjzrmhlzgjkhmellgjhmrherjhmerjhemlhejhemlhjmtrlhjermhjkh")
+	app:frames(15)
+	expect(app:error()).to_be_nil()
+	app:set_state("chat.composer.text", "première ligne complète\ndeuxième ligne")
+	app:frames(15)
+	expect(app:error()).to_be_nil()
+end)
+

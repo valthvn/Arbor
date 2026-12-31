@@ -817,52 +817,52 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]], { fps = parts.FPS })
 
-local function wire_char_w(byte: number): number
-	if byte == 32 or byte == 9 then
-		return 0.27
-	elseif
-		byte == 105 or byte == 108 or byte == 73 or byte == 106 or byte == 116 or byte == 102 or byte == 114
-		or byte == 46 or byte == 44 or byte == 58 or byte == 59 or byte == 39 or byte == 33 or byte == 124
-		or byte == 40 or byte == 41 or byte == 91 or byte == 93
-	then
-		return 0.31
-	elseif byte == 109 or byte == 119 or byte == 77 or byte == 87 or byte == 64 or byte == 37 then
-		return 0.84
-	elseif byte >= 65 and byte <= 90 then
-		return 0.64
+local function next_utf8_end(s: string, i: number): number
+	local b = string.byte(s, i)
+	if not b then
+		return i
+	elseif b < 128 then
+		return i
+	elseif b < 224 then
+		return math.min(#s, i + 1)
+	elseif b < 240 then
+		return math.min(#s, i + 2)
 	end
-	return 0.52
+	return math.min(#s, i + 3)
 end
 
-local function wire_token_w(tok: string, fs: number): number
-	local total = 0
-	for i = 1, #tok do
-		local b = string.byte(tok, i)
-		-- Skip UTF-8 continuation bytes so accented characters count once.
-		if b < 128 or b >= 192 then
-			total += wire_char_w(b) * fs
-		end
+local function measure_caret_x(c: any, text: string, caret: number?, max_w: number, fs: number, font: string): number
+	if max_w <= 0 or #text == 0 then
+		return 0
 	end
-	return total
-end
-
-local function wire_caret_u(text: string, caret: number?, width: number, fs: number): number
-	local max_w = if width > 80 then width else 620
 	local limit = if caret ~= nil and caret >= 0 then math.min(caret, #text) else #text
 	local before = if limit < #text then string.sub(text, 1, limit) else text
 	local para = string.match(before, "([^\n]*)$") or ""
 	if #para == 0 then
-		return 0.02
+		return 0
 	end
-	local line_w = 0
+	local opts = { font = font, size = fs }
+	local full_w = c:measure_text(para, opts)
+	if full_w <= max_w then
+		return full_w
+	end
+	-- Exact word-wrap + character-wrap for long unbroken tokens using the real cosmic-text metrics.
+	local cur = ""
+	local cur_w = 0
 	local pos = 1
 	local len = #para
 	while pos <= len do
 		local s1, e1 = string.find(para, "^%s+", pos)
 		if s1 and e1 then
-			line_w += wire_token_w(string.sub(para, s1, e1), fs)
-			if line_w > max_w then
-				line_w = 0
+			local tok = string.sub(para, s1, e1)
+			local next_str = cur .. tok
+			local nw = c:measure_text(next_str, opts)
+			if nw <= max_w then
+				cur = next_str
+				cur_w = nw
+			else
+				cur = ""
+				cur_w = 0
 			end
 			pos = e1 + 1
 		else
@@ -870,63 +870,158 @@ local function wire_caret_u(text: string, caret: number?, width: number, fs: num
 			if not s2 or not e2 then
 				break
 			end
-			local tok_w = wire_token_w(string.sub(para, s2, e2), fs)
-			if line_w > 0 and line_w + tok_w > max_w then
-				line_w = 0
-			end
-			line_w += tok_w
-			if line_w > max_w then
-				line_w = line_w % max_w
+			local tok = string.sub(para, s2, e2)
+			local cand = cur .. tok
+			local cw = c:measure_text(cand, opts)
+			if cw <= max_w then
+				cur = cand
+				cur_w = cw
+			else
+				local tw = if cur == "" then cw else c:measure_text(tok, opts)
+				if cur ~= "" and tw <= max_w then
+					cur = tok
+					cur_w = tw
+				else
+					-- Long word without spaces: break character-by-character just like cosmic-text.
+					if cur ~= "" then
+						cur = ""
+						cur_w = 0
+					end
+					local ci = 1
+					local tlen = #tok
+					while ci <= tlen do
+						local ce = next_utf8_end(tok, ci)
+						local ch = string.sub(tok, ci, ce)
+						local next_c = cur .. ch
+						local ncw = c:measure_text(next_c, opts)
+						if cur ~= "" and ncw > max_w then
+							cur = ch
+							cur_w = c:measure_text(ch, opts)
+						else
+							cur = next_c
+							cur_w = ncw
+						end
+						ci = ce + 1
+					end
+				end
 			end
 			pos = e2 + 1
 		end
 	end
-	return math.clamp(0.02 + (line_w / max_w) * 0.94, 0.02, 0.96)
+	return cur_w
 end
 
-M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)?, caret: (() -> number?)?, font_size: (() -> number)? }): Node
-	local WHICH = { rest = 0, work = 1, ask = 2, voice = 3 }
+M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)?, caret: (() -> number?)?, font_size: (() -> number)?, wrap_w: (() -> number)? }): Node
 	local fresh = ui.use_state(0)
-	local width = ui.use_state(0)
+	local now = ui.use_state(6.4)
 	local was: string? = nil
 	local falling: any = nil
 	local function voice_gain(): number
 		return if props.loud then math.clamp(props.loud(), 0, 1) else 0
 	end
+	-- Cache exact caret x-fraction so measure_text only runs when text, caret, or wrap width changes.
+	local cache_text, cache_caret, cache_w, cache_fs, cache_u = "", -1, -1, -1, 0.02
 	ui.effect(function()
-		local now = props.text()
-		if was ~= nil and now ~= was and #now > 0 and not motion.reduced_now() then
+		local txt = props.text()
+		if was ~= nil and txt ~= was and #txt > 0 and not motion.reduced_now() then
 			if falling then
 				falling:cancel()
 			end
 			fresh:set(1)
 			falling = anime.animate(fresh, { value = 0, duration = 1400, ease = "linear" })
 		end
-		was = now
+		was = txt
 	end)
-	return parts.Moving {
+	ui.every(33, function()
+		if ui.window.active:peek() == false or motion.reduced_now() then
+			return
+		end
+		local st = props.state()
+		local live = st == "work" or st == "ask" or (st == "voice" and voice_gain() > 0.001)
+		if live then
+			now:set(now:peek() + 0.033 * (if motion.calm:peek() then motion.CALM else 1))
+		end
+	end)
+	ui.on_cleanup(function()
+		if falling then
+			falling:cancel()
+			falling = nil
+		end
+	end)
+	return ui.canvas {
 		id = "theme-wire",
-		shader = WIRE,
-		always_seen = true,
+		aria_hidden = true,
+		pointer_events = "none",
 		w_full = true,
 		h = 14,
-		on_resize = function(sz: { w: number, h: number })
-			if math.abs(sz.w - width:peek()) >= 1 then
-				width:set(sz.w)
+		draw = function(c: any, w: number, h: number)
+			if w <= 0 or h <= 0 then
+				return
 			end
-		end,
-		runs = function(): boolean
 			local st = props.state()
-			if st == "voice" then
-				return voice_gain() > 0.001
+			local txt = props.text()
+			local f = if st == "voice" then voice_gain() else fresh:get()
+			local t = now:get()
+			local at = cache_u
+			if st == "rest" and f > 0 then
+				local fs = if props.font_size then props.font_size() else 15
+				local caret = if props.caret then props.caret() else nil
+				local ww = if props.wrap_w then props.wrap_w() else 0
+				local max_w = if ww > 40 then ww else w
+				local ck = if caret ~= nil then caret else -2
+				if txt ~= cache_text or ck ~= cache_caret or math.abs(max_w - cache_w) >= 1 or fs ~= cache_fs then
+					local font = string.gsub(ui.theme.get("font.sans") :: string, '"', "")
+					local x_px = measure_caret_x(c, txt, caret, max_w, fs, font)
+					cache_u = math.clamp(x_px / math.max(1, w), 0.02, 0.96)
+					cache_text, cache_caret, cache_w, cache_fs = txt, ck, max_w, fs
+				end
+				at = cache_u
 			end
-			return st ~= "rest"
-		end,
-		params = function(): { any }
-			local st = props.state()
-			local fs = if props.font_size then props.font_size() else 15
-			local caret = if props.caret then props.caret() else nil
-			return { "$text.primary", "$zeron.hot.bg", { WHICH[st], if st == "voice" then voice_gain() else fresh:get(), wire_caret_u(props.text(), caret, width:get(), fs), 0 }, parts.ZERO }
+			local n = math.floor(w / 7)
+			if n < 2 then
+				return
+			end
+			local x0 = (w - (n - 1) * 7) * 0.5
+			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local sin = math.sin
+			local abs = math.abs
+			local max = math.max
+			local floor = math.floor
+			local pi = math.pi
+			for i = 0, n - 1 do
+				local u = i / (n - 1)
+				local e = 0
+				local red = false
+				if st == "voice" then
+					local gain = math.clamp(f, 0, 1)
+					e = max(0, sin(u * 40 + t * 6) * 0.5 + sin(u * 23 - t * 9) * 0.5) * sin(pi * u) * (0.65 + 0.35 * sin(t * 5)) * gain
+					red = e > 0.5
+				elseif st == "ask" then
+					e = 0.35 + 0.3 * sin(t * 2.4)
+					red = true
+				elseif st == "work" then
+					e = max(0, 1 - abs(u - ((t * 0.28) % 1.2) + 0.1) * 9)
+				elseif f > 0 then
+					local away = abs(u - at)
+					local q = away - (1 - f) * 0.7
+					e = max(0, 1 - abs(q) * 11) * f
+					red = away < 0.03
+					if red then
+						e = max(e, f)
+					end
+				end
+				local cx = x0 + i * 7
+				local rad = 1 + e * 0.9
+				local cy = h * 0.5 - (if st == "ask" then 0 else e * h * 0.3)
+				local alpha = math.clamp(0.2 + 0.8 * e, 0, 1)
+				local byte = floor(alpha * 255 + 0.5)
+				local col = (if red then hot else ink) .. HEX_BYTE[byte]
+				c:circle(cx, cy, rad, col)
+				if st == "voice" and e > 0.1 then
+					c:circle(cx, h * 0.5 + e * h * 0.3, rad, col)
+				end
+			end
 		end,
 	}
 end)

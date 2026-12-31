@@ -56,7 +56,7 @@ export type Art = {
 	-- At the end of a step's line, on the drawing along the conversation.
 	Knot: ((seed: number) -> Node)?,
 	-- In the box to write in, over its buttons: what is typed and said goes by there.
-	Wire: ((props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)?, caret: (() -> number?)?, font_size: (() -> number)? }) -> Node)?,
+	Wire: ((props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)?, caret: (() -> number?)?, font_size: (() -> number)?, wrap_w: (() -> number)? }) -> Node)?,
 	-- In the model picker, over the effort buttons: growing stems (Coppice) or birds (Aloft).
 	Effort: ((props: { count: () -> number, active: () -> number }) -> Node)?,
 }
