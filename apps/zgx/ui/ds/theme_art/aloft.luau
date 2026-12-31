@@ -915,7 +915,6 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 	local fresh = ui.use_state(0)
 	local now = ui.use_state(6.4)
 	local was: string? = nil
-	local falling: any = nil
 	local function voice_gain(): number
 		return if props.loud then math.clamp(props.loud(), 0, 1) else 0
 	end
@@ -924,11 +923,7 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 	ui.effect(function()
 		local txt = props.text()
 		if was ~= nil and txt ~= was and #txt > 0 and not motion.reduced_now() then
-			if falling then
-				falling:cancel()
-			end
 			fresh:set(1)
-			falling = anime.animate(fresh, { value = 0, duration = 1400, ease = "linear" })
 		end
 		was = txt
 	end)
@@ -941,11 +936,10 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 		if live then
 			now:set(now:peek() + 0.033 * (if motion.calm:peek() then motion.CALM else 1))
 		end
-	end)
-	ui.on_cleanup(function()
-		if falling then
-			falling:cancel()
-			falling = nil
+		local f = fresh:peek()
+		if f > 0 then
+			local nf = f - 0.033 / 1.4
+			fresh:set(if nf > 0.005 then nf else 0)
 		end
 	end)
 	return ui.canvas {
