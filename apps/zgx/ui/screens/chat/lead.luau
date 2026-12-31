@@ -424,8 +424,14 @@ function M.Call(): Node
 		return locale.s(if api.line:get().muted then "shell.nemo.muted" elseif mood == "thinking" then "shell.nemo.thinking" else "shell.nemo.listening")
 	end
 	local function voice_level(): number
-		local mood = api.mood()
-		return if api.line:get().muted then 0.1 elseif mood == "speaking" then 1 elseif mood == "thinking" then 0.65 else 0.85
+		local line = api.line:get()
+		if api.speaking:get().phase == "speaking" then
+			return 1
+		end
+		if not line.muted and line.phase == "hearing" then
+			return 0.85
+		end
+		return 0
 	end
 	return ui.column {
 		id = "lead-call",
@@ -439,9 +445,7 @@ function M.Call(): Node
 			grow = 1,
 			min_h = 0,
 			theme_art.Switch(function(art): Node
-				return art.Call(function(): number
-					return if api.mood() == "speaking" then 1 elseif api.line:get().muted then 0.2 else 0.85
-				end, api.mood)
+				return art.Call(voice_level, api.mood)
 			end, nil, { w_full = true, h_full = true }),
 		},
 		-- Coppice places full-width voice grass above the transcript; Aloft places its 320px voice wire below.

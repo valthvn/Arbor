@@ -899,6 +899,7 @@ return ui.component(function(props: Props): Node
 	local device_w = kept("device_w", 0)
 	local place_known = kept("place_known", false)
 	local folded = kept("fold", { level = 0, access_at = {} } :: Folded)
+	local wire_caret = ui.use_state(nil :: number?)
 	local function measure(into: State<number>, axis: "w" | "h"): (size: Size, _el: Element) -> ()
 		return function(size: Size, _el: Element)
 			local v = if axis == "w" then size.w else size.h
@@ -2036,12 +2037,13 @@ return ui.component(function(props: Props): Node
 				caret_width = ui.theme.get("zeron.composer.caret_width"),
 				highlight = mentions.highlight,
 				active_descendant = m.descendant,
-				on_caret = if spoken
-					then function(line, column, anchor, focus)
-						m.on_caret(line, column, anchor, focus)
+				on_caret = function(line, column, anchor, focus)
+					wire_caret:set(focus)
+					m.on_caret(line, column, anchor, focus)
+					if spoken then
 						spoken.on_caret()
 					end
-					else m.on_caret,
+				end,
 				on_change = if spoken then spoken.on_change else nil,
 				on_focus = function()
 					m.on_focus(true)
@@ -2165,6 +2167,12 @@ return ui.component(function(props: Props): Node
 					end,
 					text = function(): string
 						return value:get()
+					end,
+					caret = function(): number?
+						return wire_caret:get()
+					end,
+					font_size = function(): number
+						return if props.large and props.large() then 17 else 15
 					end,
 					loud = function(): number
 						if not dictating() then

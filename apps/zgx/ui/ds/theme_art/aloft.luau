@@ -817,17 +817,85 @@ fn fill(input:FillInput)->vec4<f32> {
 }
 ]], { fps = parts.FPS })
 
-M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)? }): Node
+local function wire_char_w(byte: number): number
+	if byte == 32 or byte == 9 then
+		return 0.27
+	elseif
+		byte == 105 or byte == 108 or byte == 73 or byte == 106 or byte == 116 or byte == 102 or byte == 114
+		or byte == 46 or byte == 44 or byte == 58 or byte == 59 or byte == 39 or byte == 33 or byte == 124
+		or byte == 40 or byte == 41 or byte == 91 or byte == 93
+	then
+		return 0.31
+	elseif byte == 109 or byte == 119 or byte == 77 or byte == 87 or byte == 64 or byte == 37 then
+		return 0.84
+	elseif byte >= 65 and byte <= 90 then
+		return 0.64
+	end
+	return 0.52
+end
+
+local function wire_token_w(tok: string, fs: number): number
+	local total = 0
+	for i = 1, #tok do
+		local b = string.byte(tok, i)
+		-- Skip UTF-8 continuation bytes so accented characters count once.
+		if b < 128 or b >= 192 then
+			total += wire_char_w(b) * fs
+		end
+	end
+	return total
+end
+
+local function wire_caret_u(text: string, caret: number?, width: number, fs: number): number
+	local max_w = if width > 80 then width else 620
+	local limit = if caret ~= nil and caret >= 0 then math.min(caret, #text) else #text
+	local before = if limit < #text then string.sub(text, 1, limit) else text
+	local para = string.match(before, "([^\n]*)$") or ""
+	if #para == 0 then
+		return 0.02
+	end
+	local line_w = 0
+	local pos = 1
+	local len = #para
+	while pos <= len do
+		local s1, e1 = string.find(para, "^%s+", pos)
+		if s1 and e1 then
+			line_w += wire_token_w(string.sub(para, s1, e1), fs)
+			if line_w > max_w then
+				line_w = 0
+			end
+			pos = e1 + 1
+		else
+			local s2, e2 = string.find(para, "^%S+", pos)
+			if not s2 or not e2 then
+				break
+			end
+			local tok_w = wire_token_w(string.sub(para, s2, e2), fs)
+			if line_w > 0 and line_w + tok_w > max_w then
+				line_w = 0
+			end
+			line_w += tok_w
+			if line_w > max_w then
+				line_w = line_w % max_w
+			end
+			pos = e2 + 1
+		end
+	end
+	return math.clamp(0.02 + (line_w / max_w) * 0.94, 0.02, 0.96)
+end
+
+M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)?, caret: (() -> number?)?, font_size: (() -> number)? }): Node
 	local WHICH = { rest = 0, work = 1, ask = 2, voice = 3 }
 	local fresh = ui.use_state(0)
-	local was: number? = nil
+	local width = ui.use_state(0)
+	local was: string? = nil
 	local falling: any = nil
 	local function voice_gain(): number
 		return if props.loud then math.clamp(props.loud(), 0, 1) else 0
 	end
 	ui.effect(function()
-		local now = #props.text()
-		if was ~= nil and now ~= was and now > 0 and not motion.reduced_now() then
+		local now = props.text()
+		if was ~= nil and now ~= was and #now > 0 and not motion.reduced_now() then
 			if falling then
 				falling:cancel()
 			end
@@ -842,6 +910,11 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 		always_seen = true,
 		w_full = true,
 		h = 14,
+		on_resize = function(sz: { w: number, h: number })
+			if math.abs(sz.w - width:peek()) >= 1 then
+				width:set(sz.w)
+			end
+		end,
 		runs = function(): boolean
 			local st = props.state()
 			if st == "voice" then
@@ -851,7 +924,9 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 		end,
 		params = function(): { any }
 			local st = props.state()
-			return { "$text.primary", "$zeron.hot.bg", { WHICH[st], if st == "voice" then voice_gain() else fresh:get(), math.min(0.96, 0.03 + #props.text() / 92), 0 }, parts.ZERO }
+			local fs = if props.font_size then props.font_size() else 15
+			local caret = if props.caret then props.caret() else nil
+			return { "$text.primary", "$zeron.hot.bg", { WHICH[st], if st == "voice" then voice_gain() else fresh:get(), wire_caret_u(props.text(), caret, width:get(), fs), 0 }, parts.ZERO }
 		end,
 	}
 end)
