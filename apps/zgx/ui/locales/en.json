@@ -3995,6 +3995,10 @@
       "limited": "reached its limit",
       "woke": "is back"
     },
+    "obsidian": {
+      "hello": "What needs doing?",
+      "about": "deep black & Möbius"
+    },
     "coppice": {
       "hello": "What should we grow?",
       "about": "a tree that grows"
@@ -4014,8 +4018,8 @@
     "welcome": "Lead orchestrates your workspace: call or write anytime to start tasks, switch models, run agent teams, or manage projects.",
     "choose": {
       "label": "Theme",
-      "description": "Colours, type and the drawing that moves. Coppice and Aloft are always dark.",
-      "terms": "theme colours colors coppice aloft bird tree drawing"
+      "description": "Colours, type and the drawing that moves. Obsidian, Coppice and Aloft are always dark.",
+      "terms": "theme colours colors obsidian coppice aloft monochrome black bird tree drawing"
     },
     "send": "Send",
     "stop": "Stop",

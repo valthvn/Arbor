@@ -3994,6 +3994,10 @@
       "limited": "已达上限",
       "woke": "回来了"
     },
+    "obsidian": {
+      "hello": "有什么要做的？",
+      "about": "深黑与莫比乌斯"
+    },
     "coppice": {
       "hello": "今天种点什么？",
       "about": "会生长的树"
@@ -4013,8 +4017,8 @@
     "welcome": "Lead 统筹你的整个工作区：随时通话或发消息，即可启动任务、切换模型、调度智能体团队或管理项目。",
     "choose": {
       "label": "主题",
-      "description": "颜色、字体和会动的图案。Coppice 和 Aloft 始终为深色。",
-      "terms": "主题 theme 颜色 colours colors coppice aloft 鸟 bird 树 tree 图案 drawing"
+      "description": "颜色、字体和会动的图案。Obsidian、Coppice 和 Aloft 始终为深色。",
+      "terms": "主题 theme 颜色 colours colors obsidian coppice aloft 黑白 鸟 bird 树 tree 图案 drawing"
     },
     "send": "发送",
     "stop": "停止",

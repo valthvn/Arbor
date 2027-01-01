@@ -3994,6 +3994,10 @@
       "limited": "a atteint sa limite",
       "woke": "est de retour"
     },
+    "obsidian": {
+      "hello": "Qu’est-ce qu’il y a à faire ?",
+      "about": "noir profond & Möbius"
+    },
     "coppice": {
       "hello": "Qu’est-ce qu’on fait pousser ?",
       "about": "un arbre qui pousse"
@@ -4013,8 +4017,8 @@
     "welcome": "Lead orchestre tout ton espace de travail : appelle-le ou écris-lui à tout moment pour lancer des tâches, changer de modèle, piloter une équipe d’agents ou créer des projets.",
     "choose": {
       "label": "Thème",
-      "description": "Les couleurs, la police et le dessin qui bouge. Coppice et Aloft sont toujours sombres.",
-      "terms": "thème theme couleurs colours colors coppice aloft oiseau bird arbre tree dessin drawing"
+      "description": "Les couleurs, la police et le dessin qui bouge. Obsidian, Coppice et Aloft sont toujours sombres.",
+      "terms": "thème theme couleurs colours colors obsidian coppice aloft monochrome noir oiseau bird arbre tree dessin drawing"
     },
     "send": "Envoyer",
     "stop": "Arrêter",

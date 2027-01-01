@@ -15,6 +15,7 @@ pub fn builtin_registry() -> &'static ThemeRegistry {
             family("zeron", "Arbor", vec![zeron_light(), zeron_dark()]),
             family("midnight", "Midnight", vec![midnight()]),
             family("coral", "Coral", vec![coral()]),
+            family("obsidian", "Obsidian", vec![obsidian()]),
             family("coppice", "Coppice", vec![coppice()]),
             family("aloft", "Aloft", vec![aloft()]),
             family(
@@ -374,6 +375,43 @@ fn coral() -> ThemeVariant {
             "native",
             "https://github.com/valthvn/arbor",
             "1d1efb2",
+            "MIT",
+        ),
+    })
+}
+
+fn obsidian() -> ThemeVariant {
+    variant(Seeds {
+        id: "obsidian",
+        family_id: "obsidian",
+        name: "Obsidian",
+        appearance: Appearance::Dark,
+        treatment: SurfaceTreatment::Opaque,
+        background: "#000000",
+        shell: "#000000",
+        raised: "#1c1c20",
+        card: "#080809",
+        text: "#ffffff",
+        muted: "#9a9aa2",
+        faint: "#76767e",
+        accent: "#ffffff",
+        danger: "#e0908a",
+        warning: "#ffffff",
+        success: "#9fd1b0",
+        terminal_background: "#000000",
+        ansi: [
+            "#6c6c74", "#c8c8d0", "#dcdce2", "#b8b8c0", "#a6a6b0", "#c0c0c8", "#d2d2da", "#e4e4ea",
+            "#84848c", "#dcdce4", "#ececf2", "#ceced6", "#bcbcc6", "#d4d4dc", "#e2e2e8", "#ffffff",
+        ],
+        syntax: [
+            "#76767e", "#ffffff", "#d4d4dc", "#b8b8c2", "#e2e2e8", "#c4c4cc", "#dcdce2", "#f4f4f6",
+            "#9c9ca4", "#e8e8ee", "#b0b0b8", "#d0d0d8",
+        ],
+        source: source(
+            "obsidian",
+            "native",
+            "https://github.com/valthvn/arbor",
+            "9791e27",
             "MIT",
         ),
     })

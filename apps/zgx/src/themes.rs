@@ -7,7 +7,7 @@ use zgx_script::ScriptHost;
 use crate::plugins::json_value;
 
 /// The themes the window wears, the first when none was chosen. Each has its drawing as well as its colours (ui/ds/theme_art): a theme of colours alone, chosen before these came, stays off.
-const DRAWN: [&str; 2] = ["coppice", "aloft"];
+const DRAWN: [&str; 3] = ["obsidian", "coppice", "aloft"];
 
 fn drawn(id: &str) -> Option<Choice> {
     DRAWN.contains(&id).then(|| find_builtin(id)).flatten().map(|theme| choice_of(&theme))
@@ -157,7 +157,7 @@ mod tests {
         assert_eq!(worn(chosen(data.path()).dark.as_deref()), drawn("aloft").unwrap());
         // Nothing chosen, or a look there no longer is: the first.
         for id in [None, Some("helm"), Some("dracula")] {
-            assert_eq!(worn(id), drawn("coppice").unwrap());
+            assert_eq!(worn(id), drawn("obsidian").unwrap());
         }
     }
 

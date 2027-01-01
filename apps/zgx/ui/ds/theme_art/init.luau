@@ -57,8 +57,10 @@ export type Art = {
 	Knot: ((seed: number) -> Node)?,
 	-- In the box to write in, over its buttons: what is typed and said goes by there.
 	Wire: ((props: { state: () -> "rest" | "work" | "ask" | "voice", text: () -> string, loud: (() -> number)?, caret: (() -> number?)?, font_size: (() -> number)?, wrap_w: (() -> number)? }) -> Node)?,
-	-- In the model picker, over the effort buttons: growing stems (Coppice) or birds (Aloft).
+	-- In the model picker, over the effort buttons: growing stems (Coppice), birds (Aloft), or 3D micro-point tiers (Obsidian).
 	Effort: ((props: { count: () -> number, active: () -> number }) -> Node)?,
+	-- Around the composer border while the agent is working (Obsidian 360° perimeter beam).
+	ComposerRing: ((props: { running: () -> boolean, radius: number }) -> Node)?,
 }
 
 -- How far under the window's top line what is on the page's card stands: the card begins lower than the window.
@@ -70,7 +72,7 @@ local made: { [string]: Art } = {}
 function M.of(id: string): Art
 	local art = made[id]
 	if not art then
-		art = (if id == "aloft" then require("@self/aloft") else require("@self/coppice")) :: any
+		art = (if id == "obsidian" then require("@self/obsidian") elseif id == "aloft" then require("@self/aloft") else require("@self/coppice")) :: any
 		made[id] = art
 	end
 	return art

@@ -2660,6 +2660,19 @@ return ui.component(function(props: Props): Node
 					return if material.see_through() then "$zeron.composer.rest" else "$zeron.composer.shadow"
 				end,
 			},
+			theme_art.Switch(function(art): Node
+				if not art.ComposerRing then
+					return ui.div {}
+				end
+				return (art.ComposerRing :: any) {
+					radius = 16,
+					running = function(): boolean
+						local is_run = running ~= nil and running:get()
+						local is_turn = props.turn_running ~= nil and props.turn_running()
+						return (is_run or is_turn) and not asking()
+					end,
+				}
+			end, nil, { absolute = true, left = 0, right = 0, top = 0, bottom = 0, pointer_events = "none" }),
 			ui.column { ref = deck_size, w_full = true, shrink = 0, trays },
 			ui.popover(m.popover(surface)),
 		},

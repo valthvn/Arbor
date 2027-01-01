@@ -19,7 +19,7 @@ local function open(page: string?, theme: string?): any
 end
 
 test("each drawn theme keeps the app name and shows its own words and drawing on a new task", function()
-	for id, words in { coppice = "What should we grow?", aloft = "What needs doing?" } do
+	for id, words in { obsidian = "What needs doing?", coppice = "What should we grow?", aloft = "What needs doing?" } do
 		local app = open(nil, id)
 		expect(app:text("#nav-name")).to_be("Arbor")
 		expect(app:text("#theme-hello")).to_be(words)
@@ -40,11 +40,12 @@ test("the tasks are listed by whose turn it is, changes to look at among them", 
 end)
 
 test("Lead's page draws what they have in hand, each a press from its task", function()
-	for _, id in { "coppice", "aloft" } do
+	for _, id in { "obsidian", "coppice", "aloft" } do
 		local app = open("lead", id)
-		expect(app:count(".lead-task")).to_be(if id == "coppice" then 7 else 5)
-		expect(app:has("#lead-fleet-pager")).to_be(id == "aloft")
-		if id == "aloft" then
+		local paged = id == "aloft" or id == "obsidian"
+		expect(app:count(".lead-task")).to_be(if paged then 5 else 7)
+		expect(app:has("#lead-fleet-pager")).to_be(paged)
+		if paged then
 			expect(app:text("#lead-fleet-range")).to_be("1–5 / 7")
 			app:click("#lead-fleet-next")
 			app:frames(15)
@@ -248,8 +249,8 @@ test("adapted Aloft screens (NewBot, Search, Terminal) and change schedule work 
 	expect(term:tree("#terminal-agent"):find("cargo test --test docs_examples", 1, true) ~= nil).to_be(true)
 end)
 
-test("ModelPicker shows disabled Effort bar and Fast toggle on models without effort in both themes", function()
-	for _, id in { "coppice", "aloft" } do
+test("ModelPicker shows disabled Effort bar and Fast toggle on models without effort in all drawn themes", function()
+	for _, id in { "obsidian", "coppice", "aloft" } do
 		local app = open("home", id)
 		app:click('role:button "Model"')
 		app:frames(20)
@@ -270,4 +271,40 @@ test("Aloft composer hides Wire at rest and while typing, keeping mic and compac
 	expect(app:has("#theme-wire")).to_be(false)
 	expect(app:error()).to_be_nil()
 end)
+
+test("Obsidian renders 360° composer orbit while working, Ask corner, Settings card, and full screen suite cleanly", function()
+	local task = open("task", "obsidian")
+	expect(task:has(".theme-working")).to_be(true)
+	expect(task:has("#obsidian-composer-orbit")).to_be(true)
+	expect(task:error()).to_be_nil()
+
+	local home = open("home", "obsidian")
+	expect(home:has("#obsidian-composer-orbit")).to_be(false)
+	expect(home:has("#home-starts")).to_be(false)
+	expect(home:error()).to_be_nil()
+
+	local rev = open("review", "obsidian")
+	expect(rev:has("#theme-ask")).to_be(true)
+	expect(rev:has("#obsidian-composer-orbit")).to_be(false)
+	rev:click("#ask-allow")
+	rev:frames(15)
+	expect(rev:has('role:status "Allowed"')).to_be(true)
+
+	local settings = open("settings", "obsidian")
+	expect(settings:has("#theme-obsidian")).to_be(true)
+	expect(settings:has("#theme-coppice")).to_be(true)
+	expect(settings:has("#theme-aloft")).to_be(true)
+
+	local nb = open("new_bot", "obsidian")
+	expect(nb:has("#bot-new")).to_be(true)
+	expect(nb:error()).to_be_nil()
+
+	local call = open("call", "obsidian")
+	expect(call:error()).to_be_nil()
+
+	local term = open("terminal", "obsidian")
+	expect(term:has("#terminal-under")).to_be(true)
+	expect(term:error()).to_be_nil()
+end)
+
 
