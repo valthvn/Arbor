@@ -1764,8 +1764,7 @@ return function(props: Props): Node
 				top = CARD_IN,
 				bottom = CARD_IN,
 				rounded = "$radius.xl",
-				border = 1,
-				border_color = "$zeron.page.edge",
+				border = 0,
 				bg = "$zeron.page.bg",
 				pointer_events = "none",
 			}
