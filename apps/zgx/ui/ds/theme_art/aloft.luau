@@ -186,16 +186,15 @@ fn layer(input:LayerInput)->vec4<f32> {
  let live=max(0.,-R);
  let poise=clamp(far*6.+live,0.,1.);
  var p=input.p;
- var hole=1.;
+ var glow=0.;
  if R>.5 {
   let away=p-ptr;
   let dist=length(away);
   if dist<R {
    let u=1.-dist/R;
-   let near=u*u;
-   // Bounded radial push (dr/dd >= 0.22 everywhere, 0 -> 0): dots curve outward without ring smearing.
-   p-=away*(near*.78);
-   hole=mix(1.,smoothstep(R*.10,R*.34,dist),min(1.,R/80.));
+   let fall=u*u*(3.-2.*u);
+   p-=away/sqrt(dist*dist+144.)*(fall*10.);
+   glow=u*.42;
   }
  } else if live>.001 {
   // Active call shimmer/vibration when Lead is thinking (K7-Call data-talk).
@@ -218,7 +217,7 @@ fn layer(input:LayerInput)->vec4<f32> {
  var c=zgx_sample(mid+q);
  if c.a<.01 { return vec4(0.); }
  let shimmer=mix(1.,.93+.07*sin(t*2.+c.b*9.),poise)+live*.12*sin(t*6.5+c.b*12.);
- return vec4(mix(ink.rgb,hot.rgb,step(.5,c.g)),min(1.,c.a*c.r*shimmer)*hole);
+ return vec4(mix(ink.rgb,hot.rgb,step(.5,c.g)),min(1.,c.a*(c.r*shimmer+glow)));
 }
 ]], { fps = parts.FPS })
 
@@ -334,7 +333,7 @@ local Flight = ui.component(function(props: FlightProps): Node
 			local hr, hg, hb = rgb_of((props.hot or ui.theme.get("zeron.hot.bg")) :: string)
 			local ptr = last_ptr:get()
 			local ta = talk_amp:get()
-			local r_or_talk = if ta > 0.001 then -ta else reach:get() * 110
+			local r_or_talk = if ta > 0.001 then -ta else reach:get() * 92
 			return {
 				props.ink or ui.theme.get("text.primary"),
 				{ hr, hg, hb, r_or_talk },
@@ -684,15 +683,15 @@ fn fill(input:FillInput)->vec4<f32> {
  let ptr=input.params[3].xy; let R=input.params[3].z;
  let S=input.size.y*.45; let t=input.time; let cell=3.;
  var p=input.p;
- var hole=1.;
+ var glow=0.;
  if R>.5 {
   let away=p-ptr;
   let dist=length(away);
   if dist<R {
    let u=1.-dist/R;
-   let near=u*u;
-   p-=away*(near*.75);
-   hole=mix(1.,smoothstep(R*.08,R*.32,dist),min(1.,R/70.));
+   let fall=u*u*(3.-2.*u);
+   p-=away/sqrt(dist*dist+144.)*(fall*8.);
+   glow=u*.35;
   }
  }
  let c=floor(p/cell); var out=vec4(0.);
@@ -708,14 +707,14 @@ fn fill(input:FillInput)->vec4<f32> {
   if in_ask && done<.98 && gone<.98 {
    let blast=vec2(e2-.5,e-.5)*sin(done*3.1416)*16.;
    let d=abs(p-at-breath-blast);
-   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*(.58+.42*e)*(1.-done)*(1.-gone)*hole;
+   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*min(1.,.58+.42*e+glow)*(1.-done)*(1.-gone);
    if a>out.a { out=vec4(hot.rgb,a); }
   }
   // Done checkmark converges in crisp foreground white.
   if done>.02 && stroke_done((at-mid)/S)<=0. {
    let blast=vec2(e2-.5,e-.5)*sin(done*3.1416)*16.;
    let d=abs(p-at-breath-blast);
-   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*(.58+.42*e)*done*hole;
+   let a=clamp(.5-(max(d.x,d.y)-.75-e*.5)*input.scale,0.,1.)*min(1.,.58+.42*e+glow)*done;
    if a>out.a { out=vec4(ink.rgb,a); }
   }
  }
@@ -782,7 +781,7 @@ M.Ask = ui.component(function(props: { answer: (() -> string?)?, pointer: (() ->
 		shrink = 0,
 		params = function(): { any }
 			local ptr = last_ptr:get()
-			return { "$text.primary", "$zeron.hot.bg", { done:get(), gone:get(), 0, 0 }, { ptr.x, ptr.y, reach:get() * 80, 0 } }
+			return { "$text.primary", "$zeron.hot.bg", { done:get(), gone:get(), 0, 0 }, { ptr.x, ptr.y, reach:get() * 68, 0 } }
 		end,
 	}
 end)
