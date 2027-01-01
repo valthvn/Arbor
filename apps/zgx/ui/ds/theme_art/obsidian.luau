@@ -388,9 +388,19 @@ end
 -- =========================================================================
 local HomeHero = ui.component(function(props: { jobs: () -> number, sent: (() -> boolean)?, pointer: (() -> { x: number, y: number }?)? }): Node
 	local now = ui.use_state(6.4)
+	local rot_y = 6.4 * 0.28
+	local flow = 6.4 * 1.4
+	local boost_cur = 0
 	ui.every(42, function()
 		if ui.window.active:peek() ~= false and not motion.reduced_now() then
-			now:set(now:peek() + 0.042 * (if motion.calm:peek() then motion.CALM else 1))
+			local dt = 0.042 * (if motion.calm:peek() then motion.CALM else 1)
+			local on_way = props.sent ~= nil and props.sent()
+			local typing = props.jobs() > 0
+			local target = if on_way then 1.0 elseif typing then 0.55 else 0
+			boost_cur += (target - boost_cur) * 0.16
+			rot_y += dt * (0.28 + boost_cur * 0.22)
+			flow += dt * (1.4 + boost_cur * 1.4)
+			now:set(now:peek() + dt)
 		end
 	end)
 	return ui.canvas {
@@ -403,9 +413,6 @@ local HomeHero = ui.component(function(props: { jobs: () -> number, sent: (() ->
 				return
 			end
 			local t = now:get()
-			local on_way = props.sent ~= nil and props.sent()
-			local typing = props.jobs() > 0
-			local boost = if on_way then 1.0 elseif typing then 0.55 else 0
 			local s = math.min(w * 0.27, h * 0.41)
 			local ptr = if props.pointer and not motion.reduced_now() then props.pointer() else nil
 			draw_cloud(
@@ -415,7 +422,7 @@ local HomeHero = ui.component(function(props: { jobs: () -> number, sent: (() ->
 				s,
 				MOBIUS_HERO,
 				0.74 + math.sin(t * 0.32) * 0.16,
-				t * (0.28 + boost * 0.22),
+				rot_y,
 				0.24 + math.cos(t * 0.21) * 0.08,
 				1.15,
 				{
@@ -424,8 +431,8 @@ local HomeHero = ui.component(function(props: { jobs: () -> number, sent: (() ->
 					max_a = 0.92,
 					gamma = 1.45,
 					flow_wave = true,
-					flow_phase = t * (1.4 + boost * 1.4),
-					ripple_amp = 0.025 + boost * 0.055,
+					flow_phase = flow,
+					ripple_amp = 0.025 + boost_cur * 0.055,
 					ripple_freq = 3,
 					ripple_phase = t * 1.3,
 					pointer = ptr,
@@ -664,6 +671,8 @@ M.Ask = ui.component(function(props: { answer: (() -> string?)?, pointer: (() ->
 	local now = ui.use_state(6.4)
 	local done = ui.use_state(0)
 	local gone = ui.use_state(0)
+	local rot_y = 6.4 * 0.6
+	local scale_cur = 1.0
 	local function answered(): string?
 		return if props and props.answer then props.answer() else nil
 	end
@@ -681,7 +690,12 @@ M.Ask = ui.component(function(props: { answer: (() -> string?)?, pointer: (() ->
 	end)
 	ui.every(42, function()
 		if ui.window.active:peek() ~= false and not motion.reduced_now() then
-			now:set(now:peek() + 0.042 * (if motion.calm:peek() then motion.CALM else 1))
+			local dt = 0.042 * (if motion.calm:peek() then motion.CALM else 1)
+			local ptr = if props and props.pointer then props.pointer() else nil
+			local target_s = if ptr ~= nil then 1.12 else 1.0
+			scale_cur += (target_s - scale_cur) * 0.18
+			rot_y += dt * (if ptr ~= nil then 1.25 else 0.6)
+			now:set(now:peek() + dt)
 		end
 	end)
 	return ui.canvas {
@@ -694,15 +708,13 @@ M.Ask = ui.component(function(props: { answer: (() -> string?)?, pointer: (() ->
 			if w <= 0 or h <= 0 then
 				return
 			end
-			local t = now:get()
+			local _ = now:get()
 			local d = done:get()
 			local g = gone:get()
 			local ptr = if props and props.pointer and not motion.reduced_now() then props.pointer() else nil
-			local boost = if ptr ~= nil then 1.12 else 1.0
-			local speed = if ptr ~= nil then 1.25 else 0.6
 			local ink = theme_ink()
 			if d < 0.98 and g < 0.98 then
-				draw_cloud(c, w * 0.5, h * 0.5, 25 * boost, OCTA_MD, 0.35, t * speed, 0.1, 1.05, {
+				draw_cloud(c, w * 0.5, h * 0.5, 25 * scale_cur, OCTA_MD, 0.35, rot_y, 0.1, 1.05, {
 					ink = ink,
 					min_a = 0.24,
 					max_a = 0.98,
@@ -730,6 +742,11 @@ end)
 -- =========================================================================
 local CallView = ui.component(function(props: { talking: () -> number, mood: (() -> string)? }): Node
 	local now = ui.use_state(6.4)
+	local rot_y = 0.4
+	local rx_phase = 0
+	local flow_phase = 0
+	local rip_phase = 0
+	local amp_cur = 0
 	local function active_level(): (boolean, boolean, number)
 		local m = if props.mood then props.mood() else ""
 		local talk = math.clamp(props.talking(), 0, 1)
@@ -744,9 +761,21 @@ local CallView = ui.component(function(props: { talking: () -> number, mood: (()
 	end
 	ui.every(42, function()
 		if ui.window.active:peek() ~= false and not motion.reduced_now() then
-			local live = active_level()
+			local dt = 0.042 * (if motion.calm:peek() then motion.CALM else 1)
+			local live, thinking, level = active_level()
 			if live then
-				now:set(now:peek() + 0.042 * (if motion.calm:peek() then motion.CALM else 1))
+				rot_y += dt * (if thinking then 1.15 else 0.45)
+				rx_phase += dt * 1.4
+				flow_phase += dt * 3.5
+				rip_phase += dt * (if thinking then 4.0 else 6.5)
+				amp_cur += (level - amp_cur) * 0.22
+				now:set(now:peek() + dt)
+			elseif amp_cur > 0.004 then
+				amp_cur *= 0.72
+				if amp_cur <= 0.004 then
+					amp_cur = 0
+				end
+				now:set(now:peek() + dt * 0.001)
 			end
 		end
 	end)
@@ -759,21 +788,20 @@ local CallView = ui.component(function(props: { talking: () -> number, mood: (()
 			if w <= 0 or h <= 0 then
 				return
 			end
-			local t = now:get()
-			local live, thinking, level = active_level()
+			local _ = now:get()
+			local live = active_level()
 			local s = math.min(w * 0.34, h * 0.38)
-			local ry = if live then (0.4 + t * (if thinking then 1.15 else 0.45)) else 0.4
-			local rx = if live then (0.72 + math.sin(t * 1.4) * 0.14) else 0.72
-			draw_cloud(c, w * 0.5, h * 0.5, s, MOBIUS_HERO, rx, ry, 0.2, 1.12, {
+			local rx = 0.72 + math.sin(rx_phase) * 0.14
+			draw_cloud(c, w * 0.5, h * 0.5, s, MOBIUS_HERO, rx, rot_y, 0.2, 1.12, {
 				ink = theme_ink(),
 				min_a = if live then 0.10 else 0.08,
 				max_a = if live then 0.96 else 0.62,
 				gamma = 1.4,
 				flow_wave = live,
-				flow_phase = t * 3.5,
-				ripple_amp = if live then 0.14 * level else 0,
+				flow_phase = flow_phase,
+				ripple_amp = 0.14 * amp_cur,
 				ripple_freq = 5,
-				ripple_phase = t * (if thinking then 4.0 else 6.5),
+				ripple_phase = rip_phase,
 			})
 		end,
 	}
