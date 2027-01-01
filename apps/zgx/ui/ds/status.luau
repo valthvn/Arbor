@@ -89,38 +89,30 @@ function M.since(t: number): number
 	return age
 end
 
-local WHEEL = ui.shader([[
-// A ship's wheel: a rim, eight handles past it, four spokes and a hub. The
-// helm goes over, holds, and comes part of the way back; a full run ends on a
-// handle's place, so the next begins where it stood.
-fn zr_ease(x:f32)->f32 { let u=clamp(x,0.,1.); return u*u*(3.-2.*u); }
-fn zr_line(p:vec2<f32>,a:f32,b:f32)->f32 {
- return length(vec2(p.x,p.y-clamp(p.y,a,b)));
-}
+local SPINNER = ui.shader([[
+// A clean circular loading spinner: subtle full track with a smooth rounded 270-degree arc.
 fn fill(input:FillInput)->vec4<f32> {
  let ink=input.params[0];
- let u=min(input.size.x,input.size.y)/24.;
- let d=(input.p-input.size*.5)/u;
- let t=input.time;
- let turn=radians(225.*zr_ease(t/1.5)-90.*zr_ease((t-1.8)/.9)+45.*zr_ease((t-2.9)/.6));
- let q=vec2(d.x*cos(turn)+d.y*sin(turn),d.y*cos(turn)-d.x*sin(turn));
- // Folded onto one handle, and onto one spoke.
- let step=radians(45.);
- let th=atan2(q.x,q.y); let r=length(q);
- let h=th-step*round(th/step);
- let k=th-2.*step*round(th/(2.*step));
- let handle=zr_line(vec2(sin(h),cos(h))*r,7.,10.6)-1.1;
- let spoke=zr_line(vec2(sin(k),cos(k))*r,0.,6.)-.75;
- let rim=abs(r-6.4)-1.;
- let hub=r-2.;
- // Under 20 points the spokes and the hub would only blur: the rim and its handles alone.
- let inner=select(min(spoke,hub),1e3,u*24.<20.);
- let near=min(min(handle,inner),rim);
- return vec4(ink.rgb,ink.a*clamp(.5-near*u*input.scale,0.,1.));
+ let s=min(input.size.x,input.size.y);
+ let d=input.p-input.size*.5;
+ let half_w=max(.75,s*.065);
+ let r=s*.5-half_w-.5;
+ let turn=input.time*6.2831853;
+ let c=cos(turn); let sn=sin(turn);
+ let q=vec2(d.x*c+d.y*sn,d.y*c-d.x*sn);
+ let rim=abs(length(q)-r)-half_w;
+ let track=clamp(.5-rim*input.scale,0.,1.)*.22;
+ let ang=atan2(q.y,q.x);
+ let in_arc=ang>-1.5707963;
+ let cap1=length(q-vec2(0.,-r))-half_w;
+ let cap2=length(q-vec2(-r,0.))-half_w;
+ let arc_d=select(min(cap1,cap2),rim,in_arc);
+ let arc=clamp(.5-arc_d*input.scale,0.,1.);
+ return vec4(ink.rgb,ink.a*max(track,arc));
 }
 ]])
 
-local RUN, REST, FPS = 3.5, 500, 30
+local SPIN_MS, FPS = 1000, 30
 
 function M.in_phase(anim: any, period: number)
 	anim.currentTime = ui.now() % period
@@ -143,22 +135,22 @@ local function looping(props: ContainerProps, start: (el: Element) -> Animation,
 end
 
 local function wheel(ink: string, size: number): Node
+	local period = if motion.calm:peek() then SPIN_MS / motion.CALM else SPIN_MS
 	return looping({
 		w = size,
 		h = size,
 		shrink = 0,
-		bg_shader = WHEEL,
+		bg_shader = SPINNER,
 		shader_params = { ink, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
 	}, function(el)
 		return anime.animate(el, {
-			shaderTime = { 0, RUN },
-			duration = RUN * 1000,
+			shaderTime = { 0, 1 },
+			duration = period,
 			loop = true,
-			loopDelay = REST,
 			ease = "linear",
 			frameRate = FPS,
 		})
-	end, RUN * 1000 + REST)
+	end, period)
 end
 
 local RING = ui.shader([[
