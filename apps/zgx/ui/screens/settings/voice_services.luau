@@ -285,14 +285,25 @@ function M.view(): Node
 						w = 200,
 					},
 				}),
-				ui.switch(function(): string
+				ds.Settings.Later(function(): boolean
+					local s = speaking()
+					return s ~= nil and s.key == true
+				end, ui.switch(function(): string
 					local s = speaking()
 					return if s and s.key then s.id else "none"
-				end, setting_voices),
+				end, setting_voices)),
 			},
-			ds.Settings.Each(setup.services :: any, function(_, _, now: any): Node
-				return service_row(now)
-			end, { key = function(s: any): string return s.id end }),
+			ui.show(function(): boolean
+				return #setup.services:get() > 0
+			end, function(): Node
+				return ui.div {
+					w_full = true,
+					pt = "$space.4",
+					ds.Settings.Each(setup.services :: any, function(_, _, now: any): Node
+						return service_row(now)
+					end, { key = function(s: any): string return s.id end }),
+				}
+			end),
 		},
 		key_dialog(),
 	}

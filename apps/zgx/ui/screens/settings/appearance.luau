@@ -298,16 +298,11 @@ local function theme_card(id: string): Node
 		},
 		ui.row {
 			w_full = true,
-			gap = ui.raw(10, "its sign to its name"),
+			gap = "$space.2",
 			items = "center",
+			justify = "center",
 			choice_rows.Dot(on),
-			ui.row {
-				min_w = 0,
-				gap = ui.raw(10, "its name to what it is"),
-				items = "center",
-				ui.text { name, shrink = 0, literal = type(name) == "string", text_size = "$font.size.md", weight = "$font.weight.medium", color = "$text.primary" },
-				ui.text { ui.t(`theme.{id}.about`), truncate = true, text_size = "$font.size.sm", color = "$text.secondary" },
-			},
+			ui.text { name, shrink = 0, literal = type(name) == "string", text_size = "$font.size.md", weight = "$font.weight.medium", color = "$text.primary" },
 		},
 	}
 end
