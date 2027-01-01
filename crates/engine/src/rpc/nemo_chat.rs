@@ -54,13 +54,35 @@ fn failed(error: impl std::fmt::Display) -> RpcError {
     RpcError::Failed(error.to_string())
 }
 
+fn fast_in(options: &serde_json::Map<String, serde_json::Value>) -> bool {
+    options.get("fastMode").and_then(|v| v.as_str()) == Some("on")
+        || options.get("fast_mode").and_then(|v| v.as_str()) == Some("on")
+        || options.get("fast").and_then(|v| v.as_str()) == Some("true")
+        || options.get("serviceTier").and_then(|v| v.as_str()) == Some("fast")
+        || options.get("speed").and_then(|v| v.as_str()) == Some("fast")
+}
+
 fn config_of(brain: &Brain) -> ChatConfig {
+    let mut model_options = serde_json::Map::new();
+    if brain.fast {
+        match brain.harness {
+            HarnessId::ClaudeCode => {
+                model_options.insert("fastMode".into(), serde_json::json!("on"));
+            }
+            HarnessId::Codex => {
+                model_options.insert("serviceTier".into(), serde_json::json!("fast"));
+            }
+            _ => {
+                model_options.insert("speed".into(), serde_json::json!("fast"));
+            }
+        }
+    }
     ChatConfig {
         harness: brain.harness,
         model: brain.model.clone(),
         reasoning: brain.reasoning,
         unrecognized_reasoning: None,
-        model_options: Default::default(),
+        model_options,
         access: Default::default(),
         plan: false,
     }
@@ -71,6 +93,7 @@ fn brain_of(chat: &Chat) -> Option<Brain> {
         harness: c.harness,
         model: c.model.clone(),
         reasoning: c.reasoning,
+        fast: fast_in(&c.model_options),
     })
 }
 

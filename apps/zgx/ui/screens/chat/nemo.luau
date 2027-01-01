@@ -108,7 +108,7 @@ local function started(): boolean
 	return store.messages:len() > 0
 end
 
-function M.choose(value: string, reasoning: string?)
+function M.choose(value: string, reasoning: string?, fast_mode: boolean?)
 	local brain: api.Brain? = nil
 	if value ~= AUTO then
 		local harness, model = string.match(value, "^([^/]+)/(.*)$")
@@ -116,20 +116,28 @@ function M.choose(value: string, reasoning: string?)
 			return
 		end
 		local chosen_reasoning = reasoning
-		if chosen_reasoning == nil then
-			local low = false
-			for _, m in store.catalog:peek().models :: { any } do
-				if m.value == value then
+		local supports_fast = false
+		for _, m in store.catalog:peek().models :: { any } do
+			if m.value == value then
+				supports_fast = m.fast == true
+				if chosen_reasoning == nil then
 					for _, e in m.efforts or {} do
-						low = low or e.value == "low"
+						if e.value == "low" then
+							chosen_reasoning = "low"
+							break
+						end
 					end
 				end
-			end
-			if low then
-				chosen_reasoning = "low"
+				break
 			end
 		end
-		brain = { harness = harness, model = model, reasoning = chosen_reasoning }
+		local chosen_fast = fast_mode == true and supports_fast
+		brain = {
+			harness = harness,
+			model = model,
+			reasoning = chosen_reasoning,
+			fast = if chosen_fast then true else nil,
+		}
 	end
 	api.set_brain(brain):after(function(brains: api.Brains?)
 		M.brains:set(brains or {})
@@ -163,6 +171,38 @@ local function name_of(brain: api.Brain?): string
 	return brain.model or NAMES[brain.harness] or brain.harness
 end
 
+local EFFORT_LABELS: { [string]: string } = {
+	minimal = "Minimal",
+	low = "Low",
+	medium = "Medium",
+	high = "High",
+	xhigh = "Extra high",
+	max = "Max",
+	ultra = "Ultra",
+	persistent = "Persistent",
+	ultracode = "Ultracode",
+	ultrathink = "Ultrathink",
+}
+
+local function effort_label_of(model_value: string?, level: string?): string
+	if not level or level == "" then
+		return ""
+	end
+	if model_value and model_value ~= "" then
+		for _, m in store.catalog:get().models :: { any } do
+			if m.value == model_value then
+				for _, e in m.efforts or {} do
+					if e.value == level then
+						return e.label or EFFORT_LABELS[level] or level
+					end
+				end
+				break
+			end
+		end
+	end
+	return EFFORT_LABELS[level] or level
+end
+
 local function brain_harnesses(): { ds.Harness }
 	local out: { ds.Harness } = {}
 	for _, h in store.catalog:get().harnesses :: { any } do
@@ -192,21 +232,56 @@ local function running_on(): string
 	return name_of(M.brains:get().next)
 end
 
+local function running_effort(): string
+	local s = store.session:get()
+	if started() and s and route.is_nemo(s.id) then
+		return effort_label_of(s.model, s.effort)
+	end
+	local b = M.brains:get().next
+	return effort_label_of(value_of(b), if b then b.reasoning else nil)
+end
+
+local function running_fast(): boolean
+	local s = store.session:get()
+	if started() and s and route.is_nemo(s.id) then
+		return s.fast == true
+	end
+	local b = M.brains:get().next
+	return b ~= nil and b.fast == true
+end
+
 function M.Bar(shown: () -> boolean): Node
 	local model = ui.state("nemo_brain_model", nil :: string?)
 	local effort = ui.state("nemo_brain_effort", nil :: string?)
+	local fast = ui.state("nemo_brain_fast", false)
 	local more = ui.state("nemo_more", nil :: string?)
 	local accounts = shared.model_accounts()
+	local synced_fast = false
 	ui.effect(function()
 		local brains = M.brains:get()
 		local active = brains.chosen or brains.next
 		local next_model = value_of(active)
 		local next_effort = if active then active.reasoning else nil
+		local next_fast = active ~= nil and active.fast == true
 		if model:peek() ~= next_model then
 			model:set(next_model)
 		end
 		if effort:peek() ~= next_effort then
 			effort:set(next_effort)
+		end
+		synced_fast = next_fast
+		if fast:peek() ~= next_fast then
+			fast:set(next_fast)
+		end
+	end)
+	ui.effect(function()
+		local want = fast:get()
+		if want ~= synced_fast then
+			synced_fast = want
+			local current_model = model:peek()
+			if current_model and current_model ~= "" then
+				M.choose(current_model, effort:peek(), want)
+			end
 		end
 	end)
 	ui.effect(function()
@@ -232,6 +307,7 @@ function M.Bar(shown: () -> boolean): Node
 		ds.ModelPicker {
 			model = model,
 			effort = effort,
+			fast = fast,
 			harnesses = brain_harnesses,
 			models = brain_models,
 			loading = function(): boolean
@@ -253,12 +329,24 @@ function M.Bar(shown: () -> boolean): Node
 			placement = { side = "top", align = "start", offset = 6 },
 			on_open = M.refresh,
 			on_choose = function(v: string)
-				M.choose(v)
+				local supports_fast = false
+				for _, m in store.catalog:peek().models :: { any } do
+					if m.value == v then
+						supports_fast = m.fast == true
+						break
+					end
+				end
+				local next_fast = if supports_fast then fast:peek() else false
+				synced_fast = next_fast
+				if fast:peek() ~= next_fast then
+					fast:set(next_fast)
+				end
+				M.choose(v, nil, next_fast)
 			end,
 			on_effort = function(e: string)
 				local current_model = model:peek()
 				if current_model and current_model ~= "" then
-					M.choose(current_model, e)
+					M.choose(current_model, e, fast:peek())
 				end
 			end,
 			head = ui.row {
@@ -284,13 +372,34 @@ function M.Bar(shown: () -> boolean): Node
 			trigger = function(menu: any): Node
 				if theme_art.on() then
 					return ds.Button {
-						ui.text {
-							function(): string
-								local name = running_on()
-								return if name == "" then locale.s("chat.nemo.brain") else name
-							end,
-							literal = true,
-							weight = "$font.weight.medium",
+						ui.row {
+							gap = "$space.1",
+							items = "center",
+							ui.text {
+								function(): string
+									local name = running_on()
+									return if name == "" then locale.s("chat.nemo.brain") else name
+								end,
+								literal = true,
+								weight = "$font.weight.medium",
+							},
+							ui.show(function(): boolean
+								return running_effort() ~= ""
+							end, function(): Node
+								return ui.text {
+									running_effort,
+									literal = true,
+									color = "$text.tertiary",
+								}
+							end),
+							ui.show(running_fast, function(): Node
+								return ui.div {
+									id = "nemo-brain-fast-bolt",
+									shrink = 0,
+									color = "$zeron.hot.bg",
+									ds.Icon { name = "fast-tier-bold", size = 13 },
+								}
+							end),
 						},
 						id = "nemo-brain",
 						label = ui.t("chat.nemo.brain"),
@@ -304,7 +413,12 @@ function M.Bar(shown: () -> boolean): Node
 				return ds.Button {
 					function(): string
 						local name = running_on()
-						return if name == "" then locale.s("chat.nemo.brain") else locale.s("chat.nemo.brain_on", { model = name })
+						if name == "" then
+							return locale.s("chat.nemo.brain")
+						end
+						local eff = running_effort()
+						local shown_name = if eff ~= "" then `{name}, {string.lower(eff)}` else name
+						return locale.s("chat.nemo.brain_on", { model = shown_name })
 					end,
 					id = "nemo-brain",
 					tone = "ghost",

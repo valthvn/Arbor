@@ -346,6 +346,7 @@ pub(crate) fn quick_brain(harness: HarnessId, models: &[Model]) -> Brain {
         harness,
         reasoning: model.is_none_or(low).then_some(ReasoningLevel::Low),
         model: model.map(|m| m.id.clone()),
+        fast: false,
     }
 }
 
@@ -441,13 +442,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let nemo = Nemo::open(dir.path());
         assert_eq!(nemo.chosen(), None);
-        let codex = Brain { harness: HarnessId::Codex, model: Some("m".into()), reasoning: Some(ReasoningLevel::Low) };
+        let codex = Brain { harness: HarnessId::Codex, model: Some("m".into()), reasoning: Some(ReasoningLevel::Low), fast: true };
         nemo.choose(Some(codex.clone())).unwrap();
-        let agy = Brain { harness: HarnessId::Antigravity, model: Some("gemini-flash".into()), reasoning: Some(ReasoningLevel::Low) };
+        let agy = Brain { harness: HarnessId::Antigravity, model: Some("gemini-flash".into()), reasoning: Some(ReasoningLevel::Low), fast: false };
         nemo.choose(Some(agy.clone())).unwrap();
         assert_eq!(Nemo::open(dir.path()).chosen(), Some(agy));
         nemo.choose(Some(codex.clone())).unwrap();
-        assert!(nemo.choose(Some(Brain { harness: HarnessId::Opencode, model: None, reasoning: None })).is_err());
+        assert!(nemo.choose(Some(Brain { harness: HarnessId::Opencode, model: None, reasoning: None, fast: false })).is_err());
         assert_eq!(Nemo::open(dir.path()).chosen(), Some(codex));
         nemo.choose(None).unwrap();
         assert_eq!(Nemo::open(dir.path()).chosen(), None);

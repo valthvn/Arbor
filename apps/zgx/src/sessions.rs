@@ -303,8 +303,9 @@ fn place_of(chat: &Json) -> Place {
 
 fn brain_of(value: &Value) -> Json {
     let part = |key: &str| value.field(key).map(text).filter(|s| !s.is_empty());
+    let fast = value.field("fast").is_some_and(Value::truthy);
     match part("harness") {
-        Some(harness) => json!({ "harness": harness, "model": part("model"), "reasoning": part("reasoning") }),
+        Some(harness) => json!({ "harness": harness, "model": part("model"), "reasoning": part("reasoning"), "fast": fast }),
         None => Json::Null,
     }
 }

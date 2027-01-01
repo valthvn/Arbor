@@ -194,6 +194,27 @@ nemo.open = function(): any
 		end,
 	}
 end
+local fixture_brains = ui.state("nemo_brains", {} :: any)
+nemo.brain = function(): any
+	return {
+		after = function(_, ok: (any) -> ())
+			ui.after(0, function()
+				ok(fixture_brains:peek())
+			end)
+		end,
+	}
+end
+nemo.set_brain = function(brain: any): any
+	local next_brains = { chosen = brain, next = brain }
+	fixture_brains:set(next_brains)
+	return {
+		after = function(_, ok: (any) -> ())
+			ui.after(0, function()
+				ok(next_brains)
+			end)
+		end,
+	}
+end
 
 local page = ui.state("theme_page", "home")
 ui.effect(function()

@@ -2,7 +2,7 @@
 
 local M = {}
 
-export type Brain = { harness: string, model: string?, reasoning: string? }
+export type Brain = { harness: string, model: string?, reasoning: string?, fast: boolean? }
 export type Brains = { chosen: Brain?, next: Brain? }
 
 -- Something Nemo can't do without the person's word (zeron_proto::nemo::Approval).

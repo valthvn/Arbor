@@ -1336,6 +1336,7 @@ impl Tools {
                 harness,
                 model,
                 reasoning,
+                fast: false,
             })
         };
         let settings = self

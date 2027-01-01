@@ -133,6 +133,66 @@ test("Lead's brain picker uses the modern ModelPicker and offers Antigravity", f
 	expect(app:has('"Gemini 4 Flash"')).to_be(true)
 end)
 
+test("Lead's brain button shows reasoning effort and supports Fast mode in ModelPicker", function()
+	local app = open("lead", "obsidian")
+	app:set_state("chat.catalog", {
+		state = "ready",
+		complete = true,
+		harnesses = {
+			{ id = "claude-code", label = "Claude", mark = "claude" },
+			{ id = "codex", label = "Codex", mark = "codex" },
+		},
+		models = {
+			{
+				value = "claude-code/opus",
+				label = "Opus",
+				harness = "claude-code",
+				fast = true,
+				efforts = {
+					{ value = "low", label = "Low" },
+					{ value = "medium", label = "Medium" },
+					{ value = "high", label = "High" },
+				},
+			},
+		},
+	})
+	app:set_state("chat.session", {
+		id = "nemo-1",
+		harness = "claude-code",
+		model = "claude-code/opus",
+		model_label = "Opus",
+		effort = "high",
+		fast = false,
+	})
+	app:set_state("nemo_brains", {
+		chosen = { harness = "claude-code", model = "opus", reasoning = "high", fast = false },
+		next = { harness = "claude-code", model = "opus", reasoning = "high", fast = false },
+	})
+	app:frames(20)
+	expect(app:has('#nemo-brain >> "Opus"')).to_be(true)
+	expect(app:has('#nemo-brain >> "High"')).to_be(true)
+	expect(app:has("#nemo-brain-fast-bolt")).to_be(false)
+
+	app:click("#nemo-brain")
+	app:frames(30)
+	expect(app:has('role:switch "Fast mode"')).to_be(true)
+	app:click('role:switch "Fast mode"')
+	app:frames(20)
+	expect(app:state("nemo_brain_fast")).to_be(true)
+
+	app:set_state("chat.session", {
+		id = "nemo-1",
+		harness = "claude-code",
+		model = "claude-code/opus",
+		model_label = "Opus",
+		effort = "high",
+		fast = true,
+	})
+	app:frames(20)
+	expect(app:has("#nemo-brain-fast-bolt")).to_be(true)
+	expect(app:error()).to_be_nil()
+end)
+
 test("a task at work shows the theme's drawing before the box to write in, or along the words", function()
 	expect(open("task", "aloft"):has(".theme-working")).to_be(true)
 	local app = open("task", "coppice")
