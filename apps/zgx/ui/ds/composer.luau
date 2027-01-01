@@ -2643,10 +2643,7 @@ return ui.component(function(props: Props): Node
 				bottom = 0,
 				pointer_events = "none",
 				rounded = "$zeron.composer.radius",
-				border = 1,
-				border_color = function(): string
-					return if writing:get() and theme_art.on() then "$zeron.edge.strong" else "$zeron.composer.edge"
-				end,
+				border = 0,
 				bg = function()
 					if material.see_through() then
 						return "$zeron.composer.tint"

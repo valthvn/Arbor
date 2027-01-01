@@ -533,7 +533,7 @@ fn fill(input:FillInput)->vec4<f32> {
  let tail=clamp(1.-diff/1.92,0.,1.);
  let lead=smoothstep(0.,.07,diff);
  let beam=pow(tail,2.3)*lead;
- let alpha=ring*(.10+beam*.90);
+ let alpha=ring*beam*.95;
  return vec4(ink.rgb,alpha);
 }
 ]], { fps = 30 })
