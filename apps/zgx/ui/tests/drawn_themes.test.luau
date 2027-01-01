@@ -222,14 +222,13 @@ test("Aloft Review shows wire and Allow/Refuse transitions update status in both
 	expect(refused:has('role:status "Refused"')).to_be(true)
 end)
 
-test("dictation uses composer-band in Coppice and only theme-wire in Aloft without duplicating visualizers", function()
+test("dictation shows the voice wave in composer-band for both Coppice and Aloft", function()
 	local coppice = open("spoken", "coppice")
 	expect(coppice:tree():find("Listening,", 1, true) ~= nil).to_be(true)
 	expect(coppice:has("#theme-wire")).to_be(false)
 	local aloft = open("spoken", "aloft")
 	expect(aloft:tree():find("Listening,", 1, true) ~= nil).to_be(true)
 	expect(aloft:has("#theme-wire")).to_be(true)
-	expect(aloft:tree("#composer-band"):find("div", 1, true)).to_be(nil)
 end)
 
 test("adapted Aloft screens (NewBot, Search, Terminal) and change schedule work cleanly", function()
@@ -261,14 +260,14 @@ test("ModelPicker shows disabled Effort bar and Fast toggle on models without ef
 	end
 end)
 
-test("Aloft Wire renders cleanly when typing wrapped unbroken words and newlines", function()
+test("Aloft composer hides Wire at rest and while typing, keeping mic and compact send available", function()
 	local app = open("home", "aloft")
-	expect(app:has("#theme-wire")).to_be(true)
-	app:set_state("chat.composer.text", "edkmaejgzemrlgkjztmljhzmrlhjzrmhlzgjkhmellgjhmrherjhmerjhemlhejhemlhjmtrlhjermhjkh")
-	app:frames(15)
-	expect(app:error()).to_be_nil()
+	expect(app:has("#theme-wire")).to_be(false)
+	expect(app:has("#home-starts")).to_be(false)
+	expect(app:has("#composer-send")).to_be(true)
 	app:set_state("chat.composer.text", "première ligne complète\ndeuxième ligne")
 	app:frames(15)
+	expect(app:has("#theme-wire")).to_be(false)
 	expect(app:error()).to_be_nil()
 end)
 

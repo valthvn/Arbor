@@ -9,7 +9,7 @@ local M = {}
 M.id = "coppice"
 M.name = "Coppice"
 -- Of the page, which ends at its card's edge.
-M.home_top = 472 / 851
+M.home_top = 0.635
 M.ask_w = 96
 M.gutter = 52
 M.fleet_side = "left"

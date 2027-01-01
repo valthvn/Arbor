@@ -104,8 +104,8 @@ test("the terminal opens under a task, with the commands its agent ran", functio
 	expect(app:has("#terminal-under")).to_be(false)
 end)
 
-test("home starter suggestions show while empty and hide once typing begins", function()
-	expect(open("home"):has("#home-starts")).to_be(true)
+test("home keeps the space below the composer clean without starter suggestions", function()
+	expect(open("home"):has("#home-starts")).to_be(false)
 	local app = open("typed")
 	expect(app:has("#home-starts")).to_be(false)
 	expect(app:has("#chat-who")).to_be(false)

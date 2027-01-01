@@ -182,7 +182,7 @@ function M.calculate(p: Input, previous_text_expanded: boolean): Geometry
 		},
 		controls = {
 			leading = { left = if skin then skin.edge + skin.lead else inset, bottom = inset, height = CONTROL },
-			trailing = { right = if skin then skin.edge else inset, bottom = inset - 2, height = 32 },
+			trailing = { right = if skin then skin.edge else inset, bottom = inset - 1, height = 30 },
 			voice = {
 				left = (if skin then skin.edge else inset) + CONTROL + TEXT_SIDE,
 				right = inset + CONTROL * 2 + TEXT_SIDE * 2,

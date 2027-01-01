@@ -8,7 +8,7 @@ local M = {}
 
 M.id = "aloft"
 M.name = "Aloft"
-M.home_top = 0.65
+M.home_top = 0.66
 M.ask_w = 96
 M.gutter = 0
 M.fleet_side = "top"
@@ -408,7 +408,7 @@ function M.Home(props: any): Node
 			left = 0,
 			right = 0,
 			top = 0,
-			bottom = 62,
+			bottom = 68,
 			ui.show(on_the_way, function(): Node
 				return ui.row {
 					w_full = true,
@@ -448,7 +448,7 @@ function M.Home(props: any): Node
 			absolute = true,
 			left = 0,
 			right = 0,
-			bottom = 22,
+			bottom = 24,
 			align = "center",
 			text_size = ui.raw(32, "the page's one large line"),
 			line_height = 40,

@@ -899,7 +899,6 @@ return ui.component(function(props: Props): Node
 	local device_w = kept("device_w", 0)
 	local place_known = kept("place_known", false)
 	local folded = kept("fold", { level = 0, access_at = {} } :: Folded)
-	local wire_caret = ui.use_state(nil :: number?)
 	local function measure(into: State<number>, axis: "w" | "h"): (size: Size, _el: Element) -> ()
 		return function(size: Size, _el: Element)
 			local v = if axis == "w" then size.w else size.h
@@ -1092,7 +1091,7 @@ return ui.component(function(props: Props): Node
 	end
 	local function has_voice_band(): boolean
 		local art = theme_art.current()
-		return dictating() and art ~= nil and art.Voice ~= nil and art.Wire == nil
+		return dictating() and art ~= nil and (art.Voice ~= nil or art.Wire ~= nil)
 	end
 	local function skin(): Layout.Skin?
 		if not theme_art.on() or read(props.expanded) ~= true then
@@ -1100,8 +1099,8 @@ return ui.component(function(props: Props): Node
 		end
 		local large = props.large ~= nil and props.large()
 		return if large
-			then { top = 17, bottom = 14, least = 57, side = 19, actions = 53, edge = 7, inset = 9, lead = 0 }
-			else { top = 13, bottom = 10, least = 47, side = 19, actions = 53, edge = 7, inset = 9, lead = 0 }
+			then { top = 15, bottom = 8, least = 47, side = 18, actions = 44, edge = 8, inset = 8, lead = 0 }
+			else { top = 12, bottom = 6, least = 41, side = 18, actions = 44, edge = 8, inset = 8, lead = 0 }
 	end
 	local function band(): number
 		return if has_voice_band() then HEARD_H + 6 else 0
@@ -1494,12 +1493,13 @@ return ui.component(function(props: Props): Node
 			Icon { name = "arrow-up", size = 14 },
 		}
 	end
-	-- A drawn theme says it in words, in the colour of what is the person's to do.
-	local function worded(id: string, words: Message, tone: any, glyph: Node, more: { [string]: any }): Node
+	-- Compact rounded-square action button in the theme's active colour, keeping the mic always accessible beside it.
+	local function compact_action(id: string, tone: any, glyph: Node, more: { [string]: any }): Node
 		local p: { [any]: any } = table.clone(more)
-		p.id, p.tone, p.size, p.px, p.h = id, tone, "md", "$space.3", 32
-		p.gap, p.rounded = ui.raw(6, "the word to its glyph"), ui.raw(9, "the box's corner less the button's inset")
-		p[1], p[2] = ui.text { words, weight = "$font.weight.semibold" }, glyph
+		p.id, p.tone, p.size, p.icon = id, tone, "sm", true
+		p.w, p.h, p.px = 30, 30, 0
+		p.rounded = ui.raw(9, "the box's corner less the button's inset")
+		p[1] = glyph
 		return Button(p :: any)
 	end
 	local round_send = send_control
@@ -1510,7 +1510,7 @@ return ui.component(function(props: Props): Node
 			end
 			local function button(tone: any): () -> Node
 				return function(): Node
-					return worded("composer-send", locale.t("theme.send"), tone, Icon { name = "arrow-up", size = 16 }, {
+					return compact_action("composer-send", tone, Icon { name = "arrow-up", size = 16 }, {
 						disabled = tone == "rest",
 						label = function()
 							return locale.s(if running and running:get() then "ds.composer.queue_message" else "ds.composer.send_message")
@@ -1540,7 +1540,7 @@ return ui.component(function(props: Props): Node
 		send_control()
 	)
 	local stop_button = theme_art.Switch(function(): Node
-		return worded("composer-stop", locale.t("theme.stop"), "primary", ui.div { w = 8, h = 8, mx = "$space.1", rounded = ui.raw(1.5, "the stop glyph's corner"), bg = "$zeron.primary.text" }, {
+		return compact_action("composer-stop", "primary", ui.div { w = 9, h = 9, rounded = ui.raw(2, "the stop glyph's corner"), bg = "$zeron.primary.text" }, {
 			label = locale.t("ds.composer.stop"),
 			on_click = props.on_stop,
 		})
@@ -2038,7 +2038,6 @@ return ui.component(function(props: Props): Node
 				highlight = mentions.highlight,
 				active_descendant = m.descendant,
 				on_caret = function(line, column, anchor, focus)
-					wire_caret:set(focus)
 					m.on_caret(line, column, anchor, focus)
 					if spoken then
 						spoken.on_caret()
@@ -2151,93 +2150,59 @@ return ui.component(function(props: Props): Node
 				end,
 			}, { takes_paste = props.on_paste_image ~= nil or props.on_files ~= nil })),
 		},
-		ui.presence(function(): string?
-			local art = theme_art.current()
-			return if art and art.Wire and read(props.expanded) == true and not asking() then art.id else nil
-		end, function(id: string): Node
-			return ui.div {
-				absolute = true,
-				left = 20,
-				right = 20,
-				bottom = 42,
-				pointer_events = "none",
-				(theme_art.of(id).Wire :: any) {
-					state = function(): string
-						return if dictating() then "voice" elseif stopping() then "work" else "rest"
-					end,
-					text = function(): string
-						return value:get()
-					end,
-					caret = function(): number?
-						return wire_caret:get()
-					end,
-					font_size = function(): number
-						return if props.large and props.large() then 17 else 15
-					end,
-					wrap_w = function(): number
-						local ew = editor_width:get()
-						return if type(ew) == "number" and ew > 0 then ew else Layout.measurement(pill_w:get(), 19).width
-					end,
-					loud = function(): number
-						if not dictating() then
-							return 0
-						end
-						if spoken and spoken.phase then
-							local p = spoken.phase:get()
-							if p == "starting" or p == "finalizing" or p == "late" then
-								return 0
-							end
-						end
-						local all = if spoken and spoken.levels then spoken.levels:get() else nil
-						if not all or #all == 0 then
-							return 0
-						end
-						-- Meter::newest() puts the most recent 60 ms sample at index 1.
-						local most = math.max(all[1] or 0, all[2] or 0)
-						if most <= 0.22 then
-							return 0
-						end
-						return math.clamp((most - 0.22) / 0.65, 0, 1)
-					end,
-				},
-			}
-		end, { absolute = true, left = 0, right = 0, top = 0, bottom = 0, pointer_events = "none" }),
 		ui.div {
 			id = "composer-band",
 			absolute = true,
-			left = ui.raw(19, "level with the words"),
-			right = ui.raw(19, "level with the words"),
-			bottom = ui.raw(53, "over the buttons"),
+			left = ui.raw(18, "level with the words"),
+			right = ui.raw(18, "level with the words"),
+			bottom = ui.raw(44, "over the buttons"),
 			pointer_events = "none",
 			ui.presence(function(): string?
-				if asking() then
+				if asking() or not has_voice_band() then
 					return nil
 				end
-				return if has_voice_band() then "voice" else nil
-			end, function(_kind: string): Node
+				local art = theme_art.current()
+				return if art then art.id else nil
+			end, function(id: string): Node
+				local function loud(): number
+					if not dictating() then
+						return 0
+					end
+					if spoken and spoken.phase then
+						local p = spoken.phase:get()
+						if p == "starting" or p == "finalizing" or p == "late" then
+							return 0
+						end
+					end
+					local all = if spoken and spoken.levels then spoken.levels:get() else nil
+					if not all or #all == 0 then
+						return 0
+					end
+					-- Meter::newest() puts the most recent 60 ms sample at index 1.
+					local most = math.max(all[1] or 0, all[2] or 0)
+					if most <= 0.22 then
+						return 0
+					end
+					return math.clamp((most - 0.22) / 0.65, 0, 1)
+				end
+				local art = theme_art.of(id)
+				if art and art.Wire then
+					return ui.div {
+						w_full = true,
+						(art.Wire :: any) {
+							state = function(): string
+								return "voice"
+							end,
+							text = function(): string
+								return ""
+							end,
+							loud = loud,
+						},
+					}
+				end
 				return ui.div {
 					w_full = true,
-					(theme_art.current() :: any).Voice(function(): number
-						if not dictating() then
-							return 0
-						end
-						if spoken and spoken.phase then
-							local p = spoken.phase:get()
-							if p == "starting" or p == "finalizing" or p == "late" then
-								return 0
-							end
-						end
-						local all = if spoken and spoken.levels then spoken.levels:get() else nil
-						if not all or #all == 0 then
-							return 0
-						end
-						-- Meter::newest() puts the most recent 60 ms sample at index 1.
-						local most = math.max(all[1] or 0, all[2] or 0)
-						if most <= 0.22 then
-							return 0
-						end
-						return math.clamp((most - 0.22) / 0.65, 0, 1)
-					end, HEARD_H),
+					(art :: any).Voice(loud, HEARD_H),
 				}
 			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 200 }, exit = { opacity = 0, duration = 80 } }),
 		},
