@@ -18,10 +18,10 @@ local function open(page: string?, theme: string?): any
 	return app
 end
 
-test("each drawn theme has its own name, words and drawing on a new task", function()
+test("each drawn theme keeps the app name and shows its own words and drawing on a new task", function()
 	for id, words in { coppice = "What should we grow?", aloft = "What needs doing?" } do
 		local app = open(nil, id)
-		expect(string.lower(app:text("#nav-name"))).to_be(id)
+		expect(app:text("#nav-name")).to_be("Arbor")
 		expect(app:text("#theme-hello")).to_be(words)
 		expect(app:has("#theme-home")).to_be(true)
 		expect(app:has("#nemo-card")).to_be(false)
@@ -154,7 +154,7 @@ test("choosing a theme wears it at once, always in the dark, and there is no oth
 	expect(app:has("#theme-helm")).to_be(false)
 	app:click("#theme-aloft")
 	app:frames(30)
-	expect(string.lower(app:text("#nav-name"))).to_be("aloft")
+	expect(app:text("#nav-name")).to_be("Arbor")
 	expect((app:state("themes.library") :: any).chosen.dark).to_be("aloft")
 end)
 
@@ -199,7 +199,8 @@ test("Aloft Home sent state switches heading to On it., and Lead ask rows show R
 	lead:frames(20)
 	lead:click("#theme-coppice")
 	lead:frames(20)
-	expect(string.lower(lead:text("#nav-name"))).to_be("coppice")
+	expect(lead:text("#nav-name")).to_be("Arbor")
+	expect((lead:state("themes.library") :: any).chosen.dark).to_be("coppice")
 	lead:click("#nav-lead")
 	lead:frames(20)
 	expect(lead:has("#lead-fleet")).to_be(true)

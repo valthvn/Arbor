@@ -417,14 +417,14 @@ return ui.component(function(props: Props): Node
 				gap = "$space.2",
 				items = "center",
 				window_drag = true,
-				theme_art.Switch(function(art): Node
-					return ui.row {
-						gap = "$space.2",
-						items = "center",
-						art.Logo(20),
-						ui.text { art.name, id = "nav-name", literal = true, text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary" },
-					}
-				end),
+				ui.text {
+					"Arbor",
+					id = "nav-name",
+					literal = true,
+					text_size = "$font.size.lg",
+					weight = "$font.weight.semibold",
+					color = "$text.primary",
+				},
 				ui.div { grow = 1 },
 				-- What is needed less often shows when the pointer comes near.
 				ui.row { relative = true, items = "center", shrink = 0, opacity = motion.tween(ui.computed(function(): number
