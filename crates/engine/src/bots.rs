@@ -229,7 +229,7 @@ async fn run_notice_worker(
             }
             batch
         };
-        let Some(nemo) = crate::nemo::conversation(&workspace, workspace.device_id())
+        let Some(lead) = crate::lead::conversation(&workspace, workspace.device_id())
             .ok()
             .flatten()
         else {
@@ -246,11 +246,11 @@ async fn run_notice_worker(
             }
             let text = routine_wake_message(&batch, workspace.device_id());
             let id = format!("delegated-routine-{}", uuid::Uuid::new_v4());
-            match doc_host.deliver_wake(&nemo.id, &id, &text).await {
+            match doc_host.deliver_wake(&lead.id, &id, &text).await {
                 Ok(true) => break,
                 Ok(false) => tokio::time::sleep(ROUTINE_NOTICE_RETRY).await,
                 Err(error) => {
-                    tracing::warn!(chat = %nemo.id, %error, "Routine outcomes weren't delivered to Nemo");
+                    tracing::warn!(chat = %lead.id, %error, "Routine outcomes weren't delivered to Lead");
                     batch.clear();
                     break;
                 }
@@ -1237,7 +1237,7 @@ impl Inner {
         match self.record_run(&routine.id, at, outcome) {
             Ok(true) => {
                 self.notify(bot, routine, outcome);
-                self.tell_nemo(bot, routine, outcome, reply);
+                self.tell_lead(bot, routine, outcome, reply);
             }
             Ok(false) => {}
             Err(error) => {
@@ -1246,7 +1246,7 @@ impl Inner {
         }
     }
 
-    fn tell_nemo(&self, bot: &Bot, routine: &Routine, outcome: Outcome, reply: &str) {
+    fn tell_lead(&self, bot: &Bot, routine: &Routine, outcome: Outcome, reply: &str) {
         if !routines::outcome_notifies(outcome) {
             return;
         }
@@ -2673,7 +2673,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn bots_cannot_see_each_others_memory_or_nemos() {
+    async fn bots_cannot_see_each_others_memory_or_leads() {
         let temp = tempfile::tempdir().unwrap();
         let core = core(&temp, None);
         project(&core, &temp);
@@ -2691,8 +2691,8 @@ mod tests {
             .unwrap();
         core.memory
             .remember(
-                &crate::memory::About::nemo(None),
-                "Nemo remembers gamma",
+                &crate::memory::About::lead(None),
+                "Lead remembers gamma",
                 false,
             )
             .unwrap();
@@ -2701,7 +2701,7 @@ mod tests {
         let two_told = core.bots.instructions_for_chat(&two.chat_id).unwrap();
         assert!(one_told.contains("One remembers alpha"));
         assert!(
-            !one_told.contains("Two remembers beta") && !one_told.contains("Nemo remembers gamma")
+            !one_told.contains("Two remembers beta") && !one_told.contains("Lead remembers gamma")
         );
         assert!(two_told.contains("Two remembers beta"));
         assert!(!two_told.contains("One remembers alpha"));

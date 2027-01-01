@@ -1,8 +1,8 @@
--- Talking to Nemo: hold the key, or the microphone in their conversation, speak, let go. What was heard shows for a moment and can be cancelled, then it is sent, and the answer is said aloud as it is written (src/speech.rs).
+-- Talking to Lead: hold the key, or the microphone in their conversation, speak, let go. What was heard shows for a moment and can be cancelled, then it is sent, and the answer is said aloud as it is written (src/speech.rs).
 
 local ds = require("@ds")
 local VoiceWave = require("@ds/voice_wave")
-local api = require("@account/nemo")
+local api = require("@account/lead")
 local glass = require("@ds/glass")
 local dictation = require("@app/screens/chat/dictation")
 local keys = require("@app/screens/shell/keys")
@@ -16,17 +16,17 @@ local setup = require("@app/screens/voice_setup")
 
 local M = {}
 
-M.KEY = "shell.talk_to_nemo"
-local TARGET = "nemo"
+M.KEY = "shell.talk_to_lead"
+local TARGET = "lead"
 -- Held for less is a press by mistake.
 local TAP = 300
 -- How long what was heard can be cancelled before it goes.
 local GRACE = 2500
--- In a call the talk has to flow: words go at once, unless more are being said, and can be taken back until Nemo answers.
+-- In a call the talk has to flow: words go at once, unless more are being said, and can be taken back until Lead answers.
 local CALL_GRACE = 0
--- Past this without a word from Nemo, a few say that the person was heard.
+-- Past this without a word from Lead, a few say that the person was heard.
 local SILENCE = 1600
--- What Nemo waits for is asked aloud, and once more if the talk went elsewhere.
+-- What Lead waits for is asked aloud, and once more if the talk went elsewhere.
 local TIMES = 2
 -- What happened to tasks is told once nobody has spoken for this long, and longer when a question waits for its answer.
 local PAUSE, ANSWER_PAUSE = 1200, 8000
@@ -36,12 +36,12 @@ local TRIES, AGAIN = 10, 300
 type Heard = { text: string }
 type Asked = { message: string, heard: string, chat: string?, call: boolean }
 
-local heard = ui.state("nemo_heard", nil :: Heard?)
-local asked = ui.state("nemo_asked", nil :: Asked?)
-local combo_held = ui.state("nemo_combo_held", nil :: string?)
+local heard = ui.state("lead_heard", nil :: Heard?)
+local asked = ui.state("lead_asked", nil :: Asked?)
+local combo_held = ui.state("lead_combo_held", nil :: string?)
 -- Set from the press until the microphone's own state tells.
-local starting = ui.state("nemo_call_starting", false)
-local calling = ui.state("nemo_calling", false)
+local starting = ui.state("lead_call_starting", false)
+local calling = ui.state("lead_calling", false)
 -- A reload drops in-flight call callbacks; clear stale locks so calls can start again.
 if starting:peek() then
 	starting:set(false)
@@ -49,19 +49,19 @@ end
 if calling:peek() then
 	calling:set(false)
 end
--- What Nemo just asked aloud, and nothing was said since: the only thing a spoken yes can allow.
-local asking = ui.state("nemo_asking", nil :: string?)
+-- What Lead just asked aloud, and nothing was said since: the only thing a spoken yes can allow.
+local asking = ui.state("lead_asking", nil :: string?)
 -- What was being asked when the person began to speak.
 local answering: string? = nil
 -- The question that was begun aloud: a yes from before it answers something else.
 local put: string? = nil
 local told: { [string]: number } = {}
 local voice_ready = api.voice_ready
-local telling = ui.state("nemo_telling", false)
-local reported = ui.state("nemo_reported", {} :: { [string]: boolean })
+local telling = ui.state("lead_telling", false)
+local reported = ui.state("lead_reported", {} :: { [string]: boolean })
 local since, held, tap = 0, false, false
 -- The capture this waits for; its end can come before the answer to its start.
-local serial = ui.state("nemo_call_serial", nil :: number?)
+local serial = ui.state("lead_call_serial", nil :: number?)
 
 -- What the answer needs is started while the person speaks.
 local function get_ready()
@@ -73,7 +73,7 @@ local function op(name: string)
 	api.listen({ op = name }):after(function() end, function() end)
 end
 
--- What the microphone is doing for Nemo: nil when it is off, or on for something else.
+-- What the microphone is doing for Lead: nil when it is off, or on for something else.
 local mic = ui.computed(function(): string?
 	local s = dictation.state:get()
 	if s.target ~= TARGET then
@@ -85,7 +85,7 @@ local mic = ui.computed(function(): string?
 	end
 	return if p == "finalizing" or p == "late" then "finalizing" else (if starting:get() then "starting" else nil)
 end)
--- Sent from the call, and Nemo hasn't begun to answer.
+-- Sent from the call, and Lead hasn't begun to answer.
 local sent = ui.computed(function(): boolean
 	local it, reply = asked:get(), api.reply:get()
 	return it ~= nil and it.call and not (reply and reply.message == it.message and reply.text ~= "")
@@ -95,11 +95,11 @@ M.phase = ui.computed(function(): string?
 end)
 
 local function warn(title: string, body: string?, action: any?)
-	ds.toast.show { key = "nemo-call", tone = "warning", title = title, body = body, action = action }
+	ds.toast.show { key = "lead-call", tone = "warning", title = title, body = body, action = action }
 end
 local function set_up(): any
 	return {
-		label = locale.s("shell.nemo.call.set_up"),
+		label = locale.s("shell.lead.call.set_up"),
 		run = function()
 			route.settings("voice")
 		end,
@@ -111,13 +111,13 @@ end
 local function couldnt_listen(err: any)
 	local why = words_of(err)
 	if why == "no_model" then
-		warn(locale.s("shell.nemo.call.no_model"), locale.s("shell.nemo.call.no_model_body"), set_up())
+		warn(locale.s("shell.lead.call.no_model"), locale.s("shell.lead.call.no_model_body"), set_up())
 	elseif why == "busy" then
-		warn(locale.s("shell.nemo.call.busy"), locale.s("shell.nemo.call.busy_body"))
+		warn(locale.s("shell.lead.call.busy"), locale.s("shell.lead.call.busy_body"))
 	elseif string.find(why, "No microphone", 1, true) then
-		warn(locale.s("shell.nemo.call.no_microphone"), locale.s("shell.nemo.call.no_microphone_body"), set_up())
+		warn(locale.s("shell.lead.call.no_microphone"), locale.s("shell.lead.call.no_microphone_body"), set_up())
 	else
-		warn(locale.s("shell.nemo.call.couldnt_listen"), why)
+		warn(locale.s("shell.lead.call.couldnt_listen"), why)
 	end
 end
 
@@ -147,16 +147,16 @@ local function voiceless()
 		voice_ready:set(false)
 		if s and not s.installed then
 			ds.toast.show {
-				key = "nemo-voice",
-				title = locale.s("shell.nemo.call.no_voice"),
-				body = locale.s("shell.nemo.call.no_voice_body"),
+				key = "lead-voice",
+				title = locale.s("shell.lead.call.no_voice"),
+				body = locale.s("shell.lead.call.no_voice_body"),
 				action = if s.supported then set_up() else nil,
 			}
 		end
 	end, function() end)
 end
 
--- Cancelled before Nemo's conversation was open.
+-- Cancelled before Lead's conversation was open.
 local dropped: { [string]: boolean } = {}
 
 local function send(text: string)
@@ -173,15 +173,15 @@ local function send(text: string)
 		end
 		local why = words_of(err)
 		if string.find(why, "Claude Code", 1, true) and string.find(why, "Codex", 1, true) then
-			warn(locale.s("chat.nemo.no_brain_title"), locale.s("chat.nemo.no_brain_body"), {
-				label = locale.s("chat.nemo.no_brain_action"),
+			warn(locale.s("chat.lead.no_brain_title"), locale.s("chat.lead.no_brain_body"), {
+				label = locale.s("chat.lead.no_brain_action"),
 				run = function()
 					route.settings("providers")
 				end,
 			})
 		else
 			-- Nothing said is lost: it can be sent again by hand.
-			warn(locale.s("shell.nemo.call.couldnt_send"), `“{text}”`)
+			warn(locale.s("shell.lead.call.couldnt_send"), `“{text}”`)
 		end
 	end
 	api.open(false):after(function(chat: any)
@@ -269,7 +269,7 @@ function M.start()
 		couldnt_listen(err)
 	end)
 end
--- What Nemo and the tasks are doing goes on.
+-- What Lead and the tasks are doing goes on.
 function M.hang_up()
 	heard:set(nil)
 	asking:set(nil)
@@ -280,9 +280,9 @@ end
 function M.offer()
 	if not M.on:peek() then
 		ds.toast.show {
-			key = "nemo-call",
-			title = locale.s("shell.nemo.call.offer"),
-			action = { label = locale.s("shell.nemo.call.start"), run = M.start },
+			key = "lead-call",
+			title = locale.s("shell.lead.call.offer"),
+			action = { label = locale.s("shell.lead.call.start"), run = M.start },
 		}
 	end
 end
@@ -304,7 +304,7 @@ function M.let_go()
 	if mic:peek() then
 		op(if tap then "cancel" else "stop")
 		if tap then
-			ds.toast.show { key = "nemo-call", title = locale.s("shell.nemo.call.hold_hint") }
+			ds.toast.show { key = "lead-call", title = locale.s("shell.lead.call.hold_hint") }
 		end
 	end
 end
@@ -313,7 +313,7 @@ function M.hold(combo: string?)
 	if held or starting:peek() or dictation.active:peek() or M.on:peek() then
 		return
 	end
-	-- Speaking over Nemo, or again before the last words went, takes over from them.
+	-- Speaking over Lead, or again before the last words went, takes over from them.
 	heard:set(nil)
 	M.hush()
 	held, since = true, ui.now()
@@ -364,7 +364,7 @@ ui.effect(function()
 		op("cancel")
 		local text = string.gsub(string.gsub(s.text or "", "^%s+", ""), "%s+$", "")
 		if text == "" then
-			ds.toast.show { key = "nemo-call", title = locale.s("shell.nemo.call.nothing_heard") }
+			ds.toast.show { key = "lead-call", title = locale.s("shell.lead.call.nothing_heard") }
 			return
 		end
 		heard:set({ text = text })
@@ -425,20 +425,20 @@ ui.effect(function()
 		return
 	end
 	last_n = it.n
-	-- They spoke over Nemo, or after them: what was being said is over.
+	-- They spoke over Lead, or after them: what was being said is over.
 	unfollow()
 	local ask = waits_for(answering)
 	answering = nil
 	asking:set(nil)
 	if ask and it.answer ~= nil and not heard:peek() then
-		require("@app/screens/chat/nemo").answer(ask, it.answer)
+		require("@app/screens/chat/lead_session").answer(ask, it.answer)
 		return
 	end
 	local had = heard:peek()
 	heard:set({ text = if had then `{had.text} {it.text}` else it.text })
 end)
 
--- What happened to tasks, or what Nemo says of it, never over the person nor over Nemo.
+-- What happened to tasks, or what Lead says of it, never over the person nor over Lead.
 ui.effect(function()
 	local line, speaking = api.line:get(), api.speaking:get().phase
 	local news, report = api.news:get(), nil :: api.Report?
@@ -484,7 +484,7 @@ ui.effect(function()
 	end)
 end)
 
--- One question at a time, once Nemo and the person are done talking.
+-- One question at a time, once Lead and the person are done talking.
 ui.effect(function()
 	local line, speaking = api.line:get(), api.speaking:get().phase
 	local asks = api.asks:get()
@@ -549,7 +549,7 @@ ui.effect(function()
 			return
 		end
 		api.speech("say", { reply = it.message, heard = it.heard, text = reply.text, done = reply.done }):after(function() end, function(err: any)
-			warn(locale.s("shell.nemo.call.couldnt_speak"), words_of(err))
+			warn(locale.s("shell.lead.call.couldnt_speak"), words_of(err))
 		end)
 		if reply.done then
 			asked:set(nil)
@@ -561,7 +561,7 @@ end)
 ui.effect(function()
 	local s = api.speaking:get()
 	if s.phase == "failed" then
-		warn(locale.s("shell.nemo.call.couldnt_speak"), s.error)
+		warn(locale.s("shell.lead.call.couldnt_speak"), s.error)
 	end
 end)
 
@@ -599,14 +599,14 @@ ui.command {
 
 for id, run in
 	{
-		["shell.call_nemo"] = function()
+		["shell.call_lead"] = function()
 			if M.on:peek() then
 				M.hang_up()
 			else
 				M.start()
 			end
 		end,
-		["shell.mute_nemo"] = function()
+		["shell.mute_lead"] = function()
 			if api.line:peek().phase ~= "off" then
 				M.mute(not api.line:peek().muted)
 			end
@@ -624,7 +624,7 @@ local function MuteAndHangUp(where: string): Node
 		ds.Button {
 			id = `{where}-mute`,
 			label = function(): string
-				return locale.s(if api.line:get().muted then "shell.nemo.call.unmute" else "shell.nemo.call.mute")
+				return locale.s(if api.line:get().muted then "shell.lead.call.unmute" else "shell.lead.call.mute")
 			end,
 			pressed = function(): boolean
 				return api.line:get().muted
@@ -645,7 +645,7 @@ local function MuteAndHangUp(where: string): Node
 		},
 		ds.Button {
 			id = `{where}-hang-up`,
-			label = ui.t("shell.nemo.call.hang_up"),
+			label = ui.t("shell.lead.call.hang_up"),
 			tone = "danger",
 			shape = "pill",
 			size = "sm",
@@ -656,22 +656,22 @@ local function MuteAndHangUp(where: string): Node
 	}
 end
 
--- On Nemo's card: calling, or what a call needs at hand whatever is on the screen.
+-- On Lead's card: calling, or what a call needs at hand whatever is on the screen.
 function M.Buttons(): Node
 	return ui.show(M.on, function(): Node
-		return MuteAndHangUp("nemo")
+		return MuteAndHangUp("lead")
 	end, function(): Node
 		return ui.row {
 			shrink = 0,
 			gap = "$space.1",
 			ds.Button {
-				id = "nemo-call",
-				label = ui.t("shell.nemo.call.start"),
+				id = "lead-call",
+				label = ui.t("shell.lead.call.start"),
 				tone = "secondary",
 				size = "md",
 				icon = true,
 				on_click = function()
-					require("@app/screens/chat/nemo").open()
+					require("@app/screens/chat/lead_session").open()
 					M.start()
 				end,
 				ds.Icon { name = "phone", size = 18 },
@@ -702,8 +702,8 @@ end
 function M.Microphone(): Node
 	local released = -1000
 	return ds.Button {
-		id = "nemo-microphone",
-		label = ui.t("shell.nemo.call.hold"),
+		id = "lead-microphone",
+		label = ui.t("shell.lead.call.hold"),
 		tone = "secondary",
 		icon = true,
 		on_press = function()
@@ -749,12 +749,12 @@ function M.Microphone(): Node
 	}
 end
 
--- Mute and hang up where Nemo's card isn't.
+-- Mute and hang up where Lead's card isn't.
 local function Bar(): Node
 	return ui.row(glass.style({
-		id = "nemo-call-bar",
+		id = "lead-call-bar",
 		role = "group",
-		label = ui.t("shell.nemo.call.bar"),
+		label = ui.t("shell.lead.call.bar"),
 		pointer_events = "auto",
 		p = "$space.1",
 		pl = "$space.3",
@@ -765,12 +765,12 @@ local function Bar(): Node
 			function(): string
 				local mood = api.mood()
 				local muted = api.line:get().muted and mood ~= "speaking" and mood ~= "thinking"
-				return `{locale.s("theme.lead")} · {locale.s(if muted then "shell.nemo.muted" elseif mood == "idle" then "shell.nemo.listening" else `shell.nemo.{mood}`)}`
+				return `{locale.s("theme.lead")} · {locale.s(if muted then "shell.lead.muted" elseif mood == "idle" then "shell.lead.listening" else `shell.lead.{mood}`)}`
 			end,
 			text_size = "$font.size.sm",
 			color = "$text.primary",
 		},
-		MuteAndHangUp("nemo-bar"),
+		MuteAndHangUp("lead-bar"),
 	}, "menu"))
 end
 
@@ -810,7 +810,7 @@ function M.Host(no_card: () -> boolean): Node
 			ui.show(function(): boolean
 				return M.phase:get() ~= nil
 			end, function(): Node return ui.row(glass.style({
-				id = "nemo-heard",
+				id = "lead-heard",
 				role = "status",
 				live = "polite",
 				pointer_events = "auto",
@@ -831,7 +831,7 @@ function M.Host(no_card: () -> boolean): Node
 								local it, now = heard:get(), asked:get()
 								return if it then `“{it.text}”` elseif now then `“{now.heard}”` else ""
 							end
-							return locale.s(if phase == "finalizing" then "shell.nemo.call.hearing" else "shell.nemo.call.listening")
+							return locale.s(if phase == "finalizing" then "shell.lead.call.hearing" else "shell.lead.call.listening")
 						end,
 						wrap = true,
 						lines = 4,
@@ -843,10 +843,10 @@ function M.Host(no_card: () -> boolean): Node
 				ui.show(function(): boolean
 					local phase = M.phase:get()
 					return phase == "heard" or phase == "sent" or phase == "finalizing"
-				end, ds.Button { ui.t("common.cancel"), id = "nemo-heard-cancel", tone = "secondary", size = "sm", on_click = M.cancel }),
+				end, ds.Button { ui.t("common.cancel"), id = "lead-heard-cancel", tone = "secondary", size = "sm", on_click = M.cancel }),
 				ui.show(function(): boolean
 					return M.phase:get() == "heard" and not api.on_call()
-				end, ds.Button { ui.t("shell.nemo.call.send_now"), id = "nemo-heard-send", tone = "primary", size = "sm", on_click = M.send_now }),
+				end, ds.Button { ui.t("shell.lead.call.send_now"), id = "lead-heard-send", tone = "primary", size = "sm", on_click = M.send_now }),
 			}, "menu")) end),
 		}
 	end)

@@ -154,7 +154,7 @@ function M.set_project_icon(id: string, icon: ProjectIcon?): any
 	return ui.call("sessions.set_project_icon", { id = id, emoji = i.emoji, image = i.image, hue = i.hue })
 end
 
--- The level a project's new tasks start with, and the widest Nemo's can have; nil for none of its own.
+-- The level a project's new tasks start with, and the widest Lead's can have; nil for none of its own.
 function M.set_project_access(id: string, access: string?): any
 	return ui.call("sessions.set_project_access", { id = id, access = access })
 end

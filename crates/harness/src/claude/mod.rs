@@ -2402,7 +2402,7 @@ mod tests {
     }
 
     #[test]
-    fn nemo_gets_helms_tools_and_none_of_claudes() {
+    fn lead_gets_arbors_tools_and_none_of_claudes() {
         let request: RunRequest = serde_json::from_value(serde_json::json!({
             "prompt": "hi", "model": null, "reasoning": null, "cwd": "", "sandbox": "read-only", "resume": "s1"
         }))
@@ -2416,13 +2416,13 @@ mod tests {
         };
         let after = |args: &[String], flag: &str| args.iter().position(|a| a == flag).map(|i| args[i + 1].clone());
         assert_eq!(after(&args(&request), "--tools"), None);
-        let mut nemo = request;
-        nemo.env.insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
-        nemo.system_instructions = Some("You are Nemo".into());
-        let args = args(&nemo);
+        let mut lead = request;
+        lead.env.insert(arbor_proto::lead::ORCHESTRATOR_ENV.into(), "1".into());
+        lead.system_instructions = Some("You are Lead".into());
+        let args = args(&lead);
         assert_eq!(after(&args, "--tools").as_deref(), Some(""));
         assert_eq!(after(&args, "--setting-sources").as_deref(), Some(""));
-        assert_eq!(after(&args, "--append-system-prompt").as_deref(), Some("You are Nemo"));
+        assert_eq!(after(&args, "--append-system-prompt").as_deref(), Some("You are Lead"));
         assert_eq!(args.iter().any(|a| a == "--strict-mcp-config"), !managed_mcp_config());
     }
 

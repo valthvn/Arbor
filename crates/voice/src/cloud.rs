@@ -473,7 +473,7 @@ fn wave(sound: &[f32], rate: u32) -> Vec<u8> {
 /// The recording comes last: xAI ignores what follows it.
 fn form(fields: &[(&'static str, String)], wave: &[u8]) -> (String, Vec<u8>) {
     // Nothing the person says or chooses can hold it: fields are fixed words and language codes, and the rest is sound.
-    const EDGE: &str = "helm-8f1d3c5a7b9e2046";
+    const EDGE: &str = "arbor-8f1d3c5a7b9e2046";
     let mut out = Vec::with_capacity(wave.len() + 600);
     for (name, value) in fields {
         out.extend_from_slice(
@@ -602,7 +602,7 @@ pub fn listens() -> bool {
     EAR.now().account.is_some()
 }
 
-/// The service that stopped listening since the last time this was asked, for Nemo to say so once.
+/// The service that stopped listening since the last time this was asked, for Lead to say so once.
 pub fn stopped_listening() -> Option<Service> {
     EAR.stopped()
 }
@@ -620,7 +620,7 @@ pub struct Guest {
     pub voice: String,
 }
 
-/// What Nemo says when a service leaves them.
+/// What Lead says when a service leaves them.
 pub fn farewell(service: Service, listening: bool, language: Language) -> String {
     let name = service.name();
     match (language, listening) {

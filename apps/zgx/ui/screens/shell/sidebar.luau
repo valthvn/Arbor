@@ -1416,7 +1416,7 @@ M.Sidebar = ui.component(function(props: Props): Node
 					project_filter(),
 					filter_notice(),
 				},
-			head = if props.island then nil else require("@app/screens/shell/nemo").Card(),
+			head = if props.island then nil else require("@app/screens/shell/lead").Card(),
 			tip = if props.island then nil else foot_notes(),
 			offset = if props.island then nil else shared.offset,
 			folded = if props.island then nil else shared.folded,
@@ -1458,12 +1458,12 @@ M.Sidebar = ui.component(function(props: Props): Node
 		}
 	end, own, { h_full = true, shrink = 0 })
 	task_changes.watch()
-	local nemo = require("@app/screens/shell/nemo")
+	local lead = require("@app/screens/shell/lead")
 	local holder: { [any]: any } = {
 		id = "shell-sidebar",
 		on_resize = function(size: { w: number, h: number })
-			if size.h > 0 and math.abs(nemo.room:peek() - size.h) >= 0.5 then
-				nemo.room:set(size.h)
+			if size.h > 0 and math.abs(lead.room:peek() - size.h) >= 0.5 then
+				lead.room:set(size.h)
 			end
 		end,
 		hook = "shell.sidebar",

@@ -520,7 +520,7 @@ impl ChatDocHandle {
                 if let MessagePart::Input { request_id, questions, resolved: false, .. } = part
                     && arbor_proto::is_approval(questions)
                 {
-                    let cancelled = crate::sessions::by_helm(arbor_proto::AskState::Cancelled);
+                    let cancelled = crate::sessions::by_arbor(arbor_proto::AskState::Cancelled);
                     chips_changed |= self.doc.resolve_input(request_id, &[], cancelled)?;
                 }
                 if let MessagePart::Tool {
@@ -2772,7 +2772,7 @@ impl DocHost {
                     ));
                 };
                 if arbor_proto::is_approval(&questions) {
-                    let cancelled = crate::sessions::by_helm(arbor_proto::AskState::Cancelled);
+                    let cancelled = crate::sessions::by_arbor(arbor_proto::AskState::Cancelled);
                     handle.doc.resolve_input(request_id, &[], cancelled)?;
                     handle.publish_messages();
                     return Ok((
@@ -3020,7 +3020,7 @@ impl DocHost {
         let Some(chat) = ws.chat(chat_id)?.filter(|chat| chat.cwd.as_deref() == Some(cwd)) else {
             return Ok(());
         };
-        let Some(branch) = chat.branch.filter(|branch| branch.starts_with("helm/")) else {
+        let Some(branch) = chat.branch.filter(|branch| crate::repos::is_arbor_branch(&branch)) else {
             return Ok(());
         };
         let Some(space) = chat.space_id.map(|id| ws.space(&id)).transpose()?.flatten() else {

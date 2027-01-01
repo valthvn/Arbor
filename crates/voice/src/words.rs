@@ -50,10 +50,10 @@ const KNOWN: &[&[&str]] = &[
     &["npm"],
     &["API", "a p i"],
     &["JSON", "djason"],
-    &["Nemo", "némo"],
+    &["Lead"],
 ];
 /// Written the same with a capital or not, these say something else.
-const PLAIN: &[&str] = &["read me", "ride me", "front hand"];
+const PLAIN: &[&str] = &["read me", "ride me", "front hand", "lead"];
 
 struct Entry<'a> {
     word: &'a str,
@@ -280,7 +280,7 @@ mod tests {
                 "Écris-le en TypeScript avec Next.js.",
             ),
             ("Regarde l'api du back-end.", "Regarde l'API du backend."),
-            ("Némo, range le port.", "Nemo, range le port."),
+            ("lead, range le port.", "lead, range le port."),
             ("Demande à Cloudcode.", "Demande à Claude Code."),
         ] {
             assert_eq!(right(heard), wanted);

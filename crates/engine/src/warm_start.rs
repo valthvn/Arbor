@@ -122,8 +122,8 @@ impl SessionsEngine {
         {
             return Ok(WarmOutcome::Unsupported);
         }
-        // Nemo's conversation goes on from one call to the next: only a live agent makes a warm start useless.
-        let taken = if arbor_proto::nemo::is_nemo_chat(chat_id) {
+        // Lead's conversation goes on from one call to the next: only a live agent makes a warm start useless.
+        let taken = if arbor_proto::lead::is_lead_chat(chat_id) {
             lock(&self.inner.runs).contains_key(chat_id)
         } else {
             self.inner.chat_known(chat_id)
@@ -251,7 +251,7 @@ impl SessionsEngine {
             .filter(|folder| !folder.exists());
         let launched = async {
             request.cwd = crate::repos::resolve_chat_cwd(&request.cwd, &scratch_root)?;
-            if arbor_proto::nemo::is_nemo_chat(chat_id) {
+            if arbor_proto::lead::is_lead_chat(chat_id) {
                 let handle = self.doc_handle(chat_id).map_err(|e| e.to_string())?;
                 request.resume = self.session_to_resume(chat_id, harness_id, &request.cwd, handle.doc());
             }
@@ -293,10 +293,10 @@ impl SessionsEngine {
                 arbor_proto::ORIGIN_ENV.into(),
                 arbor_proto::chat_origin(chat_id),
             );
-            if arbor_proto::nemo::is_nemo_chat(chat_id) {
+            if arbor_proto::lead::is_lead_chat(chat_id) {
                 request
                     .env
-                    .insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
+                    .insert(arbor_proto::lead::ORCHESTRATOR_ENV.into(), "1".into());
             }
             if arbor_proto::bots::is_bot_chat(chat_id) {
                 request

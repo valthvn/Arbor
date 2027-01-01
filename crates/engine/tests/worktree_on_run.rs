@@ -301,7 +301,7 @@ async fn check_worktree_setup_and_reuse(use_project_symlink: bool, test_setup: b
     assert_eq!(chat.cwd.as_deref(), Some(first_cwd.as_str()));
     let branch = chat.branch.expect("branch stamped");
     assert!(
-        branch.starts_with("helm/"),
+        branch.starts_with("arbor/"),
         "stamped branch is the worktree's own: {branch}"
     );
 
@@ -575,6 +575,6 @@ async fn worktree_location_rejects_unlaunchable_windows_destinations() {
             .await
             .unwrap()
             .iter()
-            .all(|branch| !branch.starts_with("helm/"))
+            .all(|branch| !branch.starts_with("arbor/"))
     );
 }

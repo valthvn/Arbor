@@ -568,10 +568,10 @@ return function(): Node
 		},
 		boundary.screen(boundary.named("shell.boundary.screen.call"), "@app/screens/shell/call", function(call): Node
 			return call.Host(function(): boolean
-				-- Nemo's card isn't on the screen.
+				-- Lead's card isn't on the screen.
 				local now = route.current:get()
 				if theme_art.on() then
-					return not (now.name == "session" and route.is_nemo(now.session))
+					return not (now.name == "session" and route.is_lead(now.session))
 				end
 				return collapsed:get() or now.name == "settings"
 			end)

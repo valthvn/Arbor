@@ -1,6 +1,6 @@
 -- The sessions' chimes, as the shipping app plays them (crates/ui shell.rs, its one session detector; crates/engine desktop_notify's `ping_since`): a chat waiting
 
-local api = require("@account/nemo")
+local api = require("@account/lead")
 local host = require("@app/screens/settings/host")
 local locale = require("@ds/locale")
 local sessions = require("@account/sessions")
@@ -54,13 +54,13 @@ local function post(it: Banner)
 			if it.chat then
 				require("@app/screens/shell/route").open_session(it.chat)
 			else
-				require("@app/screens/chat/nemo").open()
+				require("@app/screens/chat/lead_session").open()
 			end
 			require("@app/screens/shell/call").offer()
 		end,
 	}):after(function() end, function()
 		-- This window can't show any: the engine may.
-		local params = { source = "helm", title = it.title, body = it.body, session = it.chat }
+		local params = { source = "arbor", title = it.title, body = it.body, session = it.chat }
 		host.call("settings.engine", { method = "PostNotification", params = params }):after(function() end, function() end)
 	end)
 end
@@ -143,11 +143,11 @@ ui.effect(function()
 		return
 	end
 	local route = require("@app/screens/shell/route")
-	if ui.window.active:peek() and route.is_nemo(route.chat:peek().session) then
+	if ui.window.active:peek() and route.is_lead(route.chat:peek().session) then
 		return
 	end
 	play("request")
-	banner({ title = locale.s("settings.notifications.news.asks"), body = locale.s(`chat.nemo.ask.{new.what}`, { title = new.title }), tag = "nemo-asks" })
+	banner({ title = locale.s("settings.notifications.news.asks"), body = locale.s(`chat.lead.ask.{new.what}`, { title = new.title }), tag = "lead-asks" })
 end)
 
 ui.effect(function()

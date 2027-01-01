@@ -369,7 +369,8 @@ fn picture(path: &str) -> Result<(u32, u32, Vec<u8>), String> {
     Ok((image.width(), image.height(), image.pixels().to_vec()))
 }
 
-const IMAGE_SCHEME: &str = "helm-image:";
+const IMAGE_SCHEME: &str = "arbor-image:";
+const LEGACY_IMAGE_SCHEME: &str = "helm-image:";
 
 fn image_dir() -> Option<std::path::PathBuf> {
     engine::data_dir().map(|dir| dir.join("project-images"))
@@ -387,7 +388,7 @@ fn save_image(dir: &std::path::Path, png: &[u8]) -> Result<String, String> {
 }
 
 fn image_path(dir: &std::path::Path, image: &str) -> Option<std::path::PathBuf> {
-    let key = image.strip_prefix(IMAGE_SCHEME)?;
+    let key = image.strip_prefix(IMAGE_SCHEME).or_else(|| image.strip_prefix(LEGACY_IMAGE_SCHEME))?;
     (key.len() == 32 && key.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))).then(|| dir.join(format!("{key}.png")))
 }
 
@@ -562,7 +563,7 @@ mod tests {
         let image = save_image(&dir, &png).unwrap();
         let kept = image_path(&dir, &image).unwrap();
         assert_eq!(std::fs::read(&kept).unwrap(), png);
-        for other in ["helm-image:../secret", "file:///etc/passwd", "https://example.net/kept.png", ""] {
+        for other in ["arbor-image:../secret", "helm-image:../secret", "file:///etc/passwd", "https://example.net/kept.png", ""] {
             assert_eq!(image_path(&dir, other), None, "{other}");
         }
         let _ = std::fs::remove_dir_all(&dir);

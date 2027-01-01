@@ -1,4 +1,4 @@
--- Settings → Nemo and their voice: the languages, and who speaks.
+-- Settings → Lead and their voice: the languages, and who speaks.
 local PAGE = "#settings-page"
 
 local function open(): any
@@ -48,7 +48,7 @@ test("a voice is heard before it is downloaded, and stops when asked", function(
 	expect(app:error()).to_be_nil()
 end)
 
-test("a voice downloaded becomes Nemo's, and one can go back to another", function()
+test("a voice downloaded becomes Lead's, and one can go back to another", function()
 	local app = open()
 	for _, id in { "pierre", "siwis" } do
 		app:click(`{PAGE} >> role:button "Download"[1]`)
@@ -57,25 +57,25 @@ test("a voice downloaded becomes Nemo's, and one can go back to another", functi
 		expect(shows(app, "Downloading · 10 MB of 90 MB")).to_be(true)
 		app:set_state("speech_download", { phase = "ready", voice = id })
 		app:frames(10)
-		expect(app:state("settings_nemo_voice_fr")).to_be(id)
+		expect(app:state("settings_lead_voice_fr")).to_be(id)
 	end
 	app:click(`{PAGE} >> role:button "Use"`)
 	app:frames(10)
-	expect(app:state("settings_nemo_voice_fr")).to_be("pierre")
-	expect(app:state("settings_nemo_voice_en")).to_be("")
+	expect(app:state("settings_lead_voice_fr")).to_be("pierre")
+	expect(app:state("settings_lead_voice_en")).to_be("")
 	app:click(`{PAGE} >> role:button "Remove"[2]`)
 	app:frames(10)
 	expect(calls(app)).to_contain("speech:remove:siwis")
 	expect(app:error()).to_be_nil()
 end)
 
-test("Nemo can be kept to one language, and only its voices are offered", function()
+test("Lead can be kept to one language, and only its voices are offered", function()
 	local app = open()
 	pick(app, "Language Lead speaks", "French")
-	expect(app:state("settings_nemo_speaks")).to_be("fr")
+	expect(app:state("settings_lead_speaks")).to_be("fr")
 	expect(shows(app, "French voices")).to_be(true)
 	expect(shows(app, "English voices")).to_be(false)
-	expect(calls(app)).to_contain("nemo.set_language")
+	expect(calls(app)).to_contain("lead.set_language")
 	expect(app:error()).to_be_nil()
 end)
 
@@ -91,16 +91,16 @@ end)
 
 test("installing a single language voice (e.g. Siwis in French) in Auto mode makes Lead voice ready", function()
 	local app = open()
-	expect(app:state("settings_nemo_speaks")).to_be("")
-	expect(app:state("nemo_voice_ready")).to_be(false)
+	expect(app:state("settings_lead_speaks")).to_be("")
+	expect(app:state("lead_voice_ready")).to_be(false)
 	-- Download Siwis (French) only, leaving English voices uninstalled.
 	app:click(`{PAGE} >> role:button "Download"[2]`)
 	app:set_state("speech_download", { phase = "downloading", voice = "siwis", bytes = 10000000, total = 90000000 })
 	app:frames(5)
 	app:set_state("speech_download", { phase = "ready", voice = "siwis" })
 	app:frames(20)
-	expect(app:state("settings_nemo_voice_fr")).to_be("siwis")
-	expect(app:state("nemo_voice_ready")).to_be(true)
+	expect(app:state("settings_lead_voice_fr")).to_be("siwis")
+	expect(app:state("lead_voice_ready")).to_be(true)
 	-- Settings still shows both French and English voices so the user can add another later.
 	expect(shows(app, "French voices")).to_be(true)
 	expect(shows(app, "English voices")).to_be(true)

@@ -1,5 +1,5 @@
 use super::*;
-use crate::ear::tests::{nemo, person};
+use crate::ear::tests::{lead, person};
 
 const RATE: usize = MODEL_RATE as usize;
 
@@ -156,10 +156,10 @@ fn each_thing_said_comes_out_as_words_with_no_key() {
 }
 
 #[test]
-fn nemo_stops_for_a_voice_and_goes_on_when_it_was_no_words() {
+fn lead_stops_for_a_voice_and_goes_on_when_it_was_no_words() {
     let room = Room::new();
     room.paused(false);
-    room.say(&nemo());
+    room.say(&lead());
     assert_eq!(room.next(), Event::Voice);
     room.paused(true);
     assert_eq!(room.next(), Event::Finished);

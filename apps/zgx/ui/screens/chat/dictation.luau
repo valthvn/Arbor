@@ -5,7 +5,7 @@ local DsDictation = require("@ds/dictation")
 local Icon = require("@ds/icon")
 local toast = require("@ds/toast")
 local keys = require("@app/screens/shell/keys")
-local nemo = require("@account/nemo")
+local lead = require("@account/lead")
 local prefs = require("@app/screens/settings/prefs")
 local route = require("@app/screens/shell/route")
 
@@ -45,8 +45,8 @@ local function valid(p: any): boolean
 	return binding.editor:peek() ~= nil
 end
 function M.cancel()
-	-- What the person says to Nemo isn't a draft's to stop.
-	local capturing = pending ~= nil or (M.active:peek() and M.state:peek().target ~= "nemo")
+	-- What the person says to Lead isn't a draft's to stop.
+	local capturing = pending ~= nil or (M.active:peek() and M.state:peek().target ~= "lead")
 	pending = nil
 	if capturing then op("cancel") end
 end
@@ -227,7 +227,7 @@ end
 local function start(combo: string?, target: string?)
 	if not prefs.dictation:peek() then route.settings("voice") return end
 	if starting or M.active:peek() then return end
-	if nemo.line:peek().phase ~= "off" then
+	if lead.line:peek().phase ~= "off" then
 		toast.show { key = "dictation-call", title = ui.t("chat.dictation.on_call"):get(), body = ui.t("chat.dictation.on_call_body"):get(), tone = "info" }
 		return
 	end

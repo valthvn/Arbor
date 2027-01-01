@@ -40,8 +40,8 @@ fn a_sentence_is_said_as_soon_as_it_is_whole() {
 #[test]
 fn full_stops_inside_a_sentence_dont_cut_it() {
     assert_eq!(
-        said("Passe à la version 3.5 sur helm.sh, M. Martin. Prêt ?"),
-        ["Passe à la version 3.5 sur helm.sh, M. Martin.", "Prêt ?"]
+        said("Passe à la version 3.5 sur arbor.sh, M. Martin. Prêt ?"),
+        ["Passe à la version 3.5 sur arbor.sh, M. Martin.", "Prêt ?"]
     );
     assert_eq!(
         said("1. Le menu.\n2. Le panier."),
@@ -66,7 +66,7 @@ fn what_lays_a_text_out_isnt_read() {
     );
     assert_eq!(said("…\n\n—\n"), Vec::<String>::new());
     assert_eq!(
-        said("Vois https://helm.example/a.b maintenant."),
+        said("Vois https://arbor.example/a.b maintenant."),
         ["Vois maintenant."]
     );
 }
@@ -267,7 +267,7 @@ fn sounds_written_with_two_signs_are_left_out_of_the_settings() {
 }
 
 /// The whole way, with a recording as the microphone and captured sound as the speakers: it is heard, answered in
-/// Nemo's voice, and what the speakers got is recognised as what Nemo said.
+/// Lead's voice, and what the speakers got is recognised as what Lead said.
 #[test]
 #[ignore = "downloads the models"]
 fn a_recording_is_heard_and_the_answer_said_in_its_language() {

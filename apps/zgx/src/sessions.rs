@@ -35,10 +35,10 @@ struct Places {
 #[derive(Default)]
 struct Sessions {
     shared: RefCell<Vec<(u64, Shared)>>,
-    /// What Nemo waits for the person to allow, and each window's copy of it.
+    /// What Lead waits for the person to allow, and each window's copy of it.
     asks: RefCell<Json>,
     asks_shared: RefCell<Vec<(u64, Shared)>>,
-    /// Whether Nemo is at work on an answer.
+    /// Whether Lead is at work on an answer.
     busy_shared: RefCell<Vec<(u64, Shared)>>,
     /// The last things put before the person, numbered, and how many there were.
     shown: RefCell<Vec<Json>>,
@@ -290,7 +290,7 @@ enum Place {
 
 fn place_of(chat: &Json) -> Place {
     let id = chat["id"].as_str().unwrap_or_default();
-    let hidden = arbor_proto::nemo::is_lead_chat(id) || !chat["parentChatId"].is_null();
+    let hidden = arbor_proto::lead::is_orchestrator_chat(id) || !chat["parentChatId"].is_null();
     if chat["archived"].as_bool().unwrap_or(false) {
         return if hidden { Place::Hidden } else { Place::Gone };
     }
@@ -620,10 +620,10 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
     s.next_window.set(window + 1);
     s.shared.borrow_mut().push((window, host.shared("sessions", s.value())));
     let asks = crate::plugins::json_value(&list_or_empty(&s.asks.borrow()));
-    s.asks_shared.borrow_mut().push((window, host.shared("nemo.asks", asks)));
-    s.busy_shared.borrow_mut().push((window, host.shared("nemo.busy", Value::Bool(nemo_works(&s.live.borrow())))));
+    s.asks_shared.borrow_mut().push((window, host.shared("lead.asks", asks)));
+    s.busy_shared.borrow_mut().push((window, host.shared("lead.busy", Value::Bool(lead_works(&s.live.borrow())))));
     // A window opened now shows nothing of before.
-    s.shown_shared.borrow_mut().push((window, host.shared("nemo.shown", Value::List(Vec::<Value>::new().into()))));
+    s.shown_shared.borrow_mut().push((window, host.shared("lead.shown", Value::List(Vec::<Value>::new().into()))));
     let me = Rc::downgrade(&s);
     cx.on_closed(move || {
         if let Some(s) = me.upgrade() {
@@ -651,7 +651,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
             for (method, slot) in [
                 ("WatchSpaces", Slot::Spaces),
                 ("WatchSidebarPreferences", Slot::Places),
-                ("WatchNemoApprovals", Slot::Asks),
+                ("WatchLeadApprovals", Slot::Asks),
                 ("WatchShown", Slot::Shown),
             ] {
                 let heard = Rc::downgrade(&s);
@@ -714,32 +714,32 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
     });
     host.async_action("tasks.keep", move |id| task("KeepTask", id, crate::plugins::preview::refuse("tasks.keep")));
     host.async_action("tasks.discard", move |id| task("DiscardTask", id, crate::plugins::preview::refuse("tasks.discard")));
-    let nemo = |method: &'static str, params: Json, allowed: Result<(), String>| async move {
+    let lead = |method: &'static str, params: Json, allowed: Result<(), String>| async move {
         allowed?;
         let said = engine::get().call(method, params).await.map_err(|error| error.to_string())?;
         Ok::<_, String>(crate::plugins::json_value(&said))
     };
-    host.async_action("nemo.brain", move |_| nemo("GetNemoBrain", json!({}), Ok(())));
-    host.async_action("nemo.open", move |fresh| nemo("OpenNemo", json!({ "fresh": fresh.truthy() }), crate::plugins::preview::refuse("nemo.open")));
-    host.async_action("nemo.wake", move |_| nemo("OpenNemo", json!({ "speaking": true }), crate::plugins::preview::refuse("nemo.wake")));
-    host.async_action("nemo.tells", move |tasks| nemo("NemoTells", json!({ "chatIds": crate::plugins::value_json(&tasks) }), Ok(())));
-    host.async_action("nemo.answer", move |args| {
+    host.async_action("lead.brain", move |_| lead("GetLeadBrain", json!({}), Ok(())));
+    host.async_action("lead.open", move |fresh| lead("OpenLead", json!({ "fresh": fresh.truthy() }), crate::plugins::preview::refuse("lead.open")));
+    host.async_action("lead.wake", move |_| lead("OpenLead", json!({ "speaking": true }), crate::plugins::preview::refuse("lead.wake")));
+    host.async_action("lead.tells", move |tasks| lead("LeadTells", json!({ "chatIds": crate::plugins::value_json(&tasks) }), Ok(())));
+    host.async_action("lead.answer", move |args| {
         let params = json!({
             "id": args.field("id").map(text).unwrap_or_default(),
             "allow": args.field("allow").is_some_and(Value::truthy),
         });
-        nemo("AnswerNemo", params, crate::plugins::preview::refuse("nemo.answer"))
+        lead("AnswerLead", params, crate::plugins::preview::refuse("lead.answer"))
     });
-    host.async_action("nemo.memory", move |_| nemo("NemoMemory", json!({}), Ok(())));
-    host.async_action("nemo.delete_memory", move |project| {
-        nemo("DeleteNemoMemory", json!({ "projectId": Some(text(&project)).filter(|id| !id.is_empty()) }), crate::plugins::preview::refuse("nemo.delete_memory"))
+    host.async_action("lead.memory", move |_| lead("LeadMemory", json!({}), Ok(())));
+    host.async_action("lead.delete_memory", move |project| {
+        lead("DeleteLeadMemory", json!({ "projectId": Some(text(&project)).filter(|id| !id.is_empty()) }), crate::plugins::preview::refuse("lead.delete_memory"))
     });
-    host.async_action("nemo.open_memory", move |project| {
-        let allowed = crate::plugins::preview::refuse("nemo.open_memory");
+    host.async_action("lead.open_memory", move |project| {
+        let allowed = crate::plugins::preview::refuse("lead.open_memory");
         let project = Some(text(&project)).filter(|id| !id.is_empty());
         async move {
             allowed?;
-            let files = engine::get().call("NemoMemory", json!({})).await.map_err(|error| error.to_string())?;
+            let files = engine::get().call("LeadMemory", json!({})).await.map_err(|error| error.to_string())?;
             let file = files.as_array().into_iter().flatten().find(|file| file["project"].as_str() == project.as_deref());
             let (folder, name) = file
                 .and_then(|file| Some((file["folder"].as_str()?, file["file"].as_str()?)))
@@ -748,12 +748,12 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
             Ok::<_, String>(Value::Nil)
         }
     });
-    host.async_action("nemo.set_language", move |language| {
+    host.async_action("lead.set_language", move |language| {
         let language = Some(text(&language)).filter(|l| !l.is_empty());
-        nemo("SetNemoLanguage", json!({ "language": language }), crate::plugins::preview::refuse("nemo.set_language"))
+        lead("SetLeadLanguage", json!({ "language": language }), crate::plugins::preview::refuse("lead.set_language"))
     });
-    host.async_action("nemo.set_brain", move |brain| {
-        nemo("SetNemoBrain", json!({ "brain": brain_of(&brain) }), crate::plugins::preview::refuse("nemo.set_brain"))
+    host.async_action("lead.set_brain", move |brain| {
+        lead("SetLeadBrain", json!({ "brain": brain_of(&brain) }), crate::plugins::preview::refuse("lead.set_brain"))
     });
     let a = s.clone();
     host.async_action("sessions.rename", move |args| {
@@ -854,9 +854,9 @@ enum Slot {
 /// Several can come before the screen is drawn again.
 const SHOWN_AT_ONCE: usize = 8;
 
-fn nemo_works(live: &Json) -> bool {
-    let nemo = |s: &&Json| s["chatId"].as_str().is_some_and(arbor_proto::nemo::is_nemo_chat);
-    live.as_array().into_iter().flatten().filter(nemo).any(|s| s["status"] == "working")
+fn lead_works(live: &Json) -> bool {
+    let lead = |s: &&Json| s["chatId"].as_str().is_some_and(arbor_proto::lead::is_lead_chat);
+    live.as_array().into_iter().flatten().filter(lead).any(|s| s["status"] == "working")
 }
 
 fn list_or_empty(list: &Json) -> Json {
@@ -1052,19 +1052,19 @@ impl Sessions {
         self.live_at.borrow_mut().forget();
         self.live_rows.borrow_mut().rebuild(&self.live.borrow());
         self.layout.borrow_mut().take();
-        self.tell_nemo_works();
+        self.tell_lead_works();
     }
 
-    fn tell_nemo_works(&self) {
-        let works = nemo_works(&self.live.borrow());
+    fn tell_lead_works(&self) {
+        let works = lead_works(&self.live.borrow());
         for (_, shared) in self.busy_shared.borrow().iter() {
             shared.set(Value::Bool(works));
         }
     }
 
     fn live_moved(&self, touched: &[&str]) {
-        if touched.iter().any(|chat| arbor_proto::nemo::is_nemo_chat(chat)) {
-            self.tell_nemo_works();
+        if touched.iter().any(|chat| arbor_proto::lead::is_lead_chat(chat)) {
+            self.tell_lead_works();
         }
         let live = self.live.borrow();
         let rows = live.as_array().map(Vec::as_slice).unwrap_or_default();
@@ -1874,16 +1874,16 @@ pub(crate) fn unix_seconds(stamp: &str) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn nemo_works_only_while_their_own_conversation_does() {
+    fn lead_works_only_while_their_own_conversation_does() {
         let live = |chat: &str, status: &str| json!([{ "chatId": "t1", "status": "working" }, { "chatId": chat, "status": status }]);
-        assert!(nemo_works(&live("nemo-1", "working")));
-        assert!(!nemo_works(&live("nemo-1", "idle")));
-        assert!(!nemo_works(&live("t2", "working")));
-        assert!(!nemo_works(&Json::Null));
+        assert!(lead_works(&live("nemo-1", "working")));
+        assert!(!lead_works(&live("nemo-1", "idle")));
+        assert!(!lead_works(&live("t2", "working")));
+        assert!(!lead_works(&Json::Null));
     }
 
     #[test]
-    fn nemos_conversation_is_in_no_list_and_the_tasks_nemo_started_are() {
+    fn leads_conversation_is_in_no_list_and_the_tasks_lead_started_are() {
         assert_eq!(place_of(&json!({ "id": "nemo-1" })), Place::Hidden);
         assert_eq!(place_of(&json!({ "id": "nemo-0", "archived": true })), Place::Hidden);
         assert_eq!(place_of(&json!({ "id": "bot-1" })), Place::Hidden);

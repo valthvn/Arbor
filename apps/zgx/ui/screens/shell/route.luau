@@ -16,16 +16,15 @@ local ROUTES = {
 	settings = "/settings/:page",
 	plugin = "/plugin/:plugin/:page",
 }
--- Lead's conversation (arbor_proto::nemo::CHAT_PREFIX / LEGACY_CHAT_PREFIX): no list of tasks holds it.
-function M.is_nemo(id: string?): boolean
+-- Lead's conversation (arbor_proto::lead::CHAT_PREFIX / LEGACY_CHAT_PREFIX): no list of tasks holds it.
+function M.is_lead(id: string?): boolean
 	if id == nil then
 		return false
 	end
 	local prefix = string.sub(id, 1, 5)
 	return prefix == "lead-" or prefix == "nemo-"
 end
-M.is_lead = M.is_nemo
--- A Bot's conversation (zeron_proto::bots::BOT_CHAT_PREFIX): a Bot, not a task or Nemo.
+-- A Bot's conversation (zeron_proto::bots::BOT_CHAT_PREFIX): a Bot, not a task or Lead.
 function M.is_bot(id: string?): boolean
 	return id ~= nil and string.sub(id, 1, 4) == "bot-"
 end
@@ -273,8 +272,8 @@ M.session = steady(function(): Session?
 	local id = M.chat:get().session
 	local c = chat_of(id)
 	if not c then
-		-- Nemo's conversation is in no list, and what Nemo shows opens beside it.
-		if id and M.is_nemo(id) then
+		-- Lead's conversation is in no list, and what Lead shows opens beside it.
+		if id and M.is_lead(id) then
 			return { id = id }
 		end
 		if id and M.is_bot(id) then
@@ -358,7 +357,7 @@ ui.effect(function()
 		return
 	end
 	local r = parse(from)
-	if from ~= "" and (r.name ~= "session" or M.is_nemo(r.params.id) or M.is_bot(r.params.id)) then
+	if from ~= "" and (r.name ~= "session" or M.is_lead(r.params.id) or M.is_bot(r.params.id)) then
 		M.launched:set(true)
 		return
 	end

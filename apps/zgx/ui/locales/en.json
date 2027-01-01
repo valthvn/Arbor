@@ -2132,7 +2132,7 @@
     },
     "voice": {
       "title": "Voice",
-      "terms": "speech dictation microphone model parakeet cohere hesitations fillers nemo piper speak aloud gemini xai grok openai elevenlabs api",
+      "terms": "speech dictation microphone model parakeet cohere hesitations fillers piper speak aloud gemini xai grok openai elevenlabs api",
       "description": "Speak into the composer. Transcription runs on this device; audio is never saved or sent.",
       "couldnt": "Voice couldn't do that",
       "microphone": "Microphone",
@@ -2176,7 +2176,7 @@
         "remove": "Remove",
         "separator": ", "
       },
-      "nemo": {
+      "lead": {
         "title": "Lead's voice",
         "unsupported": "Lead's voice isn't made for this system yet. Answers stay in writing.",
         "speaks": {
@@ -2451,7 +2451,7 @@
     "section": {
       "general": "General",
       "appearance": "Appearance",
-      "nemo": "Lead and their voice",
+      "lead": "Lead and their voice",
       "subscriptions": "Subscriptions",
       "projects": "Projects",
       "shortcuts": "Shortcuts",
@@ -2666,9 +2666,9 @@
         "shell_reload": "Reload Arbor",
         "shell_reload_interface": "Reload interface",
         "shell_dictate": "Hold to dictate",
-        "shell_talk_to_nemo": "Hold to talk to Lead",
-        "shell_call_nemo": "Call Lead or hang up",
-        "shell_mute_nemo": "Mute or unmute the call",
+        "shell_talk_to_lead": "Hold to talk to Lead",
+        "shell_call_lead": "Call Lead or hang up",
+        "shell_mute_lead": "Mute or unmute the call",
         "shell_focus_composer": "Focus composer"
       },
       "group": {
@@ -2817,7 +2817,7 @@
       "stop_delegated": "Stop subagents",
       "stop_delegated_failed": "Couldn't stop the subagents"
     },
-    "nemo": {
+    "lead": {
       "open": "Go to Lead",
       "portrait": {
         "idle": "Lead",
@@ -2890,7 +2890,7 @@
       "title": "Welcome\nto Arbor",
       "language": "Language",
       "lines": {
-        "nemo": "Tell Lead what you want built, and they put coding agents to work.",
+        "lead": "Tell Lead what you want built, and they put coding agents to work.",
         "agents": "Every agent and every line of code stays within reach.",
         "account": "No account to create: use the subscriptions you have."
       },
@@ -3157,7 +3157,7 @@
       "see": "See the code",
       "apart": "In a copy of its own: your project hasn’t changed."
     },
-    "nemo": {
+    "lead": {
       "brain": "Lead's brain",
       "brain_on": "Brain: {model}",
       "brain_hint": "What Lead thinks with. A change applies to the next conversation; your tasks keep their own agents.",

@@ -100,7 +100,7 @@ pub struct Space {
     pub github_repo: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<SpaceIcon>,
-    /// The level the person gave this copy of the project. Their new Tasks start with it, and Nemo's never go past it.
+    /// The level the person gave this copy of the project. Their new Tasks start with it, and Lead's never go past it.
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -136,7 +136,7 @@ impl SpaceIcon {
         }
         if let Some(i) = &image
             && (i.len() > Self::MAX_IMAGE_URL_BYTES
-                || !(i.starts_with("https://") || i.starts_with("helm-image:"))
+                || !(i.starts_with("https://") || i.starts_with("arbor-image:") || i.starts_with("helm-image:"))
                 || i.chars().any(|c| c.is_control() || c.is_whitespace()))
         {
             return Err("image");
@@ -358,7 +358,7 @@ where
 
 impl Chat {
     pub fn is_top_level(&self) -> bool {
-        self.parent_chat_id.is_none() && !crate::nemo::is_lead_chat(&self.id)
+        self.parent_chat_id.is_none() && !crate::lead::is_orchestrator_chat(&self.id)
     }
 
     pub fn on_chat2(&self) -> bool {
@@ -2159,6 +2159,7 @@ mod space_icon_tests {
     fn a_space_icon_is_trimmed_checked_and_empty_is_none() {
         assert_eq!(icon(Some(" 🚀 "), None, Some("violet")).normalized(), Ok(Some(icon(Some("🚀"), None, Some("violet")))));
         assert_eq!(icon(Some("  "), Some(""), None).normalized(), Ok(None));
+        assert_eq!(icon(None, Some("arbor-image:ab"), None).normalized(), Ok(Some(icon(None, Some("arbor-image:ab"), None))));
         assert_eq!(icon(None, Some("helm-image:ab"), None).normalized(), Ok(Some(icon(None, Some("helm-image:ab"), None))));
         assert_eq!(icon(None, Some("https://e.test/auth/avatars/a"), None).normalized(), Ok(Some(icon(None, Some("https://e.test/auth/avatars/a"), None))));
         assert!(icon(Some("👩🏽\u{200d}👩🏽\u{200d}👧🏽"), None, None).normalized().is_ok());

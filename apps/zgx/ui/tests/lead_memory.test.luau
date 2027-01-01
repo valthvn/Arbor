@@ -1,14 +1,14 @@
--- What Nemo remembers, which the person opens and deletes.
+-- What Lead remembers, which the person opens and deletes.
 
-local LIST = "#nemo-memory"
+local LIST = "#lead-memory"
 
 local function open(): any
 	local app = mount("shell_fixture.luau")
 	app:resize(1200, 800)
 	app:frames(20)
-	app:click("#nemo-card")
+	app:click("#lead-card")
 	app:frames(40)
-	app:click("#nemo-memory-open")
+	app:click("#lead-memory-open")
 	app:frames(30)
 	return app
 end
@@ -20,7 +20,7 @@ test("each memory is listed, and opens in the person's editor", function()
 	expect(app:has(`{LIST} >> "1 line"`)).to_be(true)
 	app:click(`{LIST} >> role:button "Open shop"`)
 	app:frames(10)
-	expect(app:state("calls")).to_contain("nemo:memory:open:p1")
+	expect(app:state("calls")).to_contain("lead:memory:open:p1")
 	expect(app:error()).to_be_nil()
 end)
 
@@ -39,8 +39,8 @@ test("a memory is deleted only once the person confirms", function()
 		app:click(`{LIST} >> role:button "Delete {name}"`)
 		app:frames(20)
 	end
-	expect(app:state("calls")).to_contain("nemo:memory:delete:preferences")
-	expect(app:state("calls")).to_contain("nemo:memory:delete:p1")
+	expect(app:state("calls")).to_contain("lead:memory:delete:preferences")
+	expect(app:state("calls")).to_contain("lead:memory:delete:p1")
 	expect(app:has(`{LIST} >> ~"Nothing yet."`)).to_be(true)
 	expect(app:error()).to_be_nil()
 end)

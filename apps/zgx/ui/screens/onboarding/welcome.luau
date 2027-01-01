@@ -1,5 +1,5 @@
 local ds = require("@ds")
-local Captain = require("@ds/captain").Captain
+local LeadPortrait = require("@ds/lead_portrait").LeadPortrait
 local theme_art = require("@ds/theme_art")
 local language = require("@app/screens/language")
 local Onboarding = ds.Onboarding
@@ -7,7 +7,7 @@ local Onboarding = ds.Onboarding
 local M = {}
 
 local LINES = {
-	ui.t("onboarding.welcome.lines.nemo"),
+	ui.t("onboarding.welcome.lines.lead"),
 	ui.t("onboarding.welcome.lines.agents"),
 	ui.t("onboarding.welcome.lines.account"),
 }
@@ -31,11 +31,11 @@ function M.screen(props: { on_start: () -> () }): Node
 			items = "center",
 			justify = "center",
 			gap = "$space.8",
-			-- The theme's own drawing, or Helm's captain for a template that has none.
+			-- The theme's own drawing, or Arbor's Lead portrait for a template that has none.
 			theme_art.Switch(function(art): Node
 				return ui.div { id = "welcome-drawing", w = 240, h = 260, shrink = 0, relative = true, overflow = "hidden", art.Preview() }
 			end, function(): Node
-				return Captain { id = "welcome-nemo", size = PORTRAIT, decorative = true }
+				return LeadPortrait { id = "welcome-lead", size = PORTRAIT, decorative = true }
 			end),
 			ui.column {
 				id = "copy",

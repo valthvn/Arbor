@@ -1,4 +1,4 @@
-//! Nemo from the person's message to its tasks: a scripted brain uses its real tools inside its own turns.
+//! Lead from the person's message to its tasks: a scripted brain uses its real tools inside its own turns.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ use arbor_harness::{Harness, HarnessError, RunControls};
 use arbor_mcp::{Origin, Tools, Zeron};
 use arbor_proto::bots::Outcome;
 use arbor_proto::delegation::wake_notice;
-use arbor_proto::nemo::{Approval, Asking};
+use arbor_proto::lead::{Approval, Asking};
 use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest, SessionStatus, SteeringMode,
     UserInputQuestion, WakeKind,
@@ -33,7 +33,7 @@ const WORKER: HarnessId = HarnessId::Codex;
 struct Stage {
     engine: OnceLock<Arc<dyn RpcService>>,
     gates: Mutex<HashMap<String, watch::Sender<bool>>>,
-    nemo: Mutex<Vec<RunRequest>>,
+    lead: Mutex<Vec<RunRequest>>,
     worked: Mutex<Vec<(String, PathBuf)>>,
     /// What each agent was sent, in full.
     prompts: Mutex<Vec<(HarnessId, String)>>,
@@ -65,7 +65,7 @@ impl Stage {
     }
 }
 
-/// As Nemo's brain, "use <tool> <json>" calls that tool and says what came back. As a task's agent, "hold <name>"
+/// As Lead's brain, "use <tool> <json>" calls that tool and says what came back. As a task's agent, "hold <name>"
 /// works until it is let go or stopped, and "ask" asks a question.
 struct Scripted {
     id: HarnessId,
@@ -75,7 +75,7 @@ struct Scripted {
 async fn play(id: HarnessId, stage: &Stage, request: &RunRequest, controls: &mut RunControls) -> Result<String, DoneStatus> {
     let prompt = request.prompt.as_str();
     if request.orchestrates() {
-        stage.nemo.lock().unwrap().push(request.clone());
+        stage.lead.lock().unwrap().push(request.clone());
         let chat = request.env[arbor_proto::ORIGIN_ENV].trim_start_matches("chat:").to_owned();
         let Some((tool, args)) = prompt.strip_prefix("use ").and_then(|p| p.split_once(' ')) else {
             return Ok("aye".into());
@@ -223,7 +223,7 @@ struct Ship {
     stage: Arc<Stage>,
     core: EngineCore,
     client: arbor_rpc::RpcClient,
-    nemo: String,
+    lead: String,
 }
 
 impl Ship {
@@ -249,21 +249,21 @@ impl Ship {
     async fn board(dir: tempfile::TempDir, stage: Arc<Stage>, core: EngineCore) -> Self {
         let _ = stage.engine.set(core.rpc_service());
         let client = arbor_rpc::memory_client(core.rpc_service());
-        let mut ship = Self { dir, stage, core, client, nemo: String::new() };
+        let mut ship = Self { dir, stage, core, client, lead: String::new() };
         ship.brain(BRAIN).await;
-        ship.nemo = ship.open(false).await;
+        ship.lead = ship.open(false).await;
         ship
     }
 
     async fn brain(&self, harness: HarnessId) {
         self.client
-            .call(methods::SET_NEMO_BRAIN, json!({ "brain": { "harness": harness } }))
+            .call(methods::SET_LEAD_BRAIN, json!({ "brain": { "harness": harness } }))
             .await
             .unwrap();
     }
 
     async fn open(&self, fresh: bool) -> String {
-        let opened = self.client.call(methods::OPEN_NEMO, json!({ "fresh": fresh })).await.unwrap();
+        let opened = self.client.call(methods::OPEN_LEAD, json!({ "fresh": fresh })).await.unwrap();
         opened["chatId"].as_str().unwrap().to_owned()
     }
 
@@ -273,8 +273,8 @@ impl Ship {
             assert!(
                 tokio::time::Instant::now() < deadline,
                 "never: {what}\nsaid: {:#?}\ntasks: {:#?}",
-                self.said(&self.nemo),
-                self.core.sessions.delegations().of_parent(&self.nemo),
+                self.said(&self.lead),
+                self.core.sessions.delegations().of_parent(&self.lead),
             );
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
@@ -301,11 +301,11 @@ impl Ship {
         self.texts(chat, MessageRole::Assistant)
     }
 
-    /// The person writes to Nemo; what Nemo says back.
+    /// The person writes to Lead; what Lead says back.
     async fn say(&self, text: &str) -> String {
-        self.until("Nemo is free", |s| !s.core.sessions.turn_in_flight(&s.nemo)).await;
-        let before = self.said(&self.nemo).len();
-        let config = self.core.workspace.chat(&self.nemo).unwrap().unwrap().config.unwrap();
+        self.until("Lead is free", |s| !s.core.sessions.turn_in_flight(&s.lead)).await;
+        let before = self.said(&self.lead).len();
+        let config = self.core.workspace.chat(&self.lead).unwrap().unwrap().config.unwrap();
         let request = RunRequest {
             mcp: None,
             prompt: text.into(),
@@ -329,10 +329,10 @@ impl Ship {
         let message_id = uuid::Uuid::new_v4().to_string();
         self.core
             .doc_host
-            .queue_command(&self.nemo, SessionCommandPayload::Run { request, message_id })
+            .queue_command(&self.lead, SessionCommandPayload::Run { request, message_id })
             .unwrap();
-        self.until("Nemo answers", |s| s.said(&s.nemo).len() > before).await;
-        self.said(&self.nemo)[before].clone()
+        self.until("Lead answers", |s| s.said(&s.lead).len() > before).await;
+        self.said(&self.lead)[before].clone()
     }
 
     async fn uses(&self, tool: &str, args: Value) -> Value {
@@ -359,14 +359,14 @@ impl Ship {
     }
 
     fn asked(&self) -> Vec<Approval> {
-        self.core.nemo.watch_approvals().borrow().clone()
+        self.core.lead.watch_approvals().borrow().clone()
     }
 
     async fn answer(&self, id: &str, allow: bool) -> Result<Value, arbor_rpc::RpcError> {
-        self.client.call(methods::ANSWER_NEMO, json!({ "id": id, "allow": allow })).await
+        self.client.call(methods::ANSWER_LEAD, json!({ "id": id, "allow": allow })).await
     }
 
-    /// A task the person starts, not Nemo.
+    /// A task the person starts, not Lead.
     async fn persons(&self, id: &str, title: &str, prompt: &str) {
         for params in [
             json!({ "op": "createChat", "chatId": id, "spaceId": "site", "deviceId": self.core.device_id,
@@ -384,9 +384,9 @@ impl Ship {
         self.working(prompt).await;
     }
 
-    /// What Arbor told Nemo of its tasks.
+    /// What Arbor told Lead of its tasks.
     fn told(&self) -> Vec<(WakeKind, Vec<String>, String)> {
-        self.texts(&self.nemo, MessageRole::User)
+        self.texts(&self.lead, MessageRole::User)
             .iter()
             .filter_map(|text| {
                 wake_notice(text)
@@ -413,18 +413,18 @@ async fn one_conversation_starts_and_follows_tasks_in_every_project() {
         assert!(place.join(".git").is_file(), "{body} works in its own copy: {place:?}");
     }
     let row = ship.core.workspace.chat(&page).unwrap().unwrap();
-    assert!(row.is_top_level(), "a task Nemo starts is the person's to open like any other");
+    assert!(row.is_top_level(), "a task Lead starts is the person's to open like any other");
     assert_eq!(row.title.as_deref(), Some("Home page"));
-    let nemo = ship.core.sessions.session_status(&ship.nemo).unwrap();
-    assert!(nemo.status == SessionStatus::Idle && nemo.waiting.is_none(), "Nemo is free while they run: {nemo:?}");
+    let lead = ship.core.sessions.session_status(&ship.lead).unwrap();
+    assert!(lead.status == SessionStatus::Idle && lead.waiting.is_none(), "Lead is free while they run: {lead:?}");
 
     let listed = ship.uses("list_tasks", json!({})).await;
-    assert_eq!(listed["total"], 2, "Nemo's own conversation isn't a task: {listed}");
+    assert_eq!(listed["total"], 2, "Lead's own conversation isn't a task: {listed}");
     assert!(listed["tasks"].as_array().unwrap().iter().all(|t| t["agent"] == "codex"));
 
     ship.stage.open("page");
     ship.stage.open("score");
-    ship.until("both are told", |s| !s.told().is_empty() && s.said(&s.nemo).last().is_some_and(|t| t == "aye")).await;
+    ship.until("both are told", |s| !s.told().is_empty() && s.said(&s.lead).last().is_some_and(|t| t == "aye")).await;
     let told = ship.told();
     assert_eq!(told.len(), 1, "tasks that end together are told together: {told:?}");
     assert_eq!(told[0].0, WakeKind::Results);
@@ -441,7 +441,7 @@ async fn one_conversation_starts_and_follows_tasks_in_every_project() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn nemo_starts_a_task_with_less_access_when_asked_to() {
+async fn lead_starts_a_task_with_less_access_when_asked_to() {
     let ship = Ship::new().await;
     let careful = ship
         .uses(
@@ -484,7 +484,7 @@ async fn a_replaced_task_stops_before_the_new_one_starts() {
     ship.uses("stop_task", json!({ "task": red })).await;
     assert_eq!(ship.status(red), Some(SessionStatus::Idle));
     tokio::time::sleep(Duration::from_millis(700)).await;
-    assert!(ship.told().is_empty(), "Nemo isn't told of what it stopped itself: {:?}", ship.told());
+    assert!(ship.told().is_empty(), "Lead isn't told of what it stopped itself: {:?}", ship.told());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -597,7 +597,7 @@ async fn small_jobs_share_one_task_in_each_project_and_normal_work_gets_its_own(
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn nemo_changes_a_tasks_model_in_place_and_refuses_unknown_models() {
+async fn lead_changes_a_tasks_model_in_place_and_refuses_unknown_models() {
     let ship = Ship::new().await;
     let task = ship.start("site", "Home page", "hold page").await;
     ship.working("hold page").await;
@@ -654,7 +654,7 @@ async fn nemo_changes_a_tasks_model_in_place_and_refuses_unknown_models() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_tasks_question_reaches_nemo_and_its_answer_goes_back() {
+async fn a_tasks_question_reaches_lead_and_its_answer_goes_back() {
     let ship = Ship::new().await;
     let task = ship.start("site", "Paint", "ask").await;
     ship.until("the question", |s| s.told().iter().any(|(kind, _, body)| *kind == WakeKind::Question && body.contains("Which colour?")))
@@ -668,10 +668,10 @@ async fn a_tasks_question_reaches_nemo_and_its_answer_goes_back() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn nemo_has_no_way_to_touch_code_whatever_it_calls() {
+async fn lead_has_no_way_to_touch_code_whatever_it_calls() {
     let ship = Ship::new().await;
     ship.say("hello").await;
-    let run = ship.stage.nemo.lock().unwrap()[0].clone();
+    let run = ship.stage.lead.lock().unwrap()[0].clone();
     assert!(run.orchestrates());
     assert!(run.system_instructions.as_deref().is_some_and(|i| i.contains("at most two questions")));
     assert!(run.extra_mcp.is_empty());
@@ -679,10 +679,10 @@ async fn nemo_has_no_way_to_touch_code_whatever_it_calls() {
         let said = ship.say(&format!("use {tool} {{\"command\":\"touch x\",\"tool\":\"run_command\"}}")).await;
         assert_eq!(said, format!("refused: unknown tool: {tool}"));
     }
-    let engine = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()));
+    let engine = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.lead.clone()));
     for (method, params) in [
         (methods::RUN_COMMAND, json!({ "command": "touch x" })),
-        (methods::ANSWER_NEMO, json!({ "id": "x", "allow": true })),
+        (methods::ANSWER_LEAD, json!({ "id": "x", "allow": true })),
         (methods::DELETE_WORKTREE, json!({ "repoPath": "/", "worktreePath": "/x" })),
         (methods::MUTATE, json!({ "op": "deleteChat", "chatId": "t" })),
         (methods::MUTATE, json!({ "op": "setChatArchived", "chatId": "t", "archived": true })),
@@ -697,15 +697,15 @@ async fn a_new_brain_waits_for_the_next_conversation_which_keeps_the_tasks() {
     ship.start("site", "Home page", "hold page").await;
     ship.working("hold page").await;
     ship.brain(WORKER).await;
-    assert_eq!(ship.open(false).await, ship.nemo, "the conversation goes on");
+    assert_eq!(ship.open(false).await, ship.lead, "the conversation goes on");
     let harness = |s: &Ship, chat: &str| s.core.workspace.chat(chat).unwrap().unwrap().config.unwrap().harness;
-    assert_eq!(harness(&ship, &ship.nemo), BRAIN);
+    assert_eq!(harness(&ship, &ship.lead), BRAIN);
 
     let mut ship = ship;
-    let old = ship.nemo.clone();
-    ship.nemo = ship.open(true).await;
-    assert_ne!(ship.nemo, old);
-    assert_eq!(harness(&ship, &ship.nemo), WORKER);
+    let old = ship.lead.clone();
+    ship.lead = ship.open(true).await;
+    assert_ne!(ship.lead, old);
+    assert_eq!(harness(&ship, &ship.lead), WORKER);
     assert!(ship.core.workspace.chat(&old).unwrap().unwrap().archived);
     assert!(ship.stage.worked.lock().unwrap().len() == 1);
     ship.stage.open("page");
@@ -713,13 +713,13 @@ async fn a_new_brain_waits_for_the_next_conversation_which_keeps_the_tasks() {
 
     let refused = ship
         .client
-        .call(methods::SET_NEMO_BRAIN, json!({ "brain": { "harness": "opencode" } }))
+        .call(methods::SET_LEAD_BRAIN, json!({ "brain": { "harness": "opencode" } }))
         .await;
     assert!(refused.is_err());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn nemo_creates_lists_and_looks_after_bots_with_routines() {
+async fn lead_creates_lists_and_looks_after_bots_with_routines() {
     let ship = Ship::new().await;
     let created = ship
         .uses(
@@ -987,12 +987,12 @@ async fn deleting_a_bot_waits_for_the_person_and_obeys_them() {
         (approval.what, approval.target.as_str(), approval.title.as_str()),
         (Asking::DeleteBot, bot_id.as_str(), "Scout")
     );
-    let replies_before = ship.said(&ship.nemo).len();
+    let replies_before = ship.said(&ship.lead).len();
     ship.answer(&approval.id, false).await.unwrap();
     assert!(ship.core.bots.bot(&bot_id).is_some(), "a refusal leaves the Bot");
-    ship.until("Nemo is told no", |s| {
-        s.said(&s.nemo).len() > replies_before
-            && !s.core.sessions.turn_in_flight(&s.nemo)
+    ship.until("Lead is told no", |s| {
+        s.said(&s.lead).len() > replies_before
+            && !s.core.sessions.turn_in_flight(&s.lead)
             && s.told()
                 .iter()
                 .any(|(_, _, body)| body.contains("may not delete the Bot"))
@@ -1026,11 +1026,11 @@ async fn a_frequent_routine_waits_for_the_person() {
     assert_eq!(approval.what, Asking::FrequentRoutine);
     assert_eq!(approval.title, "Scout");
     assert!(approval.detail.as_deref().unwrap().contains("Every 10 minutes"), "{approval:?}");
-    let replies_before = ship.said(&ship.nemo).len();
+    let replies_before = ship.said(&ship.lead).len();
     ship.answer(&approval.id, false).await.unwrap();
-    ship.until("Nemo is told the frequent Routine was refused", |s| {
-        s.said(&s.nemo).len() > replies_before
-            && !s.core.sessions.turn_in_flight(&s.nemo)
+    ship.until("Lead is told the frequent Routine was refused", |s| {
+        s.said(&s.lead).len() > replies_before
+            && !s.core.sessions.turn_in_flight(&s.lead)
             && s.told()
                 .iter()
                 .any(|(_, _, body)| body.contains("may not run a Routine more often than every 30 minutes"))
@@ -1041,11 +1041,11 @@ async fn a_frequent_routine_waits_for_the_person() {
     ship.uses("create_bot", frequent).await;
     let approval = ship.asked().pop().unwrap();
     assert_eq!(approval.what, Asking::FrequentRoutine);
-    let replies_before = ship.said(&ship.nemo).len();
+    let replies_before = ship.said(&ship.lead).len();
     ship.answer(&approval.id, true).await.unwrap();
-    ship.until("Nemo is told the frequent Routine was allowed", |s| {
-        s.said(&s.nemo).len() > replies_before
-            && !s.core.sessions.turn_in_flight(&s.nemo)
+    ship.until("Lead is told the frequent Routine was allowed", |s| {
+        s.said(&s.lead).len() > replies_before
+            && !s.core.sessions.turn_in_flight(&s.lead)
             && s.told()
                 .iter()
                 .any(|(_, _, body)| body.contains("agreed to run a Routine more often than every 30 minutes"))
@@ -1076,13 +1076,13 @@ async fn a_frequent_routine_waits_for_the_person() {
     assert_eq!(ship.core.bots.list_routines(Some(&bot_id)).len(), 2);
     let approval = ship.asked().pop().unwrap();
     assert_eq!(approval.what, Asking::FrequentRoutine);
-    let replies_before_refusal = ship.said(&ship.nemo).len();
+    let replies_before_refusal = ship.said(&ship.lead).len();
     let told_before_refusal = ship.told().len();
     ship.answer(&approval.id, false).await.unwrap();
     assert_eq!(ship.core.bots.list_routines(Some(&bot_id)).len(), 2);
-    ship.until("Nemo is told the frequent add was refused", |s| {
-        s.said(&s.nemo).len() > replies_before_refusal
-            && !s.core.sessions.turn_in_flight(&s.nemo)
+    ship.until("Lead is told the frequent add was refused", |s| {
+        s.said(&s.lead).len() > replies_before_refusal
+            && !s.core.sessions.turn_in_flight(&s.lead)
             && s.told().len() > told_before_refusal
             && s.told().last().is_some_and(|(_, _, body)| {
                 body.contains("may not run a Routine more often than every 30 minutes")
@@ -1117,14 +1117,14 @@ async fn a_frequent_routine_waits_for_the_person() {
         .find(|routine| routine.when == arbor_proto::bots::When::Every { minutes: 10 })
         .unwrap();
     ship.core.bots.set_routine_enabled(&often.id, false, chrono::Utc::now()).unwrap();
-    let nemo = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()));
-    nemo.call(methods::SET_ROUTINE_ENABLED, json!({ "routineId": often.id, "enabled": true })).await.unwrap();
+    let lead = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.lead.clone()));
+    lead.call(methods::SET_ROUTINE_ENABLED, json!({ "routineId": often.id, "enabled": true })).await.unwrap();
     assert_eq!(ship.asked().pop().unwrap().what, Asking::FrequentRoutine);
     assert!(!ship.core.bots.list_routines(Some(&bot_id)).iter().any(|r| r.id == often.id && r.enabled));
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn nemo_hears_bot_routine_outcomes_once_when_bots_finish_together() {
+async fn lead_hears_bot_routine_outcomes_once_when_bots_finish_together() {
     let ship = Ship::new().await;
     let scout = ship
         .uses(
@@ -1159,13 +1159,13 @@ async fn nemo_hears_bot_routine_outcomes_once_when_bots_finish_together() {
         json!({ "bot": keeper_id, "routine": "Check issues." }),
     )
     .await;
-    let replies_before_wake = ship.said(&ship.nemo).len();
+    let replies_before_wake = ship.said(&ship.lead).len();
     ship.until("both Routine outcomes are recorded", |s| {
         s.core.bots.list_routines(Some(&scout_id)).iter().all(|routine| routine.last_run.is_some())
             && s.core.bots.list_routines(Some(&keeper_id)).iter().all(|routine| routine.last_run.is_some())
     })
     .await;
-    ship.until("Nemo hears both Bots together", |s| {
+    ship.until("Lead hears both Bots together", |s| {
         s.told().iter().any(|(kind, titles, body)| {
             *kind == WakeKind::Results
                 && titles.len() == 2
@@ -1177,12 +1177,12 @@ async fn nemo_hears_bot_routine_outcomes_once_when_bots_finish_together() {
         })
     })
     .await;
-    ship.until("Nemo finishes reporting the Bots", |s| {
-        !s.core.sessions.turn_in_flight(&s.nemo) && s.said(&s.nemo).len() > replies_before_wake
+    ship.until("Lead finishes reporting the Bots", |s| {
+        !s.core.sessions.turn_in_flight(&s.lead) && s.said(&s.lead).len() > replies_before_wake
     })
     .await;
     let told = ship.told();
-    assert_eq!(told.len(), 1, "Bots ending together wake Nemo once: {told:?}");
+    assert_eq!(told.len(), 1, "Bots ending together wake Lead once: {told:?}");
     assert!(told[0].2.contains("status=\"found something\""), "{}", told[0].2);
 
     ship.uses(
@@ -1253,7 +1253,7 @@ async fn a_tasks_agent_cannot_manage_bots_or_routines() {
 async fn the_conversation_survives_a_restart() {
     let ship = Ship::new().await;
     ship.say("hello").await;
-    let Ship { dir, core, client, nemo, stage } = ship;
+    let Ship { dir, core, client, lead, stage } = ship;
     drop(client);
     core.shutdown().await;
     drop(stage);
@@ -1270,15 +1270,15 @@ async fn the_conversation_survives_a_restart() {
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
     let ship = Ship::board(dir, stage, core.expect("the engine starts again")).await;
-    assert_eq!(ship.nemo, nemo);
-    assert_eq!(ship.said(&nemo), ["aye"]);
+    assert_eq!(ship.lead, lead);
+    assert_eq!(ship.said(&lead), ["aye"]);
     ship.say("still there?").await;
-    assert_eq!(ship.said(&nemo).len(), 2);
+    assert_eq!(ship.said(&lead).len(), 2);
 }
 
-/// What Nemo's agent could send the engine itself, past its tools.
+/// What Lead's agent could send the engine itself, past its tools.
 fn raw(ship: &Ship) -> arbor_rpc::RpcClient {
-    arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.nemo.clone()))
+    arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), ship.lead.clone()))
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -1294,12 +1294,12 @@ async fn keeping_discarding_and_pushing_wait_for_the_person() {
     assert!(!site.join("index.html").exists(), "nothing happens before the person answers");
     let [asked] = ship.asked().try_into().unwrap();
     assert_eq!((asked.what, asked.target.as_str(), asked.title.as_str()), (Asking::Keep, task.as_str(), "Home page"));
-    assert!(raw(&ship).call(methods::ANSWER_NEMO, json!({ "id": asked.id, "allow": true })).await.is_err());
-    assert_eq!(ship.asked().len(), 1, "Nemo can't answer for the person");
+    assert!(raw(&ship).call(methods::ANSWER_LEAD, json!({ "id": asked.id, "allow": true })).await.is_err());
+    assert_eq!(ship.asked().len(), 1, "Lead can't answer for the person");
 
     ship.answer(&asked.id, true).await.unwrap();
     assert!(site.join("index.html").exists());
-    ship.until("Nemo is told", |s| s.told().iter().any(|(_, _, body)| body.contains("agreed to keep the work of"))).await;
+    ship.until("Lead is told", |s| s.told().iter().any(|(_, _, body)| body.contains("agreed to keep the work of"))).await;
     assert!(ship.answer(&asked.id, true).await.is_err(), "an answer counts once");
 
     let other = ship.start("site", "Dark theme", "theme").await;
@@ -1309,7 +1309,7 @@ async fn keeping_discarding_and_pushing_wait_for_the_person() {
     let [asked] = ship.asked().try_into().unwrap();
     ship.answer(&asked.id, false).await.unwrap();
     assert!(place.exists(), "refused: the work is still there");
-    ship.until("Nemo is told no", |s| s.told().iter().any(|(_, _, body)| body.contains("may not discard"))).await;
+    ship.until("Lead is told no", |s| s.told().iter().any(|(_, _, body)| body.contains("may not discard"))).await;
 
     let remote = ship.dir.path().join("remote.git");
     git(ship.dir.path(), &["init", "-q", "--bare", "remote.git"]);
@@ -1364,20 +1364,20 @@ async fn the_persons_own_tasks_are_read_but_not_touched_unless_named() {
             .unwrap();
         assert_eq!(said["asked"]["what"], json!(what), "{said}");
     }
-    engine.call(methods::MUTATE, json!({ "op": "renameChat", "chatId": "mine", "title": "Nemo's now" })).await.unwrap();
+    engine.call(methods::MUTATE, json!({ "op": "renameChat", "chatId": "mine", "title": "Lead's now" })).await.unwrap();
     assert!(
         engine
             .call(methods::MUTATE, json!({ "op": "createChat", "chatId": "mine", "config": { "harness": "codex" } }))
             .await
             .is_err(),
-        "creating it again doesn't make it Nemo's"
+        "creating it again doesn't make it Lead's"
     );
     tokio::time::sleep(Duration::from_millis(300)).await;
     assert_eq!(ship.status("mine"), Some(SessionStatus::Working));
     assert_eq!(ship.core.workspace.chat("mine").unwrap().unwrap().title.as_deref(), Some("Fix the build"));
     assert_eq!(ship.asked().len(), 3);
 
-    // The person names it, in the same words Nemo's scripted brain acts on.
+    // The person names it, in the same words Lead's scripted brain acts on.
     let stopped = ship.uses("stop_task", json!({ "task": "Fix the build" })).await;
     assert_eq!(stopped["stopped"], true);
     assert_eq!(ship.status("mine"), Some(SessionStatus::Idle));
@@ -1388,7 +1388,7 @@ async fn a_task_out_of_quota_pauses_until_the_person_has_another_agent_take_over
     let ship = Ship::new().await;
     ship.stage.dry.lock().unwrap().push(WORKER);
     let task = ship.start("site", "Home page", "make the page").await;
-    ship.until("Nemo is told", |s| s.told().len() == 1).await;
+    ship.until("Lead is told", |s| s.told().len() == 1).await;
     let told = ship.told()[0].2.clone();
     assert!(told.contains("paused: its subscription ran out") && told.contains("continue_task"), "{told}");
     let listed = ship.uses("list_tasks", json!({})).await;
@@ -1452,9 +1452,9 @@ async fn a_paused_task_goes_on_by_itself_only_once_told_to_wait() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn what_nemo_remembers_opens_the_next_conversation_and_stays_the_persons() {
+async fn what_lead_remembers_opens_the_next_conversation_and_stays_the_persons() {
     let ship = Ship::new().await;
-    let told = |ship: &Ship| ship.stage.nemo.lock().unwrap().last().unwrap().system_instructions.clone().unwrap();
+    let told = |ship: &Ship| ship.stage.lead.lock().unwrap().last().unwrap().system_instructions.clone().unwrap();
     ship.say("hello").await;
     assert!(told(&ship).contains("You remember nothing yet."));
     ship.uses("remember", json!({ "text": "Prefers dark themes" })).await;
@@ -1467,24 +1467,24 @@ async fn what_nemo_remembers_opens_the_next_conversation_and_stays_the_persons()
     assert!(read.to_string().contains("Uses pnpm") && read["memory"][1]["project"] == "site", "{read}");
     assert!(!read.to_string().contains("hunter2"));
 
-    let files = ship.client.call(methods::NEMO_MEMORY, json!({})).await.unwrap();
+    let files = ship.client.call(methods::LEAD_MEMORY, json!({})).await.unwrap();
     let preferences = Path::new(files[0]["folder"].as_str().unwrap()).join(files[0]["file"].as_str().unwrap());
     std::fs::write(&preferences, "- Prefers light themes\n").unwrap();
     let task = arbor_rpc::memory_client(arbor_rpc::agent_service(ship.core.rpc_service(), "mine".into()));
-    for method in [methods::NEMO_MEMORY, methods::REMEMBER, methods::DELETE_NEMO_MEMORY] {
+    for method in [methods::LEAD_MEMORY, methods::REMEMBER, methods::DELETE_LEAD_MEMORY] {
         assert!(task.call(method, json!({ "text": "Prefers dark themes" })).await.is_err(), "{method}");
     }
-    assert!(raw(&ship).call(methods::DELETE_NEMO_MEMORY, json!({})).await.is_err(), "Nemo deletes no file");
+    assert!(raw(&ship).call(methods::DELETE_LEAD_MEMORY, json!({})).await.is_err(), "Lead deletes no file");
 
     let mut ship = ship;
-    ship.nemo = ship.open(true).await;
+    ship.lead = ship.open(true).await;
     ship.say("hello again").await;
     let now = told(&ship);
     assert!(now.contains("Prefers light themes") && !now.contains("Prefers dark themes") && now.contains("Uses pnpm"), "{now}");
 
-    let left = ship.client.call(methods::DELETE_NEMO_MEMORY, json!({ "projectId": "site" })).await.unwrap();
+    let left = ship.client.call(methods::DELETE_LEAD_MEMORY, json!({ "projectId": "site" })).await.unwrap();
     assert_eq!(left.as_array().unwrap().len(), 1, "{left}");
-    ship.client.call(methods::DELETE_NEMO_MEMORY, json!({})).await.unwrap();
+    ship.client.call(methods::DELETE_LEAD_MEMORY, json!({})).await.unwrap();
     assert!(!preferences.exists());
 }
 
@@ -1506,7 +1506,7 @@ fn serving(ship: &Ship, task: &str, folder: &Path) {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn nemo_shows_files_changes_pages_and_previews_and_a_finished_task_its_own() {
+async fn lead_shows_files_changes_pages_and_previews_and_a_finished_task_its_own() {
     let ship = Ship::new().await;
     let task = ship.start("site", "Home page", "hold page").await;
     ship.working("hold page").await;
@@ -1530,7 +1530,7 @@ async fn nemo_shows_files_changes_pages_and_previews_and_a_finished_task_its_own
     })
     .await
     .unwrap();
-    assert_eq!((&first["what"], &first["task"], &first["byNemo"]), (&json!("changes"), &json!(task), &json!(true)));
+    assert_eq!((&first["what"], &first["task"], &first["byLead"]), (&json!("changes"), &json!(task), &json!(true)));
     while tokio::time::timeout(Duration::from_millis(200), shown.recv()).await.is_ok() {}
 
     ship.uses("show", json!({ "what": "file", "task": "Home page", "path": "index.html", "line": 1 })).await;
@@ -1566,7 +1566,7 @@ async fn nemo_shows_files_changes_pages_and_previews_and_a_finished_task_its_own
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn nemo_katana_ade_orchestration_controls_models_teams_projects_and_groups() {
+async fn lead_katana_ade_orchestration_controls_models_teams_projects_and_groups() {
     let ship = Ship::new().await;
 
     // 1. Discover models across available agents.

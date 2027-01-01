@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Draws Nemo, Arbor's captain, into ui/assets/nemo/faces.png: one grey drawing
-for each face, side by side, clear where there is no Nemo. The window turns it
-into dots at the size shown (ui/ds/captain.luau). Needs rsvg-convert.
+"""Draws Lead, Arbor's orchestrator, into ui/assets/lead/faces.png: one grey drawing
+for each face, side by side, clear where there is no Lead. The window turns it
+into dots at the size shown (ui/ds/lead_portrait.luau). Needs rsvg-convert.
 
-  tools/nemo_portrait.py
+  tools/lead_portrait.py
 """
 
 import os
 import random
 import subprocess
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ui", "assets", "nemo")
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ui", "assets", "lead")
 SIDE = 384
 # The square of the drawing kept: from the cap to the collar.
 VIEW = "-45 70 690 690"
@@ -110,7 +110,7 @@ def brows(left=0, right=0):
     )
 
 
-# In the order ui/ds/captain.luau counts them.
+# In the order ui/ds/lead_portrait.luau counts them.
 FACES = [
     # idle
     (mouth(), eyes(), brows()),

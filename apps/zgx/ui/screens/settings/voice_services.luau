@@ -1,11 +1,11 @@
--- Settings → Nemo and their voice: the services that can listen or speak instead of this computer, with the person's own key (src/voice_services.rs).
+-- Settings → Lead and their voice: the services that can listen or speak instead of this computer, with the person's own key (src/voice_services.rs).
 
 local host = require("@app/screens/settings/host")
 local ds = require("@ds")
 local toast = require("@ds/toast")
 local prefs = require("@app/screens/settings/prefs")
 local search = require("@app/screens/settings/search")
-local nemo = require("@account/nemo")
+local lead = require("@account/lead")
 local setup = require("@app/screens/voice_setup")
 
 local M = {}
@@ -168,7 +168,7 @@ local function hear()
 		return
 	end
 	making:set(true)
-	local language = prefs.nemo_speaks:peek()
+	local language = prefs.lead_speaks:peek()
 	host.call("voice_services.hear", {
 		service = s.id,
 		voice = prefs.service_voices[s.id]:peek(),
@@ -194,11 +194,11 @@ local function voice_row(id: string): Node
 			gap = "$space.2",
 			items = "center",
 			ds.Button {
-				ui.t("settings.voice.nemo.listen"),
+				ui.t("settings.voice.lead.listen"),
 				tone = "secondary",
 				size = "sm",
 				busy = function(): boolean
-					return making:get() or nemo.speaking:get().phase == "speaking"
+					return making:get() or lead.speaking:get().phase == "speaking"
 				end,
 				on_click = hear,
 			},

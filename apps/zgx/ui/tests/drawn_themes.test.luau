@@ -1,4 +1,4 @@
--- The drawn themes (ds/theme_art): what they change of the window, what choosing one does, and that Helm's own look comes back as it was.
+-- The drawn themes (ds/theme_art): what they change of the window, what choosing one does, and that Arbor's own look comes back as it was.
 
 local SCHEME = "screens/onboarding/state.luau::appearance"
 
@@ -24,7 +24,7 @@ test("each drawn theme keeps the app name and shows its own words and drawing on
 		expect(app:text("#nav-name")).to_be("Arbor")
 		expect(app:text("#theme-hello")).to_be(words)
 		expect(app:has("#theme-home")).to_be(true)
-		expect(app:has("#nemo-card")).to_be(false)
+		expect(app:has("#lead-card")).to_be(false)
 		expect(app:has("#page-shades")).to_be(true)
 		expect(app:count(".corner-shade")).to_be(0)
 	end
@@ -123,8 +123,8 @@ test("Lead's brain picker uses the modern ModelPicker and offers Antigravity", f
 		},
 	})
 	app:frames(20)
-	expect(app:has("#nemo-brain")).to_be(true)
-	app:click("#nemo-brain")
+	expect(app:has("#lead-brain")).to_be(true)
+	app:click("#lead-brain")
 	app:frames(30)
 	expect(app:has('role:tab "Antigravity"')).to_be(true)
 	expect(app:has('role:tab "OpenCode"')).to_be(false)
@@ -157,31 +157,31 @@ test("Lead's brain button shows reasoning effort and supports Fast mode in Model
 		},
 	})
 	app:set_state("chat.session", {
-		id = "nemo-1",
+		id = "lead-1",
 		harness = "claude-code",
 		model = "claude-code/opus",
 		model_label = "Opus",
 		effort = "high",
 		fast = false,
 	})
-	app:set_state("nemo_brains", {
+	app:set_state("lead_brains", {
 		chosen = { harness = "claude-code", model = "opus", reasoning = "high", fast = false },
 		next = { harness = "claude-code", model = "opus", reasoning = "high", fast = false },
 	})
 	app:frames(20)
-	expect(app:has('#nemo-brain >> "Opus"')).to_be(true)
-	expect(app:has('#nemo-brain >> "High"')).to_be(true)
-	expect(app:has("#nemo-brain-fast-bolt")).to_be(false)
+	expect(app:has('#lead-brain >> "Opus"')).to_be(true)
+	expect(app:has('#lead-brain >> "High"')).to_be(true)
+	expect(app:has("#lead-brain-fast-bolt")).to_be(false)
 
-	app:click("#nemo-brain")
+	app:click("#lead-brain")
 	app:frames(30)
 	expect(app:has('role:switch "Fast mode"')).to_be(true)
 	app:click('role:switch "Fast mode"')
 	app:frames(20)
-	expect(app:state("nemo_brain_fast")).to_be(true)
+	expect(app:state("lead_brain_fast")).to_be(true)
 
 	app:set_state("chat.session", {
-		id = "nemo-1",
+		id = "lead-1",
 		harness = "claude-code",
 		model = "claude-code/opus",
 		model_label = "Opus",
@@ -189,7 +189,7 @@ test("Lead's brain button shows reasoning effort and supports Fast mode in Model
 		fast = true,
 	})
 	app:frames(20)
-	expect(app:has("#nemo-brain-fast-bolt")).to_be(true)
+	expect(app:has("#lead-brain-fast-bolt")).to_be(true)
 	expect(app:error()).to_be_nil()
 end)
 
@@ -212,16 +212,16 @@ test("choosing a theme wears it at once, always in the dark, and there is no oth
 	app:set_state(SCHEME, "light")
 	app:frames(20)
 	expect(app:has("#nav-name")).to_be(true)
-	expect(app:has("#theme-helm")).to_be(false)
+	expect(app:has("#theme-arbor")).to_be(false)
 	app:click("#theme-aloft")
 	app:frames(30)
 	expect(app:text("#nav-name")).to_be("Arbor")
 	expect((app:state("themes.library") :: any).chosen.dark).to_be("aloft")
 end)
 
-test("a template that can't draw a theme keeps the captain and the shades", function()
+test("a template that can't draw a theme keeps the Lead portrait and the shades", function()
 	local app = open()
-	expect(app:has("#nemo-card")).to_be(true)
+	expect(app:has("#lead-card")).to_be(true)
 	expect(app:has("#nav")).to_be(false)
 	expect(app:has("#theme-home")).to_be(false)
 	expect(app:has("#page-card")).to_be(false)

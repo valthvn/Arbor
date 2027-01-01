@@ -4,7 +4,7 @@ local shell = require("./shell_fixture") :: any
 local sessions = require("@account/sessions")
 local route = require("@app/screens/shell/route")
 local bots = require("@account/bots") :: any
-local nemo = require("@account/nemo") :: any
+local lead = require("@account/lead") :: any
 
 local NOW, HOUR = os.time(), 3600
 -- Midnight.
@@ -78,7 +78,7 @@ search.look = function(_query: string): any
 		after = function(_, ok: (any) -> ())
 			ui.after(0, function()
 				ok({
-					{ chat = "nemo-1", message = "l2", mine = false, text = "Approve the retry loop first. I’ll line up 0.4 right after.", at = NOW - 60 },
+					{ chat = "lead-1", message = "l2", mine = false, text = "Approve the retry loop first. I’ll line up 0.4 right after.", at = NOW - 60 },
 					{ chat = "retry", message = "t3", mine = true, text = "Do uploads retry too?", at = NOW - 900 },
 				})
 			end)
@@ -175,27 +175,27 @@ ui.shared("fixture.chats", {} :: any):set({
 		end)(),
 		session = session("bot-watch", { model_label = "Opus 5.6", effort = "high" }),
 	},
-	["nemo-1"] = {
+	["lead-1"] = {
 		messages = {
 			user("l1", "Get 0.4 out today. The docs can follow."),
 			agent("l2", { said("a", "0.4 is blocked by the retry fix, so I started there. It’s ready and only needs your OK to push. The docs, image sorting and startup work are running on their own copies, so nothing collides.\n\nApprove the retry loop first. I’ll line up 0.4 right after.") }),
 			user("l3", "What’s left before we can ship?"),
 			agent("l4", { said("a", "Two things. Your OK on the retry loop, then a look at the changes in 0.4. After that I tag the release and post the notes.") }),
 		},
-		session = session("nemo-1", { project = nil }),
+		session = session("lead-1", { project = nil }),
 	},
 })
-nemo.open = function(): any
+lead.open = function(): any
 	return {
 		after = function(_, ok: (any) -> ())
 			ui.after(0, function()
-				ok({ chatId = "nemo-1" })
+				ok({ chatId = "lead-1" })
 			end)
 		end,
 	}
 end
-local fixture_brains = ui.state("nemo_brains", {} :: any)
-nemo.brain = function(): any
+local fixture_brains = ui.state("lead_brains", {} :: any)
+lead.brain = function(): any
 	return {
 		after = function(_, ok: (any) -> ())
 			ui.after(0, function()
@@ -204,7 +204,7 @@ nemo.brain = function(): any
 		end,
 	}
 end
-nemo.set_brain = function(brain: any): any
+lead.set_brain = function(brain: any): any
 	local next_brains = { chosen = brain, next = brain }
 	fixture_brains:set(next_brains)
 	return {
@@ -225,7 +225,7 @@ ui.effect(function()
 		elseif now == "settings" then
 			route.settings("main")
 		else
-			route.open_session(if now == "bot" or now == "new_bot" then "bot-watch" elseif now == "lead" or now == "call" then "nemo-1" elseif now == "task" or now == "terminal" then "docs" else "retry")
+			route.open_session(if now == "bot" or now == "new_bot" then "bot-watch" elseif now == "lead" or now == "call" then "lead-1" elseif now == "task" or now == "terminal" then "docs" else "retry")
 		end
 		if now == "search" then
 			ui.after(200, function()
@@ -250,8 +250,8 @@ ui.effect(function()
 				form.fields.project:set("atlas")
 			end)
 		end
-		nemo.line:set({ phase = if now == "call" then "listening" else "off", muted = false, heard = if now == "call" then { n = 1, text = "Is 0.4 good to go?" } else nil })
-		nemo.reply:set(if now == "call" then { message = "m", text = "Almost. The retry fix is ready, it only needs your OK to push. Want me to read you the change?", done = true } else nil)
+		lead.line:set({ phase = if now == "call" then "listening" else "off", muted = false, heard = if now == "call" then { n = 1, text = "Is 0.4 good to go?" } else nil })
+		lead.reply:set(if now == "call" then { message = "m", text = "Almost. The retry fix is ready, it only needs your OK to push. Want me to read you the change?", done = true } else nil)
 	end)
 end)
 

@@ -246,9 +246,9 @@ Settings → Voice names each model's makers with their marks (referential use; 
 
 Native runtime dependencies: transcribe.cpp 0.6.0 via transcribe-cpp/transcribe-cpp-sys (MIT), with the ggml, miniz and Silero VAD code it vendors (MIT), cpal 0.17.3 (Apache-2.0), and rubato 0.16.2 (MIT). See `crates/voice/NOTICE.md` for conversion provenance, changes, runtime and supported languages. Models are not included in the application bundle.
 
-## Nemo's voice
+## Lead's voice
 
-Optional downloads (Settings → Nemo and their voice), never part of the application bundle, pinned by address, size and SHA-256 in `crates/voice/voices.json`:
+Optional downloads (Settings → Lead and its voice), never part of the application bundle, pinned by address, size and SHA-256 in `crates/voice/voices.json`:
 
 - **Piper** 2023.11.14-2 (MIT, © Michael Hansen, https://github.com/rhasspy/piper), run as a separate program. Its release archive holds espeak-ng (GPL-3.0-or-later, https://github.com/espeak-ng/espeak-ng, through https://github.com/rhasspy/espeak-ng), piper-phonemize (MIT, https://github.com/rhasspy/piper-phonemize) and ONNX Runtime (MIT, © Microsoft Corporation).
 
@@ -264,9 +264,9 @@ The voices, each a download of its own, come from https://huggingface.co/rhasspy
 - **Cori**: `en_GB-cori-medium`, Cori Samuel, LibriVox · Hi-Fi TTS, NVIDIA, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Recordings: https://www.openslr.org/109/.
 - **Alba**: `en_GB-alba-medium`, CSTR, University of Edinburgh · Hi-Fi TTS, NVIDIA, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Recordings: https://datashare.ed.ac.uk/handle/10283/3270.
 
-“Hi-Fi TTS, NVIDIA” is the base several were trained from: Bakhturina et al., *Hi-Fi Multi-Speaker English TTS Dataset*, 2021, CC BY 4.0, https://www.openslr.org/109/. Helm removes from each voice's settings file the sounds written with two signs, which this Piper can't read; the voices themselves are unchanged. `crates/voice/samples` holds Nemo's greeting said once by each voice, made with it and shared under the same terms; these ship with the app.
+“Hi-Fi TTS, NVIDIA” is the base several were trained from: Bakhturina et al., *Hi-Fi Multi-Speaker English TTS Dataset*, 2021, CC BY 4.0, https://www.openslr.org/109/. Arbor removes from each voice's settings file the sounds written with two signs, which this Piper can't read; the voices themselves are unchanged. `crates/voice/samples` holds Lead's greeting said once by each voice, made with it and shared under the same terms; these ship with the app.
 
-## The open call with Nemo
+## The open call with Lead
 
 - **sonora** 0.3.0 (BSD-3-Clause, https://github.com/dignifiedquire/sonora), a Rust port of WebRTC's audio processing: takes Nemo's own voice out of what the microphone hears.
 - **earshot** 2.0.0 (MIT OR Apache-2.0, by Carson M, https://github.com/pykeio/earshot), used under the MIT License, with the weights it embeds: tells a voice from other sounds.

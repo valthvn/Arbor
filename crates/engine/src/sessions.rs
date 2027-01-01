@@ -11,7 +11,7 @@ use arbor_doc::{
 };
 use arbor_harness::{CancellationToken, Harness, RunControls, SteerMessage, TurnControl};
 use arbor_proto::bots::is_bot_chat;
-use arbor_proto::nemo::is_nemo_chat;
+use arbor_proto::lead::is_lead_chat;
 use arbor_proto::{
     AgentEvent, AnsweredBy, ApprovalSubject, AskOutcome, AskRecord, AskState, DoneStatus, HarnessId, RunRequest,
     Session, SessionStatus, UserInputAnswer, UserInputQuestion,
@@ -49,7 +49,7 @@ fn yes(questions: &[UserInputQuestion]) -> Vec<UserInputAnswer> {
     questions.iter().map(answer).collect()
 }
 
-pub(crate) fn by_helm(state: AskState) -> AskOutcome {
+pub(crate) fn by_arbor(state: AskState) -> AskOutcome {
     AskOutcome { state, by: AnsweredBy::Arbor, at: now_ms() }
 }
 
@@ -397,7 +397,7 @@ struct Inner {
     generated_images: OnceLock<(crate::uploads::Uploads, std::path::PathBuf)>,
     scratch_root: OnceLock<std::path::PathBuf>,
     memory: OnceLock<crate::memory::Memory>,
-    nemo: OnceLock<crate::nemo::Nemo>,
+    lead: OnceLock<crate::lead::Lead>,
     bots: OnceLock<crate::bots::WeakBots>,
     turn_listener: OnceLock<TurnListener>,
     plugins: OnceLock<crate::plugins::Plugins>,
@@ -596,7 +596,7 @@ impl SessionsEngine {
                 generated_images: OnceLock::new(),
                 scratch_root: OnceLock::new(),
                 memory: OnceLock::new(),
-                nemo: OnceLock::new(),
+                lead: OnceLock::new(),
                 bots: OnceLock::new(),
                 turn_listener: OnceLock::new(),
                 plugins: OnceLock::new(),
@@ -818,8 +818,8 @@ impl SessionsEngine {
         let _ = self.inner.memory.set(memory);
     }
 
-    pub(crate) fn set_nemo(&self, nemo: crate::nemo::Nemo) {
-        let _ = self.inner.nemo.set(nemo);
+    pub(crate) fn set_lead(&self, lead: crate::lead::Lead) {
+        let _ = self.inner.lead.set(lead);
     }
 
     pub(crate) fn set_bots(&self, bots: crate::bots::Bots) {
@@ -1448,7 +1448,7 @@ impl SessionsEngine {
             .unwrap_or_else(|| crate::repos::home_dir().join(".arbor").join("scratch"));
         request.cwd = crate::repos::resolve_chat_cwd(&request.cwd, &scratch_root)
             .map_err(EngineError::Other)?;
-        if is_nemo_chat(chat_id) && !arbor_proto::nemo::can_be_brain(harness_id) {
+        if is_lead_chat(chat_id) && !arbor_proto::lead::can_be_brain(harness_id) {
             return Err(EngineError::Other(
                 "Lead runs on Claude Code, Codex, or Antigravity".into(),
             ));
@@ -1798,7 +1798,7 @@ impl SessionsEngine {
                     let _ = engine_tx.send(AgentEvent::InputResolved {
                         request_id,
                         answers: Some(Vec::new()),
-                        outcome: Some(by_helm(state)),
+                        outcome: Some(by_arbor(state)),
                     });
                 });
                 rx
@@ -3708,7 +3708,7 @@ impl Inner {
         if access.is_read_only() {
             return ZeronToolsMode::None;
         }
-        if is_nemo_chat(chat_id) || is_bot_chat(chat_id) {
+        if is_lead_chat(chat_id) || is_bot_chat(chat_id) {
             let served = lock(&self.mcp_endpoint).is_some()
                 || self.ipc_port.load(std::sync::atomic::Ordering::Relaxed) != 0;
             return if served { ZeronToolsMode::LegacyMcp } else { ZeronToolsMode::None };
@@ -3772,14 +3772,14 @@ impl Inner {
                     .unwrap_or_else(|| "This conversation's Bot no longer exists. Do not act.".into()),
             );
         }
-        if is_nemo_chat(chat_id) {
+        if is_lead_chat(chat_id) {
             let begun = self
                 .doc_host()
                 .and_then(|docs| docs.open(chat_id).ok())
                 .and_then(|handle| handle.doc().read_entries_shared().ok())
                 .is_some_and(|entries| entries.iter().any(|e| e.role == MessageRole::Assistant));
             let remembered = self.memory.get().map(|memory| memory.told(chat_id, begun)).unwrap_or_default();
-            let told = (self.nemo.get()).map_or_else(|| crate::nemo::INSTRUCTIONS.into(), crate::nemo::Nemo::instructions);
+            let told = (self.lead.get()).map_or_else(|| crate::lead::INSTRUCTIONS.into(), crate::lead::Lead::instructions);
             return Some(format!("{told}\n\n{remembered}"));
         }
         let sandboxed_bridge = match mode {
@@ -3826,8 +3826,8 @@ impl Inner {
                 disable_native_subagents: false,
             };
         }
-        if is_nemo_chat(chat_id) {
-            // Nemo has Arbor's tools for tasks and nothing else: no shell, plugins or other servers.
+        if is_lead_chat(chat_id) {
+            // Lead has Arbor's tools for tasks and nothing else: no shell, plugins or other servers.
             let (mcp, grant) = self
                 .arbor_mcp(chat_id, false, false, false, access, cwd, false)
                 .map_or((None, None), |(server, grant)| (Some(server), grant));
@@ -4114,7 +4114,7 @@ impl Inner {
     ) -> (Vec<arbor_proto::McpServer>, Vec<arbor_mcp::http::Grant>) {
         if origin
             .and_then(|o| o.chat_id.as_deref())
-            .is_some_and(|chat| is_nemo_chat(chat) || is_bot_chat(chat))
+            .is_some_and(|chat| is_lead_chat(chat) || is_bot_chat(chat))
         {
             return (Vec::new(), Vec::new());
         }
@@ -4153,7 +4153,7 @@ impl Inner {
         request: &RunRequest,
     ) -> [u8; 32] {
         let access = request.access;
-        if is_nemo_chat(chat_id) || is_bot_chat(chat_id) || access.is_read_only() {
+        if is_lead_chat(chat_id) || is_bot_chat(chat_id) || access.is_read_only() {
             return extra_mcp_digest(&[]);
         }
         let mode = self.zeron_tools_mode_for_access(chat_id, harness_id, access);
@@ -6440,10 +6440,10 @@ async fn drive_run(
                     arbor_proto::ORIGIN_ENV.into(),
                     arbor_proto::chat_origin(&chat_id),
                 );
-                if is_nemo_chat(&chat_id) {
+                if is_lead_chat(&chat_id) {
                     wire_request
                         .env
-                        .insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
+                        .insert(arbor_proto::lead::ORCHESTRATOR_ENV.into(), "1".into());
                 }
                 if is_bot_chat(&chat_id) {
                     wire_request
@@ -6725,7 +6725,7 @@ async fn drive_run(
         .and_then(|v| v.parse::<u64>().ok())
         .map(std::time::Duration::from_millis);
     let session_idle = idle_override.unwrap_or(
-        if arbor_proto::nemo::is_lead_chat(&chat_id) {
+        if arbor_proto::lead::is_orchestrator_chat(&chat_id) {
             std::time::Duration::from_secs(5 * 60)
         } else if stops_when_idle {
             AGENT_IDLE_STOP
@@ -6735,7 +6735,7 @@ async fn drive_run(
     );
     let short_window = idle_override.is_none()
         && stops_when_idle
-        && !arbor_proto::nemo::is_lead_chat(&chat_id);
+        && !arbor_proto::lead::is_orchestrator_chat(&chat_id);
     let unwatched_idle = if short_window { UNWATCHED_IDLE_STOP } else { session_idle };
     let mut viewers_changed = inner.viewers.sender().subscribe();
     let subagent_silence = idle_override.map_or(SUBAGENT_SILENCE, |idle| idle * 8);
@@ -8141,7 +8141,7 @@ async fn drive_run(
                         *answers = Some(Vec::new());
                         record
                             .get_or_insert_with(|| AskRecord::pending(0))
-                            .settle(by_helm(AskState::Cancelled));
+                            .settle(by_arbor(AskState::Cancelled));
                     }
                     *resolved = true;
                 }

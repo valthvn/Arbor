@@ -154,7 +154,7 @@ local function cards(): Node
 	}
 end
 
--- What Nemo can run on and isn't here, beside the agents that are.
+-- What Lead can run on and isn't here, beside the agents that are.
 local function offered(): { agents.Agent }
 	local out = {}
 	local some = #installed() > 0
@@ -202,7 +202,7 @@ local function body(k: string): Node
 	elseif k == "install" then
 		return install()
 	end
-	-- Without one of them Nemo has nothing to think with: they are asked for before the rest.
+	-- Without one of them Lead has nothing to think with: they are asked for before the rest.
 	local function brainless(): boolean
 		for _, a in installed() do
 			if not agents.experimental(a.id) then

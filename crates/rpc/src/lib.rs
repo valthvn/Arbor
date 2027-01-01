@@ -118,23 +118,23 @@ pub mod methods {
     pub const WATCH_WORKSPACE_FILES: &str = "WatchWorkspaceFiles";
     pub const CREATE_WORKTREE: &str = "CreateWorktree";
     pub const DELETE_WORKTREE: &str = "DeleteWorktree";
-    pub const OPEN_NEMO: &str = "OpenNemo";
-    pub const GET_NEMO_BRAIN: &str = "GetNemoBrain";
-    pub const SET_NEMO_BRAIN: &str = "SetNemoBrain";
-    /// The one language Nemo answers in, whatever the person speaks: none to follow theirs.
-    pub const SET_NEMO_LANGUAGE: &str = "SetNemoLanguage";
+    pub const OPEN_LEAD: &str = "OpenLead";
+    pub const GET_LEAD_BRAIN: &str = "GetLeadBrain";
+    pub const SET_LEAD_BRAIN: &str = "SetLeadBrain";
+    /// The one language Lead answers in, whatever the person speaks: none to follow theirs.
+    pub const SET_LEAD_LANGUAGE: &str = "SetLeadLanguage";
     /// Puts something before the person in the right panel; the windows follow what is shown with the other.
     pub const SHOW_PERSON: &str = "ShowPerson";
     pub const WATCH_SHOWN: &str = "WatchShown";
-    /// The files of Nemo's memory. Remembering adds a line to one, forgetting takes a line out.
-    pub const NEMO_MEMORY: &str = "NemoMemory";
-    pub const DELETE_NEMO_MEMORY: &str = "DeleteNemoMemory";
+    /// The files of Lead's memory. Remembering adds a line to one, forgetting takes a line out.
+    pub const LEAD_MEMORY: &str = "LeadMemory";
+    pub const DELETE_LEAD_MEMORY: &str = "DeleteLeadMemory";
     pub const REMEMBER: &str = "Remember";
     pub const FORGET: &str = "Forget";
-    pub const WATCH_NEMO_APPROVALS: &str = "WatchNemoApprovals";
-    pub const ANSWER_NEMO: &str = "AnswerNemo";
-    /// Of some tasks that ended or wait, those Nemo tells the person about.
-    pub const NEMO_TELLS: &str = "NemoTells";
+    pub const WATCH_LEAD_APPROVALS: &str = "WatchLeadApprovals";
+    pub const ANSWER_LEAD: &str = "AnswerLead";
+    /// Of some tasks that ended or wait, those Lead tells the person about.
+    pub const LEAD_TELLS: &str = "LeadTells";
     pub const LIST_BOTS: &str = "ListBots";
     pub const WATCH_BOTS: &str = "WatchBots";
     pub const CREATE_BOT: &str = "CreateBot";
@@ -291,7 +291,7 @@ pub mod methods {
     pub const REFRESH_MCP_SERVERS: &str = "RefreshMcpServers";
 }
 
-/// Every method an agent connection may reach. Bot and Nemo gates narrow this further.
+/// Every method an agent connection may reach. Bot and Lead gates narrow this further.
 pub const AGENT_ALLOWED_METHODS: &[&str] = &[
     methods::ENGINE_INFO,
     methods::LOCAL_DEVICE,
@@ -314,13 +314,13 @@ pub const AGENT_ALLOWED_METHODS: &[&str] = &[
     methods::UPDATE_DELEGATED_TASK,
     methods::NOTE_HANDED,
     methods::LIST_DELEGATED_TASKS,
-    // Nemo's, and only to be put to the person.
+    // Lead's, and only to be put to the person.
     methods::SHOW_PERSON,
-    methods::NEMO_MEMORY,
+    methods::LEAD_MEMORY,
     methods::REMEMBER,
     methods::FORGET,
-    methods::GET_NEMO_BRAIN,
-    methods::SET_NEMO_BRAIN,
+    methods::GET_LEAD_BRAIN,
+    methods::SET_LEAD_BRAIN,
     methods::CONTINUE_TASK,
     methods::KEEP_TASK,
     methods::DISCARD_TASK,

@@ -454,7 +454,7 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 end)
 
 -- What the agent asks leave for, in place of the box to write in: what, why, where, and the answers.
-local HelmApproval = ui.component(function(props: ApprovalProps): Node
+local ArborApproval = ui.component(function(props: ApprovalProps): Node
 	local a = props.approval
 	local what = a.what or "other"
 	return ui.column {
@@ -557,7 +557,7 @@ function M.Approval(props: ApprovalProps): Node
 	return theme_art.Switch(function(art): Node
 		return DrawnApproval { props = props, art = art }
 	end, function(): Node
-		return HelmApproval(props)
+		return ArborApproval(props)
 	end, { w_full = true })
 end
 

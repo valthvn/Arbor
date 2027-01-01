@@ -36,7 +36,7 @@ end)
 export type Id = string | () -> string? | State<string?> | nil
 
 local Dock = require("@app/screens/chat/dock")
-local Nemo = require("@app/screens/chat/nemo")
+local LeadSession = require("@app/screens/chat/lead_session")
 
 local function resolve(id: Id): () -> string?
 	if type(id) == "string" then
@@ -186,7 +186,7 @@ local function Session(id: Id?): Node
 		ui.show(function(): boolean
 			return kind:get() == "ready"
 		end, Quota.Bar(which)),
-		Nemo.Asks(which),
+		LeadSession.Asks(which),
 		ui.presence(kind, function(k: string): Node
 			if k == "waiting" then
 				return ui.div { w_full = true, h_full = true }
@@ -253,7 +253,7 @@ local function Session(id: Id?): Node
 						draft = store.draft,
 						drawn = true,
 						branch = function(): boolean
-							return not route.is_nemo(which())
+							return not route.is_lead(which())
 						end,
 						hand = function(): any
 							return Lead.hand(which())
@@ -300,8 +300,8 @@ local function Session(id: Id?): Node
 						end,
 					},
 					ui.show(function(): boolean
-						return Nemo.empty(which())
-					end, ui.div { absolute = true, left = 0, right = 0, top = 0, bottom = 0, Nemo.Welcome() }),
+						return LeadSession.empty(which())
+					end, ui.div { absolute = true, left = 0, right = 0, top = 0, bottom = 0, LeadSession.Welcome() }),
 					Find.Bar(),
 				},
 			}

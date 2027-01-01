@@ -2132,7 +2132,7 @@
     },
     "voice": {
       "title": "Voix",
-      "terms": "voix parole dictée microphone modèle hésitations speech dictation microphone model parakeet cohere hesitations fillers nemo piper speak aloud gemini xai grok openai elevenlabs api",
+      "terms": "voix parole dictée microphone modèle hésitations speech dictation microphone model parakeet cohere hesitations fillers piper speak aloud gemini xai grok openai elevenlabs api",
       "description": "Parle dans la zone de saisie. La transcription se fait sur cet appareil ; le son n’est ni gardé ni envoyé.",
       "couldnt": "La voix n’a pas pu faire ça",
       "microphone": "Microphone",
@@ -2176,7 +2176,7 @@
         "remove": "Retirer",
         "separator": ", "
       },
-      "nemo": {
+      "lead": {
         "title": "Voix de Lead",
         "unsupported": "La voix de Lead n’existe pas encore pour ce système. Les réponses restent écrites.",
         "speaks": {
@@ -2451,7 +2451,7 @@
     "section": {
       "general": "Général",
       "appearance": "Apparence",
-      "nemo": "Lead et sa voix",
+      "lead": "Lead et sa voix",
       "subscriptions": "Abonnements",
       "projects": "Projets",
       "shortcuts": "Raccourcis",
@@ -2666,9 +2666,9 @@
         "shell_reload": "Recharger Arbor",
         "shell_reload_interface": "Recharger l’interface",
         "shell_dictate": "Maintenir pour dicter",
-        "shell_talk_to_nemo": "Maintenir pour parler à Lead",
-        "shell_call_nemo": "Appeler Lead ou raccrocher",
-        "shell_mute_nemo": "Couper ou rétablir le micro de l’appel",
+        "shell_talk_to_lead": "Maintenir pour parler à Lead",
+        "shell_call_lead": "Appeler Lead ou raccrocher",
+        "shell_mute_lead": "Couper ou rétablir le micro de l’appel",
         "shell_focus_composer": "Aller à la zone de saisie"
       },
       "group": {
@@ -2817,7 +2817,7 @@
       "stop_delegated": "Arrêter les sous-agents",
       "stop_delegated_failed": "Impossible d’arrêter les sous-agents"
     },
-    "nemo": {
+    "lead": {
       "open": "Aller à Lead",
       "portrait": {
         "idle": "Lead",
@@ -2890,7 +2890,7 @@
       "title": "Bienvenue\ndans Arbor",
       "language": "Langue",
       "lines": {
-        "nemo": "Dis à Lead ce que tu veux construire, il met des agents de code au travail.",
+        "lead": "Dis à Lead ce que tu veux construire, il met des agents de code au travail.",
         "agents": "Chaque agent et chaque ligne de code restent à portée de main.",
         "account": "Pas de compte à créer : tu utilises les abonnements que tu as déjà."
       },
@@ -3157,7 +3157,7 @@
       "see": "Voir le code",
       "apart": "Dans une copie à part : ton projet n’a pas changé."
     },
-    "nemo": {
+    "lead": {
       "brain": "Cerveau de Lead",
       "brain_on": "Cerveau : {model}",
       "brain_hint": "Ce avec quoi Lead réfléchit. Un changement s’applique à la prochaine conversation ; tes tâches gardent leurs propres agents.",

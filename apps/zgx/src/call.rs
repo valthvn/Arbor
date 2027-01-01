@@ -1,4 +1,4 @@
-//! The call with Nemo (arbor_voice::call) for the interface: `call.call` starts it, mutes it and hangs up, `nemo.call`
+//! The call with Lead (arbor_voice::call) for the interface: `call.call` starts it, mutes it and hangs up, `lead.call`
 //! says where it is and what was heard.
 
 use std::{cell::RefCell, path::PathBuf, rc::Rc};
@@ -95,7 +95,7 @@ impl Service {
         self.line = None;
     }
 
-    /// Whether something was said, for Nemo to be quiet.
+    /// Whether something was said, for Lead to be quiet.
     fn follow(&mut self) -> bool {
         let mut said = false;
         while let Some(event) = self.line.as_mut().and_then(|line| line.poll()) {
@@ -153,7 +153,7 @@ fn consent(words: &str) -> Option<bool> {
         "don't", "do not", "don't do it", "never mind", "cancel",
     ];
     const NOTHING: &[&str] = &[
-        "nemo", "némo", "capitaine", "captain", "s'il te plaît", "s'il te plait", "please", "merci", "thanks",
+        "lead", "s'il te plaît", "s'il te plait", "please", "merci", "thanks",
         "thank you", "euh", "ben", "bah", "alors", "well", "uh", "um",
     ];
     let plain: String = (words.to_lowercase().replace('’', "'").chars())
@@ -224,7 +224,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost, speech: Rc<Speech>) {
     let models = crate::engine::data_dir().map(|data| data.join("models"));
     let me = Rc::new(OnCall {
         service: RefCell::new(Service::new(models, Box::new(open))),
-        state: host.shared("nemo.call", json_value(&json!({ "phase": "off", "muted": false }))),
+        state: host.shared("lead.call", json_value(&json!({ "phase": "off", "muted": false }))),
     });
     let weak = Rc::downgrade(&me);
     let quiet = speech.clone();
@@ -242,7 +242,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost, speech: Rc<Speech>) {
                 Some("mute") => me.service.borrow_mut().mute(args["on"] == true),
                 Some("hang_up") => {
                     me.service.borrow_mut().hang_up();
-                    // Nemo never speaks outside a call.
+                    // Lead never speaks outside a call.
                     quiet.hush();
                 }
                 _ => return Err("Unknown call operation".to_string()),
@@ -330,7 +330,7 @@ mod tests {
 
     #[test]
     fn only_a_plain_yes_or_no_is_an_answer() {
-        for yes in ["Oui.", "Ouais, vas-y !", "Oui, c'est bon, merci Nemo.", "Yes, please.", "D’accord", "Go ahead."] {
+        for yes in ["Oui.", "Ouais, vas-y !", "Oui, c'est bon, merci Lead.", "Yes, please.", "D’accord", "Go ahead."] {
             assert_eq!(consent(yes), Some(true), "{yes}");
         }
         for no in ["Non.", "Non, surtout pas !", "No, don't do it.", "Euh… nan."] {
@@ -338,7 +338,7 @@ mod tests {
         }
         for neither in [
             "",
-            "Merci Nemo.",
+            "Merci Lead.",
             "Oui, mais plus tard.",
             "Oui et lance les tests.",
             "Oui, non.",

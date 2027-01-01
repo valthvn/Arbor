@@ -1,4 +1,4 @@
--- Shade drawn in dots, the way Nemo is: a 4x4 pattern of dots, thicker toward one side. It lies beside words, never behind them.
+-- Shade drawn in dots, the way Lead is: a 4x4 pattern of dots, thicker toward one side. It lies beside words, never behind them.
 
 local theme_art = require("@self/theme_art")
 

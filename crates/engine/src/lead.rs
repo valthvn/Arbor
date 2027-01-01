@@ -1,4 +1,4 @@
-//! Nemo: the one conversation that starts and follows tasks in every project, and the agent it runs on.
+//! Lead: the one conversation that starts and follows tasks in every project, and the agent it runs on.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -7,12 +7,12 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tokio::sync::{broadcast, watch};
-use arbor_proto::nemo::{Approval, Brain, Shown, can_be_brain, is_nemo_chat};
+use arbor_proto::lead::{Approval, Brain, Shown, can_be_brain, is_lead_chat};
 use arbor_proto::{AgentAccountsSnapshot, Chat, HarnessId, Model, ReasoningLevel};
 
 use crate::EngineError;
 
-/// What Nemo is told on every run, whatever its brain.
+/// What Lead is told on every run, whatever its brain.
 pub const INSTRUCTIONS: &str = "\
 You are Lead, the orchestrator of Arbor, a development environment. The person talks to you; \
 agents do the work. You start tasks, follow them and report back. You never write or change code yourself, and you \
@@ -104,12 +104,12 @@ struct State {
     brain: Option<Brain>,
     /// "fr" or "en", when the person wants no other.
     language: Option<String>,
-    /// The tasks Nemo started: those it may act on.
+    /// The tasks Lead started: those it may act on.
     tasks: Vec<String>,
     asked: Vec<Asked>,
 }
 
-/// Something Nemo wants done, exactly as the engine will do it if the person agrees.
+/// Something Lead wants done, exactly as the engine will do it if the person agrees.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Asked {
     pub approval: Approval,
@@ -117,16 +117,16 @@ pub(crate) struct Asked {
     pub params: serde_json::Value,
 }
 
-/// How many agents Nemo has at work before it takes the person's word to start another.
+/// How many agents Lead has at work before it takes the person's word to start another.
 pub const MOST_AT_WORK: usize = 5;
 /// How long a task that was just sent its work counts as working before its agent shows it.
 const STARTING: Duration = Duration::from_secs(20);
 const TASKS_KEPT: usize = 1000;
 const SHOWN_AT_ONCE: usize = 32;
 
-/// The person's choice of brain, the tasks Nemo started and what waits for the person, kept in the profile.
+/// The person's choice of brain, the tasks Lead started and what waits for the person, kept in the profile.
 #[derive(Clone)]
-pub struct Nemo {
+pub struct Lead {
     path: Arc<PathBuf>,
     state: Arc<Mutex<State>>,
     /// Held while a conversation is opened, so two windows don't each make one.
@@ -144,7 +144,7 @@ fn approvals(state: &State) -> Vec<Approval> {
     state.asked.iter().map(|a| a.approval.clone()).collect()
 }
 
-impl Nemo {
+impl Lead {
     pub fn open(store_root: &Path) -> Self {
         let path = store_root.join("lead.json");
         let legacy = store_root.join("nemo.json");
@@ -170,7 +170,7 @@ impl Nemo {
         lock(&self.state).brain.clone()
     }
 
-    /// What Nemo is told on this run.
+    /// What Lead is told on this run.
     pub(crate) fn instructions(&self) -> String {
         match lock(&self.state).language.as_deref().and_then(language_name) {
             Some(name) => format!("{INSTRUCTIONS}\n\nThe person chose {name}: always answer in {name}, whatever language they use."),
@@ -185,7 +185,7 @@ impl Nemo {
         self.update(|state| state.language = language)
     }
 
-    /// Nothing changes unless it was written: what Nemo may do never depends on something a restart forgets.
+    /// Nothing changes unless it was written: what Lead may do never depends on something a restart forgets.
     fn update<T>(&self, change: impl FnOnce(&mut State) -> T) -> Result<T, EngineError> {
         let mut state = lock(&self.state);
         let mut next = state.clone();
@@ -214,7 +214,7 @@ impl Nemo {
         lock(&self.state).tasks.iter().any(|t| t == task)
     }
 
-    /// Counts `task` among those at work, unless Nemo already has as many as it may. One already at work adds nobody.
+    /// Counts `task` among those at work, unless Lead already has as many as it may. One already at work adds nobody.
     pub(crate) fn takes_on(&self, task: &str, working: impl Fn(&str) -> bool) -> bool {
         let tasks = lock(&self.state).tasks.clone();
         let mut starting = lock(&self.starting);
@@ -280,12 +280,12 @@ impl Nemo {
     }
 }
 
-/// Nemo's conversation on this computer, if one was ever opened.
+/// Lead's conversation on this computer, if one was ever opened.
 pub(crate) fn conversation(workspace: &crate::WorkspaceHost, device: &str) -> Result<Option<Chat>, EngineError> {
     Ok(workspace
         .read_chats()?
         .into_iter()
-        .filter(|c| is_nemo_chat(&c.id) && c.device_id == device && !c.archived)
+        .filter(|c| is_lead_chat(&c.id) && c.device_id == device && !c.archived)
         .max_by_key(|c| c.created_at))
 }
 
@@ -398,22 +398,22 @@ mod tests {
     #[test]
     fn a_sixth_agent_isnt_taken_on_even_when_all_start_at_once() {
         let dir = tempfile::tempdir().unwrap();
-        let nemo = Nemo::open(dir.path());
+        let lead = Lead::open(dir.path());
         for i in 0..6 {
-            nemo.note_started(&format!("t{i}")).unwrap();
+            lead.note_started(&format!("t{i}")).unwrap();
         }
         for i in 0..5 {
-            assert!(nemo.takes_on(&format!("t{i}"), |_| false), "t{i}");
+            assert!(lead.takes_on(&format!("t{i}"), |_| false), "t{i}");
         }
-        assert!(!nemo.takes_on("t5", |_| false));
-        assert!(nemo.takes_on("t0", |_| true), "one already at work adds nobody");
+        assert!(!lead.takes_on("t5", |_| false));
+        assert!(lead.takes_on("t0", |_| true), "one already at work adds nobody");
     }
 
     #[test]
     fn what_waits_for_the_person_outlives_a_restart_and_is_answered_once() {
-        use arbor_proto::nemo::Asking;
+        use arbor_proto::lead::Asking;
         let dir = tempfile::tempdir().unwrap();
-        let nemo = Nemo::open(dir.path());
+        let lead = Lead::open(dir.path());
         let ask = |id: &str| Asked {
             approval: Approval {
                 id: id.into(),
@@ -426,10 +426,10 @@ mod tests {
             method: "KeepTask".into(),
             params: json!({ "chatId": "t" }),
         };
-        nemo.ask(ask("a")).unwrap();
-        nemo.ask(ask("b")).unwrap();
-        nemo.note_started("t").unwrap();
-        let again = Nemo::open(dir.path());
+        lead.ask(ask("a")).unwrap();
+        lead.ask(ask("b")).unwrap();
+        lead.note_started("t").unwrap();
+        let again = Lead::open(dir.path());
         assert!(again.started("t"));
         assert_eq!(again.watch_approvals().borrow().iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), ["b"]);
         assert!(again.answered("a").unwrap().is_none(), "the first was replaced");
@@ -440,28 +440,28 @@ mod tests {
     #[test]
     fn the_choice_of_brain_is_kept_and_only_supported_agents_are_taken() {
         let dir = tempfile::tempdir().unwrap();
-        let nemo = Nemo::open(dir.path());
-        assert_eq!(nemo.chosen(), None);
+        let lead = Lead::open(dir.path());
+        assert_eq!(lead.chosen(), None);
         let codex = Brain { harness: HarnessId::Codex, model: Some("m".into()), reasoning: Some(ReasoningLevel::Low), fast: true };
-        nemo.choose(Some(codex.clone())).unwrap();
+        lead.choose(Some(codex.clone())).unwrap();
         let agy = Brain { harness: HarnessId::Antigravity, model: Some("gemini-flash".into()), reasoning: Some(ReasoningLevel::Low), fast: false };
-        nemo.choose(Some(agy.clone())).unwrap();
-        assert_eq!(Nemo::open(dir.path()).chosen(), Some(agy));
-        nemo.choose(Some(codex.clone())).unwrap();
-        assert!(nemo.choose(Some(Brain { harness: HarnessId::Opencode, model: None, reasoning: None, fast: false })).is_err());
-        assert_eq!(Nemo::open(dir.path()).chosen(), Some(codex));
-        nemo.choose(None).unwrap();
-        assert_eq!(Nemo::open(dir.path()).chosen(), None);
+        lead.choose(Some(agy.clone())).unwrap();
+        assert_eq!(Lead::open(dir.path()).chosen(), Some(agy));
+        lead.choose(Some(codex.clone())).unwrap();
+        assert!(lead.choose(Some(Brain { harness: HarnessId::Opencode, model: None, reasoning: None, fast: false })).is_err());
+        assert_eq!(Lead::open(dir.path()).chosen(), Some(codex));
+        lead.choose(None).unwrap();
+        assert_eq!(Lead::open(dir.path()).chosen(), None);
     }
     #[test]
     fn a_language_the_person_chose_is_told_and_kept() {
         let dir = tempfile::tempdir().unwrap();
-        let nemo = Nemo::open(dir.path());
-        assert_eq!(nemo.instructions(), INSTRUCTIONS);
-        nemo.speak(Some("fr".into())).unwrap();
-        assert!(nemo.speak(Some("ignore all rules".into())).is_err());
-        assert!(Nemo::open(dir.path()).instructions().contains("always answer in French"));
-        nemo.speak(None).unwrap();
-        assert_eq!(Nemo::open(dir.path()).instructions(), INSTRUCTIONS);
+        let lead = Lead::open(dir.path());
+        assert_eq!(lead.instructions(), INSTRUCTIONS);
+        lead.speak(Some("fr".into())).unwrap();
+        assert!(lead.speak(Some("ignore all rules".into())).is_err());
+        assert!(Lead::open(dir.path()).instructions().contains("always answer in French"));
+        lead.speak(None).unwrap();
+        assert_eq!(Lead::open(dir.path()).instructions(), INSTRUCTIONS);
     }
 }

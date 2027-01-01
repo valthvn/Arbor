@@ -44,15 +44,15 @@ const CALLS: &[&str] = &[
     "plugins.new",
     "plugins.remove",
     "plugins.set_off",
-    "nemo.answer",
-    "nemo.brain",
-    "nemo.delete_memory",
-    "nemo.memory",
-    "nemo.open",
-    "nemo.tells",
-    "nemo.wake",
-    "nemo.open_memory",
-    "nemo.set_brain",
+    "lead.answer",
+    "lead.brain",
+    "lead.delete_memory",
+    "lead.memory",
+    "lead.open",
+    "lead.tells",
+    "lead.wake",
+    "lead.open_memory",
+    "lead.set_brain",
     "notifications.get",
     "notifications.set",
     "projects.create",
@@ -1078,7 +1078,7 @@ fn clicking_lead_still_opens_after_a_reload_mid_open() {
     let mut app = TestApp::new(move |runtime: &Runtime| {
         let host = ScriptHost::new(runtime, ui_dir().join("app.luau"));
         host.shared("window", "main");
-        host.shared("nemo.first_call", "text");
+        host.shared("lead.first_call", "text");
         let catalog = host.shared(
             "chat.catalog",
             Value::from_json(r#"{"state":"ready","harnesses":[],"models":[]}"#).unwrap(),
@@ -1092,7 +1092,7 @@ fn clicking_lead_still_opens_after_a_reload_mid_open() {
             });
         }
         for &name in CALLS {
-            if name == "nemo.open" {
+            if name == "lead.open" {
                 let calls = calls_in.clone();
                 host.async_action(name, move |_| {
                     let n = calls.get() + 1;
@@ -1125,13 +1125,13 @@ fn clicking_lead_still_opens_after_a_reload_mid_open() {
     assert_eq!(calls.get(), 1, "first_call started opening Lead");
     assert_eq!(route(&app), "/", "first open has not settled yet");
 
-    // A plugin/template reload arrives while the first nemo.open is still in flight.
+    // A plugin/template reload arrives while the first lead.open is still in flight.
     app.host.reload().expect("reload mid-open");
     app.frames(20);
     assert_eq!(app.error(), None, "the reload failed");
 
     // Clicking Lead afterwards must not be stuck on a stale in-flight lock.
-    app.click("#nemo-card");
+    app.click("#lead-card");
     app.frames(30);
     assert_eq!(app.error(), None, "clicking Lead errored");
     assert_eq!(calls.get(), 2, "clicking Lead started a fresh open");

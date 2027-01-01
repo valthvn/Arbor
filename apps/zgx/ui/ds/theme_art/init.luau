@@ -78,7 +78,7 @@ function M.of(id: string): Art
 	return art
 end
 
--- The drawn theme worn, or "" for Helm's own look.
+-- The drawn theme worn, or "" for Arbor's own look.
 M.worn = ui.computed(function(): string
 	if not palettes.draws:get() then
 		return ""
@@ -88,12 +88,12 @@ M.worn = ui.computed(function(): string
 	return if type(id) == "string" and table.find(M.IDS, id) then id else ""
 end)
 
--- Whether what runs can draw them: Helm's own window can (ds/tokens).
+-- Whether what runs can draw them: Arbor's own window can (ds/tokens).
 function M.offered(): boolean
 	return palettes.draws:get()
 end
 
--- Drawn themes are dark: in a light window Helm's own look shows.
+-- Drawn themes are dark: in a light window Arbor's own look shows.
 function M.on(): boolean
 	local kind = ui.theme.kind()
 	return M.worn:get() ~= "" and kind ~= "light" and kind ~= "high-contrast-light"
@@ -107,7 +107,7 @@ function M.key(): string
 	return if M.on() then M.worn:get() else ""
 end
 
--- One thing by the theme worn, made again when it changes: `with` for a drawn theme, `own` for Helm's look.
+-- One thing by the theme worn, made again when it changes: `with` for a drawn theme, `own` for Arbor's look.
 function M.Switch(with: (art: Art) -> Node, own: (() -> Node)?, props: { [string]: any }?): Node
 	return ui.presence(M.key, function(id: string): Node
 		if id == "" then

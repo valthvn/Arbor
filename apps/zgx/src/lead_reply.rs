@@ -1,5 +1,5 @@
-//! What Nemo answers to one message, as it is written: `nemo.follow` names the message, `nemo.reply` holds the answer.
-//! During a call, `nemo.reports` holds what Nemo says by themselves: what came of tasks, or of what the person allowed.
+//! What Lead answers to one message, as it is written: `lead.follow` names the message, `lead.reply` holds the answer.
+//! During a call, `lead.reports` holds what Lead says by themselves: what came of tasks, or of what the person allowed.
 
 use std::cell::RefCell;
 
@@ -22,8 +22,8 @@ struct Follow {
     reports: Shared,
 }
 
-/// How the messages Arbor writes to Nemo are named (arbor_engine's delegation.rs and nemo_approvals.rs).
-const FROM_HELM: [&str; 2] = ["delegated-", "answered-"];
+/// How the messages Arbor writes to Lead are named (arbor_engine's delegation.rs and lead_approvals.rs).
+const FROM_ARBOR: [&str; 2] = ["delegated-", "answered-"];
 
 thread_local! {
     static FOLLOWS: RefCell<Vec<Follow>> = const { RefCell::new(Vec::new()) };
@@ -41,16 +41,16 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
             chat: String::new(),
             message: String::new(),
             sent_as: None,
-            reply: host.shared("nemo.reply", Value::Nil),
+            reply: host.shared("lead.reply", Value::Nil),
             reports_of: String::new(),
             reports_since: 0.,
-            reports: host.shared("nemo.reports", Value::List(Vec::new().into())),
+            reports: host.shared("lead.reports", Value::List(Vec::new().into())),
         });
         window
     });
     cx.on_closed(move || FOLLOWS.with_borrow_mut(|follows| follows.retain(|f| f.window != window)));
     // nil when the call is over.
-    host.action("nemo.hear_reports", move |args| {
+    host.action("lead.hear_reports", move |args| {
         let chat = args.field("chat").map(text).unwrap_or_default();
         FOLLOWS.with_borrow_mut(|follows| {
             if let Some(follow) = follows.iter_mut().find(|f| f.window == window && f.reports_of != chat) {
@@ -59,7 +59,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
             }
         });
     });
-    host.action("nemo.follow", move |args| {
+    host.action("lead.follow", move |args| {
         let part = |key: &str| args.field(key).map(text).unwrap_or_default();
         FOLLOWS.with_borrow_mut(|follows| {
             if let Some(follow) = follows.iter_mut().find(|f| f.window == window) {
@@ -76,7 +76,7 @@ fn now_ms() -> f64 {
     now.unwrap_or_default().as_millis() as f64
 }
 
-/// A message sent while Nemo was at work is queued under an id of its own.
+/// A message sent while Lead was at work is queued under an id of its own.
 pub(crate) fn queued(chat: &str, message: &str, id: &str) {
     FOLLOWS.with_borrow_mut(|follows| {
         for follow in follows.iter_mut().filter(|f| f.chat == chat && f.message == message) {
@@ -124,7 +124,7 @@ pub(crate) fn heard<'a>(chat: &str, entries: impl Iterator<Item = &'a Json> + Cl
 fn reports_since<'a>(since: f64, entries: impl Iterator<Item = &'a Json> + Clone) -> Vec<(&'a str, String)> {
     (entries.clone())
         .filter(|e| e["role"] == "user" && e["createdAt"].as_f64().is_some_and(|at| at >= since))
-        .filter_map(|e| e["id"].as_str().filter(|id| FROM_HELM.iter().any(|from| id.starts_with(from))))
+        .filter_map(|e| e["id"].as_str().filter(|id| FROM_ARBOR.iter().any(|from| id.starts_with(from))))
         .filter_map(|id| {
             let (words, done) = answer_to(id, entries.clone())?;
             (done && !words.is_empty()).then_some((id, words))
@@ -162,7 +162,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn what_nemo_reports_is_new_whole_and_not_an_answer_to_the_person() {
+    fn what_lead_reports_is_new_whole_and_not_an_answer_to_the_person() {
         let said = |id: &str, status: &str| json!({ "id": id, "role": "assistant", "status": status, "parts": [{ "kind": "text", "text": id }] });
         let asked = |id: &str, at: f64| json!({ "id": id, "role": "user", "createdAt": at, "parts": [] });
         let entries = [

@@ -75,7 +75,7 @@ test("the settings stand in the page, the tasks beside them, and every page of t
 	local app = open("settings")
 	expect(app:has("#nav")).to_be(true)
 	expect(app:has("#settings-main")).to_be(true)
-	for _, id in { "look", "agents", "access", "notify", "general", "appearance", "nemo", "subscriptions", "projects", "shortcuts", "advanced" } do
+	for _, id in { "look", "agents", "access", "notify", "general", "appearance", "lead", "subscriptions", "projects", "shortcuts", "advanced" } do
 		expect(app:has(`#settings-nav-{id}`)).to_be(true)
 	end
 	app:click("#settings-nav-general")

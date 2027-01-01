@@ -65,8 +65,8 @@ fn bot_may(method: &str, _params: &Value) -> bool {
     )
 }
 
-/// All that Nemo's agent can ask of the engine, whatever tools it was given.
-fn nemo_may(method: &str, params: &Value) -> bool {
+/// All that Lead's agent can ask of the engine, whatever tools it was given.
+fn lead_may(method: &str, params: &Value) -> bool {
     match method {
         methods::ENGINE_INFO
         | methods::LOCAL_DEVICE
@@ -83,11 +83,11 @@ fn nemo_may(method: &str, params: &Value) -> bool {
         | methods::NOTE_HANDED
         | methods::LIST_DELEGATED_TASKS
         | methods::SHOW_PERSON
-        | methods::NEMO_MEMORY
+        | methods::LEAD_MEMORY
         | methods::REMEMBER
         | methods::FORGET
-        | methods::GET_NEMO_BRAIN
-        | methods::SET_NEMO_BRAIN
+        | methods::GET_LEAD_BRAIN
+        | methods::SET_LEAD_BRAIN
         | methods::CONTINUE_TASK
         | methods::KEEP_TASK
         | methods::DISCARD_TASK
@@ -130,7 +130,7 @@ fn nemo_may(method: &str, params: &Value) -> bool {
 }
 
 fn is_orchestrator_caller(chat_id: &str) -> bool {
-    arbor_proto::nemo::is_nemo_chat(chat_id) || arbor_proto::voice::is_orchestrator_chat(chat_id)
+    arbor_proto::lead::is_lead_chat(chat_id) || arbor_proto::voice::is_orchestrator_chat(chat_id)
 }
 
 impl EngineRpc {
@@ -162,7 +162,7 @@ impl EngineRpc {
         let Caller::Agent { chat } = arbor_rpc::caller() else {
             return Ok(params);
         };
-        let nemo = chat.as_deref().is_some_and(arbor_proto::nemo::is_nemo_chat);
+        let lead = chat.as_deref().is_some_and(arbor_proto::lead::is_lead_chat);
         let bot = chat.as_deref().is_some_and(is_bot_chat);
         if method == methods::DELETE_BOT {
             return Err(refused("Deleting a Bot is the person's decision"));
@@ -172,11 +172,11 @@ impl EngineRpc {
                 "A Bot can only read chats, projects, spaces and public web pages and keep its own memory; ask the person to do anything else",
             ));
         }
-        if nemo && !nemo_may(method, &params) {
+        if lead && !lead_may(method, &params) {
             return Err(refused("Lead starts and follows tasks: it can't do this itself"));
         }
         if let Some(id) = chat.as_deref()
-            && !nemo
+            && !lead
             && !bot
             && !read_only_may(method)
             && self
@@ -200,7 +200,7 @@ impl EngineRpc {
                 | methods::SET_ROUTINE_ENABLED
                 | methods::DELETE_ROUTINE
                 | methods::RUN_ROUTINE_NOW
-        ) && !nemo
+        ) && !lead
         {
             return Err(refused("Only the person or Lead manages Bots and Routines"));
         }
@@ -216,23 +216,23 @@ impl EngineRpc {
         if method == methods::BOT_MEMORY {
             return Err(refused("Only the person reads or changes a Bot's memory"));
         }
-        if !nemo && matches!(method, methods::NEMO_MEMORY | methods::REMEMBER | methods::FORGET) {
+        if !lead && matches!(method, methods::LEAD_MEMORY | methods::REMEMBER | methods::FORGET) {
             return Err(refused("This memory is Lead's and the person's"));
         }
-        if !nemo && method == methods::SHOW_PERSON {
+        if !lead && method == methods::SHOW_PERSON {
             return Err(refused("Only Lead opens things for the person"));
         }
-        if !nemo && method == methods::CONTINUE_TASK {
+        if !lead && method == methods::CONTINUE_TASK {
             return Err(refused("Only the person or Lead goes on with a paused task"));
         }
-        if !nemo && matches!(method, methods::KEEP_TASK | methods::DISCARD_TASK | methods::PUSH_PROJECT) {
+        if !lead && matches!(method, methods::KEEP_TASK | methods::DISCARD_TASK | methods::PUSH_PROJECT) {
             return Err(refused("Only the person decides what becomes of a task's work"));
         }
-        if !nemo
+        if !lead
             && matches!(
                 method,
-                methods::GET_NEMO_BRAIN
-                    | methods::SET_NEMO_BRAIN
+                methods::GET_LEAD_BRAIN
+                    | methods::SET_LEAD_BRAIN
                     | methods::ADD_REPO
                     | methods::CLONE_REPO
                     | methods::CREATE_REPO
@@ -267,7 +267,7 @@ impl EngineRpc {
         let chats = self.workspace.read_chats().unwrap_or_default();
         let calling = chat.as_deref().map(|id| self.calling(id, &chats));
         let attributed = |target: &str, text: &str| {
-            let delegated = nemo || calling.as_ref().is_some_and(|c| {
+            let delegated = lead || calling.as_ref().is_some_and(|c| {
                 chats.iter().any(|chat| {
                     chat.id == target
                         && chat.child_kind == Some(arbor_proto::ChildKind::Subagent)
@@ -304,7 +304,7 @@ impl EngineRpc {
                     let project = params["spaceId"].as_str().map(str::to_owned);
                     let own = chat.as_deref().and_then(|id| chats.iter().find(|c| c.id == id));
                     // In its own project a Task has the level the person gave it. Anywhere else, the project's.
-                    let project_level = if project.is_some() && own.and_then(|c| c.space_id.as_ref()) == project.as_ref() && !nemo {
+                    let project_level = if project.is_some() && own.and_then(|c| c.space_id.as_ref()) == project.as_ref() && !lead {
                         None
                     } else {
                         self.workspace
@@ -328,7 +328,7 @@ impl EngineRpc {
                     }
                     Ok(params)
                 }
-                "setChatConfig" if nemo => {
+                "setChatConfig" if lead => {
                     let target_id = params["chatId"].as_str().unwrap_or_default();
                     let Some(current) = chats
                         .iter()
@@ -344,7 +344,7 @@ impl EngineRpc {
                     }
                     Ok(params)
                 }
-                "createSpace" | "renameSpace" | "changeSidebarPin" if nemo => Ok(params),
+                "createSpace" | "renameSpace" | "changeSidebarPin" if lead => Ok(params),
                 "renameChat" | "setChatArchived" | "markChatSeen" => Ok(params),
                 op => Err(refused(format!(
                     "An agent can't {op}: only create, rename or archive chats (the person changes the rest in Arbor)"
@@ -393,16 +393,16 @@ impl EngineRpc {
                         let request = command["requestId"].as_str().unwrap_or_default().to_owned();
                         let mut by = AnsweredBy::Agent;
                         if self.asks_leave(&target_id, &request) {
-                            if !nemo {
+                            if !lead {
                                 return Err(refused(
                                     "That chat asks the person's leave for this: only they can give or refuse it, in that chat",
                                 ));
                             }
-                            // Nemo only carries the person's word: what it wrote as the answer counts for nothing.
+                            // Lead only carries the person's word: what it wrote as the answer counts for nothing.
                             let title = target.and_then(|c| c.title.as_deref());
-                            let nemo = chat.as_deref().unwrap_or_default();
-                            command["answers"] = self.persons_word(nemo, &target_id, title, &request)?;
-                            by = AnsweredBy::PersonToNemo;
+                            let lead = chat.as_deref().unwrap_or_default();
+                            command["answers"] = self.persons_word(lead, &target_id, title, &request)?;
+                            by = AnsweredBy::PersonToLead;
                         }
                         command["by"] = json!(by);
                     }
@@ -502,7 +502,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_projects_level_holds_nemo_and_only_the_person_sets_it() {
+    async fn a_projects_level_holds_lead_and_only_the_person_sets_it() {
         use arbor_proto::AccessMode;
         let (_temp, core) = core().await;
         let rpc = core.rpc_service();
@@ -522,11 +522,11 @@ mod tests {
             .await
             .unwrap();
         }
-        let nemo = "nemo-1";
+        let lead = "nemo-1";
         let asks = [
-            (nemo, "guarded", "full-access", AccessMode::Supervised),
-            (nemo, "guarded", "read-only", AccessMode::ReadOnly),
-            (nemo, "open", "full-access", AccessMode::FullAccess),
+            (lead, "guarded", "full-access", AccessMode::Supervised),
+            (lead, "guarded", "read-only", AccessMode::ReadOnly),
+            (lead, "open", "full-access", AccessMode::FullAccess),
             ("outside", "guarded", "full-access", AccessMode::Supervised),
             ("inside", "guarded", "full-access", AccessMode::FullAccess),
         ];
@@ -542,7 +542,7 @@ mod tests {
             .unwrap();
             assert_eq!(gated["config"]["access"], json!(given), "{from} asks {asked} in {space}");
         }
-        for from in [nemo, "inside", "outside"] {
+        for from in [lead, "inside", "outside"] {
             let widened = with_caller(
                 agent(from),
                 rpc.handle(methods::MUTATE, json!({"op":"setSpaceAccess", "spaceId":"guarded"})),
@@ -850,7 +850,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn nemo_carries_the_persons_word_and_never_its_own() {
+    async fn lead_carries_the_persons_word_and_never_its_own() {
         use arbor_proto::{ApprovalKind, ApprovalSubject, AskRecord, UserInputQuestion};
         let (_temp, core) = core().await;
         chat(&core, "child", "Fix the page", "workspace-write", "supervised").await;
@@ -917,11 +917,11 @@ mod tests {
         says("nemo-1", "n7", User, 160, words("Yes, go ahead"));
         let gated = answer("build").await.unwrap();
         assert_eq!(gated["command"]["answers"], json!([{ "questionId": "q", "labels": ["Yes"] }]), "once, as they said");
-        assert_eq!(gated["command"]["by"], "personToNemo");
+        assert_eq!(gated["command"]["by"], "personToLead");
         assert!(answer("push").await.is_err(), "publishing needs their click");
         says("nemo-1", "n8", User, 170, words("no, not Fix the page"));
         let gated = answer("build").await.unwrap();
-        assert_eq!(gated["command"]["answers"][0]["labels"], json!(["No"]), "a no is a no, whatever Nemo wrote");
+        assert_eq!(gated["command"]["answers"][0]["labels"], json!(["No"]), "a no is a no, whatever Lead wrote");
 
         chat(&core, "short", "Essai", "workspace-write", "supervised").await;
         says("short", "s1", Assistant, 200, vec![asked("touch", "touch a.txt")]);
@@ -940,7 +940,7 @@ mod tests {
         assert!(answer().await.is_ok(), "the person named it");
         says("nemo-1", "n12", Assistant, 240, words("Essai wants to run `touch a.txt`."));
         says("nemo-1", "n13", User, 250, words("oui"));
-        assert!(answer().await.is_ok(), "Nemo named it with its command");
+        assert!(answer().await.is_ok(), "Lead named it with its command");
         core.sessions.shutdown().await;
     }
 

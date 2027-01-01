@@ -58,7 +58,7 @@ end
 
 local PARAKEET_LANGUAGES = { "bg", "cs", "da", "de", "el", "en", "es", "et", "fi", "fr", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv", "uk" }
 local COHERE_LANGUAGES = { "ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh" }
--- Nemo's voices, as src/speech.rs tells them.
+-- Lead's voices, as src/speech.rs tells them.
 local voices = {
 	{ id = "pierre", name = "Pierre", language = "fr", manner = "low", size = 103214303, credit = "Pierre (UPMC, MaryTTS) — CC BY-SA 4.0" },
 	{ id = "siwis", name = "Siwis", language = "fr", manner = "high", size = 89682446, credit = "Siwis (SIWIS, University of Edinburgh) — CC BY 4.0" },

@@ -1297,8 +1297,8 @@ M.Panel = ui.component(function(props: Props): Node
 	end
 	local function has_place(place: Place): boolean
 		local k = key:get()
-		-- Nemo has no work of their own: only what they show is there.
-		if k and require("@app/screens/shell/route").is_nemo(chat_id(k)) then
+		-- Lead has no work of their own: only what they show is there.
+		if k and require("@app/screens/shell/route").is_lead(chat_id(k)) then
 			return place == "preview"
 		end
 		if place == "changes" then

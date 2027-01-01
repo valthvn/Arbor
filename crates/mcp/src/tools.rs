@@ -18,8 +18,8 @@ mod commands;
 mod bot;
 mod delegation;
 mod mcp_servers;
-mod nemo;
-mod nemo_bots;
+mod lead;
+mod lead_bots;
 mod plugins;
 mod themes;
 pub use plugins::ListedTool;
@@ -1086,8 +1086,8 @@ impl Tools {
     }
 
     pub fn list(&self) -> Vec<ToolDef> {
-        if self.is_nemo() {
-            return nemo::catalog();
+        if self.is_lead() {
+            return lead::catalog();
         }
         if self.is_bot() {
             return bot::catalog();
@@ -1144,7 +1144,7 @@ impl Tools {
         if self.is_bot() {
             return self.list().iter().any(|t| t.name == name);
         }
-        (!self.is_nemo() && matches!(name, ZERON_DISCOVER | ZERON_CALL)) || self.list().iter().any(|t| t.name == name)
+        (!self.is_lead() && matches!(name, ZERON_DISCOVER | ZERON_CALL)) || self.list().iter().any(|t| t.name == name)
     }
 
     pub async fn call_mcp(&self, name: &str, args: Value) -> Result<ToolOutcome, String> {
@@ -1159,7 +1159,7 @@ impl Tools {
         peer_pid: Option<u32>,
     ) -> Result<ToolOutcome, String> {
         match name {
-            _ if self.is_nemo() => {
+            _ if self.is_lead() => {
                 if !self.notify_authenticated_dispatch("zeron", name, None, from_cli, peer_pid) {
                     return Err("grant revoked".into());
                 }
@@ -1210,8 +1210,8 @@ impl Tools {
     }
 
     pub async fn call(&self, name: &str, args: Value) -> Result<Value, String> {
-        if self.is_nemo() {
-            return Box::pin(self.nemo_call(name, args)).await;
+        if self.is_lead() {
+            return Box::pin(self.lead_call(name, args)).await;
         }
         if self.is_bot() {
             return self.bot_call(name, args).await;
@@ -1623,7 +1623,7 @@ impl Tools {
                 Some(key) => Some(self.zeron.resolve_chat(key).await?.id),
                 None => self.zeron.origin().chat_id.clone(),
             }
-            .filter(|parent| !arbor_proto::nemo::is_lead_chat(parent))
+            .filter(|parent| !arbor_proto::lead::is_orchestrator_chat(parent))
         };
         anyhow::ensure!(
             !matches!(args.kind, Some(ChatKind::Side | ChatKind::Subagent)) || parent_chat_id.is_some(),
@@ -1639,7 +1639,7 @@ impl Tools {
         let mut ceiling = AccessMode::FullAccess;
         let mut own: Option<Chat> = None;
         if let Some(origin) = self.zeron.origin().chat_id.as_deref()
-            && !arbor_proto::nemo::is_lead_chat(origin)
+            && !arbor_proto::lead::is_orchestrator_chat(origin)
         {
             let origin = self.zeron.resolve_chat(origin).await?;
             anyhow::ensure!(
@@ -1890,7 +1890,7 @@ impl Tools {
             let message_id = uuid::Uuid::new_v4().to_string();
             let worktree = space
                 .as_ref()
-                .filter(|s| self.is_nemo() && s.git_detected)
+                .filter(|s| self.is_lead() && s.git_detected)
                 .map(|s| arbor_proto::WorktreeSpec {
                     repo_path: s.path.clone(),
                     base: "HEAD".into(),
@@ -3330,7 +3330,7 @@ mod tests {
             "list_bots", "create_bot", "read_bot", "change_bot", "pause_bot", "delete_bot", "message_bot",
             "run_routine", "add_routine", "change_routine", "remove_routine"
         ];
-        for chat_id in ["lead-1", "nemo-1"] {
+        for chat_id in ["lead-1", "lead-1"] {
             let lead = tools(Arc::new(World::default()), Origin { chat_id: Some(chat_id.into()), ..Default::default() });
             let names: Vec<&str> = lead.list().iter().map(|t| t.name).collect();
             assert_eq!(names, expected, "{chat_id}");
@@ -3794,7 +3794,7 @@ mod tests {
             })],
             ..Default::default()
         });
-        let nemo = tools_from(&world, "nemo-dev-local");
+        let lead = tools_from(&world, "lead-dev-local");
         let start = |project: &str, access: Option<&str>| {
             let mut args = json!({ "project": project, "title": "T", "prompt": "Do it" });
             if let Some(access) = access {
@@ -3802,13 +3802,13 @@ mod tests {
             }
             args
         };
-        let usual = nemo.call("start_task", start("space-unique", None)).await.unwrap();
+        let usual = lead.call("start_task", start("space-unique", None)).await.unwrap();
         assert_eq!(usual["access"], "supervised", "{usual}");
         assert!(usual["accessCapped"].is_null(), "nothing wider was asked: {usual}");
-        let wider = nemo.call("start_task", start("space-unique", Some("full-access"))).await.unwrap();
+        let wider = lead.call("start_task", start("space-unique", Some("full-access"))).await.unwrap();
         assert_eq!(wider["access"], "supervised");
         assert!(wider["accessCapped"].as_str().unwrap().contains("this project"), "{wider}");
-        let elsewhere = nemo.call("start_task", start("space-1", None)).await.unwrap();
+        let elsewhere = lead.call("start_task", start("space-1", None)).await.unwrap();
         assert_eq!(elsewhere["access"], "full-access");
         let own = tools_from(&world, "chat-inside").call("create_chat", json!({})).await.unwrap();
         assert_eq!(own["access"], "full-access", "the person gave this Task more than its project's usual");

@@ -608,7 +608,7 @@ mod tests {
     }
 
     #[test]
-    fn a_preview_speaks_french_when_helm_does() {
+    fn a_preview_speaks_french_when_arbor_does() {
         TEST_LOCALE.with(|l| l.set("fr"));
         preview::set(Some(sleek()));
         let mut app = mount();

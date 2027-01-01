@@ -1,9 +1,9 @@
--- Nemo, at the top of the left column: the captain's portrait, what they say or ask, and the buttons to answer or call them. Pressing the portrait opens their conversation.
+-- Lead, at the top of the left column: Lead's portrait, what they say or ask, and the buttons to answer or call them. Pressing the portrait opens their conversation.
 
 local ds = require("@ds")
-local api = require("@account/nemo")
+local api = require("@account/lead")
 local control = require("@ds/control")
-local Captain = require("@ds/captain").Captain
+local LeadPortrait = require("@ds/lead_portrait").LeadPortrait
 local locale = require("@ds/locale")
 local Rule = require("@ds/dots").Rule
 local route = require("@app/screens/shell/route")
@@ -13,7 +13,7 @@ local pending = ui.shared("chat.asks", {} :: { [string]: string })
 local M = {}
 
 -- How tall the column is, which decides how large the portrait can be.
-M.room = ui.state("shell_nemo_room", 800)
+M.room = ui.state("shell_lead_room", 800)
 local LARGE, MEDIUM, SMALL = 168, 112, 64
 
 local function side(): number
@@ -23,12 +23,12 @@ end
 
 -- Their face, which shows what they are doing.
 function M.Portrait(props: { size: number | () -> number, id: string? }): Node
-	return Captain { id = props.id, size = props.size, mood = api.mood }
+	return LeadPortrait { id = props.id, size = props.size, mood = api.mood }
 end
 
 -- Loaded when pressed: the conversation's page needs this portrait.
 local function page(): any
-	return require("@app/screens/chat/nemo")
+	return require("@app/screens/chat/lead_session")
 end
 local function open()
 	page().open()
@@ -72,16 +72,16 @@ end
 local function says(): string
 	local ask = asked()
 	if ask then
-		return locale.s(`chat.nemo.ask.{ask.what}`, { title = ask.title })
+		return locale.s(`chat.lead.ask.{ask.what}`, { title = ask.title })
 	end
 	local mood = api.mood()
 	if mood == "idle" and api.on_call() then
-		return locale.s(if api.line:get().muted then "shell.nemo.muted" else "shell.nemo.listening")
+		return locale.s(if api.line:get().muted then "shell.lead.muted" else "shell.lead.listening")
 	end
 	if resting() and #waiting:get() > 0 then
-		return locale.s("shell.nemo.waiting", { n = #waiting:get() })
+		return locale.s("shell.lead.waiting", { n = #waiting:get() })
 	end
-	return locale.s(`shell.nemo.{MOODS[mood]}`)
+	return locale.s(`shell.lead.{MOODS[mood]}`)
 end
 
 local function Answers(): Node
@@ -92,22 +92,22 @@ local function Answers(): Node
 		end
 	end
 	return ui.row {
-		id = "nemo-answers",
+		id = "lead-answers",
 		role = "group",
-		label = ui.t("chat.nemo.ask.label"),
+		label = ui.t("chat.lead.ask.label"),
 		shrink = 0,
 		gap = "$space.2",
 		ui.show(function(): boolean
 			local ask = asked()
 			return ask ~= nil and ask.what == "discard"
-		end, ds.Button { ui.t("shell.nemo.yes"), id = "nemo-yes", tone = "danger", size = "md", on_click = allow }, ds.Button {
-			ui.t("shell.nemo.yes"),
-			id = "nemo-yes",
+		end, ds.Button { ui.t("shell.lead.yes"), id = "lead-yes", tone = "danger", size = "md", on_click = allow }, ds.Button {
+			ui.t("shell.lead.yes"),
+			id = "lead-yes",
 			tone = "primary",
 			size = "md",
 			on_click = allow,
 		}),
-		ds.Button { ui.t("shell.nemo.see"), id = "nemo-see", tone = "secondary", size = "md", on_click = open },
+		ds.Button { ui.t("shell.lead.see"), id = "lead-see", tone = "secondary", size = "md", on_click = open },
 	}
 end
 
@@ -118,18 +118,18 @@ function M.Card(props: { quiet: boolean? }?): Node
 		return not quiet or asked() ~= nil or #waiting:get() > 0 or require("@app/screens/shell/call").on:get()
 	end
 	local function here(): boolean
-		return route.is_nemo(route.chat:get().session)
+		return route.is_lead(route.chat:get().session)
 	end
 	return ui.column {
-		id = "nemo-head",
+		id = "lead-head",
 		w_full = true,
 		shrink = 0,
 		gap = "$space.3",
 		px = "$space.1",
 		ui.column {
-			id = "nemo-card",
+			id = "lead-card",
 			role = "button",
-			label = ui.t("shell.nemo.open"),
+			label = ui.t("shell.lead.open"),
 			focusable = true,
 			focus = control.ring,
 			w_full = true,
@@ -150,7 +150,7 @@ function M.Card(props: { quiet: boolean? }?): Node
 			M.Portrait { size = side },
 			ui.show(talks, ui.text {
 				says,
-				id = "nemo-says",
+				id = "lead-says",
 				literal = true,
 				live = "polite",
 				w_full = true,
@@ -175,9 +175,9 @@ function M.Card(props: { quiet: boolean? }?): Node
 			end, Answers, function(): Node
 				return ui.show(function(): boolean
 					return resting() and #waiting:get() > 0
-				end, ds.Button { ui.t("shell.nemo.see"), id = "nemo-waiting", tone = "primary", size = "md", on_click = open_waiting }, ds.Button {
-					ui.t("shell.nemo.write"),
-					id = "nemo-write",
+				end, ds.Button { ui.t("shell.lead.see"), id = "lead-waiting", tone = "primary", size = "md", on_click = open_waiting }, ds.Button {
+					ui.t("shell.lead.write"),
+					id = "lead-write",
 					tone = "secondary",
 					size = "md",
 					on_click = open,

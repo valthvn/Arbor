@@ -15,6 +15,13 @@ use crate::EngineError;
 use crate::WorkspaceSearch;
 use crate::workspace_search::{NameKinds, normalize_name_query};
 
+pub(crate) const WORKTREE_BRANCH_PREFIX: &str = "arbor/";
+pub(crate) const LEGACY_WORKTREE_BRANCH_PREFIX: &str = "helm/";
+
+pub(crate) fn is_arbor_branch(branch: &str) -> bool {
+    branch.starts_with(WORKTREE_BRANCH_PREFIX) || branch.starts_with(LEGACY_WORKTREE_BRANCH_PREFIX)
+}
+
 const PATH_EXISTS_TIMEOUT: Duration = Duration::from_secs(2);
 const FOLDER_LIST_TIMEOUT: Duration = Duration::from_secs(6);
 const FOLDER_LIST_MAX_ENTRIES: usize = 500;
@@ -608,7 +615,7 @@ impl Repos {
         let mut commit = Vec::new();
         // Git knows no one yet on a computer where it was never used.
         if self.git(&["var", "GIT_COMMITTER_IDENT"], Some(path)).await.is_err() {
-            commit.extend(["-c", "user.name=Arbor", "-c", "user.email=helm@localhost"]);
+            commit.extend(["-c", "user.name=Arbor", "-c", "user.email=arbor@localhost"]);
         }
         commit.extend(["-c", "commit.gpgsign=false", "commit", "--no-verify", "--allow-empty", "-m", "Start"]);
         self.git(&commit, Some(path)).await?;
@@ -1297,7 +1304,7 @@ impl Repos {
                 ADJECTIVES[(seed % ADJECTIVES.len() as u64) as usize],
                 NOUNS[((seed / 31) % NOUNS.len() as u64) as usize]
             );
-            if !base.join(&candidate).exists() && !existing.contains(&format!("helm/{candidate}"))
+            if !base.join(&candidate).exists() && !existing.contains(&format!("{WORKTREE_BRANCH_PREFIX}{candidate}")) && !existing.contains(&format!("{LEGACY_WORKTREE_BRANCH_PREFIX}{candidate}"))
             {
                 name = Some(candidate);
                 break;
@@ -1309,7 +1316,7 @@ impl Repos {
         #[cfg(windows)]
         validate_windows_worktree_path(&path.to_string_lossy())?;
         std::fs::create_dir_all(&base)?;
-        let branch_name = format!("helm/{name}");
+        let branch_name = format!("{WORKTREE_BRANCH_PREFIX}{name}");
         #[cfg(windows)]
         self.add_worktree_in_two_steps(repo_path, &path, &branch_name, branch)
             .await?;
@@ -1445,7 +1452,7 @@ impl Repos {
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_default();
-        if current != expected_branch || expected_branch != format!("helm/{folder}") {
+        if current != expected_branch || (expected_branch != format!("{WORKTREE_BRANCH_PREFIX}{folder}") && expected_branch != format!("{LEGACY_WORKTREE_BRANCH_PREFIX}{folder}")) {
             return Ok(current);
         }
         let preferred = worktree_branch_from_title(title);
@@ -1500,7 +1507,7 @@ impl Repos {
             }
         }
         let _ = self.git(&["worktree", "prune"], Some(repo_path)).await;
-        if branch.starts_with("helm/") {
+        if is_arbor_branch(&branch) {
             let _ = self.git(&["branch", "-D", &branch], Some(repo_path)).await;
         }
         Ok(())
@@ -2173,7 +2180,7 @@ pub fn worktree_branch_from_title(title: &str) -> String {
     }
     slug.truncate(48);
     let slug = slug.trim_matches('-');
-    format!("helm/{}", if slug.is_empty() { "update" } else { slug })
+    format!("{WORKTREE_BRANCH_PREFIX}{}", if slug.is_empty() { "update" } else { slug })
 }
 
 fn bounded_field(value: &str, max_chars: usize) -> String {
@@ -2437,7 +2444,7 @@ mod tests {
                 .await
                 .unwrap()
                 .iter()
-                .all(|b| !b.starts_with("helm/"))
+                .all(|b| !is_arbor_branch(b))
         );
 
         let sibling =
@@ -2500,7 +2507,7 @@ mod tests {
         let (tmp, repos, repo) = two_step_fixture(0).await;
         let path = tmp.path().join("new checkout");
         repos
-            .add_worktree_in_two_steps(&repo, &path, "helm/test", "main")
+            .add_worktree_in_two_steps(&repo, &path, "arbor/test", "main")
             .await
             .unwrap();
         let head = repos
@@ -2543,7 +2550,7 @@ mod tests {
             .unwrap();
         let path = tmp.path().join("failed checkout");
         let error = repos
-            .add_worktree_in_two_steps(&repo, &path, "helm/failed", "main")
+            .add_worktree_in_two_steps(&repo, &path, "arbor/failed", "main")
             .await
             .unwrap_err();
         assert!(error.to_string().contains("smudge"), "{error}");
@@ -2567,7 +2574,7 @@ mod tests {
         let path = tmp.path().join("hook failure");
         assert!(
             repos
-                .add_worktree_in_two_steps(&repo, &path, "helm/hook-failure", "main")
+                .add_worktree_in_two_steps(&repo, &path, "arbor/hook-failure", "main")
                 .await
                 .is_err()
         );

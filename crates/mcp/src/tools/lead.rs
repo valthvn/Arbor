@@ -1,4 +1,4 @@
-//! Nemo's tools: what the orchestrator can do, and all it can do. None of them edits code.
+//! Lead's tools: what the orchestrator can do, and all it can do. None of them edits code.
 
 use std::time::Duration;
 
@@ -10,7 +10,7 @@ use arbor_rpc::methods;
 use super::{
     ActArgs, AnswerArg, ChatKind, CreateChatArgs, ReadChatArgs, RespondArgs, SendArgs, ToolDef, Tools, parse,
 };
-use super::nemo_bots;
+use super::lead_bots;
 use crate::zeron::{resolve_chat_in, session_for, short};
 
 const STOP_LIMIT: Duration = Duration::from_secs(15);
@@ -284,7 +284,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
             }, "required": ["text"] }),
         },
     ];
-    tools.extend(nemo_bots::catalog());
+    tools.extend(lead_bots::catalog());
     tools
 }
 
@@ -469,53 +469,53 @@ struct PushArgs {
 
 /// Whether what the engine answered to a command is that the person is asked first.
 fn asked(id: &Value) -> bool {
-    id.as_str().is_some_and(|id| id.starts_with(arbor_proto::nemo::ASKED_PREFIX))
+    id.as_str().is_some_and(|id| id.starts_with(arbor_proto::lead::ASKED_PREFIX))
 }
 
 impl Tools {
-    pub(crate) fn is_nemo(&self) -> bool {
+    pub(crate) fn is_lead(&self) -> bool {
         self.zeron
             .origin()
             .chat_id
             .as_deref()
-            .is_some_and(arbor_proto::nemo::is_nemo_chat)
+            .is_some_and(arbor_proto::lead::is_lead_chat)
     }
 
-    pub(super) async fn nemo_call(&self, name: &str, args: Value) -> Result<Value, String> {
+    pub(super) async fn lead_call(&self, name: &str, args: Value) -> Result<Value, String> {
         let args = if args.is_null() { json!({}) } else { args };
         let result = match name {
-            LIST_PROJECTS => Box::pin(self.nemo_projects()).await,
-            CREATE_PROJECT => Box::pin(self.nemo_create_project(parse(args)?)).await,
-            CREATE_DIRECTORY => Box::pin(self.nemo_create_directory(parse(args)?)).await,
-            CREATE_GROUP => Box::pin(self.nemo_create_group(parse(args)?)).await,
-            LIST_TASKS => Box::pin(self.nemo_tasks(parse(args)?)).await,
-            READ_TASK => Box::pin(self.nemo_read(parse(args)?)).await,
-            LIST_AGENTS => Box::pin(self.nemo_agents()).await,
-            LIST_MODELS => Box::pin(self.nemo_models(parse(args)?)).await,
-            START_TASK => Box::pin(self.nemo_start(parse(args)?)).await,
-            LAUNCH_TEAM => Box::pin(self.nemo_launch_team(parse(args)?)).await,
-            MESSAGE_TASK => Box::pin(self.nemo_message(parse(args)?)).await,
-            SET_TASK_MODEL => Box::pin(self.nemo_set_model(parse(args)?)).await,
-            CONFIGURE_TASK => Box::pin(self.nemo_configure_task(parse(args)?)).await,
-            RENAME_TASK => Box::pin(self.nemo_rename_task(parse(args)?)).await,
-            SET_LEAD_BRAIN => Box::pin(self.nemo_set_lead_brain(parse(args)?)).await,
-            ANSWER_TASK => Box::pin(self.nemo_answer(parse(args)?)).await,
-            STOP_TASK => Box::pin(self.nemo_stop(parse(args)?)).await,
-            CONTINUE_TASK => Box::pin(self.nemo_continue(parse(args)?)).await,
-            KEEP_TASK => Box::pin(self.nemo_settle(methods::KEEP_TASK, parse(args)?)).await,
-            DISCARD_TASK => Box::pin(self.nemo_settle(methods::DISCARD_TASK, parse(args)?)).await,
-            PUSH_PROJECT => Box::pin(self.nemo_push(parse(args)?)).await,
-            SHOW => Box::pin(self.nemo_show(parse(args)?)).await,
-            READ_MEMORY => Box::pin(self.nemo_memory()).await,
-            REMEMBER => Box::pin(self.nemo_note(methods::REMEMBER, parse(args)?)).await,
-            FORGET => Box::pin(self.nemo_note(methods::FORGET, parse(args)?)).await,
-            other if nemo_bots::handles(other) => Box::pin(nemo_bots::call(self, other, args)).await,
+            LIST_PROJECTS => Box::pin(self.lead_projects()).await,
+            CREATE_PROJECT => Box::pin(self.lead_create_project(parse(args)?)).await,
+            CREATE_DIRECTORY => Box::pin(self.lead_create_directory(parse(args)?)).await,
+            CREATE_GROUP => Box::pin(self.lead_create_group(parse(args)?)).await,
+            LIST_TASKS => Box::pin(self.lead_tasks(parse(args)?)).await,
+            READ_TASK => Box::pin(self.lead_read(parse(args)?)).await,
+            LIST_AGENTS => Box::pin(self.lead_agents()).await,
+            LIST_MODELS => Box::pin(self.lead_models(parse(args)?)).await,
+            START_TASK => Box::pin(self.lead_start(parse(args)?)).await,
+            LAUNCH_TEAM => Box::pin(self.lead_launch_team(parse(args)?)).await,
+            MESSAGE_TASK => Box::pin(self.lead_message(parse(args)?)).await,
+            SET_TASK_MODEL => Box::pin(self.lead_set_model(parse(args)?)).await,
+            CONFIGURE_TASK => Box::pin(self.lead_configure_task(parse(args)?)).await,
+            RENAME_TASK => Box::pin(self.lead_rename_task(parse(args)?)).await,
+            SET_LEAD_BRAIN => Box::pin(self.set_lead_brain(parse(args)?)).await,
+            ANSWER_TASK => Box::pin(self.lead_answer(parse(args)?)).await,
+            STOP_TASK => Box::pin(self.lead_stop(parse(args)?)).await,
+            CONTINUE_TASK => Box::pin(self.lead_continue(parse(args)?)).await,
+            KEEP_TASK => Box::pin(self.lead_settle(methods::KEEP_TASK, parse(args)?)).await,
+            DISCARD_TASK => Box::pin(self.lead_settle(methods::DISCARD_TASK, parse(args)?)).await,
+            PUSH_PROJECT => Box::pin(self.lead_push(parse(args)?)).await,
+            SHOW => Box::pin(self.lead_show(parse(args)?)).await,
+            READ_MEMORY => Box::pin(self.lead_memory()).await,
+            REMEMBER => Box::pin(self.lead_note(methods::REMEMBER, parse(args)?)).await,
+            FORGET => Box::pin(self.lead_note(methods::FORGET, parse(args)?)).await,
+            other if lead_bots::handles(other) => Box::pin(lead_bots::call(self, other, args)).await,
             other => return Err(format!("unknown tool: {other}")),
         };
         result.map_err(|e| format!("{e:#}"))
     }
 
-    /// A task by id, id prefix or title: never Nemo's own conversation, nor an agent's subagent.
+    /// A task by id, id prefix or title: never Lead's own conversation, nor an agent's subagent.
     async fn task(&self, key: &str) -> anyhow::Result<Chat> {
         let mut chats = self.zeron.chats().await?;
         chats.retain(|c| c.is_top_level() && !c.archived);
@@ -524,7 +524,7 @@ impl Tools {
         })
     }
 
-    async fn nemo_projects(&self) -> anyhow::Result<Value> {
+    async fn lead_projects(&self) -> anyhow::Result<Value> {
         let listed = self.list_projects().await?;
         Ok(json!({
             "projects": listed["projects"].as_array().into_iter().flatten().map(|p| json!({
@@ -533,7 +533,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_tasks(&self, args: ListTasksArgs) -> anyhow::Result<Value> {
+    async fn lead_tasks(&self, args: ListTasksArgs) -> anyhow::Result<Value> {
         let (mut chats, spaces, sessions) =
             tokio::try_join!(self.zeron.chats(), self.zeron.spaces(), self.zeron.sessions())?;
         chats.retain(|c| c.is_top_level() && !c.archived);
@@ -564,7 +564,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_read(&self, args: ReadTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_read(&self, args: ReadTaskArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         self.read_chat(ReadChatArgs {
             chat: task.id,
@@ -576,7 +576,7 @@ impl Tools {
         .await
     }
 
-    async fn nemo_agents(&self) -> anyhow::Result<Value> {
+    async fn lead_agents(&self) -> anyhow::Result<Value> {
         let harnesses = self.zeron.harnesses().await?;
         let accounts: AgentAccountsSnapshot = match self.zeron.call(methods::LIST_AGENT_ACCOUNTS, json!({})).await {
             Ok(value) => serde_json::from_value(value).unwrap_or_default(),
@@ -601,7 +601,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_start(&self, args: StartTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_start(&self, args: StartTaskArgs) -> anyhow::Result<Value> {
         anyhow::ensure!(!args.prompt.trim().is_empty(), "prompt is empty");
         if let Some(small) = args.small.as_deref() {
             anyhow::ensure!(
@@ -732,7 +732,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_message(&self, args: MessageTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_message(&self, args: MessageTaskArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         let sent = self
             .send_message(
@@ -754,7 +754,7 @@ impl Tools {
         Ok(json!({ "task": task.id, "title": task.title, "delivery": sent["sent"]["delivery"] }))
     }
 
-    async fn nemo_set_model(&self, args: SetTaskModelArgs) -> anyhow::Result<Value> {
+    async fn lead_set_model(&self, args: SetTaskModelArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         let current = task.config.clone().ok_or_else(|| {
             anyhow::anyhow!(
@@ -982,7 +982,7 @@ impl Tools {
         Ok((chosen.map(|m| m.id.clone()), effort))
     }
 
-    async fn nemo_models(&self, args: ListModelsArgs) -> anyhow::Result<Value> {
+    async fn lead_models(&self, args: ListModelsArgs) -> anyhow::Result<Value> {
         let harnesses = match args.agent.as_deref().map(str::trim).filter(|a| !a.is_empty()) {
             Some(slug) => {
                 let id = HarnessId::from_slug(slug)
@@ -1014,7 +1014,7 @@ impl Tools {
         Ok(json!({ "agents": out }))
     }
 
-    async fn nemo_configure_task(&self, args: ConfigureTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_configure_task(&self, args: ConfigureTaskArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         let current = task.config.clone().ok_or_else(|| {
             anyhow::anyhow!(
@@ -1125,7 +1125,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_create_project(&self, args: CreateProjectArgs) -> anyhow::Result<Value> {
+    async fn lead_create_project(&self, args: CreateProjectArgs) -> anyhow::Result<Value> {
         let existing_path = args.path.as_deref().map(str::trim).filter(|p| !p.is_empty());
         let name = args.name.as_deref().map(str::trim).filter(|n| !n.is_empty());
         anyhow::ensure!(
@@ -1181,7 +1181,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_create_directory(&self, args: CreateDirectoryArgs) -> anyhow::Result<Value> {
+    async fn lead_create_directory(&self, args: CreateDirectoryArgs) -> anyhow::Result<Value> {
         let raw = args.path.trim().trim_matches('/');
         anyhow::ensure!(!raw.is_empty(), "directory path is empty");
         let segments: Vec<&str> = raw.split('/').filter(|s| !s.is_empty()).collect();
@@ -1268,7 +1268,7 @@ impl Tools {
         Ok(section_id)
     }
 
-    async fn nemo_create_group(&self, args: CreateGroupArgs) -> anyhow::Result<Value> {
+    async fn lead_create_group(&self, args: CreateGroupArgs) -> anyhow::Result<Value> {
         let name = args.name.trim();
         anyhow::ensure!(!name.is_empty(), "group name is empty");
         let mut assigned = Vec::new();
@@ -1284,7 +1284,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_rename_task(&self, args: RenameTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_rename_task(&self, args: RenameTaskArgs) -> anyhow::Result<Value> {
         let title = args.title.trim();
         anyhow::ensure!(!title.is_empty(), "title is empty");
         let task = self.task(&args.task).await?;
@@ -1311,7 +1311,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_set_lead_brain(&self, args: SetLeadBrainArgs) -> anyhow::Result<Value> {
+    async fn set_lead_brain(&self, args: SetLeadBrainArgs) -> anyhow::Result<Value> {
         let brain = if args.auto || (args.agent.is_none() && args.model.is_none() && args.effort.is_none()) {
             None
         } else {
@@ -1326,13 +1326,13 @@ impl Tools {
             let harness = HarnessId::from_slug(slug)
                 .ok_or_else(|| anyhow::anyhow!("unknown agent {slug:?}"))?;
             anyhow::ensure!(
-                arbor_proto::nemo::can_be_brain(harness),
+                arbor_proto::lead::can_be_brain(harness),
                 "Lead's brain runs on claude-code, codex, or antigravity"
             );
             let (model, reasoning) = self
                 .resolve_model_and_effort(harness, args.model.as_deref(), args.effort.as_deref())
                 .await?;
-            Some(arbor_proto::nemo::Brain {
+            Some(arbor_proto::lead::Brain {
                 harness,
                 model,
                 reasoning,
@@ -1341,7 +1341,7 @@ impl Tools {
         };
         let settings = self
             .zeron
-            .call(methods::SET_NEMO_BRAIN, json!({ "brain": brain }))
+            .call(methods::SET_LEAD_BRAIN, json!({ "brain": brain }))
             .await?;
         Ok(json!({
             "brain": settings,
@@ -1349,7 +1349,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_launch_team(&self, args: LaunchTeamArgs) -> anyhow::Result<Value> {
+    async fn lead_launch_team(&self, args: LaunchTeamArgs) -> anyhow::Result<Value> {
         anyhow::ensure!(!args.prompt.trim().is_empty(), "prompt is empty");
         // Validate worker agent/model/effort upfront if specified.
         let worker_harness = match args.worker_agent.as_deref().map(str::trim).filter(|a| !a.is_empty()) {
@@ -1415,7 +1415,7 @@ impl Tools {
 
         let (leader_id, leader_title, leader_agent_out, leader_model_out, waits) =
             if let Some(existing_key) = args.task.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
-                let configured = Box::pin(self.nemo_configure_task(ConfigureTaskArgs {
+                let configured = Box::pin(self.lead_configure_task(ConfigureTaskArgs {
                     task: existing_key.to_owned(),
                     agent: args.leader_agent.clone(),
                     model: args.leader_model.clone(),
@@ -1491,7 +1491,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_answer(&self, args: AnswerTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_answer(&self, args: AnswerTaskArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         let sent = self
             .respond_to_input(RespondArgs {
@@ -1507,13 +1507,13 @@ impl Tools {
         Ok(json!({ "task": task.id, "title": task.title, "answered": true }))
     }
 
-    async fn nemo_stop(&self, args: OneTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_stop(&self, args: OneTaskArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         self.stop_and_wait(&task).await?;
         Ok(json!({ "task": task.id, "title": task.title, "stopped": true }))
     }
 
-    async fn nemo_continue(&self, args: ContinueArgs) -> anyhow::Result<Value> {
+    async fn lead_continue(&self, args: ContinueArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         let said = self
             .zeron
@@ -1537,13 +1537,13 @@ impl Tools {
         }))
     }
 
-    async fn nemo_settle(&self, method: &str, args: OneTaskArgs) -> anyhow::Result<Value> {
+    async fn lead_settle(&self, method: &str, args: OneTaskArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         self.zeron.call(method, json!({ "chatId": task.id })).await?;
         Ok(json!({ "task": task.id, "title": task.title, "done": false, "note": ASKED }))
     }
 
-    async fn nemo_show(&self, args: ShowArgs) -> anyhow::Result<Value> {
+    async fn lead_show(&self, args: ShowArgs) -> anyhow::Result<Value> {
         let task = match args.task.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
             Some(key) => Some(self.task(key).await?),
             None => None,
@@ -1560,8 +1560,8 @@ impl Tools {
         Ok(json!({ "shown": args.what, "task": task.map(|t| t.title) }))
     }
 
-    async fn nemo_memory(&self) -> anyhow::Result<Value> {
-        let files = self.zeron.call(methods::NEMO_MEMORY, json!({})).await?;
+    async fn lead_memory(&self) -> anyhow::Result<Value> {
+        let files = self.zeron.call(methods::LEAD_MEMORY, json!({})).await?;
         Ok(json!({
             "memory": files.as_array().into_iter().flatten().map(|f| json!({
                 "about": f["name"], "project": f["project"], "text": f["text"],
@@ -1569,7 +1569,7 @@ impl Tools {
         }))
     }
 
-    async fn nemo_note(&self, method: &str, args: MemoryArgs) -> anyhow::Result<Value> {
+    async fn lead_note(&self, method: &str, args: MemoryArgs) -> anyhow::Result<Value> {
         let project = match args.project.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
             Some(key) => Some(self.zeron.resolve_space(key).await?),
             None => None,
@@ -1583,7 +1583,7 @@ impl Tools {
         Ok(json!({ "about": project.map_or("the person's preferences".into(), |p| p.display_name().to_owned()), "changed": done["changed"] }))
     }
 
-    async fn nemo_push(&self, args: PushArgs) -> anyhow::Result<Value> {
+    async fn lead_push(&self, args: PushArgs) -> anyhow::Result<Value> {
         let project = self.zeron.resolve_space(&args.project).await?;
         self.zeron.call(methods::PUSH_PROJECT, json!({ "projectId": project.id })).await?;
         Ok(json!({ "project": project.display_name(), "done": false, "note": ASKED }))

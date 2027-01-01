@@ -769,7 +769,7 @@ end)
 
 function M.can_take(id: string): boolean
 	local focused = M.focused:peek()
-	if not focused or route.is_nemo(focused) then
+	if not focused or route.is_lead(focused) then
 		return false
 	end
 	local members = M.members:peek()

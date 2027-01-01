@@ -33,7 +33,7 @@ end
 -- A task's panel starts open, on Preview, until it is closed there; the other pages' start closed.
 local function starts_open(id: string): boolean
 	return id ~= "home"
-		and not route.is_nemo(id)
+		and not route.is_lead(id)
 		and not route.is_bot(id)
 		and string.sub(id, 1, 5) ~= "page:"
 		and prefs.open_panel_with_task:get() == true

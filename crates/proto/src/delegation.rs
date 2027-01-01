@@ -1372,7 +1372,7 @@ pub fn delegating(call: &crate::ToolCall) -> Option<(DelegatingKind, Vec<Delegat
     let (tool, input) = zeron_tool(call)?;
     let input = input.as_deref()?;
     let requests: Vec<&serde_json::Value> = match tool.as_ref() {
-        // Nemo's own names for them.
+        // Lead's own names for them.
         "create_chat" | "send_message" | "start_task" | "message_task" => vec![input],
         "create_chats" | "send_messages" => input.get("requests")?.as_array()?.iter().collect(),
         _ => return None,
@@ -1583,11 +1583,11 @@ mod tests {
         assert_eq!((kind, sent[0].chat.as_deref()), (DelegatingKind::Message, Some("Audit")));
         assert!(delegating(&mcp("send_message", serde_json::json!({}))).is_none());
 
-        let nemos = mcp("start_task", serde_json::json!({ "project": "p", "title": "Tests", "prompt": "Write them", "agent": "codex" }));
-        let (kind, started) = delegating(&nemos).unwrap();
+        let leads = mcp("start_task", serde_json::json!({ "project": "p", "title": "Tests", "prompt": "Write them", "agent": "codex" }));
+        let (kind, started) = delegating(&leads).unwrap();
         assert_eq!(kind, DelegatingKind::Chats);
         assert_eq!((started[0].title.as_deref(), started[0].harness.as_deref()), (Some("Tests"), Some("codex")));
-        assert_eq!(badge(&nemos).unwrap(), serde_json::json!({ "title": "Tests", "agent": "codex" }));
+        assert_eq!(badge(&leads).unwrap(), serde_json::json!({ "title": "Tests", "agent": "codex" }));
         let (kind, sent) = delegating(&mcp("message_task", serde_json::json!({ "task": "c1", "text": "more" }))).unwrap();
         assert_eq!((kind, sent[0].chat.as_deref()), (DelegatingKind::Message, Some("c1")));
         assert_eq!(result_chats(r#"{"task":"c1","title":"Tests"}"#), ["c1"]);

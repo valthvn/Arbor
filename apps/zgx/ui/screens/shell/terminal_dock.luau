@@ -21,7 +21,7 @@ local MOST_COMMANDS, MOST_LINES = 40, 24
 
 local function session(): string?
 	local now = route.current:get()
-	if not theme_art.on() or now.name ~= "session" or route.is_nemo(now.session) or route.is_bot(now.session) then
+	if not theme_art.on() or now.name ~= "session" or route.is_lead(now.session) or route.is_bot(now.session) then
 		return nil
 	end
 	return now.session

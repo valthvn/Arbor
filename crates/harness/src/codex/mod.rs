@@ -3758,10 +3758,10 @@ mod tests {
         full.access = AccessMode::FullAccess;
         assert_eq!(bot_web_search(&full, false), None);
 
-        let mut nemo = request.clone();
-        nemo.env
-            .insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
-        assert_eq!(bot_web_search(&nemo, false), None);
+        let mut lead = request.clone();
+        lead.env
+            .insert(arbor_proto::lead::ORCHESTRATOR_ENV.into(), "1".into());
+        assert_eq!(bot_web_search(&lead, false), None);
     }
 
     fn slash(path: &Path) -> String {

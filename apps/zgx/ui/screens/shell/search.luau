@@ -2,7 +2,7 @@
 
 local ds = require("@ds")
 local bots = require("@account/bots")
-local nemo = require("@account/nemo")
+local lead = require("@account/lead")
 local control = require("@ds/control")
 local locale = require("@ds/locale")
 local motion = require("@ds/motion")
@@ -80,7 +80,7 @@ local function marked(text: () -> string, words: () -> { string }, style: { size
 end
 
 local function name_of(chat: string): string
-	if route.is_nemo(chat) then
+	if route.is_lead(chat) then
 		return locale.s("theme.lead")
 	end
 	local bot = bots.by_chat(chat)
@@ -178,9 +178,9 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 	end
 	local function ask_lead()
 		local text = string.match(query:peek(), "^%s*(.-)%s*$") or ""
-		require("@app/screens/chat/nemo").open()
+		require("@app/screens/chat/lead_session").open()
 		-- Written in the box, not sent: the person reads it over there.
-		nemo.open(false):after(function(chat: any)
+		lead.open(false):after(function(chat: any)
 			local shared = require("@app/screens/chat/shared") :: any
 			ui.after(60, function()
 				if route.session:peek() and route.session:peek().id == chat.chatId and shared.text:peek() == "" then

@@ -929,7 +929,7 @@ async fn titling_e2e_names_chat_and_renames_worktree_branch() {
     })
     .await;
     assert_eq!(chat.title.as_deref(), Some("Fix Login Flow"));
-    assert_eq!(chat.branch.as_deref(), Some("helm/fix-login-flow"));
+    assert_eq!(chat.branch.as_deref(), Some("arbor/fix-login-flow"));
     let head = tokio::process::Command::new("git")
         .args(["branch", "--show-current"])
         .current_dir(&worktree.path)
@@ -938,7 +938,7 @@ async fn titling_e2e_names_chat_and_renames_worktree_branch() {
         .expect("git");
     assert_eq!(
         String::from_utf8_lossy(&head.stdout).trim(),
-        "helm/fix-login-flow"
+        "arbor/fix-login-flow"
     );
 
     core.workspace
@@ -991,7 +991,7 @@ async fn rename_worktree_branch_guards_and_collisions() {
     let wt_path = Path::new(&wt.path);
 
     let unchanged = repos
-        .rename_worktree_branch(wt_path, "helm/not-this-one", "Some Title")
+        .rename_worktree_branch(wt_path, "arbor/not-this-one", "Some Title")
         .await
         .expect("guarded");
     assert_eq!(unchanged, wt.branch);
@@ -1000,13 +1000,13 @@ async fn rename_worktree_branch_guards_and_collisions() {
         .rename_worktree_branch(wt_path, &wt.branch, "Add Dark Mode!")
         .await
         .expect("renamed");
-    assert_eq!(renamed, "helm/add-dark-mode");
+    assert_eq!(renamed, "arbor/add-dark-mode");
 
     let again = repos
-        .rename_worktree_branch(wt_path, "helm/add-dark-mode", "Different Title")
+        .rename_worktree_branch(wt_path, "arbor/add-dark-mode", "Different Title")
         .await
         .expect("second rename");
-    assert_eq!(again, "helm/add-dark-mode");
+    assert_eq!(again, "arbor/add-dark-mode");
 
     let wt2 = repos
         .create_worktree(&repo_dir, "main")
@@ -1017,19 +1017,19 @@ async fn rename_worktree_branch_guards_and_collisions() {
         .await
         .expect("suffixed rename");
     assert!(
-        renamed2.starts_with("helm/add-dark-mode-")
-            && renamed2.len() == "helm/add-dark-mode-".len() + 6,
+        renamed2.starts_with("arbor/add-dark-mode-")
+            && renamed2.len() == "arbor/add-dark-mode-".len() + 6,
         "suffixed: {renamed2}"
     );
 
     assert_eq!(
         worktree_branch_from_title("  Fix `Login` Flow!  "),
-        "helm/fix-login-flow"
+        "arbor/fix-login-flow"
     );
-    assert_eq!(worktree_branch_from_title("***"), "helm/update");
+    assert_eq!(worktree_branch_from_title("***"), "arbor/update");
     assert_eq!(
         worktree_branch_from_title("Cafe's Dark Mode"),
-        "helm/cafes-dark-mode"
+        "arbor/cafes-dark-mode"
     );
 }
 

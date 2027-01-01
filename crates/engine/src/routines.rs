@@ -12,7 +12,7 @@ use arbor_proto::bots::{Outcome, Routine, Weekday, When};
 pub const NOTHING_NEW: &str = "(nothing new)";
 pub const WAITING_FOR_PERSON: &str = "(waiting for you)";
 pub const ROUTINE_HEADER: &str = "[Arbor routine]";
-pub const HELM_SENDER_NOTE: &str = "This is Arbor, not the person. Nobody wrote this message.";
+pub const ARBOR_SENDER_NOTE: &str = "This is Arbor, not the person. Nobody wrote this message.";
 
 /// The clock a scheduler reads and sleeps against. Tests replace it so they never wait in real time.
 pub trait Clock: Send + Sync {
@@ -120,7 +120,7 @@ pub fn next_time<Tz: TimeZone>(
 
 pub fn routine_message(routine: &Routine) -> String {
     format!(
-        "{ROUTINE_HEADER}\n\n{HELM_SENDER_NOTE}\n\n<routine id=\"{}\">\n{}\n</routine>",
+        "{ROUTINE_HEADER}\n\n{ARBOR_SENDER_NOTE}\n\n<routine id=\"{}\">\n{}\n</routine>",
         routine.id,
         routine.instruction.trim(),
     )
@@ -326,7 +326,7 @@ mod tests {
     }
 
     #[test]
-    fn routine_messages_say_they_come_from_helm_not_the_person() {
+    fn routine_messages_say_they_come_from_arbor_not_the_person() {
         let routine = Routine {
             id: "r1".into(),
             bot_id: "b1".into(),
@@ -338,7 +338,7 @@ mod tests {
         };
         let text = routine_message(&routine);
         assert!(text.starts_with(ROUTINE_HEADER));
-        assert!(text.contains(HELM_SENDER_NOTE));
+        assert!(text.contains(ARBOR_SENDER_NOTE));
         assert!(text.contains("Check the inbox"));
     }
 }

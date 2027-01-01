@@ -2132,7 +2132,7 @@
     },
     "voice": {
       "title": "语音",
-      "terms": "语音 听写 麦克风 模型 speech dictation microphone model parakeet cohere nemo piper gemini xai grok openai elevenlabs api",
+      "terms": "语音 听写 麦克风 模型 speech dictation microphone model parakeet cohere piper gemini xai grok openai elevenlabs api",
       "description": "对着输入框说话。转写在本设备上完成,音频不会被保存或发送。",
       "couldnt": "语音无法完成此操作",
       "microphone": "麦克风",
@@ -2176,7 +2176,7 @@
         "remove": "移除",
         "separator": "、"
       },
-      "nemo": {
+      "lead": {
         "title": "Lead 的语音",
         "unsupported": "Lead 的语音暂不支持此系统，回答仍为文字。",
         "speaks": {
@@ -2451,7 +2451,7 @@
     "section": {
       "general": "通用",
       "appearance": "外观",
-      "nemo": "Lead 与语音",
+      "lead": "Lead 与语音",
       "subscriptions": "订阅",
       "projects": "项目",
       "shortcuts": "快捷键",
@@ -2666,9 +2666,9 @@
         "shell_reload": "重新启动 Arbor",
         "shell_reload_interface": "重新加载界面",
         "shell_dictate": "按住听写",
-        "shell_talk_to_nemo": "按住与 Lead 说话",
-        "shell_call_nemo": "呼叫 Lead 或挂断",
-        "shell_mute_nemo": "通话静音或取消静音",
+        "shell_talk_to_lead": "按住与 Lead 说话",
+        "shell_call_lead": "呼叫 Lead 或挂断",
+        "shell_mute_lead": "通话静音或取消静音",
         "shell_focus_composer": "聚焦输入框"
       },
       "group": {
@@ -2817,7 +2817,7 @@
       "stop_delegated": "停止子代理",
       "stop_delegated_failed": "无法停止子代理"
     },
-    "nemo": {
+    "lead": {
       "open": "前往 Lead",
       "portrait": {
         "idle": "Lead",
@@ -2890,7 +2890,7 @@
       "title": "欢迎使用\nArbor",
       "language": "语言",
       "lines": {
-        "nemo": "告诉 Lead 你想做什么，它会安排编码智能体干活。",
+        "lead": "告诉 Lead 你想做什么，它会安排编码智能体干活。",
         "agents": "每个智能体、每一行代码都触手可及。",
         "account": "无需创建账户：直接使用你已有的订阅。"
       },
@@ -3157,7 +3157,7 @@
       "see": "查看代码",
       "apart": "在独立副本中：你的项目没有改变。"
     },
-    "nemo": {
+    "lead": {
       "brain": "Lead 的大脑",
       "brain_on": "大脑：{model}",
       "brain_hint": "Lead 思考所用的模型。更改从下一次对话开始生效；你的任务仍使用各自的智能体。",

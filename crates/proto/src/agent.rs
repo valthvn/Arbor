@@ -559,9 +559,9 @@ pub struct RunRequest {
 }
 
 impl RunRequest {
-    /// Nemo's own run: the agent gets Arbor's tools and none that read, write or run anything itself.
+    /// Lead's own run: the agent gets Arbor's tools and none that read, write or run anything itself.
     pub fn orchestrates(&self) -> bool {
-        self.env.contains_key(crate::nemo::ORCHESTRATOR_ENV)
+        self.env.contains_key(crate::lead::ORCHESTRATOR_ENV)
     }
 
     /// A Bot's run: its conversation may use the fixed read-only tools its harness allows.
@@ -1103,8 +1103,9 @@ pub enum AskState {
 #[serde(rename_all = "camelCase")]
 pub enum AnsweredBy {
     Person,
-    /// The person's own yes or no, said to Nemo.
-    PersonToNemo,
+    /// The person's own yes or no, said to Lead.
+    #[serde(alias = "personToNemo")]
+    PersonToLead,
     Agent,
     #[serde(other)]
     Arbor,

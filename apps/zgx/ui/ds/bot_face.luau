@@ -1,4 +1,4 @@
--- A Bot's face, drawn in dots the way Nemo is: a silhouette, eyes and a mouth from a short key.
+-- A Bot's face, drawn in dots the way Lead is: a silhouette, eyes and a mouth from a short key.
 -- Known keys are hand-made; an unknown key hashes to a stable face of its own.
 
 local motion = require("@self/motion")

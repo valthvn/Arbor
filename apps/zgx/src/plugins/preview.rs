@@ -57,13 +57,13 @@ pub const BLOCKED: &[&str] = &[
     "tasks.continue",
     "tasks.keep",
     "tasks.discard",
-    "nemo.answer",
-    "nemo.delete_memory",
-    "nemo.open",
-    "nemo.wake",
-    "nemo.open_memory",
-    "nemo.set_brain",
-    "nemo.set_language",
+    "lead.answer",
+    "lead.delete_memory",
+    "lead.open",
+    "lead.wake",
+    "lead.open_memory",
+    "lead.set_brain",
+    "lead.set_language",
     "voice_services.set_key",
     "voice_services.forget",
     "voice_services.use",
@@ -1695,7 +1695,7 @@ return ui.column {{ ui.text {{ id = "out", function() return out:get() end }} }}
             assert!(!app.text("out").contains("is a preview"), "{action} without a preview: {}", app.text("out"));
             assert_eq!(app.error(), None, "{action}");
         }
-        for action in ["sessions.delete", "tasks.keep", "tasks.discard", "nemo.answer", "nemo.open", "nemo.wake", "nemo.set_brain", "nemo.set_language", "nemo.open_memory", "nemo.delete_memory", "plugins.set_off"] {
+        for action in ["sessions.delete", "tasks.keep", "tasks.discard", "lead.answer", "lead.open", "lead.wake", "lead.set_brain", "lead.set_language", "lead.open_memory", "lead.delete_memory", "plugins.set_off"] {
             set(Some(sleek()));
             assert!(refuse(action).is_err(), "{action}");
             set(None);

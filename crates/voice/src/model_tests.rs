@@ -80,10 +80,10 @@ fn model_each_transcribes_english_and_french() {
     }
 }
 
-/// The part of an answer's wait that is spent on this computer. Requests are said by Nemo's own voice: this measures
+/// The part of an answer's wait that is spent on this computer. Requests are said by Lead's own voice: this measures
 /// time, not how well a person is understood.
 #[test]
-#[ignore = "needs the dictation model and Nemo's voice"]
+#[ignore = "needs the dictation model and Lead's voice"]
 fn latency_of_a_call() {
     use crate::speaking::{Language, Piper, Synth};
     let root = PathBuf::from(std::env::var_os("ARBOR_VOICE_MODELS").unwrap());

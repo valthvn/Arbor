@@ -946,43 +946,43 @@ for name, answer in {
 		end,
 	}
 end
--- Nemo's conversation: nemo-1 is empty until "fixture.nemo_talks", and starting over gives nemo-2.
-fixture_chats:set_key("nemo-1", { messages = {}, session = { id = "nemo-1", state = "ready", device = "mac", harness = "claude-code", model = "claude-code/sonnet", model_label = "Sonnet" } })
-fixture_chats:set_key("nemo-2", { messages = {}, session = { id = "nemo-2", state = "ready", device = "mac", harness = "claude-code", model = "claude-code/opus", model_label = "Opus" } })
-local nemo = require("@account/nemo") :: any
+-- Lead's conversation: lead-1 is empty until "fixture.lead_talks", and starting over gives lead-2.
+fixture_chats:set_key("lead-1", { messages = {}, session = { id = "lead-1", state = "ready", device = "mac", harness = "claude-code", model = "claude-code/sonnet", model_label = "Sonnet" } })
+fixture_chats:set_key("lead-2", { messages = {}, session = { id = "lead-2", state = "ready", device = "mac", harness = "claude-code", model = "claude-code/opus", model_label = "Opus" } })
+local lead = require("@account/lead") :: any
 local woken = ui.state("fixture_woken", 0)
-local nemo_chat, nemo_missing = "nemo-1", false
+local lead_chat, lead_missing = "lead-1", false
 local brains: any = { next = { harness = "claude-code", model = "sonnet", reasoning = "low" } }
-nemo.open = function(fresh: boolean?): any
-	note(if fresh then "nemo:fresh" else "nemo:open")
-	if nemo_missing then
+lead.open = function(fresh: boolean?): any
+	note(if fresh then "lead:fresh" else "lead:open")
+	if lead_missing then
 		return {
 			after = function(_, _ok: any, failed: any)
-				failed("Nemo needs Claude Code or Codex: install one and sign in to it")
+				failed("Lead needs Claude Code or Codex: install one and sign in to it")
 			end,
 		}
 	end
-	nemo_chat = if fresh then "nemo-2" else nemo_chat
-	return settle({ chatId = nemo_chat, brain = brains.next })
+	lead_chat = if fresh then "lead-2" else lead_chat
+	return settle({ chatId = lead_chat, brain = brains.next })
 end
-nemo.wake = function()
+lead.wake = function()
 	woken:set(woken:peek() + 1)
 end
 for _, mood in { "listening", "thinking", "speaking" } do
 	ui.command {
-		id = `fixture.nemo_{mood}`,
-		title = `Fixture: Nemo is {mood}`,
+		id = `fixture.lead_{mood}`,
+		title = `Fixture: Lead is {mood}`,
 		run = function()
-			nemo.call_mood:set(mood)
+			lead.call_mood:set(mood)
 		end,
 	}
 end
 ui.command {
-	id = "fixture.nemo_busy",
-	title = "Fixture: Nemo works on an answer, outside a call",
+	id = "fixture.lead_busy",
+	title = "Fixture: Lead works on an answer, outside a call",
 	run = function()
-		nemo.call_mood:set(nil)
-		nemo.busy:set(true)
+		lead.call_mood:set(nil)
+		lead.busy:set(true)
 	end,
 }
 local shown_n = 0
@@ -990,58 +990,58 @@ local function put(it: any)
 	shown_n += 1
 	it.n = shown_n
 	it.title = "Write the docs"
-	local list = table.clone(nemo.shown:peek())
+	local list = table.clone(lead.shown:peek())
 	table.insert(list, it)
-	nemo.shown:set(list)
+	lead.shown:set(list)
 end
 for name, it in
 	{
-		page = { what = "page", url = "http://page-1.shown.localhost:7331/", byNemo = true },
-		preview = { what = "preview", task = "a2", url = "http://web.docs.localhost:7331/", byNemo = true },
-		file = { what = "file", task = "a2", path = "README.md", line = 3, byNemo = true },
-		changes = { what = "changes", task = "a2", byNemo = true },
-		finished = { what = "preview", task = "a2", url = "http://web.docs.localhost:7331/", byNemo = true, finished = true },
+		page = { what = "page", url = "http://page-1.shown.localhost:7331/", byLead = true },
+		preview = { what = "preview", task = "a2", url = "http://web.docs.localhost:7331/", byLead = true },
+		file = { what = "file", task = "a2", path = "README.md", line = 3, byLead = true },
+		changes = { what = "changes", task = "a2", byLead = true },
+		finished = { what = "preview", task = "a2", url = "http://web.docs.localhost:7331/", byLead = true, finished = true },
 	} :: { [string]: any }
 do
 	ui.command {
 		id = `fixture.shown_{name}`,
-		title = `Fixture: Nemo shows {name}`,
+		title = `Fixture: Lead shows {name}`,
 		run = function()
 			put(table.clone(it))
 		end,
 	}
 end
-local function nemo_asks()
-	nemo.asks:set({
+local function lead_asks()
+	lead.asks:set({
 		{ id = "k1", what = "keep", target = "a2", title = "Write the docs" },
 		{ id = "s1", what = "stop", target = "a1", title = "Fix the build" },
 	})
 end
-ui.command { id = "fixture.nemo_asks", title = "Fixture: Nemo asks two things", run = nemo_asks }
-nemo.answer = function(id: string, allow: boolean): any
-	note(`nemo:{if allow then "allow" else "refuse"}:{id}`)
+ui.command { id = "fixture.lead_asks", title = "Fixture: Lead asks two things", run = lead_asks }
+lead.answer = function(id: string, allow: boolean): any
+	note(`lead:{if allow then "allow" else "refuse"}:{id}`)
 	local left = {}
-	for _, ask in nemo.asks:peek() do
+	for _, ask in lead.asks:peek() do
 		if ask.id ~= id then
 			table.insert(left, ask)
 		end
 	end
-	nemo.asks:set(left)
+	lead.asks:set(left)
 	return settle({ done = allow, result = if allow then { status = "conflict", into = "main", files = { "README.md" } } else nil })
 end
 local remembered: any = {
 	{ name = "Preferences", file = "preferences.md", lines = 3 },
 	{ project = "p1", name = "shop", file = "shop.p1.md", lines = 1 },
 }
-nemo.memory = function(): any
+lead.memory = function(): any
 	return settle(table.clone(remembered))
 end
-nemo.open_memory = function(project: string?): any
-	note(`nemo:memory:open:{project or "preferences"}`)
+lead.open_memory = function(project: string?): any
+	note(`lead:memory:open:{project or "preferences"}`)
 	return settle(nil)
 end
-nemo.delete_memory = function(project: string?): any
-	note(`nemo:memory:delete:{project or "preferences"}`)
+lead.delete_memory = function(project: string?): any
+	note(`lead:memory:delete:{project or "preferences"}`)
 	local left = {}
 	for _, file in remembered do
 		if file.project ~= project then
@@ -1051,23 +1051,23 @@ nemo.delete_memory = function(project: string?): any
 	remembered = left
 	return settle(table.clone(left))
 end
-nemo.brain = function(): any
+lead.brain = function(): any
 	return settle(brains)
 end
-nemo.set_brain = function(brain: any): any
-	note(`nemo:brain:{if brain then `{brain.harness}/{brain.model}` else "auto"}`)
+lead.set_brain = function(brain: any): any
+	note(`lead:brain:{if brain then `{brain.harness}/{brain.model}` else "auto"}`)
 	brains = { chosen = brain, next = brain or { harness = "claude-code", model = "sonnet" } }
 	return settle(brains)
 end
 ui.command {
-	id = "fixture.nemo_missing",
-	title = "Fixture: no agent can be Nemo's brain",
+	id = "fixture.lead_missing",
+	title = "Fixture: no agent can be Lead's brain",
 	run = function()
-		nemo_missing = true
+		lead_missing = true
 	end,
 }
-local function nemo_talks()
-	fixture_chats:set_key("nemo-1", {
+local function lead_talks()
+	fixture_chats:set_key("lead-1", {
 		messages = {
 			{ id = "n1", role = "user", text = "Fix the build of Atlas, and get the docs written. Just go." },
 			{
@@ -1083,10 +1083,10 @@ local function nemo_talks()
 				},
 			},
 		},
-		session = { id = "nemo-1", state = "ready", device = "mac", harness = "claude-code", model = "claude-code/sonnet", model_label = "Sonnet" },
+		session = { id = "lead-1", state = "ready", device = "mac", harness = "claude-code", model = "claude-code/sonnet", model_label = "Sonnet" },
 	})
 end
--- A call: the microphone hears "fixture.nemo_hears", and Nemo answers with "fixture.nemo_replies".
+-- A call: the microphone hears "fixture.lead_hears", and Lead answers with "fixture.lead_replies".
 local dictation = require("@app/screens/chat/dictation") :: any
 local ear = ui.state("fixture_ear", "ok")
 local spoke = ui.state("fixture_spoke", {} :: { string })
@@ -1101,8 +1101,8 @@ local function failing(why: string): any
 		end,
 	}
 end
-nemo.listen = function(args: any): any
-	note(`nemo:microphone:{args.op}`)
+lead.listen = function(args: any): any
+	note(`lead:microphone:{args.op}`)
 	if args.op == "start" then
 		if ear:peek() ~= "ok" then
 			return failing(ear:peek())
@@ -1112,29 +1112,29 @@ nemo.listen = function(args: any): any
 		dictation.state:set({ serial = listening, phase = "listening", target = args.target })
 		return settle({ serial = listening })
 	elseif args.op == "stop" then
-		dictation.state:set({ serial = listening, phase = "finalizing", target = "nemo" })
+		dictation.state:set({ serial = listening, phase = "finalizing", target = "lead" })
 	elseif args.op == "cancel" then
 		dictation.state:set({ phase = "idle" })
 	end
 	return settle(nil)
 end
-nemo.follow = function(chat: string?, message: string?)
+lead.follow = function(chat: string?, message: string?)
 	following = message
 end
-nemo.hear_reports = function(chat: string?)
-	note(`nemo:reports:{chat or "none"}`)
+lead.hear_reports = function(chat: string?)
+	note(`lead:reports:{chat or "none"}`)
 end
--- Nemo tells about the tasks they started: "a1" here.
-nemo.tells = function(ids: { string }): any
+-- Lead tells about the tasks they started: "a1" here.
+lead.tells = function(ids: { string }): any
 	return settle(if table.find(ids, "a1") then { "a1" } else {})
 end
 ui.command {
-	id = "fixture.nemo_reports",
-	title = "Fixture: Nemo says what came of a task",
+	id = "fixture.lead_reports",
+	title = "Fixture: Lead says what came of a task",
 	run = function()
-		local all = table.clone(nemo.reports:peek())
+		local all = table.clone(lead.reports:peek())
 		table.insert(all, { id = `delegated-{#all + 1}`, text = "Le port est rangé." })
-		nemo.reports:set(all)
+		lead.reports:set(all)
 	end,
 }
 for id, news in
@@ -1148,68 +1148,68 @@ do
 		id = `fixture.news_{id}`,
 		title = `Fixture: something happened to a task, {id}`,
 		run = function()
-			nemo.hear_of(news)
+			lead.hear_of(news)
 		end,
 	}
 end
-nemo.speech = function(op: string, args: any?): any
+lead.speech = function(op: string, args: any?): any
 	if op == "status" then
 		return settle({ supported = true, installed = spoken_up:peek(), size = 167000000 })
 	elseif op == "ask" then
 		spoke:push(`ask {args.what} {args.title}`)
-		nemo.speaking:set({ phase = "speaking" })
+		lead.speaking:set({ phase = "speaking" })
 	elseif op == "wait" then
 		spoke:push(`wait {args.heard}`)
 	elseif op == "warm" then
 		return settle(nil)
 	elseif op == "greet" then
 		spoke:push(`greet {args.language}`)
-		nemo.speaking:set({ phase = "speaking" })
+		lead.speaking:set({ phase = "speaking" })
 	elseif op == "tell" then
 		local told = {}
 		for _, it in args.tasks do
 			table.insert(told, `{it.title}={it.kind}`)
 		end
 		spoke:push(`tell {table.concat(told, "+")}`)
-		nemo.speaking:set({ phase = "speaking" })
+		lead.speaking:set({ phase = "speaking" })
 	elseif op == "say" then
 		spoke:push(`{args.heard}|{args.text}|{tostring(args.done)}`)
-		nemo.speaking:set({ phase = "speaking" })
+		lead.speaking:set({ phase = "speaking" })
 	else
-		nemo.speaking:set({ phase = "quiet" })
+		lead.speaking:set({ phase = "quiet" })
 	end
 	return settle(nil)
 end
-local function nemo_hears(text: string)
-	dictation.state:set({ serial = listening, phase = "final", target = "nemo", text = text })
+local function lead_hears(text: string)
+	dictation.state:set({ serial = listening, phase = "final", target = "lead", text = text })
 end
 local call = require("@app/screens/shell/call")
 -- The line, as src/call.rs has it.
 local function on_line(change: { [string]: any })
-	local now: any = table.clone(nemo.line:peek())
+	local now: any = table.clone(lead.line:peek())
 	for k, v in change do
 		now[k] = v
 	end
-	nemo.line:set(now)
+	lead.line:set(now)
 end
-nemo.call = function(op: string, args: any?): any
-	note(`nemo:call:{op}{if args and args.on ~= nil then `:{tostring(args.on)}` else ""}`)
+lead.call = function(op: string, args: any?): any
+	note(`lead:call:{op}{if args and args.on ~= nil then `:{tostring(args.on)}` else ""}`)
 	if op == "start" then
 		if ear:peek() ~= "ok" then
 			return failing(ear:peek())
 		end
-		nemo.line:set({ phase = "listening", muted = false })
+		lead.line:set({ phase = "listening", muted = false })
 	elseif op == "mute" then
 		on_line({ muted = args.on })
 	else
 		on_line({ phase = "off", muted = false })
-		nemo.speaking:set({ phase = "quiet" })
+		lead.speaking:set({ phase = "quiet" })
 	end
 	return settle(nil)
 end
 local function line_hears(text: string, answer: boolean?)
-	local before = nemo.line:peek().heard
-	nemo.speaking:set({ phase = "quiet" })
+	local before = lead.line:peek().heard
+	lead.speaking:set({ phase = "quiet" })
 	on_line({ phase = "listening", heard = { n = (if before then before.n else 0) + 1, text = text, answer = answer } })
 end
 for id, run in
@@ -1222,23 +1222,23 @@ for id, run in
 		end,
 		more = function() line_hears("Et lance les tests.") end,
 		yes = function() line_hears("Oui.", true) end,
-		cut = function() nemo.line:set({ phase = "off", muted = false, error = "No microphone available" }) end,
+		cut = function() lead.line:set({ phase = "off", muted = false, error = "No microphone available" }) end,
 	}
 do
 	ui.command { id = `fixture.line_{id}`, title = `Fixture: the call, {id}`, run = run }
 end
-ui.command { id = "fixture.nemo_hold", title = "Fixture: hold the microphone", run = function() call.hold(nil) end }
-ui.command { id = "fixture.nemo_let_go", title = "Fixture: let go of the microphone", run = call.let_go }
-ui.command { id = "fixture.nemo_hears", title = "Fixture: the microphone heard a request", run = function() nemo_hears(" Range le port. ") end }
-ui.command { id = "fixture.nemo_hears_nothing", title = "Fixture: the microphone heard nothing", run = function() nemo_hears(" ") end }
-ui.command { id = "fixture.nemo_begins", title = "Fixture: Nemo begins an answer", run = function()
-	nemo.reply:set({ message = following, text = "À vos ordres. Je", done = false })
+ui.command { id = "fixture.lead_hold", title = "Fixture: hold the microphone", run = function() call.hold(nil) end }
+ui.command { id = "fixture.lead_let_go", title = "Fixture: let go of the microphone", run = call.let_go }
+ui.command { id = "fixture.lead_hears", title = "Fixture: the microphone heard a request", run = function() lead_hears(" Range le port. ") end }
+ui.command { id = "fixture.lead_hears_nothing", title = "Fixture: the microphone heard nothing", run = function() lead_hears(" ") end }
+ui.command { id = "fixture.lead_begins", title = "Fixture: Lead begins an answer", run = function()
+	lead.reply:set({ message = following, text = "À vos ordres. Je", done = false })
 end }
-ui.command { id = "fixture.nemo_replies", title = "Fixture: Nemo's whole answer", run = function()
-	nemo.reply:set({ message = following, text = "À vos ordres. Je range le port.", done = true })
+ui.command { id = "fixture.lead_replies", title = "Fixture: Lead's whole answer", run = function()
+	lead.reply:set({ message = following, text = "À vos ordres. Je range le port.", done = true })
 end }
-ui.command { id = "fixture.nemo_spoke", title = "Fixture: Nemo has finished speaking", run = function() nemo.speaking:set({ phase = "quiet" }) end }
-ui.command { id = "fixture.nemo_talks", title = "Fixture: Nemo has started two tasks", run = nemo_talks }
+ui.command { id = "fixture.lead_spoke", title = "Fixture: Lead has finished speaking", run = function() lead.speaking:set({ phase = "quiet" }) end }
+ui.command { id = "fixture.lead_talks", title = "Fixture: Lead has started two tasks", run = lead_talks }
 stub.link = function(id: string): any
 	note(`link:{id}`)
 	return {

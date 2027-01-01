@@ -106,7 +106,7 @@ jobs:
         run: |
           app="$HOME/.arbor/app/current"
           grep -q 'MIT License' "$app/LICENSE"
-          grep -q "Nemo's voice" "$app/THIRD_PARTY_NOTICES.md"
+          grep -q "Lead's voice" "$app/THIRD_PARTY_NOTICES.md"
           grep -q 'CC BY-SA 4.0' "$app/THIRD_PARTY_NOTICES.md"
           grep -q 'Parakeet' "$app/licenses/speech-models.txt"
           test -s "$app/licenses/rust-crates.txt"
@@ -214,7 +214,7 @@ jobs:
       - name: Licence, notices and voice credit
         run: |
           foreach ($pair in @(
-            @('LICENSE', 'MIT License'), @('THIRD_PARTY_NOTICES.md', "Nemo's voice"),
+            @('LICENSE', 'MIT License'), @('THIRD_PARTY_NOTICES.md', "Lead's voice"),
             @('THIRD_PARTY_NOTICES.md', 'CC BY-SA 4.0'), @('licenses/speech-models.txt', 'Parakeet'),
             @('licenses/rust-crates.txt', 'Rust crates contained in Arbor')
           )) {

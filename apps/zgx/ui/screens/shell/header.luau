@@ -31,7 +31,7 @@ local function words(): (string, string)
 		end
 		return "", locale.s("shell.page.plugin")
 	end
-	if route.is_nemo(now.session) then
+	if route.is_lead(now.session) then
 		return "", locale.s("theme.lead")
 	end
 	if route.is_bot(now.session) then
@@ -101,10 +101,10 @@ function M.Header(props: Props): Node
 		if require("@app/screens/bots/new").on() then
 			return ""
 		end
-		if now.name == "session" and route.is_nemo(now.session) and require("@app/screens/chat/lead").calling() then
+		if now.name == "session" and route.is_lead(now.session) and require("@app/screens/chat/lead").calling() then
 			return require("@app/screens/chat/lead").call_time()
 		end
-		if now.name == "session" and route.is_nemo(now.session) then
+		if now.name == "session" and route.is_lead(now.session) then
 			return require("@app/screens/chat/lead").says()
 		end
 		if now.name == "session" and route.is_bot(now.session) then

@@ -1,4 +1,4 @@
--- The first launch: a welcome, the agents, the voice, a project, and Nemo.
+-- The first launch: a welcome, the agents, the voice, a project, and Lead.
 
 local function open(step: string?, trouble: string?): any
 	local app = mount("first_launch_fixture.luau")
@@ -16,9 +16,9 @@ local function press(app: any, what: string)
 	app:frames(60)
 end
 
-test("the welcome shows Nemo and changes language on the spot", function()
+test("the welcome shows Lead and changes language on the spot", function()
 	local app = open()
-	expect(app:has("#welcome-nemo")).to_be(true)
+	expect(app:has("#welcome-lead")).to_be(true)
 	expect(app:has('role:button "Get started"')).to_be(true)
 	app:set_state("settings_language", "fr")
 	app:frames(4)
@@ -35,7 +35,7 @@ test("Claude Code and Codex come first, the others are marked experimental", fun
 	local tree = app:tree()
 	local codex, cursor, claude = tree:find('switch "Codex on"', 1, true), tree:find('switch "Cursor on"', 1, true), tree:find('text "Claude Code"', 1, true)
 	expect(codex ~= nil and cursor ~= nil and codex < cursor).to_be(true)
-	-- Not here, but Nemo could run on it.
+	-- Not here, but Lead could run on it.
 	expect(claude ~= nil and cursor ~= nil and claude > cursor).to_be(true)
 	expect(app:has('"Grok"')).to_be(false)
 	expect(app:count('"Experimental"')).to_be(1)

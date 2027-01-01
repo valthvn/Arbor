@@ -21,12 +21,12 @@ M.dictation_clean = ui.persist("settings_dictation_clean", false)
 -- One on each line (zeron_voice::words).
 -- The language spoken into the microphone, "" for the model to tell.
 M.voice_hears = ui.persist("settings_voice_hears", "")
--- The one language Nemo speaks, "" for the person's.
-M.nemo_speaks = ui.persist("settings_nemo_speaks", "")
+-- The one language Lead speaks, "" for the person's.
+M.lead_speaks = ui.persist("settings_lead_speaks", "")
 -- Who speaks in each language, "" for the first one.
-M.nemo_voices = {
-	fr = ui.persist("settings_nemo_voice_fr", ""),
-	en = ui.persist("settings_nemo_voice_en", ""),
+M.lead_voices = {
+	fr = ui.persist("settings_lead_voice_fr", ""),
+	en = ui.persist("settings_lead_voice_en", ""),
 }
 -- The service that listens or speaks instead of this computer, "" for none, and who speaks there, "" for the usual voice.
 M.voice_listen = ui.persist("settings_voice_listen", "")

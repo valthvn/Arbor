@@ -59,9 +59,9 @@ Built from source and linked: sonora 0.3.0 (BSD-3-Clause, © The WebRTC Project 
 dignifiedquire), a Rust port of WebRTC's echo canceller; earshot 2.0.0 (MIT OR Apache-2.0), voice detection with its
 weights embedded; realfft 3 (MIT). Nothing more is downloaded. sonora's text is in the root `THIRD_PARTY_NOTICES.md`.
 
-## Nemo's voice
+## Lead's voice
 
-What Nemo speaks with is downloaded, pinned in `voices.json` by address, size and SHA-256: Piper once, and each voice on
+What Lead speaks with is downloaded, pinned in `voices.json` by address, size and SHA-256: Piper once, and each voice on
 its own.
 
 - Piper 2023.11.14-2, https://github.com/rhasspy/piper (MIT), run as a separate program and never linked. Its archive
@@ -69,7 +69,7 @@ its own.
 - The voices, their authors and licences are listed in the root `THIRD_PARTY_NOTICES.md`, and shown beside each voice in
   the settings. A voice is only added when its recordings, and those of the voice it was trained from, may be used
   commercially: `gilles`, `tom`, `alan` and `ryan` are not.
-- `samples/` holds Nemo's greeting said by each, under that voice's licence.
+- `samples/` holds Lead's greeting said by each, under that voice's licence.
 
 ## Test clips
 

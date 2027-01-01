@@ -45,7 +45,7 @@ impl Language {
     }
 }
 
-/// Someone Nemo can speak as.
+/// Someone Lead can speak as.
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct Voice {
     pub id: String,
@@ -149,7 +149,7 @@ impl Catalogue {
             std::fs::write(dir.join("ready"), need.marker())?;
             before += need.size();
         }
-        // Both voices of Nemo's first days were kept as one.
+        // Both voices of Lead's first days were kept as one.
         let _ = std::fs::remove_dir_all(root.join("nemo-voice-1"));
         Ok(())
     }
@@ -188,7 +188,7 @@ fn unpack(program: &Manifest, dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Nemo's greeting in this voice, to hear it before it is downloaded.
+/// Lead's greeting in this voice, to hear it before it is downloaded.
 pub fn sample(voice: &Voice) -> Option<Sound> {
     macro_rules! samples {
         ($($id:literal)*) => {
@@ -203,7 +203,7 @@ pub fn sample(voice: &Voice) -> Option<Sound> {
     read_wave(&mut wave).ok()
 }
 
-/// The two voices Nemo speaks with.
+/// The two voices Lead speaks with.
 #[derive(Debug, Clone)]
 pub struct Cast {
     pub french: Voice,
@@ -368,7 +368,7 @@ fn spoken(text: &str) -> String {
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// The one of Nemo's languages this computer is set to.
+/// The one of Lead's languages this computer is set to.
 pub fn system_language() -> Language {
     match sys_locale::get_locale() {
         Some(locale) if locale.to_lowercase().starts_with("fr") => Language::French,
@@ -791,7 +791,7 @@ pub(crate) fn read_wave(from: &mut impl Read) -> Result<Sound> {
 pub(crate) struct Played {
     /// A call is listening: the sound is kept for it, and the speakers stay open.
     wanted: AtomicBool,
-    /// Nemo holds their breath: someone may be speaking over them.
+    /// Lead holds their breath: someone may be speaking over them.
     pub(crate) paused: AtomicBool,
     sound: Mutex<(u32, Vec<f32>)>,
 }

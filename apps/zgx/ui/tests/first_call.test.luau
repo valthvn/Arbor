@@ -1,10 +1,10 @@
--- Nemo's first call, once Arbor is set up.
+-- Lead's first call, once Arbor is set up.
 
 local function open(how: string): any
 	local app = mount("shell_fixture.luau")
 	app:resize(1200, 800)
 	app:frames(20)
-	app:set_state("nemo.first_call", how)
+	app:set_state("lead.first_call", how)
 	app:frames(20)
 	return app
 end
@@ -12,12 +12,12 @@ local function said(app: any): string
 	return table.concat((app:state("fixture_spoke") :: any) or {}, ";")
 end
 
-test("Nemo rings once their voice is here, and speaks first", function()
+test("Lead rings once their voice is here, and speaks first", function()
 	local app = open("voice")
-	expect(app:state("calls")).to_contain("nemo:open")
+	expect(app:state("calls")).to_contain("lead:open")
 	app:set_state("speech_download", { phase = "downloading", bytes = 0, total = 167000000 })
 	app:frames(20)
-	expect(app:has("#nemo-voice-coming")).to_be(true)
+	expect(app:has("#lead-voice-coming")).to_be(true)
 	expect(app:has('"Lead is calling you"')).to_be(false)
 	app:set_state("speech_download", { phase = "ready" })
 	app:frames(20)
@@ -38,22 +38,22 @@ test("a voice that didn't arrive can be fetched again, and only the first call i
 	app:click('role:button "Try again"')
 	app:set_state("speech_download", { phase = "ready" })
 	app:frames(20)
-	app:command("shell.call_nemo")
+	app:command("shell.call_lead")
 	app:frames(20)
 	expect(app:has('"Lead is calling you"')).to_be(false)
-	app:command("fixture.nemo_spoke")
-	app:command("shell.call_nemo")
+	app:command("fixture.lead_spoke")
+	app:command("shell.call_lead")
 	app:frames(20)
-	app:command("shell.call_nemo")
+	app:command("shell.call_lead")
 	app:frames(20)
 	expect(said(app)).to_be("greet en")
 	expect(app:error()).to_be_nil()
 end)
 
-test("without the voice, only Nemo's page opens", function()
+test("without the voice, only Lead's page opens", function()
 	local app = open("text")
-	expect(app:state("calls")).to_contain("nemo:open")
+	expect(app:state("calls")).to_contain("lead:open")
 	expect(app:has('"Lead is calling you"')).to_be(false)
-	expect(app:has("#nemo-voice-coming")).to_be(false)
+	expect(app:has("#lead-voice-coming")).to_be(false)
 	expect(app:error()).to_be_nil()
 end)

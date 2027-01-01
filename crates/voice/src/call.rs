@@ -1,4 +1,4 @@
-//! A call: the microphone stays open, and each thing said comes out as words once the person has finished. Nemo is
+//! A call: the microphone stays open, and each thing said comes out as words once the person has finished. Lead is
 //! paused as soon as someone speaks over them.
 
 use std::{
@@ -62,7 +62,7 @@ impl Microphone for Capture {
 /// An unplugged microphone: the system may take a moment to give another one.
 const TRIES: usize = 6;
 const AGAIN: Duration = Duration::from_millis(500);
-/// Whoever gets the words has this long to quiet Nemo before they would go on.
+/// Whoever gets the words has this long to quiet Lead before they would go on.
 const HANDOVER: Duration = Duration::from_millis(200);
 
 /// How the speakers are heard by the microphone, found in an earlier call.
@@ -245,7 +245,7 @@ impl Call {
         let recognise = recogniser(dir);
         let mine = control.clone();
         std::thread::Builder::new()
-            .name("nemo-call".into())
+            .name("lead-call".into())
             .spawn(move || {
                 let _admission = admission;
                 IN_CALL.store(true, Ordering::Release);
@@ -276,7 +276,7 @@ impl Call {
         Ok(Self { control, events })
     }
 
-    /// The microphone is closed until this is undone. The call goes on, and Nemo can still speak.
+    /// The microphone is closed until this is undone. The call goes on, and Lead can still speak.
     pub fn mute(&self, muted: bool) {
         self.control.muted.store(muted, Ordering::Release);
     }

@@ -1,4 +1,4 @@
-//! Nemo's tools for Bots and their Routines.
+//! Lead's tools for Bots and their Routines.
 
 use anyhow::{Context, ensure};
 use serde::Deserialize;
@@ -173,7 +173,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: MESSAGE_BOT,
-            description: "Pass on what the person wants said to a Bot. It arrives through Nemo; if the Bot is busy, Arbor queues it for when the Bot is free.",
+            description: "Pass on what the person wants said to a Bot. It arrives through Lead; if the Bot is busy, Arbor queues it for when the Bot is free.",
             input_schema: json!({ "type": "object", "properties": {
                 "bot": bot,
                 "text": { "type": "string" }
@@ -712,7 +712,7 @@ fn was_asked(response: &Value) -> bool {
     response
         .get("commandId")
         .and_then(Value::as_str)
-        .is_some_and(|id| id.starts_with(arbor_proto::nemo::ASKED_PREFIX))
+        .is_some_and(|id| id.starts_with(arbor_proto::lead::ASKED_PREFIX))
 }
 
 async fn create(tools: &Tools, args: CreateBotArgs) -> anyhow::Result<Value> {

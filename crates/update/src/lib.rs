@@ -417,7 +417,7 @@ mod release_base_tests {
     use super::*;
 
     #[test]
-    fn updates_only_ever_come_from_helm() {
+    fn updates_only_ever_come_from_arbor() {
         for edge in ["https://edge.zeron.sh", "https://zeron.sh", "https://staging.zeron.sh/", ""] {
             assert_eq!(release_base(edge).unwrap(), LATEST_DOWNLOADS, "{edge}");
         }
@@ -3813,7 +3813,7 @@ mod tests {
     #[tokio::test]
     async fn a_file_without_a_checksum_is_refused_before_it_is_fetched() {
         let tmp = tempfile::tempdir().unwrap();
-        let dest = tmp.path().join("helm.tar.gz");
+        let dest = tmp.path().join("arbor.tar.gz");
         let (base, server) = serve_forever(b"anything".to_vec()).await;
         let file = headless_artifact("9.9.9");
         for files in [BTreeMap::new(), [(file.clone(), FileMeta::default())].into()] {

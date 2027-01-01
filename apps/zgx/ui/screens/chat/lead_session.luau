@@ -1,9 +1,9 @@
--- Nemo's own conversation: opening it, the page before the first message, and the bar under its composer (Nemo's brain, and starting over).
+-- Lead's own conversation: opening it, the page before the first message, and the bar under its composer (Lead's brain, and starting over).
 
 local ds = require("@ds")
 local Rule = require("@ds/dots").Rule
 local locale = require("@ds/locale")
-local api = require("@account/nemo")
+local api = require("@account/lead")
 local route = require("@app/screens/shell/route")
 local store = require("@app/screens/chat/store")
 local shared = require("@app/screens/chat/shared")
@@ -15,13 +15,13 @@ local theme_art = require("@ds/theme_art")
 
 local M = {}
 
--- The agents that can be Lead's brain, as in the engine (arbor_proto::nemo::can_be_brain).
+-- The agents that can be Lead's brain, as in the engine (arbor_proto::lead::can_be_brain).
 local BRAINS = { ["claude-code"] = true, codex = true, antigravity = true }
 local NAMES = { ["claude-code"] = "Claude Code", codex = "Codex", antigravity = "Antigravity" }
 local AUTO = "auto"
 
-M.brains = ui.state("nemo_brains", {} :: api.Brains)
-local current = ui.state("nemo_chat", nil :: string?)
+M.brains = ui.state("lead_brains", {} :: api.Brains)
+local current = ui.state("lead_chat", nil :: string?)
 -- Kept per-VM (not ui.state) so a hot reload mid-request can never leave Lead permanently locked out.
 local in_flight: { fresh: boolean, from: route.Current }? = nil
 
@@ -33,12 +33,12 @@ local function failed(err: any)
 	local words = said(err)
 	if string.find(words, "Claude Code", 1, true) and string.find(words, "Codex", 1, true) then
 		ds.toast.show {
-			key = "nemo",
+			key = "lead",
 			tone = "warning",
-			title = locale.s("chat.nemo.no_brain_title"),
-			body = locale.s("chat.nemo.no_brain_body"),
+			title = locale.s("chat.lead.no_brain_title"),
+			body = locale.s("chat.lead.no_brain_body"),
 			action = {
-				label = locale.s("chat.nemo.no_brain_action"),
+				label = locale.s("chat.lead.no_brain_action"),
 				run = function()
 					route.settings("providers")
 				end,
@@ -46,7 +46,7 @@ local function failed(err: any)
 		}
 		return
 	end
-	ds.toast.show { key = "nemo", tone = "danger", title = locale.s("chat.nemo.failed"), body = words }
+	ds.toast.show { key = "lead", tone = "danger", title = locale.s("chat.lead.failed"), body = words }
 end
 
 function M.refresh()
@@ -143,9 +143,9 @@ function M.choose(value: string, reasoning: string?, fast_mode: boolean?)
 		M.brains:set(brains or {})
 		if started() then
 			ds.toast.show {
-				key = "nemo",
-				title = locale.s("chat.nemo.brain_next"),
-				action = { label = locale.s("chat.nemo.fresh"), run = M.start_over },
+				key = "lead",
+				title = locale.s("chat.lead.brain_next"),
+				action = { label = locale.s("chat.lead.fresh"), run = M.start_over },
 			}
 		else
 			-- Nothing said yet: this conversation takes the new brain.
@@ -226,7 +226,7 @@ end
 -- What this conversation runs on, not what the next one will.
 local function running_on(): string
 	local s = store.session:get()
-	if started() and s and route.is_nemo(s.id) then
+	if started() and s and route.is_lead(s.id) then
 		return s.model_label or NAMES[s.harness or ""] or ""
 	end
 	return name_of(M.brains:get().next)
@@ -234,7 +234,7 @@ end
 
 local function running_effort(): string
 	local s = store.session:get()
-	if started() and s and route.is_nemo(s.id) then
+	if started() and s and route.is_lead(s.id) then
 		return effort_label_of(s.model, s.effort)
 	end
 	local b = M.brains:get().next
@@ -243,7 +243,7 @@ end
 
 local function running_fast(): boolean
 	local s = store.session:get()
-	if started() and s and route.is_nemo(s.id) then
+	if started() and s and route.is_lead(s.id) then
 		return s.fast == true
 	end
 	local b = M.brains:get().next
@@ -251,10 +251,10 @@ local function running_fast(): boolean
 end
 
 function M.Bar(shown: () -> boolean): Node
-	local model = ui.state("nemo_brain_model", nil :: string?)
-	local effort = ui.state("nemo_brain_effort", nil :: string?)
-	local fast = ui.state("nemo_brain_fast", false)
-	local more = ui.state("nemo_more", nil :: string?)
+	local model = ui.state("lead_brain_model", nil :: string?)
+	local effort = ui.state("lead_brain_effort", nil :: string?)
+	local fast = ui.state("lead_brain_fast", false)
+	local more = ui.state("lead_more", nil :: string?)
 	local accounts = shared.model_accounts()
 	local synced_fast = false
 	ui.effect(function()
@@ -299,7 +299,7 @@ function M.Bar(shown: () -> boolean): Node
 		return out
 	end
 	return ui.row {
-		id = "nemo-bar",
+		id = "lead-bar",
 		w_full = true,
 		items = "center",
 		justify = "between",
@@ -325,7 +325,7 @@ function M.Bar(shown: () -> boolean): Node
 			standing = accounts.agents.standing,
 			about = accounts.agents.about,
 			on_more = accounts.agents.on_more,
-			label = ui.t("chat.nemo.brain") :: any,
+			label = ui.t("chat.lead.brain") :: any,
 			placement = { side = "top", align = "start", offset = 6 },
 			on_open = M.refresh,
 			on_choose = function(v: string)
@@ -356,12 +356,12 @@ function M.Bar(shown: () -> boolean): Node
 				gap = "$space.2",
 				items = "center",
 				justify = "between",
-				ui.text { ui.t("chat.nemo.brain_hint"), grow = 1, min_w = 0, text_size = "$font.size.xs", color = "$text.tertiary" },
+				ui.text { ui.t("chat.lead.brain_hint"), grow = 1, min_w = 0, text_size = "$font.size.xs", color = "$text.tertiary" },
 				ui.show(function(): boolean
 					return M.brains:get().chosen ~= nil
 				end, ds.Button {
-					ui.t("chat.nemo.auto"),
-					id = "nemo-brain-auto",
+					ui.t("chat.lead.auto"),
+					id = "lead-brain-auto",
 					tone = "ghost",
 					size = "xs",
 					on_click = function()
@@ -378,7 +378,7 @@ function M.Bar(shown: () -> boolean): Node
 							ui.text {
 								function(): string
 									local name = running_on()
-									return if name == "" then locale.s("chat.nemo.brain") else name
+									return if name == "" then locale.s("chat.lead.brain") else name
 								end,
 								literal = true,
 								weight = "$font.weight.medium",
@@ -394,15 +394,15 @@ function M.Bar(shown: () -> boolean): Node
 							end),
 							ui.show(running_fast, function(): Node
 								return ui.div {
-									id = "nemo-brain-fast-bolt",
+									id = "lead-brain-fast-bolt",
 									shrink = 0,
 									color = "$zeron.hot.bg",
 									ds.Icon { name = "fast-tier-bold", size = 13 },
 								}
 							end),
 						},
-						id = "nemo-brain",
-						label = ui.t("chat.nemo.brain"),
+						id = "lead-brain",
+						label = ui.t("chat.lead.brain"),
 						tone = "ghost",
 						size = "sm",
 						px = ui.raw(10, "a word to its edge"),
@@ -414,13 +414,13 @@ function M.Bar(shown: () -> boolean): Node
 					function(): string
 						local name = running_on()
 						if name == "" then
-							return locale.s("chat.nemo.brain")
+							return locale.s("chat.lead.brain")
 						end
 						local eff = running_effort()
 						local shown_name = if eff ~= "" then `{name}, {string.lower(eff)}` else name
-						return locale.s("chat.nemo.brain_on", { model = shown_name })
+						return locale.s("chat.lead.brain_on", { model = shown_name })
 					end,
-					id = "nemo-brain",
+					id = "lead-brain",
 					tone = "ghost",
 					size = "sm",
 					on_click = menu.toggle,
@@ -430,13 +430,13 @@ function M.Bar(shown: () -> boolean): Node
 		if theme_art.on() then ds.Dropdown {
 			value = more,
 			items = function(): { any }
-				local out: { any } = { { value = "memory", label = locale.s("chat.nemo.memory.button") } }
+				local out: { any } = { { value = "memory", label = locale.s("chat.lead.memory.button") } }
 				if started() then
-					table.insert(out, { value = "fresh", label = locale.s("chat.nemo.fresh") })
+					table.insert(out, { value = "fresh", label = locale.s("chat.lead.fresh") })
 				end
 				return out
 			end,
-			label = ui.t("chat.nemo.more") :: any,
+			label = ui.t("chat.lead.more") :: any,
 			width = 200,
 			on_choose = function(what: any)
 				more:set(nil)
@@ -447,21 +447,21 @@ function M.Bar(shown: () -> boolean): Node
 				end
 			end,
 			trigger = function(menu: any): Node
-				return ds.IconButton { id = "nemo-more", icon = "more-horizontal", label = ui.t("chat.nemo.more"), size = "sm", tone = "quiet", on_click = menu.toggle }
+				return ds.IconButton { id = "lead-more", icon = "more-horizontal", label = ui.t("chat.lead.more"), size = "sm", tone = "quiet", on_click = menu.toggle }
 			end,
 		} else ui.row {
 			shrink = 0,
 			gap = "$space.1",
 			ds.Button {
-				ui.t("chat.nemo.memory.button"),
-				id = "nemo-memory-open",
+				ui.t("chat.lead.memory.button"),
+				id = "lead-memory-open",
 				tone = "ghost",
 				size = "sm",
 				on_click = Memory.show,
 			},
 			ui.show(started, ds.Button {
-				ui.t("chat.nemo.fresh"),
-				id = "nemo-fresh",
+				ui.t("chat.lead.fresh"),
+				id = "lead-fresh",
 				tone = "ghost",
 				size = "sm",
 				on_click = M.start_over,
@@ -471,7 +471,7 @@ function M.Bar(shown: () -> boolean): Node
 	}
 end
 
-local answering = ui.state("nemo_answering", {} :: { [string]: boolean })
+local answering = ui.state("lead_answering", {} :: { [string]: boolean })
 -- A reload drops in-flight answer callbacks; clear any stale lock so buttons stay clickable.
 if next(answering:peek()) ~= nil then
 	answering:set({})
@@ -496,7 +496,7 @@ function M.answer(ask: api.Ask, allow: boolean)
 		end
 	end, function(err: any)
 		answering:set_key(ask.id, nil)
-		ds.toast.show { tone = "danger", title = locale.s("chat.nemo.ask.failed"), body = said(err) }
+		ds.toast.show { tone = "danger", title = locale.s("chat.lead.ask.failed"), body = said(err) }
 	end)
 end
 
@@ -505,7 +505,7 @@ local function ask_row(ask: api.Ask): Node
 		return answering:get()[ask.id] == true
 	end
 	return ui.row {
-		id = `nemo-ask-{ask.what}`,
+		id = `lead-ask-{ask.what}`,
 		role = "group",
 		w_full = true,
 		flex_wrap = true,
@@ -520,7 +520,7 @@ local function ask_row(ask: api.Ask): Node
 			gap = "$zeron.space.hair",
 			ui.text {
 				function(): string
-					return locale.s(`chat.nemo.ask.{ask.what}`, { title = ask.title })
+					return locale.s(`chat.lead.ask.{ask.what}`, { title = ask.title })
 				end,
 				literal = true,
 				wrap = true,
@@ -537,7 +537,7 @@ local function ask_row(ask: api.Ask): Node
 			gap = "$space.2",
 			items = "center",
 			ds.Button {
-				ui.t("chat.nemo.ask.refuse"),
+				ui.t("chat.lead.ask.refuse"),
 				tone = "ghost",
 				size = "sm",
 				disabled = busy,
@@ -546,7 +546,7 @@ local function ask_row(ask: api.Ask): Node
 				end,
 			},
 			ds.Button {
-				ui.t("chat.nemo.ask.allow"),
+				ui.t("chat.lead.ask.allow"),
 				tone = if ask.what == "discard" then "danger" else "primary",
 				size = "sm",
 				disabled = busy,
@@ -558,7 +558,7 @@ local function ask_row(ask: api.Ask): Node
 	}
 end
 
--- What Nemo waits for the person to allow, over their conversation.
+-- What Lead waits for the person to allow, over their conversation.
 function M.Asks(which: () -> string?): Node
 	local ids = ui.computed(function(): { string }
 		local out: { string } = {}
@@ -568,11 +568,11 @@ function M.Asks(which: () -> string?): Node
 		return out
 	end)
 	return ui.show(function(): boolean
-		return route.is_nemo(which()) and #api.asks:get() > 0
+		return route.is_lead(which()) and #api.asks:get() > 0
 	end, ui.column {
-		id = "nemo-asks",
+		id = "lead-asks",
 		role = "group",
-		label = ui.t("chat.nemo.ask.label"),
+		label = ui.t("chat.lead.ask.label"),
 		live = "polite",
 		w_full = true,
 		shrink = 0,
@@ -599,16 +599,16 @@ end
 
 local LARGEST, SMALLEST = 200, 96
 
--- Before the first message: the captain, and what to ask of them.
+-- Before the first message: Lead's portrait, and what to ask of them.
 function M.Welcome(): Node
-	local Portrait = require("@app/screens/shell/nemo").Portrait
+	local Portrait = require("@app/screens/shell/lead").Portrait
 	local room = ui.use_state(0)
 	local function side(): number
 		local s = math.min(room:get() * 0.4, LARGEST)
 		return if s >= SMALLEST then math.floor(s) else 0
 	end
 	return ui.column {
-		id = "nemo-welcome",
+		id = "lead-welcome",
 		w_full = true,
 		h_full = true,
 		min_h = 0,
@@ -625,7 +625,7 @@ function M.Welcome(): Node
 		ui.show(function(): boolean
 			-- Already at the top of the left column when it is open.
 			return not theme_art.on() and side() > 0 and require("@app/screens/shell/view").collapsed:get()
-		end, Portrait { id = "nemo-portrait", size = side }),
+		end, Portrait { id = "lead-portrait", size = side }),
 		theme_art.Switch(function(art): Node
 			return ui.div {
 				w_full = true,
@@ -643,14 +643,14 @@ function M.Welcome(): Node
 			items = "center",
 			gap = "$space.2",
 			max_w = 440,
-			ui.text { ui.t("chat.nemo.hello"), text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary", align = "center" },
-			ui.text { function(): string return locale.s(if theme_art.on() then "theme.welcome" else "chat.nemo.what") end, text_size = "$font.size.sm", color = "$text.secondary", align = "center" },
+			ui.text { ui.t("chat.lead.hello"), text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary", align = "center" },
+			ui.text { function(): string return locale.s(if theme_art.on() then "theme.welcome" else "chat.lead.what") end, text_size = "$font.size.sm", color = "$text.secondary", align = "center" },
 		},
 		ui.show(first_call.coming, ui.text {
 			function(): string
-				return ui.t("shell.nemo.first_call.coming", { percent = math.floor(first_call.part() * 100) }):get()
+				return ui.t("shell.lead.first_call.coming", { percent = math.floor(first_call.part() * 100) }):get()
 			end,
-			id = "nemo-voice-coming",
+			id = "lead-voice-coming",
 			text_size = "$font.size.sm",
 			color = "$text.tertiary",
 			align = "center",
@@ -664,8 +664,8 @@ function M.Welcome(): Node
 				items = "center",
 				ds.Button {
 					ds.Icon { name = "phone", size = 16 },
-					ui.t("shell.nemo.call.start"),
-					id = "nemo-welcome-call",
+					ui.t("shell.lead.call.start"),
+					id = "lead-welcome-call",
 					tone = "primary",
 					on_click = call.start,
 				},
@@ -676,7 +676,7 @@ function M.Welcome(): Node
 end
 
 function M.empty(id: string?): boolean
-	return id ~= nil and route.is_nemo(id) and not started() and store.draft:get().text == ""
+	return id ~= nil and route.is_lead(id) and not started() and store.draft:get().text == ""
 end
 
 return M

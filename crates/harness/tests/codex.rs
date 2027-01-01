@@ -2481,7 +2481,7 @@ async fn code_mode_thread_starts_with_feature_flag() {
 }
 
 #[tokio::test]
-async fn nemo_gets_helms_tools_and_none_of_codexs() {
+async fn lead_gets_arbors_tools_and_none_of_codexs() {
     let fixture =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fake-codex-voice.py");
     let driver = CodexHarness::new()
@@ -2496,7 +2496,7 @@ async fn nemo_gets_helms_tools_and_none_of_codexs() {
     let mut req = request("start two tasks");
     req.cwd = dir.path().display().to_string();
     req.access = arbor_proto::AccessMode::FullAccess;
-    req.env.insert(arbor_proto::nemo::ORCHESTRATOR_ENV.into(), "1".into());
+    req.env.insert(arbor_proto::lead::ORCHESTRATOR_ENV.into(), "1".into());
     let (controls, _steer, token) = controls("Yes");
     let mut stream = driver.run(req, controls).await.unwrap();
     tokio::time::timeout(Duration::from_secs(5), async {

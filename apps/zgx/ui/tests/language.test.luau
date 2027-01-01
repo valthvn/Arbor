@@ -47,7 +47,7 @@ test("choosing 简体中文 changes the page's words at once, and English brings
 	expect(shows(app, PAGE, "Compact mode")).to_be(true)
 end)
 
-test("choosing Français puts the page, the sidebar and Nemo in French", function()
+test("choosing Français puts the page, the sidebar and Lead in French", function()
 	local app = open()
 	app:click(`{PAGE} >> role:button "Language"`)
 	app:frames(10)

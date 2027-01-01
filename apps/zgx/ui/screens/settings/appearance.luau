@@ -319,7 +319,7 @@ M.Themes = function(): Node
 	return ui.div { w_full = true, themes(0) }
 end
 
--- What only Helm's own look has: a drawn theme sets these itself.
+-- What only Arbor's own look has: a drawn theme sets these itself.
 local function own_look(row: Node): Node
 	return ui.show(function(): boolean
 		return not theme_art.on()

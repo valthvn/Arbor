@@ -1,4 +1,4 @@
--- Nemo's ears and voice: one download for both, and a microphone to try meanwhile.
+-- Lead's ears and voice: one download for both, and a microphone to try meanwhile.
 
 local ds = require("@ds")
 local VoiceWave = require("@ds/voice_wave")
@@ -120,7 +120,7 @@ local function microphone(): Node
 				local why, now = problem:get(), trial:get()
 				if why then
 					return if why == "busy"
-						then ui.t("shell.nemo.call.busy"):get()
+						then ui.t("shell.lead.call.busy"):get()
 						elseif why == "asked" then ui.t("onboarding.voice.try.asked"):get()
 						elseif string.find(why, "No microphone", 1, true) then ui.t("onboarding.voice.try.none"):get()
 						else why

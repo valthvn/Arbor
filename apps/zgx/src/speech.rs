@@ -1,4 +1,4 @@
-//! Nemo's voice (arbor_voice::speaking) for the interface: `speech.call` downloads it and says an answer as it is written.
+//! Lead's voice (arbor_voice::speaking) for the interface: `speech.call` downloads it and says an answer as it is written.
 
 use std::{
     cell::RefCell,
@@ -33,7 +33,7 @@ struct Service {
     /// The folder of every model.
     models: Option<PathBuf>,
     cast: Cast,
-    /// The one language Nemo speaks. None follows the talk.
+    /// The one language Lead speaks. None follows the talk.
     only: Option<Language>,
     /// Made at the first word.
     speaker: Option<Speaker>,
@@ -41,7 +41,7 @@ struct Service {
     answer: Option<Answer>,
     /// How many times the person was told to wait, for the words to change.
     waits: usize,
-    /// The service that stopped listening, which Nemo says before anything else.
+    /// The service that stopped listening, which Lead says before anything else.
     left: Option<cloud::Service>,
     download: Option<Arc<Fetching>>,
     fetched: Json,
@@ -151,7 +151,7 @@ impl Service {
         Ok(())
     }
 
-    /// One voice, or all that Nemo needs.
+    /// One voice, or all that Lead needs.
     fn start_download(&mut self, args: &Json, wake: LatestSender<()>) -> Result<(), String> {
         let (models, all) = (self.models()?, catalogue());
         let (id, wanted): (Option<&str>, Vec<Voice>) = if args["voice"].is_string() {
@@ -281,7 +281,7 @@ impl Service {
         Ok(())
     }
 
-    /// Nemo's first words to someone who has just set Arbor up, in the interface's language.
+    /// Lead's first words to someone who has just set Arbor up, in the interface's language.
     fn greet(&mut self, args: &Json) -> Result<(), String> {
         self.stop();
         let interface = if args["language"] == "fr" { Language::French } else { Language::English };
@@ -301,7 +301,7 @@ impl Service {
         Ok(())
     }
 
-    /// Asks aloud for what Nemo waits for, in the language of what was last said.
+    /// Asks aloud for what Lead waits for, in the language of what was last said.
     fn ask(&mut self, args: &Json) -> Result<(), String> {
         let language = self.language(args);
         let title = args["title"].as_str().unwrap_or_default();
@@ -328,7 +328,7 @@ impl Service {
         Ok(())
     }
 
-    /// To say something of the talk: what Nemo owes the person comes first.
+    /// To say something of the talk: what Lead owes the person comes first.
     fn talk(&mut self, language: Language) -> Result<&Speaker, String> {
         let left = self.left.take();
         let speaker = self.speaker()?;
@@ -382,7 +382,7 @@ fn known(args: &Json) -> Result<&'static Voice, String> {
     catalogue().voice(id).ok_or_else(|| "No such voice".into())
 }
 
-/// `what`: arbor_proto::nemo::Asking. Always one thing, that a yes or a no answers.
+/// `what`: arbor_proto::lead::Asking. Always one thing, that a yes or a no answers.
 fn question(what: &str, title: &str, language: Language) -> Option<String> {
     let french = match what {
         "keep" => format!("Je garde le travail de « {title} » ? Oui ou non ?"),
@@ -465,7 +465,7 @@ pub(crate) struct Speech {
     fetched: Shared,
 }
 impl Speech {
-    /// The person has spoken over Nemo, or the call is over.
+    /// The person has spoken over Lead, or the call is over.
     pub(crate) fn hush(&self) {
         self.service.borrow_mut().stop();
         self.publish();
@@ -480,7 +480,7 @@ impl Speech {
         self.publish();
         played
     }
-    /// This service stopped listening: Nemo says so with their next words.
+    /// This service stopped listening: Lead says so with their next words.
     pub(crate) fn owe(&self, service: cloud::Service) {
         self.service.borrow_mut().left = Some(service);
     }
@@ -674,7 +674,7 @@ mod tests {
     }
 
     #[test]
-    fn what_nemo_waits_for_is_asked_in_the_language_of_the_talk() {
+    fn what_lead_waits_for_is_asked_in_the_language_of_the_talk() {
         let words: Arc<Mutex<Vec<String>>> = Arc::default();
         let made = words.clone();
         let mut s = Service::new(Some("/nowhere".into()), move |_, _| {
@@ -710,7 +710,7 @@ mod tests {
     }
 
     #[test]
-    fn nemo_greets_in_the_interface_s_language() {
+    fn lead_greets_in_the_interface_s_language() {
         let words: Arc<Mutex<Vec<String>>> = Arc::default();
         let made = words.clone();
         let mut s = Service::new(Some("/nowhere".into()), move |_, _| {

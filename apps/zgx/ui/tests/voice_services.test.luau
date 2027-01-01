@@ -1,4 +1,4 @@
--- Settings → Nemo and their voice: services that listen or speak with the person's own key.
+-- Settings → Lead and their voice: services that listen or speak with the person's own key.
 local PAGE = "#settings-page"
 
 local function open(keys: { [string]: boolean }?): any

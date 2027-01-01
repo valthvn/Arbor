@@ -252,7 +252,7 @@ impl PreviewService {
     pub fn catalog(&self) -> &Catalog {
         &self.0.catalog
     }
-    /// The pages Nemo made for the person.
+    /// The pages Lead made for the person.
     pub fn pages(&self) -> &crate::pages::Pages {
         &self.0.pages
     }

@@ -1,8 +1,8 @@
 mod agent_gate;
 mod bots;
 mod device_stats;
-mod nemo_approvals;
-mod nemo_chat;
+mod lead_approvals;
+mod lead_chat;
 mod voice_chat;
 mod voice_remote;
 use async_trait::async_trait;
@@ -813,7 +813,7 @@ pub struct EngineRpc {
     viewport_focus: crate::desktop_notify::ViewportFocus,
     plugins: Option<crate::plugins::Plugins>,
     mcp_servers: Option<std::sync::Arc<crate::mcp_servers::McpServers>>,
-    nemo: Option<crate::nemo::Nemo>,
+    lead: Option<crate::lead::Lead>,
     bots: Option<crate::bots::Bots>,
     quota: Option<crate::quota::Quota>,
     memory: Option<crate::memory::Memory>,
@@ -874,7 +874,7 @@ impl EngineRpc {
             viewport_focus: Default::default(),
             plugins: None,
             mcp_servers: None,
-            nemo: None,
+            lead: None,
             bots: None,
             quota: None,
             memory: None,
@@ -895,8 +895,8 @@ impl EngineRpc {
         self
     }
 
-    pub fn with_nemo(mut self, nemo: crate::nemo::Nemo) -> Self {
-        self.nemo = Some(nemo);
+    pub fn with_lead(mut self, lead: crate::lead::Lead) -> Self {
+        self.lead = Some(lead);
         self
     }
 
@@ -1331,7 +1331,7 @@ impl EngineRpc {
             } => {
                 tracing::debug!(target: "first_word", chat = %chat_id, "create chat");
                 let parent_chat_id = parent_chat_id
-                    .filter(|parent| !arbor_proto::nemo::is_lead_chat(parent));
+                    .filter(|parent| !arbor_proto::lead::is_orchestrator_chat(parent));
                 self.workspace
                     .create_chat_hosted(
                         &chat_id,
@@ -2014,7 +2014,7 @@ impl EngineRpc {
                     .map_err(|e| RpcError::Failed(e.to_string()))?
                     .filter(|child| {
                         child.parent_chat_id.as_deref() == Some(p.chat_id.as_str())
-                            || arbor_proto::nemo::is_nemo_chat(&p.chat_id) && child.is_top_level()
+                            || arbor_proto::lead::is_lead_chat(&p.chat_id) && child.is_top_level()
                     })
                     .ok_or_else(|| RpcError::Failed("That chat isn't a child of this one".into()))?;
                 let sessions = self.workspace.merged_sessions(&self.sessions.watch_sessions());
@@ -2110,19 +2110,19 @@ impl EngineRpc {
 #[async_trait]
 impl RpcService for EngineRpc {
     async fn handle(&self, method: &str, params: serde_json::Value) -> Result<RpcReply, RpcError> {
-        let nemo_deleting_bot = method == methods::DELETE_BOT
+        let lead_deleting_bot = method == methods::DELETE_BOT
             && matches!(
                 arbor_rpc::caller(),
                 arbor_rpc::Caller::Agent { chat: Some(chat) }
-                    if arbor_proto::nemo::is_nemo_chat(&chat)
+                    if arbor_proto::lead::is_lead_chat(&chat)
             );
-        if nemo_deleting_bot {
-            return self.nemo_asks(method, &params)?.ok_or_else(|| {
+        if lead_deleting_bot {
+            return self.lead_asks(method, &params)?.ok_or_else(|| {
                 RpcError::Failed("Deleting a Bot is the person's decision".into())
             });
         }
         let params = self.agent_gate(method, params)?;
-        if let Some(asked) = self.nemo_asks(method, &params)? {
+        if let Some(asked) = self.lead_asks(method, &params)? {
             return Ok(asked);
         }
         if method == methods::DEVICE_STATS {
@@ -2492,7 +2492,7 @@ impl RpcService for EngineRpc {
                                     *answers = Some(Vec::new());
                                     record
                                         .get_or_insert_with(|| arbor_proto::AskRecord::pending(0))
-                                        .settle(crate::sessions::by_helm(arbor_proto::AskState::Cancelled));
+                                        .settle(crate::sessions::by_arbor(arbor_proto::AskState::Cancelled));
                                 }
                                 *resolved = true;
                             }
@@ -4042,20 +4042,20 @@ impl RpcService for EngineRpc {
                 };
                 RpcReply::value(&work)
             }
-            methods::OPEN_NEMO
-            | methods::GET_NEMO_BRAIN
-            | methods::SET_NEMO_BRAIN
-            | methods::SET_NEMO_LANGUAGE
+            methods::OPEN_LEAD
+            | methods::GET_LEAD_BRAIN
+            | methods::SET_LEAD_BRAIN
+            | methods::SET_LEAD_LANGUAGE
             | methods::SHOW_PERSON
             | methods::WATCH_SHOWN
-            | methods::NEMO_TELLS
-            | methods::NEMO_MEMORY
-            | methods::DELETE_NEMO_MEMORY
+            | methods::LEAD_TELLS
+            | methods::LEAD_MEMORY
+            | methods::DELETE_LEAD_MEMORY
             | methods::REMEMBER
             | methods::FORGET => {
-                self.nemo(method, params).await
+                self.lead(method, params).await
             }
-            methods::WATCH_NEMO_APPROVALS => Ok(RpcReply::Stream(watch_stream(self.nemo_settings()?.watch_approvals()))),
+            methods::WATCH_LEAD_APPROVALS => Ok(RpcReply::Stream(watch_stream(self.lead_settings()?.watch_approvals()))),
             methods::LIST_BOTS
             | methods::WATCH_BOTS
             | methods::CREATE_BOT
@@ -4082,9 +4082,9 @@ impl RpcService for EngineRpc {
                 let paused = Box::pin(self.quota()?.go_on(p)).await.map_err(|e| RpcError::Failed(e.to_string()))?;
                 RpcReply::value(&paused)
             }
-            methods::ANSWER_NEMO => Box::pin(self.answer_nemo(params)).await,
+            methods::ANSWER_LEAD => Box::pin(self.answer_lead(params)).await,
             methods::PUSH_PROJECT => {
-                let p: nemo_approvals::PushParams = parse_params(params)?;
+                let p: lead_approvals::PushParams = parse_params(params)?;
                 let project = self.project(&p.project_id)?;
                 let branch = self
                     .repos

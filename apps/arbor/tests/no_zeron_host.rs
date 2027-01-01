@@ -122,7 +122,7 @@ fn assert_no_zeron(asked: &[String]) {
 }
 
 #[test]
-fn checking_for_updates_asks_helm_s_releases_only() {
+fn checking_for_updates_asks_arbor_s_releases_only() {
     let dir = tempfile::tempdir().unwrap();
     let (proxy, asked) = recording_proxy();
     let output = behind(&proxy, env!("CARGO_BIN_EXE_arbor"), dir.path())

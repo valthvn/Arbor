@@ -25,7 +25,7 @@ local ZeronCommands = require("@app/screens/chat/zeron_commands")
 local Appshots = require("@app/screens/chat/appshots")
 local Carried = require("@app/screens/chat/carried")
 local ComposerAtoms = require("@ds/composer_atoms")
-local Nemo = require("@app/screens/chat/nemo")
+local LeadSession = require("@app/screens/chat/lead_session")
 local locale = require("@ds/locale")
 local Completions = require("@app/screens/chat/completions")
 
@@ -972,8 +972,8 @@ local function Composer(props: Props?): Node
 		return asks.question:get() ~= nil or asks.approval:get() ~= nil or route.current:get().name == "settings" or route.current:get().name == "plugin"
 	end, "main")
 
-	local function with_nemo(): boolean
-		return route.is_nemo(session_id:get())
+	local function with_lead(): boolean
+		return route.is_lead(session_id:get())
 	end
 	local function with_bot(): any?
 		local id = session_id:get()
@@ -1008,8 +1008,8 @@ local function Composer(props: Props?): Node
 			value = shared.text,
 			atoms = shared.atoms,
 			placeholder = ui.computed(function(): string
-				if with_nemo() then
-					return locale.s(if theme_art.on() then "theme.placeholder.lead" else "chat.nemo.placeholder")
+				if with_lead() then
+					return locale.s(if theme_art.on() then "theme.placeholder.lead" else "chat.lead.placeholder")
 				end
 				local bot = with_bot()
 				if bot then
@@ -1030,7 +1030,7 @@ local function Composer(props: Props?): Node
 					end)
 				end
 			end,
-			own_bar = { shown = with_nemo, node = Nemo.Bar(with_nemo) },
+			own_bar = { shown = with_lead, node = LeadSession.Bar(with_lead) },
 			expanded = true,
 			snap = snap,
 			menus_below = shown_new,

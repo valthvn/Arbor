@@ -1,7 +1,7 @@
 -- Lead, in a drawn theme: the tasks Lead has in hand drawn beside the conversation, and a call with them.
 
 local ds = require("@ds")
-local api = require("@account/nemo")
+local api = require("@account/lead")
 local bots = require("@account/bots")
 local control = require("@ds/control")
 local locale = require("@ds/locale")
@@ -19,7 +19,7 @@ local BESIDE, OVER, OVER_PAGED, PAGER_H = 461, 264, 290, 28
 
 local function on_lead(): boolean
 	local now = route.current:get()
-	return now.name == "session" and route.is_nemo(now.session)
+	return now.name == "session" and route.is_lead(now.session)
 end
 
 local all_tasks = ui.computed(function(): { tasks.Task }
@@ -421,7 +421,7 @@ function M.Call(): Node
 			return r.text
 		end
 		local mood = api.mood()
-		return locale.s(if api.line:get().muted then "shell.nemo.muted" elseif mood == "thinking" then "shell.nemo.thinking" else "shell.nemo.listening")
+		return locale.s(if api.line:get().muted then "shell.lead.muted" elseif mood == "thinking" then "shell.lead.thinking" else "shell.lead.listening")
 	end
 	local function voice_level(): number
 		local line = api.line:get()

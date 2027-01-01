@@ -14,7 +14,8 @@ use crate::repos::Repos;
 
 /// Left in the git directory of every worktree Arbor makes, so one the person
 /// made themselves is never merged or removed.
-const MARK: &str = "helm-task";
+const MARK: &str = "arbor-task";
+const LEGACY_MARK: &str = "helm-task";
 
 /// One keep or discard at a time: two merges into a project would race.
 static SETTLING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
@@ -105,7 +106,7 @@ async fn identity(cwd: &Path) -> Vec<(&'static str, String)> {
     ] {
         if !ok(cwd, &["var", ident]).await {
             env.push((name, "Arbor".to_string()));
-            env.push((email, "helm@localhost".to_string()));
+            env.push((email, "arbor@localhost".to_string()));
         }
     }
     env
@@ -136,7 +137,7 @@ async fn snapshot(worktree: &Path, message: &str) -> Result<String, EngineError>
         return Err(other("This task stopped in the middle of a merge. Ask it to finish the merge first."));
     }
     let git_dir = PathBuf::from(git(worktree, &[], &["rev-parse", "--absolute-git-dir"]).await?);
-    let index = git_dir.join(format!("helm-index-{}", uuid::Uuid::new_v4()));
+    let index = git_dir.join(format!("arbor-index-{}", uuid::Uuid::new_v4()));
     let _ = tokio::fs::copy(git_dir.join("index"), &index).await;
     let env = [("GIT_INDEX_FILE", index.to_string_lossy().into_owned())];
     let made = async {
@@ -180,7 +181,7 @@ impl Repos {
         ) else {
             return false;
         };
-        Path::new(&git_dir).join(MARK).is_file()
+        (Path::new(&git_dir).join(MARK).is_file() || Path::new(&git_dir).join(LEGACY_MARK).is_file())
             && same_file::is_same_file(&theirs, &ours).unwrap_or(false)
     }
 

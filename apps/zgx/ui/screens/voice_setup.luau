@@ -1,6 +1,6 @@
--- All the voice needs on this computer: the model that listens (src/dictation.rs) and Nemo's voice (src/speech.rs), fetched as one. A download goes on when its window closes, and picks up where it stopped.
+-- All the voice needs on this computer: the model that listens (src/dictation.rs) and Lead's voice (src/speech.rs), fetched as one. A download goes on when its window closes, and picks up where it stopped.
 
-local api = require("@account/nemo")
+local api = require("@account/lead")
 local host = require("@app/screens/settings/host")
 local prefs = require("@app/screens/settings/prefs")
 
@@ -10,7 +10,7 @@ export type Phase = "looking" | "unsupported" | "off" | "downloading" | "failed"
 
 local model = ui.state("voice_setup_model", nil :: any)
 local voice = ui.state("voice_setup_voice", nil :: any)
--- What src/speech.rs says of Nemo's voices.
+-- What src/speech.rs says of Lead's voices.
 M.voice = voice
 local supported = ui.state("voice_setup_supported", true)
 local refused = ui.state("voice_setup_refused", nil :: string?)
@@ -53,13 +53,13 @@ function M.usable(s: any): { speaks: string, fr: string, en: string }?
 			end
 		end
 	end
-	local wanted = prefs.nemo_speaks:peek()
+	local wanted = prefs.lead_speaks:peek()
 	if wanted ~= "" then
 		if by_lang[wanted] then
 			return {
 				speaks = wanted,
-				fr = by_lang.fr or prefs.nemo_voices.fr:peek(),
-				en = by_lang.en or prefs.nemo_voices.en:peek(),
+				fr = by_lang.fr or prefs.lead_voices.fr:peek(),
+				en = by_lang.en or prefs.lead_voices.en:peek(),
 			}
 		end
 		return nil
@@ -73,8 +73,8 @@ function M.usable(s: any): { speaks: string, fr: string, en: string }?
 	end
 	return {
 		speaks = if #langs == 1 then langs[1] else "",
-		fr = by_lang.fr or prefs.nemo_voices.fr:peek(),
-		en = by_lang.en or prefs.nemo_voices.en:peek(),
+		fr = by_lang.fr or prefs.lead_voices.fr:peek(),
+		en = by_lang.en or prefs.lead_voices.en:peek(),
 	}
 end
 
@@ -237,8 +237,8 @@ ui.effect(function()
 end)
 
 ui.effect(function()
-	local speaks = prefs.nemo_speaks:get()
-	local fr, en = prefs.nemo_voices.fr:get(), prefs.nemo_voices.en:get()
+	local speaks = prefs.lead_speaks:get()
+	local fr, en = prefs.lead_voices.fr:get(), prefs.lead_voices.en:get()
 	local s = voice:peek()
 	if s and not s.installed and speaks == "" then
 		local use = M.usable(s)

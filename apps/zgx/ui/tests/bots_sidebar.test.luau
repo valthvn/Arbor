@@ -1,4 +1,4 @@
--- Bots sit under Nemo in either Faces or Messages, and the person picks which in Appearance.
+-- Bots sit under Lead in either Faces or Messages, and the person picks which in Appearance.
 
 local function open(): any
 	local app = mount("shell_fixture.luau")

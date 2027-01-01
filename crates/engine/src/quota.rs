@@ -10,7 +10,7 @@ use std::time::Duration;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use arbor_proto::bots::is_bot_chat;
-use arbor_proto::{AgentAccountsSnapshot, Chat, ChatConfig, HarnessId, Session, nemo::is_lead_chat};
+use arbor_proto::{AgentAccountsSnapshot, Chat, ChatConfig, HarnessId, Session, lead::is_orchestrator_chat};
 
 use crate::delegation::{self, NewTask};
 use crate::{AgentAccounts, DocHost, EngineError, HarnessRegistry, SessionsEngine, WorkspaceHost};
@@ -79,7 +79,7 @@ pub struct Parts {
     pub workspace: WorkspaceHost,
     pub registry: Arc<HarnessRegistry>,
     pub accounts: AgentAccounts,
-    pub nemo: crate::nemo::Nemo,
+    pub lead: crate::lead::Lead,
 }
 
 #[derive(Clone)]
@@ -160,7 +160,7 @@ impl Quota {
             .parts
             .workspace
             .chat(chat)?
-            .filter(|c| !c.archived && (!is_lead_chat(&c.id) || is_bot_chat(&c.id)));
+            .filter(|c| !c.archived && (!is_orchestrator_chat(&c.id) || is_bot_chat(&c.id)));
         Ok(row
             .and_then(|c| c.config.clone().map(|config| (c, config)))
             .filter(|(c, _)| self.is_paused(&c.id)))
@@ -279,25 +279,25 @@ impl Quota {
             return Err(refuse("no such task"));
         };
         let message_id = format!("continued-{}", uuid::Uuid::new_v4());
-        let nemo = self.follow(&row, config.as_ref(), &message_id)?;
+        let lead = self.follow(&row, config.as_ref(), &message_id)?;
         let sent = match parts.doc_host.deliver_as(chat, &message_id, words, config).await {
             Ok(true) => Ok(()),
             Ok(false) => Err(refuse("The task is busy")),
             Err(error) => Err(error),
         };
-        if let (Err(_), Some(nemo)) = (&sent, nemo) {
-            parts.sessions.delegations().never_sent(&nemo, chat);
+        if let (Err(_), Some(lead)) = (&sent, lead) {
+            parts.sessions.delegations().never_sent(&lead, chat);
         }
         sent
     }
 
-    /// Has Nemo told how a task it started ends, whoever had it carried on. Gives Nemo's conversation.
+    /// Has Lead told how a task it started ends, whoever had it carried on. Gives Lead's conversation.
     fn follow(&self, task: &Chat, config: Option<&ChatConfig>, message_id: &str) -> Result<Option<String>, EngineError> {
         let parts = &self.inner.parts;
-        if !parts.nemo.started(&task.id) {
+        if !parts.lead.started(&task.id) {
             return Ok(None);
         }
-        let Some(nemo) = crate::nemo::conversation(&parts.workspace, parts.doc_host.device_id())? else {
+        let Some(lead) = crate::lead::conversation(&parts.workspace, parts.doc_host.device_id())? else {
             return Ok(None);
         };
         let config = config.or(task.config.as_ref());
@@ -306,7 +306,7 @@ impl Quota {
             .delegations()
             .register(NewTask {
                 parent_turn_id: format!("continued-{}", uuid::Uuid::new_v4()),
-                parent_chat_id: nemo.id.clone(),
+                parent_chat_id: lead.id.clone(),
                 child_chat_id: task.id.clone(),
                 target_device_id: task.device_id.clone(),
                 message_id: message_id.to_owned(),
@@ -318,7 +318,7 @@ impl Quota {
                 baseline: delegation::baseline_of(&self.sessions(), task),
             })
             .map_err(refuse)?;
-        Ok(Some(nemo.id))
+        Ok(Some(lead.id))
     }
 
     pub(crate) fn spawn(&self) {

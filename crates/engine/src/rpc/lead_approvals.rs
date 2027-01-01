@@ -1,15 +1,15 @@
-//! What Nemo can't do without the person's word. Nemo's request isn't carried out but kept as it is; the person's answer
+//! What Lead can't do without the person's word. Lead's request isn't carried out but kept as it is; the person's answer
 //! carries out that one request, or drops it.
 
 use serde_json::{Value, json};
 use arbor_doc::{MessagePart, MessageRole};
 use arbor_proto::bots::When;
-use arbor_proto::nemo::{ASKED_PREFIX, Approval, Asking, is_lead_chat, is_nemo_chat};
+use arbor_proto::lead::{ASKED_PREFIX, Approval, Asking, is_orchestrator_chat, is_lead_chat};
 use arbor_proto::{WakeKind, WakeNotice, agent_messages, delegation as wakes};
 use arbor_rpc::{Caller, methods};
 
 use super::*;
-use crate::nemo::{Asked, has_short_title, names};
+use crate::lead::{Asked, has_short_title, names};
 
 #[derive(Debug, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -74,11 +74,11 @@ impl EngineRpc {
             .ok_or_else(|| RpcError::BadParams("no such project".into()))
     }
 
-    /// The last thing the person wrote to Nemo: never what Arbor or another agent sent there.
-    fn persons_request(&self, nemo: &str) -> String {
+    /// The last thing the person wrote to Lead: never what Arbor or another agent sent there.
+    fn persons_request(&self, lead: &str) -> String {
         let Some(entries) = self
             .doc_host
-            .open(nemo)
+            .open(lead)
             .ok()
             .and_then(|handle| handle.doc().read_entries_shared().ok())
         else {
@@ -102,9 +102,9 @@ impl EngineRpc {
             .unwrap_or_default()
     }
 
-    /// The person's own yes or no to an approval, when they said it to Nemo: a plain one, after the task asked, with the
-    /// task named by them or by Nemo just before. Whatever sends, publishes, deletes or pays needs their click.
-    pub(super) fn persons_word(&self, nemo: &str, task: &str, title: Option<&str>, request: &str) -> Result<Value, RpcError> {
+    /// The person's own yes or no to an approval, when they said it to Lead: a plain one, after the task asked, with the
+    /// task named by them or by Lead just before. Whatever sends, publishes, deletes or pays needs their click.
+    pub(super) fn persons_word(&self, lead: &str, task: &str, title: Option<&str>, request: &str) -> Result<Value, RpcError> {
         let read = |chat: &str| {
             let handle = self.doc_host.open(chat).map_err(failed)?;
             handle.doc().read_entries_shared().map_err(failed)
@@ -131,7 +131,7 @@ impl EngineRpc {
             });
             texts.collect::<Vec<_>>().join("\n")
         };
-        let entries = read(nemo)?;
+        let entries = read(lead)?;
         let said = entries.iter().rposition(|e| {
             let words = text(e);
             e.role == MessageRole::User
@@ -166,16 +166,16 @@ impl EngineRpc {
         crate::delegation::is_leave(&self.doc_host, task, request)
     }
 
-    /// For what Nemo asks of the engine, once `agent_gate` has let it through: None goes on, a reply says that the person
+    /// For what Lead asks of the engine, once `agent_gate` has let it through: None goes on, a reply says that the person
     /// is asked instead.
-    pub(super) fn nemo_asks(&self, method: &str, params: &Value) -> Result<Option<RpcReply>, RpcError> {
-        let Caller::Agent { chat: Some(nemo) } = arbor_rpc::caller() else {
+    pub(super) fn lead_asks(&self, method: &str, params: &Value) -> Result<Option<RpcReply>, RpcError> {
+        let Caller::Agent { chat: Some(lead) } = arbor_rpc::caller() else {
             return Ok(None);
         };
-        if !is_nemo_chat(&nemo) {
+        if !is_lead_chat(&lead) {
             return Ok(None);
         }
-        let store = self.nemo_settings()?;
+        let store = self.lead_settings()?;
         let target = params["chatId"].as_str().unwrap_or_default().to_owned();
         let ask = |what: Asking, target: &str, title: String, detail: Option<String>| -> Result<Option<RpcReply>, RpcError> {
             let approval = Approval {
@@ -320,8 +320,8 @@ impl EngineRpc {
         }
         let creates = method == methods::MUTATE && params["op"] == "createChat";
         if creates {
-            // A new task is new: one of the person's never becomes Nemo's by being created again.
-            if target.is_empty() || is_lead_chat(&target) || self.workspace.chat(&target).map_err(failed)?.is_some() {
+            // A new task is new: one of the person's never becomes Lead's by being created again.
+            if target.is_empty() || is_orchestrator_chat(&target) || self.workspace.chat(&target).map_err(failed)?.is_some() {
                 return Err(RpcError::BadParams("a new task needs an id of its own".into()));
             }
             store.note_started(&target).map_err(failed)?;
@@ -339,7 +339,7 @@ impl EngineRpc {
             methods::KEEP_TASK | methods::DISCARD_TASK | methods::CONTINUE_TASK | methods::MUTATE | methods::QUEUE_COMMAND | methods::QUEUE_MESSAGE) {
             return Ok(None);
         }
-        let Some(task) = self.workspace.chat(&target).map_err(failed)?.filter(|c| !is_lead_chat(&c.id)) else {
+        let Some(task) = self.workspace.chat(&target).map_err(failed)?.filter(|c| !is_orchestrator_chat(&c.id)) else {
             return Err(RpcError::BadParams("no such task".into()));
         };
         let title = task.title.clone().unwrap_or_default();
@@ -348,7 +348,7 @@ impl EngineRpc {
             methods::DISCARD_TASK => return ask(Asking::Discard, &target, title, None),
             _ => {}
         }
-        let own = store.started(&target) || names(&self.persons_request(&nemo), &target, task.title.as_deref());
+        let own = store.started(&target) || names(&self.persons_request(&lead), &target, task.title.as_deref());
         if method == methods::MUTATE {
             if params["op"] == "setChatConfig" {
                 if own {
@@ -441,24 +441,24 @@ impl EngineRpc {
         }
     }
 
-    pub(super) async fn answer_nemo(&self, params: Value) -> Result<RpcReply, RpcError> {
+    pub(super) async fn answer_lead(&self, params: Value) -> Result<RpcReply, RpcError> {
         if matches!(arbor_rpc::caller(), Caller::Agent { .. }) {
-            return Err(failed("Only the person answers what Nemo asks"));
+            return Err(failed("Only the person answers what Lead asks"));
         }
         let p: AnswerParams = parse_params(params)?;
-        let Some(asked) = self.nemo_settings()?.answered(&p.id).map_err(failed)? else {
-            return Err(failed("This was already answered, or Nemo has asked for something else since."));
+        let Some(asked) = self.lead_settings()?.answered(&p.id).map_err(failed)? else {
+            return Err(failed("This was already answered, or Lead has asked for something else since."));
         };
         let Approval { what, target, title, .. } = &asked.approval;
         let act = format!("{} \"{}\"", asking(*what), wakes::quoted_result(title));
         if !p.allow {
-            if let Some(nemo) = self.current_nemo()? {
-                self.sessions.delegations().never_sent(&nemo.id, target);
+            if let Some(lead) = self.current_lead()? {
+                self.sessions.delegations().never_sent(&lead.id, target);
             }
             if *what == Asking::Start && self.never_ran(target) {
                 self.archive_settled(target);
             }
-            self.tell_nemo(format!(
+            self.tell_lead(format!(
                 "The person refused: you may not {act}. This is Arbor, not the person. Leave it there; say so in one short sentence."
             ))?;
             return RpcReply::value(&json!({ "done": false }));
@@ -471,7 +471,7 @@ impl EngineRpc {
                 };
                 // What was started or written to is told once the task ends.
                 if !matches!(what, Asking::Start | Asking::Message) {
-                    self.tell_nemo(format!(
+                    self.tell_lead(format!(
                         "The person agreed to {act}. This is Arbor, not the person. What came of it:\n{}\nTell them in one sentence.",
                         wakes::quoted_result(&result.to_string())
                     ))?;
@@ -479,7 +479,7 @@ impl EngineRpc {
                 RpcReply::value(&json!({ "done": true, "result": result }))
             }
             Err(error) => {
-                self.tell_nemo(format!(
+                self.tell_lead(format!(
                     "The person agreed to {act}, but it failed. This is Arbor, not the person. The error:\n{}\nTell them in one sentence.",
                     wakes::quoted_result(&error.to_string())
                 ))?;
@@ -496,9 +496,9 @@ impl EngineRpc {
             .is_some_and(|entries| entries.is_empty())
     }
 
-    /// Tells Nemo something at its next free moment.
-    fn tell_nemo(&self, body: String) -> Result<(), RpcError> {
-        let Some(nemo) = self.current_nemo()? else {
+    /// Tells Lead something at its next free moment.
+    fn tell_lead(&self, body: String) -> Result<(), RpcError> {
+        let Some(lead) = self.current_lead()? else {
             return Ok(());
         };
         let notice = WakeNotice { kind: WakeKind::Results, tasks: Vec::new(), open: 0 };
@@ -507,7 +507,7 @@ impl EngineRpc {
         self.doc_host.spawn_worker(async move {
             let id = format!("answered-{}", uuid::Uuid::new_v4());
             for _ in 0..TELL_TRIES {
-                match doc_host.deliver_wake(&nemo.id, &id, &text).await {
+                match doc_host.deliver_wake(&lead.id, &id, &text).await {
                     Ok(true) => return,
                     Ok(false) => tokio::time::sleep(TELL_EVERY).await,
                     Err(error) => {

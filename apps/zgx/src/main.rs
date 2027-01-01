@@ -32,7 +32,7 @@ mod math;
 mod mcp;
 mod menu_bar;
 mod mermaid;
-mod nemo_reply;
+mod lead_reply;
 mod plugins;
 mod previews;
 mod projects;
@@ -361,7 +361,7 @@ fn open(cx: &mut WindowContext, entry: &str, inspect: bool) {
     }
 }
 
-/// `first_call`: how Nemo greets someone who has just set Arbor up, "voice" or "text".
+/// `first_call`: how Lead greets someone who has just set Arbor up, "voice" or "text".
 fn open_main(cx: &mut WindowContext, inspect: bool, first_call: Option<String>) {
     if cfg!(feature = "beta") {
         let from = engine::data_dir().map(|dir| dir.join("ui-settings.json"));
@@ -373,7 +373,7 @@ fn open_main(cx: &mut WindowContext, inspect: bool, first_call: Option<String>) 
     zgx::profile::mark("templates laid");
     let host = script_host_at(cx, prepared.entry, "app.luau");
     host.shared("window", "main");
-    host.shared("nemo.first_call", first_call.as_deref().map_or(Value::Nil, Value::from));
+    host.shared("lead.first_call", first_call.as_deref().map_or(Value::Nil, Value::from));
     plugins::install(cx, &host, prepared.uses_live);
     let chrome = plugins::host_bar::view(cx, host.shared("zeron.locale", "en").signal());
     let floor = host.shared("toast_floor", 16.);
@@ -543,7 +543,7 @@ fn script_host_at(cx: &mut WindowContext, path: PathBuf, entry: &str) -> ScriptH
     let speech = speech::install(cx, &host);
     voice_services::install(&host, speech.clone());
     call::install(cx, &host, speech);
-    nemo_reply::install(cx, &host);
+    lead_reply::install(cx, &host);
     visuals::install(cx, &host);
     settings::install(cx, &host);
     fonts::install(&host);

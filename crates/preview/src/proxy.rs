@@ -67,7 +67,7 @@ impl Router {
         let (html, policy) = self
             .pages
             .read(host, path)
-            .ok_or_else(|| anyhow::anyhow!("This page isn't kept any more. Ask Nemo to show it again."))?;
+            .ok_or_else(|| anyhow::anyhow!("This page isn't kept any more. Ask Lead to show it again."))?;
         let mut response = Response::new(
             Full::new(Bytes::from(html))
                 .map_err(|never: Infallible| match never {})

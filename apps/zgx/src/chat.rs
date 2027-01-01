@@ -2676,7 +2676,7 @@ impl View {
         };
         self.draft.set(value);
         if let Some(open) = self.open.borrow().as_ref() {
-            crate::nemo_reply::heard(&open.id, open.entries.iter().filter_map(|e| e.json.as_ref()));
+            crate::lead_reply::heard(&open.id, open.entries.iter().filter_map(|e| e.json.as_ref()));
         }
     }
 
@@ -3052,11 +3052,11 @@ impl View {
                 .call("QueueMessage", params)
                 .await
                 .map_err(|e| engine::outcome(&e))?;
-            // Said to Nemo, who hears it at once: they don't finish what they were at first.
+            // Said to Lead, who hears it at once: they don't finish what they were at first.
             if req.field("now").is_some_and(Value::truthy)
                 && let Some(item) = queued["id"].as_str()
             {
-                crate::nemo_reply::queued(&id, &message_id, item);
+                crate::lead_reply::queued(&id, &message_id, item);
                 engine::get()
                     .call("SteerQueuedMessageNow", json!({ "chatId": id, "id": item }))
                     .await

@@ -57,7 +57,7 @@ test("the sections list a line each, the open one's pages under it, none for an 
 	end
 	expect(app:has(`{NAV} >> role:tab "Notifications"`)).to_be(true)
 	expect(app:has(`{NAV} >> role:tab "MCP"`)).to_be(false)
-	expect(app:has("#nemo-card")).to_be(true)
+	expect(app:has("#lead-card")).to_be(true)
 	for _, label in { "Account", "Profile", "Organization", "Members", "Cloud", "Billing" } do
 		expect(app:has(`{NAV} >> "{label}"`)).to_be(false)
 	end

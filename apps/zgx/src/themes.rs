@@ -145,7 +145,7 @@ mod tests {
             assert_eq!((worn.dark.as_deref(), worn.light.as_deref()), (Some(id), None), "a drawn theme is dark");
             assert!(ui().join(format!("ds/theme_art/{id}.luau")).is_file(), "{id} has no drawing");
         }
-        assert_eq!(drawn("helm"), None);
+        assert_eq!(drawn("arbor"), None);
         assert_eq!(drawn("dracula"), None, "colours alone, from before");
     }
 
@@ -156,7 +156,7 @@ mod tests {
         assert_eq!(chosen(data.path()).dark.as_deref().and_then(drawn), drawn("aloft"));
         assert_eq!(worn(chosen(data.path()).dark.as_deref()), drawn("aloft").unwrap());
         // Nothing chosen, or a look there no longer is: the first.
-        for id in [None, Some("helm"), Some("dracula")] {
+        for id in [None, Some("arbor"), Some("dracula")] {
             assert_eq!(worn(id), drawn("obsidian").unwrap());
         }
     }

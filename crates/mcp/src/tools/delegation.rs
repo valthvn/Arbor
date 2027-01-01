@@ -134,7 +134,7 @@ impl Tools {
     }
 
     pub(super) fn is_delegate(&self, chat: &Chat) -> bool {
-        self.is_nemo()
+        self.is_lead()
             || self.delegation() == Delegation::Parent
             && chat.parent_chat_id.is_some()
             && chat.parent_chat_id.as_deref() == self.origin_chat()

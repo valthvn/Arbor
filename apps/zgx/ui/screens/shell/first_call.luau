@@ -1,17 +1,17 @@
--- Arbor was just set up: Nemo's conversation is open, and they ring as soon as their voice is on this computer. The first call begins with their words.
+-- Arbor was just set up: Lead's conversation is open, and they ring as soon as their voice is on this computer. The first call begins with their words.
 
 local toast = require("@ds/toast")
 local locale = require("@ds/locale")
-local api = require("@account/nemo")
+local api = require("@account/lead")
 local setup = require("@app/screens/voice_setup")
 
 local M = {}
 
 -- "voice", or "text" when the voice was left for later; nil once Arbor is known.
-local given = ui.shared("nemo.first_call", nil :: string?)
-local begun = ui.state("nemo_first_call_begun", false)
-local owed = ui.state("nemo_first_call_owed", false)
-local shown = ui.state("nemo_first_call_toast", nil :: number?)
+local given = ui.shared("lead.first_call", nil :: string?)
+local begun = ui.state("lead_first_call_begun", false)
+local owed = ui.state("lead_first_call_owed", false)
+local shown = ui.state("lead_first_call_toast", nil :: number?)
 
 local function put_away()
 	local id = shown:peek()
@@ -21,7 +21,7 @@ local function put_away()
 	end
 end
 
--- On its way, for Nemo's page to say so.
+-- On its way, for Lead's page to say so.
 function M.coming(): boolean
 	return owed:get() and setup.phase:get() == "downloading"
 end
@@ -47,7 +47,7 @@ ui.effect(function()
 			owed:set(true)
 			setup.refresh()
 		end
-		(require("@app/screens/chat/nemo") :: any).open()
+		(require("@app/screens/chat/lead_session") :: any).open()
 	end)
 end)
 
@@ -60,12 +60,12 @@ ui.effect(function()
 		put_away()
 		if phase == "ready" then
 			shown:set(toast.show {
-				key = "nemo-rings",
+				key = "lead-rings",
 				duration = 0,
-				title = locale.s("shell.nemo.first_call.rings"),
-				body = locale.s("shell.nemo.first_call.rings_body"),
+				title = locale.s("shell.lead.first_call.rings"),
+				body = locale.s("shell.lead.first_call.rings_body"),
 				action = {
-					label = locale.s("shell.nemo.first_call.answer"),
+					label = locale.s("shell.lead.first_call.answer"),
 					run = function()
 						(require("@app/screens/shell/call") :: any).start()
 					end,
@@ -73,11 +73,11 @@ ui.effect(function()
 			})
 		elseif phase == "failed" or phase == "off" then
 			shown:set(toast.show {
-				key = "nemo-rings",
+				key = "lead-rings",
 				duration = 0,
 				tone = "warning",
-				title = locale.s("shell.nemo.first_call.stopped"),
-				body = locale.s("shell.nemo.first_call.stopped_body"),
+				title = locale.s("shell.lead.first_call.stopped"),
+				body = locale.s("shell.lead.first_call.stopped_body"),
 				action = { label = locale.s("onboarding.voice.download.again"), run = setup.begin },
 			})
 		end

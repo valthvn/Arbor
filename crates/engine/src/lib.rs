@@ -55,7 +55,7 @@ pub mod mcp_servers;
 mod hosted_models;
 mod model_catalogs;
 pub mod memory;
-pub mod nemo;
+pub mod lead;
 pub mod quota;
 pub(crate) mod read_page;
 mod plugin_agents;
@@ -187,7 +187,7 @@ pub struct EngineCore {
     pub viewport_focus: desktop_notify::ViewportFocus,
     pub plugins: plugins::Plugins,
     pub mcp_servers: Arc<mcp_servers::McpServers>,
-    pub nemo: nemo::Nemo,
+    pub lead: lead::Lead,
     pub memory: memory::Memory,
     pub quota: quota::Quota,
     pub bots: bots::Bots,
@@ -298,8 +298,8 @@ impl EngineCore {
         }
         let memory = memory::Memory::open(profile.store_root());
         sessions.set_memory(memory.clone());
-        let nemo = nemo::Nemo::open(profile.store_root());
-        sessions.set_nemo(nemo.clone());
+        let lead = lead::Lead::open(profile.store_root());
+        sessions.set_lead(lead.clone());
         sessions.set_doc_host(doc_host.clone());
         let bot_post_data = data_dir.to_path_buf();
         let bot_post_focus = viewport_focus.clone();
@@ -410,12 +410,12 @@ impl EngineCore {
                 workspace: workspace.clone(),
                 registry: registry.clone(),
                 accounts: agent_accounts.clone(),
-                nemo: nemo.clone(),
+                lead: lead.clone(),
             },
         );
         quota.spawn();
         bots.spawn();
-        showing::follow(sessions.watch_sessions(), workspace.downgrade(), previews.catalog().clone(), nemo.clone());
+        showing::follow(sessions.watch_sessions(), workspace.downgrade(), previews.catalog().clone(), lead.clone());
         Ok(Self {
             sessions,
             doc_host,
@@ -436,7 +436,7 @@ impl EngineCore {
             device_id,
             plugins,
             mcp_servers,
-            nemo,
+            lead,
             memory,
             quota,
             bots,
@@ -493,7 +493,7 @@ impl EngineCore {
         .with_viewport_focus(self.viewport_focus.clone())
         .with_plugins(self.plugins.clone())
         .with_mcp_servers(self.mcp_servers.clone())
-        .with_nemo(self.nemo.clone())
+        .with_lead(self.lead.clone())
         .with_quota(self.quota.clone())
         .with_memory(self.memory.clone())
         .with_bots(self.bots.clone());

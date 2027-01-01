@@ -1,4 +1,4 @@
--- The Bots block under Nemo: Faces in a three-wide grid, or Messages with the latest news.
+-- The Bots block under Lead: Faces in a three-wide grid, or Messages with the latest news.
 
 local ds = require("@ds")
 local control = require("@ds/control")
@@ -7,7 +7,7 @@ local locale = require("@ds/locale")
 local bots = require("@account/bots")
 local route = require("@app/screens/shell/route")
 local appearance = require("@app/screens/shell/appearance")
-local room = require("@app/screens/shell/nemo").room
+local room = require("@app/screens/shell/lead").room
 local format = require("@app/screens/bots/format")
 
 local M = {}

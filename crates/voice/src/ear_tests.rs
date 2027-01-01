@@ -9,7 +9,7 @@ pub(crate) fn person() -> Vec<f32> {
     // Without the second of silence it begins with.
     clip(include_bytes!("../testdata/en-fleurs-1548.wav")).split_off(RATE)
 }
-pub(crate) fn nemo() -> Vec<f32> {
+pub(crate) fn lead() -> Vec<f32> {
     clip(include_bytes!("../testdata/fr-fleurs-1570.wav"))
 }
 
@@ -98,8 +98,8 @@ fn a_knock_or_a_quiet_room_is_nobody() {
 }
 
 #[test]
-fn nemo_isnt_heard_by_themself_but_someone_speaking_over_them_is() {
-    let speech = nemo();
+fn lead_isnt_heard_by_themself_but_someone_speaking_over_them_is() {
+    let speech = lead();
     let again = RATE + speech.len();
     // From wired speakers near the microphone to wireless ones far from it.
     for (late, gain) in [(ms(5), 0.3), (ms(50), 0.6), (ms(130), 0.3), (ms(350), 0.1)] {
@@ -131,8 +131,8 @@ fn nemo_isnt_heard_by_themself_but_someone_speaking_over_them_is() {
 }
 
 #[test]
-fn with_headphones_nemo_can_be_spoken_over_once_no_echo_is_found() {
-    let speech = nemo();
+fn with_headphones_lead_can_be_spoken_over_once_no_echo_is_found() {
+    let speech = lead();
     let mut scene = Scene::new(18);
     for at in [RATE / 2, RATE + speech.len()] {
         Scene::add(&mut scene.played, at, &speech);

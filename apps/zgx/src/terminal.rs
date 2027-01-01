@@ -513,7 +513,7 @@ pub fn bridge(args: &[String]) -> i32 {
     let mut socket = match dial(args.port, token.as_deref()) {
         Ok(socket) => socket,
         Err(why) => {
-            print!("\r\nHelm can't be reached right now ({why}).\r\n");
+            print!("\r\nArbor can't be reached right now ({why}).\r\n");
             let _ = std::io::stdout().flush();
             return 1;
         }
@@ -658,7 +658,7 @@ pub fn bridge(args: &[String]) -> i32 {
                 Ok(_) => {}
                 Err(e) if rpc::would_block(&e) => break,
                 Err(_) => {
-                    print!("\r\nHelm's connection ended.\r\n");
+                    print!("\r\nArbor's connection ended.\r\n");
                     let _ = stdout.flush();
                     return 1;
                 }

@@ -1,19 +1,19 @@
--- What Nemo remembers, for the person to open in their own editor or delete.
+-- What Lead remembers, for the person to open in their own editor or delete.
 
 local ds = require("@ds")
 local locale = require("@ds/locale")
-local api = require("@account/nemo")
+local api = require("@account/lead")
 
 local M = {}
 
-local open = ui.state("nemo_memory_open", false)
-local files = ui.state("nemo_memory", nil :: { api.Remembered }?)
-local deleting = ui.state("nemo_memory_deleting", nil :: string?)
+local open = ui.state("lead_memory_open", false)
+local files = ui.state("lead_memory", nil :: { api.Remembered }?)
+local deleting = ui.state("lead_memory_deleting", nil :: string?)
 
 local function failed(title: string): (any) -> ()
 	return function(err: any)
 		local words = if type(err) == "table" and err.message then tostring(err.message) else tostring(err)
-		ds.toast.show { key = "nemo-memory", tone = "danger", title = locale.s(title), body = words }
+		ds.toast.show { key = "lead-memory", tone = "danger", title = locale.s(title), body = words }
 	end
 end
 
@@ -26,13 +26,13 @@ function M.show()
 	open:set(true)
 	api.memory():after(took, function(err: any)
 		open:set(false)
-		failed("chat.nemo.memory.unread")(err)
+		failed("chat.lead.memory.unread")(err)
 	end)
 end
 
 local function delete(file: api.Remembered)
 	deleting:set(nil)
-	api.delete_memory(file.project):after(took, failed("chat.nemo.memory.undeleted"))
+	api.delete_memory(file.project):after(took, failed("chat.lead.memory.undeleted"))
 end
 
 local names = ui.computed(function(): { string }
@@ -57,7 +57,7 @@ local function row(id: string): Node
 	if not file then
 		return ui.div {}
 	end
-	local name = if file.project then file.name else locale.s("chat.nemo.memory.preferences")
+	local name = if file.project then file.name else locale.s("chat.lead.memory.preferences")
 	local function asked(): boolean
 		return deleting:get() == file.file
 	end
@@ -80,9 +80,9 @@ local function row(id: string): Node
 			ui.text {
 				function(): string
 					if asked() then
-						return locale.s("chat.nemo.memory.sure")
+						return locale.s("chat.lead.memory.sure")
 					end
-					return locale.s("chat.nemo.memory.lines", { n = (find(files:get(), id) or file).lines })
+					return locale.s("chat.lead.memory.lines", { n = (find(files:get(), id) or file).lines })
 				end,
 				text_size = "$font.size.sm",
 				color = "$text.secondary",
@@ -103,8 +103,8 @@ local function row(id: string): Node
 			ui.row {
 				shrink = 0,
 				gap = "$space.2",
-				button("chat.nemo.memory.open", "secondary", function()
-					api.open_memory(file.project):after(function() end, failed("chat.nemo.memory.unopened"))
+				button("chat.lead.memory.open", "secondary", function()
+					api.open_memory(file.project):after(function() end, failed("chat.lead.memory.unopened"))
 				end),
 				button("common.delete", "ghost", function()
 					deleting:set(file.file)
@@ -118,17 +118,17 @@ function M.Dialog(): Node
 	return ds.Dialog {
 		open = open,
 		size = "md",
-		title = ui.t("chat.nemo.memory.title") :: any,
-		body = ui.t("chat.nemo.memory.body") :: any,
+		title = ui.t("chat.lead.memory.title") :: any,
+		body = ui.t("chat.lead.memory.body") :: any,
 		cancel = ui.t("common.close") :: any,
 		build = function(): Node
 			return ui.column {
-				id = "nemo-memory",
+				id = "lead-memory",
 				w_full = true,
 				ui.show(function(): boolean
 					local found = files:get()
 					return found ~= nil and #found == 0
-				end, ui.text { ui.t("chat.nemo.memory.empty"), wrap = true, text_size = "$font.size.md", color = "$text.secondary" }),
+				end, ui.text { ui.t("chat.lead.memory.empty"), wrap = true, text_size = "$font.size.md", color = "$text.secondary" }),
 				ui.each(names, row),
 			}
 		end,

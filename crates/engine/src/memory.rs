@@ -1,4 +1,4 @@
-//! What Nemo and each Bot remember between conversations: a text file for Nemo's preferences and projects, and one
+//! What Lead and each Bot remember between conversations: a text file for Lead's preferences and projects, and one
 //! private file for each Bot. The person reads, edits and deletes them as they like. An agent adds or removes one line
 //! at a time and never writes a file over, so what the person changed stays changed.
 
@@ -12,10 +12,10 @@ use crate::EngineError;
 
 const PREFERENCES: &str = "preferences";
 const PREFERENCES_TITLE: &str = "Preferences";
-const NEMO_ABOUT_FILE: &str = "What Lead remembers. Edit or delete anything here: Lead respects it.";
+const LEAD_ABOUT_FILE: &str = "What Lead remembers. Edit or delete anything here: Lead respects it.";
 const BOT_ABOUT_FILE: &str = "What this Bot remembers. Edit or delete anything here: the Bot respects it.";
 const LONGEST_LINE: usize = 300;
-/// Past this a file is full: Nemo reads all of it at the start of every conversation.
+/// Past this a file is full: Lead reads all of it at the start of every conversation.
 const LARGEST_FILE: usize = 8 * 1024;
 const MOST_TOLD: usize = 24 * 1024;
 
@@ -31,14 +31,14 @@ pub struct Remembered {
     pub text: String,
 }
 
-/// Whose memory it is: Nemo's, or one Bot's.
+/// Whose memory it is: Lead's, or one Bot's.
 #[derive(Debug, Clone, Copy)]
 pub enum Owner<'a> {
-    Nemo,
+    Lead,
     Bot { id: &'a str, name: &'a str },
 }
 
-/// What a memory is about: Nemo's preferences or project, or one Bot's own memory.
+/// What a memory is about: Lead's preferences or project, or one Bot's own memory.
 #[derive(Debug, Clone, Copy)]
 pub struct About<'a> {
     pub owner: Owner<'a>,
@@ -46,8 +46,8 @@ pub struct About<'a> {
 }
 
 impl<'a> About<'a> {
-    pub fn nemo(project: Option<(&'a str, &'a str)>) -> Self {
-        Self { owner: Owner::Nemo, project }
+    pub fn lead(project: Option<(&'a str, &'a str)>) -> Self {
+        Self { owner: Owner::Lead, project }
     }
 
     pub fn bot(id: &'a str, name: &'a str) -> Self {
@@ -61,9 +61,9 @@ pub struct Memory {
 }
 
 struct Inner {
-    nemo_folder: PathBuf,
+    lead_folder: PathBuf,
     bots_folder: PathBuf,
-    /// Held over each change. By file key, the lines Nemo wrote: one that is gone was taken away by the person.
+    /// Held over each change. By file key, the lines Lead wrote: one that is gone was taken away by the person.
     written: Mutex<BTreeMap<String, Vec<String>>>,
     /// What each conversation was told at its start.
     told: Mutex<HashMap<String, String>>,
@@ -82,7 +82,7 @@ fn one_line(text: &str) -> String {
     line.trim_start_matches(['-', '*', '#', ' ']).trim().to_owned()
 }
 
-/// The words of a line as Nemo wrote or was shown it, without its bullet.
+/// The words of a line as Lead wrote or was shown it, without its bullet.
 fn words(line: &str) -> &str {
     let line = line.trim();
     line.strip_prefix("- ").or_else(|| line.strip_prefix("* ")).unwrap_or(line).trim()
@@ -152,16 +152,16 @@ fn project_of(file: &str) -> Option<String> {
 impl Memory {
     pub fn open(store_root: &Path) -> Self {
         let preferred = store_root.join("lead-memory");
-        let legacy = store_root.join("nemo-memory");
-        let nemo_folder = if preferred.exists() || !legacy.exists() { preferred } else { legacy };
+        let legacy = store_root.join("__KEEP_LEGACY_LEAD_MEMORY__");
+        let lead_folder = if preferred.exists() || !legacy.exists() { preferred } else { legacy };
         let bots_folder = store_root.join("bot-memory");
-        let written = std::fs::read(nemo_folder.join(".written.json"))
+        let written = std::fs::read(lead_folder.join(".written.json"))
             .ok()
             .and_then(|bytes| serde_json::from_slice(&bytes).ok())
             .unwrap_or_default();
         Self {
             inner: Arc::new(Inner {
-                nemo_folder,
+                lead_folder,
                 bots_folder,
                 written: Mutex::new(written),
                 told: Mutex::default(),
@@ -171,7 +171,7 @@ impl Memory {
 
     /// The memory files there are, the preferences first.
     pub fn list(&self) -> Result<Vec<Remembered>, EngineError> {
-        let entries = match std::fs::read_dir(&self.inner.nemo_folder) {
+        let entries = match std::fs::read_dir(&self.inner.lead_folder) {
             Ok(entries) => entries,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(error) => return Err(error.into()),
@@ -192,11 +192,11 @@ impl Memory {
             out.push(Remembered {
                 name: title.map_or_else(|| file.trim_end_matches(".md").to_owned(), str::to_owned),
                 project,
-                folder: self.inner.nemo_folder.to_string_lossy().into_owned(),
+                folder: self.inner.lead_folder.to_string_lossy().into_owned(),
                 file,
                 lines: text
                     .lines()
-                    .filter(|l| !l.trim().is_empty() && !l.starts_with('#') && l.trim() != NEMO_ABOUT_FILE)
+                    .filter(|l| !l.trim().is_empty() && !l.starts_with('#') && l.trim() != LEAD_ABOUT_FILE)
                     .count(),
                 text,
             });
@@ -207,7 +207,7 @@ impl Memory {
 
     fn key(about: &About<'_>) -> String {
         match about.owner {
-            Owner::Nemo => about.project.map_or_else(|| PREFERENCES.to_owned(), |(id, _)| id.to_owned()),
+            Owner::Lead => about.project.map_or_else(|| PREFERENCES.to_owned(), |(id, _)| id.to_owned()),
             Owner::Bot { id, .. } => format!("bot:{id}"),
         }
     }
@@ -216,11 +216,11 @@ impl Memory {
     fn place(&self, about: &About<'_>) -> Result<(PathBuf, Option<String>), EngineError> {
         let path = match about.owner {
             Owner::Bot { id, .. } => self.inner.bots_folder.join(format!("{}.md", file_key(id))),
-            Owner::Nemo => match about.project {
-                None => self.inner.nemo_folder.join(format!("{PREFERENCES}.md")),
+            Owner::Lead => match about.project {
+                None => self.inner.lead_folder.join(format!("{PREFERENCES}.md")),
                 Some((id, name)) => {
                     let found = self.list()?.into_iter().find(|r| r.project.as_deref() == Some(id));
-                    self.inner.nemo_folder.join(found.map_or_else(
+                    self.inner.lead_folder.join(found.map_or_else(
                         || format!("{}.{}.md", slug(name), file_key(id)),
                         |r| r.file,
                     ))
@@ -237,7 +237,7 @@ impl Memory {
 
     fn keep_written(&self, written: &mut BTreeMap<String, Vec<String>>, next: BTreeMap<String, Vec<String>>) -> Result<(), EngineError> {
         let bytes = serde_json::to_vec_pretty(&next).map_err(|e| EngineError::Other(e.to_string()))?;
-        crate::private_file::write_private_atomic(&self.inner.nemo_folder.join(".written.json"), &bytes)?;
+        crate::private_file::write_private_atomic(&self.inner.lead_folder.join(".written.json"), &bytes)?;
         *written = next;
         Ok(())
     }
@@ -272,9 +272,9 @@ impl Memory {
         let mut next = current;
         if next.trim().is_empty() {
             let (title, about_file) = match about.owner {
-                Owner::Nemo => (
+                Owner::Lead => (
                     about.project.map_or(PREFERENCES_TITLE, |(_, name)| name),
-                    NEMO_ABOUT_FILE,
+                    LEAD_ABOUT_FILE,
                 ),
                 Owner::Bot { name, .. } => (name, BOT_ABOUT_FILE),
             };
@@ -283,7 +283,7 @@ impl Memory {
             next.push_str(end);
         }
         next.push_str(&format!("- {line}{end}"));
-        // Known as Nemo's first: a line that couldn't be written is then only refused a second time.
+        // Known as Lead's first: a line that couldn't be written is then only refused a second time.
         if !taken_away {
             let mut known = written.clone();
             known.entry(key).or_default().push(line);
@@ -301,7 +301,7 @@ impl Memory {
         let current = now.unwrap_or_default();
         let Some(at) = current.lines().position(|l| !line.is_empty() && words(l) == line) else {
             let message = match about.owner {
-                Owner::Nemo => "no line of this memory reads like that: see read_memory",
+                Owner::Lead => "no line of this memory reads like that: see read_memory",
                 Owner::Bot { .. } => "no line of this memory reads like that",
             };
             return Err(refuse(message));
@@ -320,11 +320,11 @@ impl Memory {
         self.keep_written(&mut written, known)
     }
 
-    /// Deletes a whole file, for the person. What Nemo had written there is remembered as taken away.
+    /// Deletes a whole file, for the person. What Lead had written there is remembered as taken away.
     pub fn delete(&self, project: Option<&str>) -> Result<(), EngineError> {
         let _written = lock(&self.inner.written);
         if let Some(found) = self.list()?.into_iter().find(|r| r.project.as_deref() == project) {
-            std::fs::remove_file(self.inner.nemo_folder.join(found.file))?;
+            std::fs::remove_file(self.inner.lead_folder.join(found.file))?;
         }
         Ok(())
     }
@@ -359,7 +359,7 @@ impl Memory {
     /// What a conversation is told at its start, and again until it has `begun`: the same from then on, for a change of
     /// instructions restarts its agent.
     pub(crate) fn told(&self, chat: &str, begun: bool) -> String {
-        self.told_for(&About::nemo(None), chat, begun)
+        self.told_for(&About::lead(None), chat, begun)
     }
 
     pub(crate) fn bot_told(&self, bot_id: &str, bot_name: &str, chat: &str, begun: bool) -> String {
@@ -410,7 +410,7 @@ impl Memory {
                 left_out.push(file.name);
                 continue;
             }
-            let text = file.text.replace(NEMO_ABOUT_FILE, "").replace("</memory>", "");
+            let text = file.text.replace(LEAD_ABOUT_FILE, "").replace("</memory>", "");
             let project = file.project.map(|id| format!(" project=\"{id}\"")).unwrap_or_default();
             out.push_str(&format!("\n<memory{project}>\n{}\n</memory>\n", text.trim()));
         }
@@ -425,8 +425,8 @@ impl Memory {
 mod tests {
     use super::*;
 
-    const LIKES: About<'static> = About { owner: Owner::Nemo, project: None };
-    const SITE: About<'static> = About { owner: Owner::Nemo, project: Some(("9F1c/2", "Mon Site")) };
+    const LIKES: About<'static> = About { owner: Owner::Lead, project: None };
+    const SITE: About<'static> = About { owner: Owner::Lead, project: Some(("9F1c/2", "Mon Site")) };
 
     fn memory() -> (tempfile::TempDir, Memory) {
         let dir = tempfile::tempdir().unwrap();
@@ -446,7 +446,7 @@ mod tests {
         assert!(memory.remember(&SITE, "- Uses pnpm\nnot npm", false).unwrap());
         assert!(memory.remember(&LIKES, "Prefers dark themes", false).unwrap());
         assert!(!memory.remember(&LIKES, "prefers dark themes", false).unwrap(), "once is enough");
-        let renamed = About { owner: Owner::Nemo, project: Some(("9F1c/2", "Renamed")) };
+        let renamed = About { owner: Owner::Lead, project: Some(("9F1c/2", "Renamed")) };
         assert!(memory.remember(&renamed, "Deploys on Fridays", false).unwrap());
         let files = Memory::open(dir.path()).list().unwrap();
         assert_eq!(files.len(), 2);
@@ -520,11 +520,11 @@ mod tests {
         assert!(told.contains("Uses pnpm") && told.contains("9F1c/2"), "{told}");
         memory.remember(&LIKES, "Likes tabs", false).unwrap();
         assert_eq!(memory.told("nemo-1", true), told);
-        assert!(memory.told("nemo-2", true).contains("Likes tabs"));
+        assert!(memory.told("lead-2", true).contains("Likes tabs"));
     }
 
     #[test]
-    fn two_bots_and_nemo_keep_separate_memories() {
+    fn two_bots_and_lead_keep_separate_memories() {
         let (_dir, memory) = memory();
         let one = About::bot("bot-one", "Scout");
         let two = About::bot("bot-two", "Keeper");
@@ -534,13 +534,13 @@ mod tests {
 
         let one_told = memory.bot_told("bot-one", "Scout", "bot-one-chat", false);
         let two_told = memory.bot_told("bot-two", "Keeper", "bot-two-chat", false);
-        let nemo_told = memory.told("nemo-chat", false);
+        let lead_told = memory.told("lead-chat", false);
         assert!(one_told.contains("Watches the release notes"));
         assert!(!one_told.contains("Checks the build queue") && !one_told.contains("concise summaries"));
         assert!(two_told.contains("Checks the build queue"));
         assert!(!two_told.contains("Watches the release notes"));
-        assert!(nemo_told.contains("concise summaries"));
-        assert!(!nemo_told.contains("release notes"));
+        assert!(lead_told.contains("concise summaries"));
+        assert!(!lead_told.contains("release notes"));
 
         assert!(memory.remember(&one, "password: hunter2", false).is_err());
         assert!(memory.remember(&one, &"x".repeat(301), false).is_err());

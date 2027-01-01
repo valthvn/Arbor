@@ -94,14 +94,14 @@ type Section = { id: string, pages: { string } }
 local SECTIONS: { Section } = {
 	{ id = "general", pages = { "general", "notifications", "activity", "files" } },
 	{ id = "appearance", pages = { "appearance" } },
-	{ id = "nemo", pages = { "voice" } },
+	{ id = "lead", pages = { "voice" } },
 	{ id = "subscriptions", pages = { "providers" } },
 	{ id = "projects", pages = { "projects", "archived" } },
 	{ id = "shortcuts", pages = { "shortcuts" } },
 	{ id = "advanced", pages = { "browser", "browser_history", "mcp", "appshots", "plugins", "templates", "about" } },
 }
 local LAST = SECTIONS[#SECTIONS]
--- The page a drawn theme opens them at (screens/settings/main), which Helm's own list hasn't.
+-- The page a drawn theme opens them at (screens/settings/main), which Arbor's own list hasn't.
 local MAIN = "main"
 M.MAIN = MAIN
 
@@ -186,7 +186,7 @@ function M.heading_of(id: string): string
 	end
 	for _, s in SECTIONS do
 		if s ~= LAST and s.pages[1] == id then
-			return locale.s(if s.id == "nemo" and theme_art.on() then "theme.section" else `settings.section.{s.id}`)
+			return locale.s(if s.id == "lead" and theme_art.on() then "theme.section" else `settings.section.{s.id}`)
 		end
 	end
 	return M.title_of(id)
@@ -242,7 +242,7 @@ local function DrawnNav(): Node
 			main.show(part)
 		end))
 	end
-	local ICONS = { general = "settings-minimalistic", appearance = "tuning", nemo = "microphone", subscriptions = "widget", projects = "folder-with-files", shortcuts = "keyboard", advanced = "remote-server" }
+	local ICONS = { general = "settings-minimalistic", appearance = "tuning", lead = "microphone", subscriptions = "widget", projects = "folder-with-files", shortcuts = "keyboard", advanced = "remote-server" }
 	local rest = ui.presence(function(): string
 		return `{at()}|{#order:get()}|{#extra_pages()}`
 	end, function(): Node
@@ -253,7 +253,7 @@ local function DrawnNav(): Node
 			local lead = list[1]
 			if lead then
 				local alone = section ~= LAST
-				table.insert(rows, entry(section.id, if section.id == "nemo" then locale.s("theme.section") elseif section.id == "appearance" then locale.s("theme.settings.text") else locale.s(`settings.section.{section.id}`), (ICONS :: any)[section.id], false, function(): boolean
+				table.insert(rows, entry(section.id, if section.id == "lead" then locale.s("theme.section") elseif section.id == "appearance" then locale.s("theme.settings.text") else locale.s(`settings.section.{section.id}`), (ICONS :: any)[section.id], false, function(): boolean
 					return at() == lead.id and alone
 				end, function()
 					M.scroll:set(0)
@@ -373,7 +373,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 			shown:set(want)
 		end
 	end)
-	-- Helm's own look has no such page: its themes are in Appearance.
+	-- Arbor's own look has no such page: its themes are in Appearance.
 	ui.effect(function()
 		if not theme_art.on() and route.current:get().page == MAIN then
 			ui.after(0, function()
@@ -395,7 +395,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 			h_full = true,
 			on_resize = function(size: Size)
 				if size.h > 0 then
-					require("@app/screens/shell/nemo").room:set(size.h)
+					require("@app/screens/shell/lead").room:set(size.h)
 				end
 			end,
 			shrink = 0,
@@ -454,7 +454,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 					theme_art.Switch(function(): Node
 						return ui.div { h = 4 }
 					end, function(): Node
-						return require("@app/screens/shell/nemo").Card { quiet = true }
+						return require("@app/screens/shell/lead").Card { quiet = true }
 					end, { w_full = true, shrink = 0 }),
 				},
 				items = function(): { any }
@@ -467,7 +467,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 							local alone = section ~= LAST
 							table.insert(out, {
 								value = if alone then first.id else `section:{section.id}`,
-								label = if section.id == "nemo" and theme_art.on() then locale.s("theme.section") else ui.t(`settings.section.{section.id}`),
+								label = if section.id == "lead" and theme_art.on() then locale.s("theme.section") else ui.t(`settings.section.{section.id}`),
 								open = section.id == open,
 								class = "settings-nav-section",
 							})

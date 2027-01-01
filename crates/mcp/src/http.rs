@@ -2540,7 +2540,7 @@ async fn handle(
                                 "supportedVersions": MODERN_VERSIONS,
                                 "capabilities": { "tools": { "listChanged": true } },
                                 "_meta": { META_SERVER_INFO: server_info() },
-                                "instructions": if tools.is_nemo() || tools.is_bot() { "".into() } else { crate::jsonrpc::instructions_for_mode(
+                                "instructions": if tools.is_lead() || tools.is_bot() { "".into() } else { crate::jsonrpc::instructions_for_mode(
                                     tools.waits_on_background(),
                                     tools.side_chats_only(),
                                     tools.delegation(),

@@ -2,7 +2,7 @@
 
 local ds = require("@ds")
 local bots = require("@account/bots")
-local nemo = require("@account/nemo")
+local lead = require("@account/lead")
 local control = require("@ds/control")
 local locale = require("@ds/locale")
 local motion = require("@ds/motion")
@@ -487,36 +487,36 @@ return ui.component(function(props: Props): Node
 								return locale.s("theme.lead")
 							end,
 							note = function(): string
-								if nemo.on_call() then
-									local mood = nemo.mood()
-									if nemo.line:get().muted and mood ~= "speaking" and mood ~= "thinking" then
-										return locale.s("shell.nemo.muted")
+								if lead.on_call() then
+									local mood = lead.mood()
+									if lead.line:get().muted and mood ~= "speaking" and mood ~= "thinking" then
+										return locale.s("shell.lead.muted")
 									end
-									return locale.s(if mood == "idle" then "shell.nemo.listening" else `shell.nemo.{mood}`)
+									return locale.s(if mood == "idle" then "shell.lead.listening" else `shell.lead.{mood}`)
 								end
-								if #nemo.asks:get() > 0 then
+								if #lead.asks:get() > 0 then
 									return locale.s("theme.asks_you")
 								end
 								local n = #tasks.running()
 								return if n > 0 then locale.s("theme.tasks", { n = n }) else ""
 							end,
 							note_ink = function(): string
-								if nemo.on_call() then
+								if lead.on_call() then
 									return "$accent"
 								end
-								return if #nemo.asks:get() > 0 then "$zeron.hot.bg" else "$text.secondary"
+								return if #lead.asks:get() > 0 then "$zeron.hot.bg" else "$text.secondary"
 							end,
 							selected = function(): boolean
 								local now = route.current:get()
-								return now.name == "session" and route.is_nemo(now.session)
+								return now.name == "session" and route.is_lead(now.session)
 							end,
 							on_click = function()
-								require("@app/screens/chat/nemo").open()
+								require("@app/screens/chat/lead_session").open()
 							end,
 						},
 					},
 					ui.show(function(): boolean
-						return nemo.on_call()
+						return lead.on_call()
 					end, function(): Node
 						local call = require("@app/screens/shell/call")
 						return ui.row {
@@ -528,20 +528,20 @@ return ui.component(function(props: Props): Node
 								w = 24,
 								h = 24,
 								label = function(): string
-									return locale.s(if nemo.line:get().muted then "theme.call.unmute" else "theme.call.mute")
+									return locale.s(if lead.line:get().muted then "theme.call.unmute" else "theme.call.mute")
 								end,
 								tooltip = function(): string
-									return `{locale.s(if nemo.line:get().muted then "theme.call.unmute" else "theme.call.mute")} {ui.shortcut_text("cmd+shift+m")}`
+									return `{locale.s(if lead.line:get().muted then "theme.call.unmute" else "theme.call.mute")} {ui.shortcut_text("cmd+shift+m")}`
 								end,
 								lit = function(): boolean
-									return nemo.line:get().muted
+									return lead.line:get().muted
 								end,
 								on_click = function()
-									call.mute(not nemo.line:peek().muted)
+									call.mute(not lead.line:peek().muted)
 								end,
 								ds.Icon {
 									name = function(): ds.IconName
-										return if nemo.line:get().muted then "microphone-off" else "microphone"
+										return if lead.line:get().muted then "microphone-off" else "microphone"
 									end,
 									size = 14,
 								},
@@ -563,10 +563,10 @@ return ui.component(function(props: Props): Node
 							id = "nav-lead-call",
 							w = 26,
 							h = 26,
-							label = ui.t("shell.nemo.call.start"),
+							label = ui.t("shell.lead.call.start"),
 							tooltip = `{locale.s("theme.call.start")} {locale.s("theme.lead")} {ui.shortcut_text("cmd+shift+l")}`,
 							on_click = function()
-								require("@app/screens/chat/nemo").open()
+								require("@app/screens/chat/lead_session").open()
 								call.start()
 							end,
 							ds.Icon { name = "phone", size = 15 },

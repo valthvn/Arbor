@@ -1,4 +1,4 @@
-//! Nemo's conversation: the orchestrator's own chat, which starts tasks and never edits code.
+//! Lead's conversation: the orchestrator's own chat, which starts tasks and never edits code.
 
 use serde::{Deserialize, Serialize};
 
@@ -11,13 +11,13 @@ pub const CHAT_TITLE: &str = "Lead";
 /// Set by the engine on Lead's runs: the agent is started with Arbor's tools and none of its own.
 pub const ORCHESTRATOR_ENV: &str = "ARBOR_ORCHESTRATOR";
 
-pub fn is_nemo_chat(chat_id: &str) -> bool {
+pub fn is_lead_chat(chat_id: &str) -> bool {
     chat_id.starts_with(CHAT_PREFIX) || chat_id.starts_with(LEGACY_CHAT_PREFIX)
 }
 
-/// Nemo's conversation, a Bot's conversation, or a voice session: none is a task, and what they start is.
-pub fn is_lead_chat(chat_id: &str) -> bool {
-    is_nemo_chat(chat_id) || crate::bots::is_bot_chat(chat_id) || crate::voice::is_orchestrator_chat(chat_id)
+/// Lead's conversation, a Bot's conversation, or a voice session: none is a task, and what they start is.
+pub fn is_orchestrator_chat(chat_id: &str) -> bool {
+    is_lead_chat(chat_id) || crate::bots::is_bot_chat(chat_id) || crate::voice::is_orchestrator_chat(chat_id)
 }
 
 /// The agents that can be Lead's brain.
@@ -45,13 +45,13 @@ pub struct Brain {
 pub struct BrainSettings {
     /// What the person chose; none leaves it to Arbor.
     pub chosen: Option<Brain>,
-    /// What the next conversation runs on; none when no agent that can be Nemo's brain is ready.
+    /// What the next conversation runs on; none when no agent that can be Lead's brain is ready.
     pub next: Option<Brain>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct NemoChat {
+pub struct LeadChat {
     pub chat_id: String,
     pub brain: Option<Brain>,
 }
@@ -59,7 +59,7 @@ pub struct NemoChat {
 /// Begins the id a command gets when it wasn't carried out but put to the person.
 pub const ASKED_PREFIX: &str = "asked:";
 
-/// What Nemo can't do without the person's word.
+/// What Lead can't do without the person's word.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Asking {
@@ -67,7 +67,7 @@ pub enum Asking {
     Keep,
     Discard,
     Push,
-    /// Have one more agent at work than Nemo may on its own.
+    /// Have one more agent at work than Lead may on its own.
     Start,
     /// Change a task's model on its own agent.
     Model,
@@ -103,7 +103,7 @@ pub enum Showing {
     Preview,
     File,
     Changes,
-    /// A page Nemo wrote.
+    /// A page Lead wrote.
     Page,
     /// Focus a task's conversation directly.
     Task,
@@ -120,9 +120,10 @@ pub struct Shown {
     /// In the task's folder.
     pub path: Option<String>,
     pub line: Option<u32>,
-    /// It is Nemo's own page, or about a task Nemo started.
-    pub by_nemo: bool,
-    /// Shown because the task finished, not because Nemo was asked to.
+    /// It is Lead's own page, or about a task Lead started.
+    #[serde(alias = "byNemo")]
+    pub by_lead: bool,
+    /// Shown because the task finished, not because Lead was asked to.
     pub finished: bool,
 }
 
@@ -132,16 +133,16 @@ mod tests {
 
     #[test]
     fn leads_chat_is_told_from_a_task() {
-        assert!(is_nemo_chat("lead-1f"));
-        assert!(is_nemo_chat("nemo-1f"));
-        assert!(!is_nemo_chat("9f1c2a3b-lead-1"));
-        assert!(!is_nemo_chat("9f1c2a3b-nemo-1"));
         assert!(is_lead_chat("lead-1f"));
         assert!(is_lead_chat("nemo-1f"));
-        assert!(is_lead_chat("bot-1f"));
-        assert!(!is_nemo_chat("bot-1f"));
-        assert!(is_lead_chat(&format!("{}1", crate::voice::ORCHESTRATOR_CHAT_PREFIX)));
-        assert!(!is_lead_chat("9f1c2a3b"));
+        assert!(!is_lead_chat("9f1c2a3b-lead-1"));
+        assert!(!is_lead_chat("9f1c2a3b-nemo-1"));
+        assert!(is_orchestrator_chat("lead-1f"));
+        assert!(is_orchestrator_chat("nemo-1f"));
+        assert!(is_orchestrator_chat("bot-1f"));
+        assert!(!is_lead_chat("bot-1f"));
+        assert!(is_orchestrator_chat(&format!("{}1", crate::voice::ORCHESTRATOR_CHAT_PREFIX)));
+        assert!(!is_orchestrator_chat("9f1c2a3b"));
         assert!(can_be_brain(HarnessId::Codex));
         assert!(can_be_brain(HarnessId::Antigravity));
         assert!(!can_be_brain(HarnessId::Opencode));

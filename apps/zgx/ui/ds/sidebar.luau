@@ -1972,7 +1972,7 @@ return ui.component(function(props: Props): Node
 			gap = "$zeron.list.gap",
 			items = "center",
 			window_drag = props.top ~= nil,
-			ui.text { "helm", literal = true, grow = 1, min_w = 0, text_size = "$font.size.lg", weight = "$font.weight.bold", color = "$text.primary" },
+			ui.text { "arbor", literal = true, grow = 1, min_w = 0, text_size = "$font.size.lg", weight = "$font.weight.bold", color = "$text.primary" },
 			-- What is needed less often shows when the pointer comes near.
 			ui.row {
 				gap = "$zeron.list.gap",

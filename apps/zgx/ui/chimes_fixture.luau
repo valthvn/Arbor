@@ -1,6 +1,6 @@
 require("./settings_stub")
 require("@app/screens/settings/chimes")
-local api = require("@account/nemo") :: any
+local api = require("@account/lead") :: any
 local host = require("@app/screens/settings/host") :: any
 
 api.tells = function(_ids: { string }): any

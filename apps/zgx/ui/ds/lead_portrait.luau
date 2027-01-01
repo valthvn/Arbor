@@ -1,4 +1,4 @@
--- Nemo, the captain: a grey drawing of each face (tools/nemo_portrait.py), shown as dots straight on the window. The dots are placed at the size shown, so they are sharp at any; they stand still, and cost nothing, unless Nemo is doing something.
+-- Lead's portrait: a grey drawing of each face (tools/lead_portrait.py), shown as dots straight on the window. The dots are placed at the size shown, so they are sharp at any; they stand still, and cost nothing, unless Lead is doing something.
 
 local motion = require("@self/motion")
 local locale = require("@self/locale")
@@ -24,11 +24,11 @@ local STIR: { [Mood]: { number } } = {
 
 -- One dot a cell, lit where the drawing is lighter than the cell's step of a 4x4 pattern. On a light window the dots are the shadows instead, inside an outline, so the beard stays light.
 local DOTS = ui.layer_shader([[
-fn nemo_step(c:vec2<f32>)->f32 {
+fn lead_step(c:vec2<f32>)->f32 {
  var steps=array<f32,16>(0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
  return (steps[u32(c.y)%4u*4u+u32(c.x)%4u]+.8)/16.;
 }
-fn nemo_dot(input:LayerInput,at:vec2<f32>,pitch:f32)->f32 {
+fn lead_dot(input:LayerInput,at:vec2<f32>,pitch:f32)->f32 {
  let cell=floor(at/pitch);
  var light=0.; var there=0.;
  for(var i=0;i<4;i++) {
@@ -39,7 +39,7 @@ fn nemo_dot(input:LayerInput,at:vec2<f32>,pitch:f32)->f32 {
  let across=(cell.x+cell.y*.6)*pitch/(input.size.x*input.scale)/1.6;
  let band=fract(input.time*stir.w)*1.6-.3;
  let more=1.+stir.x*(.5-.5*cos(input.time*stir.y))+stir.z*exp(-pow((across-band)/.13,2.));
- let step=nemo_step(cell);
+ let step=lead_step(cell);
  let lit=light*more>step;
  let shade=((1.-light)*.92+.02)*more>step && there>.5;
  let edge=there>.08 && there<.92;
@@ -52,12 +52,12 @@ fn layer(input:LayerInput)->vec4<f32> {
  let at=input.p*input.scale;
  // Dots fall between pixels: each pixel shows how much of it they cover.
  var dot=0.;
- for(var i=0;i<9;i++) { dot+=nemo_dot(input,at+(vec2(f32(i%3),f32(i/3))-1.)/3.,pitch)/9.; }
+ for(var i=0;i<9;i++) { dot+=lead_dot(input,at+(vec2(f32(i%3),f32(i/3))-1.)/3.,pitch)/9.; }
  return vec4(input.params[0].rgb,input.params[0].a*dot);
 }
 ]], { fps = 24 })
 
-M.Captain = ui.component(function(props: Props): Node
+M.LeadPortrait = ui.component(function(props: Props): Node
 	local function mood(): Mood
 		return if props.mood then props.mood() else "idle"
 	end
@@ -103,7 +103,7 @@ M.Captain = ui.component(function(props: Props): Node
 				}
 			end,
 			ui.image {
-				src = "assets/nemo/faces.png",
+				src = "assets/lead/faces.png",
 				absolute = true,
 				top = 0,
 				left = function(): number
@@ -125,7 +125,7 @@ M.Captain = ui.component(function(props: Props): Node
 		label = if props.decorative
 			then nil
 			else function(): string
-				return locale.s(`shell.nemo.portrait.{mood()}`)
+				return locale.s(`shell.lead.portrait.{mood()}`)
 			end,
 		w = props.size,
 		h = props.size,

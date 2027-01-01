@@ -75,7 +75,7 @@ return function(props: Props): Node
 			if theme_art.on() and route.is_bot(now.session) then
 				return false
 			end
-			return now.name == "session" and not new_bot.on() and not opened() and (id == "preview" or not route.is_nemo(now.session))
+			return now.name == "session" and not new_bot.on() and not opened() and (id == "preview" or not route.is_lead(now.session))
 		end, if id == "changes" and theme_art.on() then ds.Button {
 			ds.Icon { name = icon, size = 16 },
 			ui.text { label },
@@ -210,26 +210,26 @@ return function(props: Props): Node
 		-- Lead's call control: full button on Lead's page, or compact icon when the sidebar is collapsed elsewhere.
 		ui.show(function(): boolean
 			local now = route.current:get()
-			return theme_art.on() and now.name == "session" and route.is_nemo(now.session)
+			return theme_art.on() and now.name == "session" and route.is_lead(now.session)
 		end, function(): Node
 			return require("@app/screens/shell/call").Lead()
 		end),
 		ui.show(function(): boolean
 			local now = route.current:get()
-			local on_lead = now.name == "session" and route.is_nemo(now.session)
-			return theme_art.on() and not on_lead and require("@app/screens/shell/view").collapsed:get() and not require("@account/nemo").on_call()
+			local on_lead = now.name == "session" and route.is_lead(now.session)
+			return theme_art.on() and not on_lead and require("@app/screens/shell/view").collapsed:get() and not require("@account/lead").on_call()
 		end, function(): Node
 			local call = require("@app/screens/shell/call")
 			return ds.IconButton {
 				id = "titlebar-lead-call",
-				label = ui.t("shell.nemo.call.start"),
+				label = ui.t("shell.lead.call.start"),
 				tooltip = `{locale.s("theme.call.start")} {locale.s("theme.lead")} {ui.shortcut_text("cmd+shift+l")}`,
 				tooltip_side = "bottom",
 				w = size,
 				h = size,
 				tone = "bar",
 				on_click = function()
-					require("@app/screens/chat/nemo").open()
+					require("@app/screens/chat/lead_session").open()
 					call.start()
 				end,
 				ds.Icon { name = "phone", size = 16 },

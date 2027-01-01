@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use arbor_proto::nemo::Approval;
+use arbor_proto::lead::Approval;
 use arbor_proto::view::{Indicator, effective_indicator};
 use arbor_proto::{Chat, HarnessUpdatePhase, HarnessUpdateStatus, Session};
 
@@ -390,7 +390,7 @@ impl Notifier {
         (self.post)(title, body, Some(chat));
     }
 
-    /// Nemo waits for the person's word: `chat` is their conversation.
+    /// Lead waits for the person's word: `chat` is their conversation.
     fn asks(&mut self, asks: &[Approval], chat: Option<&str>) {
         for ask in asks {
             if self.asked.insert(ask.id.clone())
@@ -454,8 +454,8 @@ pub(crate) fn spawn(core: &crate::EngineCore, data_dir: PathBuf) -> tokio::task:
         .merged_sessions_watch(core.sessions.watch_sessions());
     let mut chats = core.workspace.watch_chats();
     let mut updates = core.harness_updates.watch();
-    let mut asks = core.nemo.watch_approvals();
-    let (nemo, workspace, device) = (core.nemo.clone(), core.workspace.clone(), core.device_id.clone());
+    let mut asks = core.lead.watch_approvals();
+    let (lead, workspace, device) = (core.lead.clone(), core.workspace.clone(), core.device_id.clone());
     let bots = core.bots.downgrade();
     let is_routine_chat: Arc<dyn Fn(&str) -> bool + Send + Sync> =
         Arc::new(move |chat_id| bots.upgrade().is_some_and(|bots| bots.routine_active(chat_id)));
@@ -464,7 +464,7 @@ pub(crate) fn spawn(core: &crate::EngineCore, data_dir: PathBuf) -> tokio::task:
         core.device_id.clone(),
         core.viewport_focus.clone(),
         Box::new(arbor_notify::post),
-        Box::new(move || nemo.has_window()),
+        Box::new(move || lead.has_window()),
         is_routine_chat,
     );
     tokio::spawn(async move {
@@ -494,7 +494,7 @@ pub(crate) fn spawn(core: &crate::EngineCore, data_dir: PathBuf) -> tokio::task:
                 changed = asks.changed() => {
                     if changed.is_err() { break; }
                     let asks = asks.borrow_and_update().clone();
-                    let chat = crate::nemo::conversation(&workspace, &device).ok().flatten();
+                    let chat = crate::lead::conversation(&workspace, &device).ok().flatten();
                     notifier.asks(&asks, chat.as_ref().map(|chat| chat.id.as_str()));
                 }
                 changed = updates.changed() => {
@@ -882,7 +882,7 @@ mod tests {
     }
 
     #[test]
-    fn a_window_tells_for_itself_and_nemo_s_questions_are_told_once_without_one() {
+    fn a_window_tells_for_itself_and_lead_s_questions_are_told_once_without_one() {
         let dir = tempfile::tempdir().unwrap();
         let (mut notifier, posted, _) = notifier(dir.path());
         let ask = |id: &str| -> Approval {

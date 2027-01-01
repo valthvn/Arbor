@@ -1,4 +1,4 @@
-//! What a call hears: Nemo's own voice taken out of the microphone's sound, and the rest cut where the person has
+//! What a call hears: Lead's own voice taken out of the microphone's sound, and the rest cut where the person has
 //! finished. All of it at 16 kHz, a hundredth of a second at a time.
 
 use std::collections::VecDeque;
@@ -69,10 +69,10 @@ fn echo_delay(played: &[f32], heard: &[f32]) -> Option<usize> {
     (peak > CLEAR * power(alike).sqrt()).then_some(at)
 }
 
-/// Whether Nemo's voice comes back through the microphone.
+/// Whether Lead's voice comes back through the microphone.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub(crate) enum Echo {
-    /// Until this is known, what comes while Nemo speaks isn't listened to: it could be Nemo.
+    /// Until this is known, what comes while Lead speaks isn't listened to: it could be Lead.
     #[default]
     Unknown,
     /// As with headphones.
@@ -81,7 +81,7 @@ pub(crate) enum Echo {
     After(usize),
 }
 
-/// Compared every quarter of a second in which Nemo speaks, until known, then less often: speakers can change.
+/// Compared every quarter of a second in which Lead speaks, until known, then less often: speakers can change.
 const OFTEN: usize = 25;
 const SELDOM: usize = 200;
 /// Without an echo in this many comparisons, there is none.
@@ -152,7 +152,7 @@ impl Canceller {
         }
     }
 
-    /// The microphone's sound without Nemo's voice, `BEHIND` late.
+    /// The microphone's sound without Lead's voice, `BEHIND` late.
     fn clean(&mut self, played: &[f32; STEP], heard: &[f32; STEP]) -> Result<[f32; STEP]> {
         for (kept, new) in [(&mut self.played, played), (&mut self.heard, heard)] {
             kept.drain(..STEP);
@@ -191,7 +191,7 @@ fn loud<'a>(sound: impl Iterator<Item = &'a f32>) -> bool {
 const LOOK: usize = 256;
 const LIKELY: f32 = 0.5;
 const UNLIKELY: f32 = 0.35;
-/// Looks with a voice, among the last ones, for someone to be speaking: a tenth of a second, or a quarter over Nemo.
+/// Looks with a voice, among the last ones, for someone to be speaking: a tenth of a second, or a quarter over Lead.
 const STARTS: (usize, usize) = (6, 8);
 const STARTS_OVER: (usize, usize) = (15, 19);
 /// Kept from before the voice was sure.

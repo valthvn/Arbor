@@ -1,7 +1,7 @@
-//! Opening Nemo's conversation, and choosing the brain of the next one.
+//! Opening Lead's conversation, and choosing the brain of the next one.
 
 use super::*;
-use arbor_proto::nemo::{Brain, BrainSettings, CHAT_PREFIX, CHAT_TITLE, NemoChat, Showing, can_be_brain};
+use arbor_proto::lead::{Brain, BrainSettings, CHAT_PREFIX, CHAT_TITLE, LeadChat, Showing, can_be_brain};
 use arbor_proto::{Chat};
 
 #[derive(Debug, Default, serde::Deserialize)]
@@ -98,25 +98,25 @@ fn brain_of(chat: &Chat) -> Option<Brain> {
 }
 
 impl EngineRpc {
-    pub(super) async fn nemo(&self, method: &str, params: serde_json::Value) -> Result<RpcReply, RpcError> {
+    pub(super) async fn lead(&self, method: &str, params: serde_json::Value) -> Result<RpcReply, RpcError> {
         match method {
-            methods::OPEN_NEMO => {
+            methods::OPEN_LEAD => {
                 let p: OpenParams = parse_params(params)?;
-                let opened = self.open_nemo(p.fresh).await?;
+                let opened = self.open_lead(p.fresh).await?;
                 if p.speaking {
-                    self.wake_nemo(&opened.chat_id);
+                    self.wake_lead(&opened.chat_id);
                 }
                 RpcReply::value(&opened)
             }
-            methods::GET_NEMO_BRAIN => RpcReply::value(&self.brain_settings().await?),
-            methods::SET_NEMO_BRAIN => {
+            methods::GET_LEAD_BRAIN => RpcReply::value(&self.brain_settings().await?),
+            methods::SET_LEAD_BRAIN => {
                 let p: ChooseParams = parse_params(params)?;
-                self.nemo_settings()?.choose(p.brain).map_err(failed)?;
+                self.lead_settings()?.choose(p.brain).map_err(failed)?;
                 RpcReply::value(&self.brain_settings().await?)
             }
-            methods::SET_NEMO_LANGUAGE => {
+            methods::SET_LEAD_LANGUAGE => {
                 let p: LanguageParams = parse_params(params)?;
-                self.nemo_settings()?.speak(p.language).map_err(failed)?;
+                self.lead_settings()?.speak(p.language).map_err(failed)?;
                 RpcReply::value(&serde_json::Value::Null)
             }
             methods::SHOW_PERSON => {
@@ -124,7 +124,7 @@ impl EngineRpc {
                 RpcReply::value(&serde_json::json!({ "shown": true }))
             }
             methods::WATCH_SHOWN => {
-                let shown = self.nemo_settings()?.watch_shown();
+                let shown = self.lead_settings()?.watch_shown();
                 let stream = futures::stream::unfold(shown, |mut shown| async move {
                     loop {
                         match shown.recv().await {
@@ -136,17 +136,17 @@ impl EngineRpc {
                 });
                 Ok(RpcReply::Stream(stream.boxed()))
             }
-            methods::NEMO_TELLS => {
+            methods::LEAD_TELLS => {
                 let p: TellsParams = parse_params(params)?;
-                let nemo = self.current_nemo()?;
+                let lead = self.current_lead()?;
                 let tells = |task: &String| {
-                    nemo.as_ref().is_some_and(|nemo| self.sessions.delegations().tells(&nemo.id, task))
+                    lead.as_ref().is_some_and(|lead| self.sessions.delegations().tells(&lead.id, task))
                         && !crate::delegation::asks_leave(&self.doc_host, task)
                 };
                 RpcReply::value(&p.chat_ids.into_iter().filter(tells).collect::<Vec<_>>())
             }
-            methods::NEMO_MEMORY => RpcReply::value(&self.memory()?.list().map_err(failed)?),
-            methods::DELETE_NEMO_MEMORY => {
+            methods::LEAD_MEMORY => RpcReply::value(&self.memory()?.list().map_err(failed)?),
+            methods::DELETE_LEAD_MEMORY => {
                 let p: MemoryParams = parse_params(params)?;
                 self.memory()?.delete(p.project_id.as_deref()).map_err(failed)?;
                 RpcReply::value(&self.memory()?.list().map_err(failed)?)
@@ -154,7 +154,7 @@ impl EngineRpc {
             methods::REMEMBER | methods::FORGET => {
                 let p: MemoryParams = parse_params(params)?;
                 let project = p.project_id.as_deref().map(|id| self.project(id)).transpose()?;
-                let about = crate::memory::About::nemo(
+                let about = crate::memory::About::lead(
                     project.as_ref().map(|space| (space.id.as_str(), space.display_name())),
                 );
                 let changed = if method == methods::REMEMBER {
@@ -169,33 +169,33 @@ impl EngineRpc {
         }
     }
 
-    pub(super) fn nemo_settings(&self) -> Result<&crate::nemo::Nemo, RpcError> {
-        self.nemo.as_ref().ok_or_else(|| failed("Lead is unavailable"))
+    pub(super) fn lead_settings(&self) -> Result<&crate::lead::Lead, RpcError> {
+        self.lead.as_ref().ok_or_else(|| failed("Lead is unavailable"))
     }
 
     fn show_person(&self, p: ShowParams) -> Result<(), RpcError> {
-        let nemo = self.nemo_settings()?;
+        let lead = self.lead_settings()?;
         let previews = || self.previews.as_ref().ok_or_else(|| failed("Previews are unavailable"));
         let task = || {
             let id = p.chat_id.as_deref().ok_or_else(|| RpcError::BadParams("say which task it is in".into()))?;
             self.workspace.chat(id).map_err(failed)?.ok_or_else(|| RpcError::BadParams("no such task".into()))
         };
         let shown = match p.what {
-            Showing::Preview => crate::showing::preview(previews()?.catalog(), &task()?, nemo),
-            Showing::Changes => Ok(crate::showing::changes(&task()?, nemo)),
+            Showing::Preview => crate::showing::preview(previews()?.catalog(), &task()?, lead),
+            Showing::Changes => Ok(crate::showing::changes(&task()?, lead)),
             Showing::File => {
                 let path = p.path.as_deref().ok_or_else(|| RpcError::BadParams("say which file".into()))?;
-                crate::showing::file(&task()?, nemo, path, p.line)
+                crate::showing::file(&task()?, lead, path, p.line)
             }
             Showing::Page => {
                 let html = p.html.clone().ok_or_else(|| RpcError::BadParams("a page needs its html".into()))?;
                 let title = p.title.as_deref().map(str::trim).filter(|t| !t.is_empty()).unwrap_or(CHAT_TITLE);
                 crate::showing::page(previews()?, title, html)
             }
-            Showing::Task => Ok(crate::showing::task(&task()?, nemo)),
+            Showing::Task => Ok(crate::showing::task(&task()?, lead)),
         }
         .map_err(failed)?;
-        if nemo.show(shown) { Ok(()) } else { Err(failed("Arbor's window isn't open, so there is nowhere to show it")) }
+        if lead.show(shown) { Ok(()) } else { Err(failed("Arbor's window isn't open, so there is nowhere to show it")) }
     }
 
     fn memory(&self) -> Result<&crate::memory::Memory, RpcError> {
@@ -204,13 +204,13 @@ impl EngineRpc {
 
     async fn brain_settings(&self) -> Result<BrainSettings, RpcError> {
         Ok(BrainSettings {
-            chosen: self.nemo_settings()?.chosen(),
+            chosen: self.lead_settings()?.chosen(),
             next: self.next_brain().await?,
         })
     }
 
     async fn next_brain(&self) -> Result<Option<Brain>, RpcError> {
-        if let Some(chosen) = self.nemo_settings()?.chosen() {
+        if let Some(chosen) = self.lead_settings()?.chosen() {
             return Ok(Some(chosen));
         }
         let registry = self.registry.clone();
@@ -224,21 +224,21 @@ impl EngineRpc {
             .filter(|d| accounts.accounts.iter().any(|a| a.harness == d.id && a.active))
             .map(|d| d.id)
             .collect();
-        let Some(harness) = crate::nemo::most_quota_left(&ready, &accounts) else {
+        let Some(harness) = crate::lead::most_quota_left(&ready, &accounts) else {
             return Ok(None);
         };
         let models = match self.registry.resolve(harness) {
             Ok(agent) => agent.models().await.unwrap_or_default(),
             Err(_) => Vec::new(),
         };
-        Ok(Some(crate::nemo::quick_brain(harness, &models)))
+        Ok(Some(crate::lead::quick_brain(harness, &models)))
     }
 
-    pub(super) fn current_nemo(&self) -> Result<Option<Chat>, RpcError> {
-        crate::nemo::conversation(&self.workspace, &self.engine_info.device_id).map_err(failed)
+    pub(super) fn current_lead(&self) -> Result<Option<Chat>, RpcError> {
+        crate::lead::conversation(&self.workspace, &self.engine_info.device_id).map_err(failed)
     }
 
-    fn wake_nemo(&self, chat_id: &str) {
+    fn wake_lead(&self, chat_id: &str) {
         let Some(request) = self.doc_host.request_from_chat_row(chat_id, "") else { return };
         let Some(harness) = request.harness.filter(|h| !self.signed_out(*h)) else { return };
         let (sessions, chat_id) = (self.sessions.clone(), chat_id.to_owned());
@@ -250,9 +250,9 @@ impl EngineRpc {
         });
     }
 
-    async fn open_nemo(&self, fresh: bool) -> Result<NemoChat, RpcError> {
-        let _one_at_a_time = self.nemo_settings()?.opening.lock().await;
-        let current = self.current_nemo()?;
+    async fn open_lead(&self, fresh: bool) -> Result<LeadChat, RpcError> {
+        let _one_at_a_time = self.lead_settings()?.opening.lock().await;
+        let current = self.current_lead()?;
         if let Some(chat) = &current {
             let started = !self
                 .doc_host
@@ -263,14 +263,14 @@ impl EngineRpc {
                 .map_err(failed)?
                 .is_empty();
             if started && !fresh {
-                return Ok(NemoChat { chat_id: chat.id.clone(), brain: brain_of(chat) });
+                return Ok(LeadChat { chat_id: chat.id.clone(), brain: brain_of(chat) });
             }
             if !started {
                 let next = self.next_brain().await?;
                 if let Some(brain) = next.as_ref().filter(|b| brain_of(chat).as_ref() != Some(*b)) {
                     self.workspace.set_chat_config(&chat.id, &config_of(brain)).map_err(failed)?;
                 }
-                return Ok(NemoChat { chat_id: chat.id.clone(), brain: next.or_else(|| brain_of(chat)) });
+                return Ok(LeadChat { chat_id: chat.id.clone(), brain: next.or_else(|| brain_of(chat)) });
             }
         }
         let brain = self
@@ -296,6 +296,6 @@ impl EngineRpc {
             let _ = self.sessions.interrupt(&old.id).await;
             self.workspace.set_chat_archived(&old.id, true).map_err(failed)?;
         }
-        Ok(NemoChat { chat_id, brain: Some(brain) })
+        Ok(LeadChat { chat_id, brain: Some(brain) })
     }
 }

@@ -1,4 +1,4 @@
--- What Nemo shows opens where the person is looking, and never takes them away from something else.
+-- What Lead shows opens where the person is looking, and never takes them away from something else.
 
 local function open(): any
 	local app = mount("shell_fixture.luau")
@@ -7,8 +7,8 @@ local function open(): any
 	return app
 end
 
-local function with_nemo(app: any)
-	app:click("#nemo-card")
+local function with_lead(app: any)
+	app:click("#lead-card")
 	app:frames(40)
 end
 
@@ -28,23 +28,23 @@ end
 
 local PAGE, PREVIEW = "http://page-1.shown.localhost:7331/", "http://web.docs.localhost:7331/"
 
-test("a page and a preview open beside the conversation with Nemo", function()
+test("a page and a preview open beside the conversation with Lead", function()
 	local app = open()
-	with_nemo(app)
+	with_lead(app)
 	show(app, "page")
-	expect(tabs(app, "nemo-1")).to_be(`*{PAGE}`)
-	expect((app:state("shell_panel_open") :: any)["nemo-1"]).to_be(true)
+	expect(tabs(app, "lead-1")).to_be(`*{PAGE}`)
+	expect((app:state("shell_panel_open") :: any)["lead-1"]).to_be(true)
 	expect(app:has("#panel-place-preview")).to_be(true)
 	expect(app:has("#panel-place-files")).to_be(false)
 	show(app, "preview")
-	expect(tabs(app, "nemo-1")).to_be(`{PAGE} *{PREVIEW}`)
-	expect(app:state("shell_route_path")).to_be("/session/nemo-1")
+	expect(tabs(app, "lead-1")).to_be(`{PAGE} *{PREVIEW}`)
+	expect(app:state("shell_route_path")).to_be("/session/lead-1")
 	expect(app:error()).to_be_nil()
 end)
 
 test("a file and changes open in their task", function()
 	local app = open()
-	with_nemo(app)
+	with_lead(app)
 	show(app, "file")
 	expect(app:state("shell_route_path")).to_be("/session/a2")
 	expect(tabs(app, "a2")).to_be("*README.md")
