@@ -272,10 +272,10 @@ test("Aloft composer hides Wire at rest and while typing, keeping mic and compac
 	expect(app:error()).to_be_nil()
 end)
 
-test("Obsidian renders 360° composer orbit while working, Ask corner, Settings card, and full screen suite cleanly", function()
+test("Obsidian renders clean working task without bottom strip or composer halo, Ask corner, Settings card, and full screen suite", function()
 	local task = open("task", "obsidian")
-	expect(task:has(".theme-working")).to_be(true)
-	expect(task:has("#obsidian-composer-orbit")).to_be(true)
+	expect(task:has(".theme-working")).to_be(false)
+	expect(task:has("#obsidian-composer-orbit")).to_be(false)
 	expect(task:error()).to_be_nil()
 
 	local home = open("home", "obsidian")
