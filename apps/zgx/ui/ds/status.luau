@@ -95,13 +95,13 @@ fn fill(input:FillInput)->vec4<f32> {
  let ink=input.params[0];
  let s=min(input.size.x,input.size.y);
  let d=input.p-input.size*.5;
- let half_w=max(.75,s*.065);
- let r=s*.5-half_w-.5;
+ let half_w=max(.55,s*.048);
+ let r=s*.39-half_w*.25;
  let turn=input.time*6.2831853;
  let c=cos(turn); let sn=sin(turn);
  let q=vec2(d.x*c+d.y*sn,d.y*c-d.x*sn);
  let rim=abs(length(q)-r)-half_w;
- let track=clamp(.5-rim*input.scale,0.,1.)*.22;
+ let track=clamp(.5-rim*input.scale,0.,1.)*.2;
  let ang=atan2(q.y,q.x);
  let in_arc=ang>-1.5707963;
  let cap1=length(q-vec2(0.,-r))-half_w;
@@ -206,13 +206,15 @@ function M.Mark(props: { shape: Shape, size: number?, label: (string | () -> str
 end
 
 function M.Spinner(props: { size: number?, ink: string? }): Node
-	return wheel(props.ink or "$zeron.status.working", props.size or 14)
+	return wheel(props.ink or "$text.secondary", props.size or 14)
 end
 
 local function glyph(kind: Kind, size: number): Node?
 	local k = KINDS[kind]
-	if kind == "working" or kind == "connecting" or kind == "waiting" then
-		return wheel(`$zeron.status.{hue(kind)}`, size)
+	if kind == "working" or kind == "waiting" then
+		return wheel("$text.secondary", size)
+	elseif kind == "connecting" then
+		return wheel("$zeron.status.connecting", size)
 	end
 	return if k.glyph then Icon { name = k.glyph, size = size } else nil
 end
@@ -235,7 +237,7 @@ function M.StatusIcon(props: { kind: Kind | () -> Kind, size: number? }): Node
 			return `$zeron.status.{hue(kind())}`
 		end,
 		ui.switch(drawn, {
-			working = wheel("$zeron.status.working", size),
+			working = wheel("$text.secondary", size),
 			connecting = wheel("$zeron.status.connecting", size),
 			glyph = ui.show(function(): boolean
 				return KINDS[kind()].glyph ~= nil
