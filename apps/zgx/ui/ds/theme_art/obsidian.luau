@@ -520,20 +520,21 @@ fn fill(input:FillInput)->vec4<f32> {
  let half=input.size*.5;
  let q=abs(input.p-half)-(half-vec2(rad));
  let d=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-rad;
- let ring=smoothstep(1.65,0.35,abs(d+0.85));
- if ring<.001 { return vec4(0.); }
+ let core=smoothstep(1.6,0.35,abs(d+0.85));
+ let inward=smoothstep(0.2,-0.6,d)*exp(-max(0.,-d-0.85)*.34);
+ if core<.001 && inward<.005 { return vec4(0.); }
  if reduced>.5 {
-  return vec4(ink.rgb,ring*.26);
+  return vec4(ink.rgb,core*.28+inward*.06);
  }
  let dp=input.p-half;
  let ang=atan2(dp.y,dp.x);
  let head=fract(input.time*.385)*6.2831853-3.14159265;
  var diff=head-ang;
  diff=diff-6.2831853*floor(diff/6.2831853);
- let tail=clamp(1.-diff/1.92,0.,1.);
+ let tail=clamp(1.-diff/2.25,0.,1.);
  let lead=smoothstep(0.,.07,diff);
- let beam=pow(tail,2.3)*lead;
- let alpha=ring*beam*.95;
+ let beam=pow(tail,2.0)*lead;
+ let alpha=min(1.,core*(.14+beam*.86)+inward*beam*.22);
  return vec4(ink.rgb,alpha);
 }
 ]], { fps = 30 })
