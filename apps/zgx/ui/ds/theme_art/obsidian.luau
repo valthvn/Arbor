@@ -525,26 +525,61 @@ fn fill(input:FillInput)->vec4<f32> {
  let rad=input.params[1].x;
  let reduced=input.params[1].y;
  let half=input.size*.5;
- let q=abs(input.p-half)-(half-vec2(rad));
- let d=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-rad;
+ let r=clamp(rad,0.,min(half.x,half.y));
+ let bx=max(0.,half.x-r);
+ let by=max(0.,half.y-r);
+ let dp=input.p-half;
+ let q=abs(dp)-vec2(bx,by);
+ let d=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.)-r;
  let core=smoothstep(1.6,0.35,abs(d+0.85));
- let inward=smoothstep(0.2,-0.6,d)*exp(-max(0.,-d-0.85)*.34);
+ let inward=smoothstep(0.2,-0.6,d)*exp(-max(0.,-d-0.85)*.30);
  if core<.001 && inward<.005 { return vec4(0.); }
  if reduced>.5 {
-  return vec4(ink.rgb,core*.28+inward*.06);
+  return vec4(ink.rgb,core*.22+inward*.05);
  }
- let dp=input.p-half;
- let ang=atan2(dp.y,dp.x);
- let head=fract(input.time*.385)*6.2831853-3.14159265;
- var diff=head-ang;
- diff=diff-6.2831853*floor(diff/6.2831853);
- let tail=clamp(1.-diff/2.25,0.,1.);
- let lead=smoothstep(0.,.07,diff);
+ let arc=1.5707963*r;
+ let top_len=2.*bx;
+ let side_len=2.*by;
+ let perim=2.*(top_len+side_len)+4.*arc;
+ let ax=abs(dp.x);
+ let ay=abs(dp.y);
+ var s=0.;
+ if ax>bx && ay>by {
+  if dp.x>=0. && dp.y<0. {
+   s=top_len+r*atan2(dp.x-bx,-(dp.y+by));
+  } else if dp.x>=0. && dp.y>=0. {
+   s=top_len+arc+side_len+r*atan2(dp.y-by,dp.x-bx);
+  } else if dp.x<0. && dp.y>=0. {
+   s=2.*top_len+2.*arc+side_len+r*atan2(-(dp.x+bx),dp.y-by);
+  } else {
+   s=2.*top_len+3.*arc+2.*side_len+r*atan2(-(dp.y+by),-(dp.x+bx));
+  }
+ } else if half.y-ay<=half.x-ax {
+  let cx=clamp(dp.x,-bx,bx);
+  if dp.y<0. {
+   s=cx+bx;
+  } else {
+   s=top_len+2.*arc+side_len+(bx-cx);
+  }
+ } else {
+  let cy=clamp(dp.y,-by,by);
+  if dp.x>=0. {
+   s=top_len+arc+(cy+by);
+  } else {
+   s=2.*top_len+3.*arc+side_len+(by-cy);
+  }
+ }
+ let head=fract(input.time*.32)*perim;
+ var diff=head-s;
+ diff=diff-perim*floor(diff/perim);
+ let tail_len=clamp(perim*.24,140.,380.);
+ let tail=clamp(1.-diff/tail_len,0.,1.);
+ let lead=smoothstep(0.,14.,diff);
  let beam=pow(tail,2.0)*lead;
- let alpha=min(1.,core*(.14+beam*.86)+inward*beam*.22);
+ let alpha=min(1.,(core*.95+inward*.28)*beam);
  return vec4(ink.rgb,alpha);
 }
-]], { fps = 30 })
+]], { fps = 60 })
 
 M.ComposerRing = ui.component(function(props: { running: () -> boolean, radius: number }): Node
 	return ui.show(props.running, function(): Node
@@ -552,7 +587,7 @@ M.ComposerRing = ui.component(function(props: { running: () -> boolean, radius: 
 			id = "obsidian-composer-orbit",
 			shader = ORBIT_RING,
 			always_seen = true,
-			fps = 30,
+			fps = 60,
 			absolute = true,
 			left = 0,
 			right = 0,
