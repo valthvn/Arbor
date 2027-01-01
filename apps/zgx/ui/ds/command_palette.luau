@@ -9,7 +9,6 @@ local Switch = require("@self/switch")
 local Kbd = require("@self/kbd")
 local Menu = require("@self/menu")
 local status = require("@self/status")
-local ascii = require("@self/ascii")
 local material = require("@self/material")
 local locale = require("@self/locale")
 local EditorMenu = require("@self/editor_menu")
@@ -1731,31 +1730,19 @@ local Body = ui.component(function(props: Props & { recent_state: State<{ string
 		h = NOTE_H,
 		relative = true,
 		overflow = "hidden",
-		fade = { 24, 24 },
 		px = "$space.6",
 		gap = "$space.2",
 		items = "center",
 		justify = "center",
-		ui.div {
-			absolute = true,
-			left = 0,
-			right = 0,
-			top = 0,
-			bottom = 0,
-			pointer_events = "none",
-			bg_shader = ascii.QUIET,
-			shader_params = ascii.quiet("$text.tertiary", 0.12, { 220, 40 }),
-			on_mount = ascii.drift,
-		},
 		ui.text {
 			function(): string
-				return string.upper(control.text(note().title) or "")
+				return control.text(note().title) or ""
 			end,
 			literal = true,
-			font = "$font.mono",
-			text_size = "$font.size.xs",
-			letter_spacing = 1,
+			text_size = "$font.size.sm",
+			weight = "$font.weight.medium",
 			color = "$text.secondary",
+			align = "center",
 		},
 		ui.show(function(): boolean
 			return note().hint ~= nil

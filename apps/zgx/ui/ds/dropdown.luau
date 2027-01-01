@@ -9,7 +9,6 @@ local PrivateText = require("@self/private_text")
 local Avatar = require("@self/avatar")
 local Text = require("@self/text")
 local Tile = require("@self/tile")
-local ascii = require("@self/ascii")
 local Menu = require("@self/menu")
 local Skeleton = require("@self/skeleton")
 local control = require("@self/control")
@@ -1185,32 +1184,20 @@ return ui.component(function(props: Props): Node
 							relative = true,
 							overflow = "hidden",
 							rounded = Menu.row_radius(),
-							fade = { 16, 16 },
 							px = "$space.4",
 							gap = "$zeron.space.tight",
 							items = "center",
 							justify = "center",
-							ui.div {
-								absolute = true,
-								left = 0,
-								right = 0,
-								top = 0,
-								bottom = 0,
-								pointer_events = "none",
-								bg_shader = ascii.QUIET,
-								shader_params = ascii.quiet("$text.tertiary", 0.15, { 100, 20 }),
-								on_mount = ascii.drift,
-							},
 							ui.text {
 								function(): string
 									local s = said()
-									return string.upper(control.text(if s then s.title else nil) or "")
+									return control.text(if s then s.title else nil) or ""
 								end,
 								literal = true,
-								font = "$font.mono",
-								text_size = "$font.size.xs",
-								letter_spacing = 1,
+								text_size = "$font.size.sm",
+								weight = "$font.weight.medium",
 								color = "$text.secondary",
+								align = "center",
 							},
 							ui.show(function(): boolean
 								local s = said()
