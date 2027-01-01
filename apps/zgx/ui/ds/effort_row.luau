@@ -82,6 +82,7 @@ return ui.component(function(props: Props): Node
 					px = "$space.2",
 					items = "center",
 					rounded = "$radius.md",
+					cursor = "pointer",
 					text_size = "$font.size.sm",
 					bg = function(): string
 						return if on() then "$zeron.menu.selected" else "#00000000"

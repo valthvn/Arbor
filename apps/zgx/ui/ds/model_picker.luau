@@ -422,6 +422,7 @@ return ui.component(function(props: Props): Node
 			items = "center",
 			justify = "start",
 			rounded = Menu.row_radius(),
+			cursor = "pointer",
 			bg = function()
 				return if shown() then "$zeron.menu.selected" else "#00000000"
 			end,
@@ -502,6 +503,7 @@ return ui.component(function(props: Props): Node
 						items = "center",
 						justify = "start",
 						rounded = Menu.row_radius(),
+						cursor = "pointer",
 						bg = "#00000000",
 						color = "$text.tertiary",
 						hover = { bg = "$hover", color = "$text.primary" },
@@ -952,6 +954,7 @@ return ui.component(function(props: Props): Node
 			items = "center",
 			justify = "start",
 			rounded = ui.raw(9, "agent row corner in drawn model picker"),
+			cursor = "pointer",
 			bg = function(): string
 				return if shown() then "$zeron.selected.flat.bg" else "#00000000"
 			end,
@@ -1046,6 +1049,7 @@ return ui.component(function(props: Props): Node
 							items = "center",
 							justify = "start",
 							rounded = ui.raw(9, "more agents row corner"),
+							cursor = "pointer",
 							bg = "#00000000",
 							color = "$text.tertiary",
 							hover = { bg = "$hover", color = "$text.primary" },
@@ -1279,6 +1283,9 @@ return ui.component(function(props: Props): Node
 							items = "end",
 							justify = "center",
 							rounded = "$radius.md",
+							cursor = function(): string
+								return if has_levels() then "pointer" else "default"
+							end,
 							opacity = function(): number
 								return if has_levels() then 1 else 0.5
 							end,

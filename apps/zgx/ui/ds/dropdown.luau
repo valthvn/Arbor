@@ -1357,6 +1357,9 @@ return ui.component(function(props: Props): Node
 				end
 			end
 			local function finish(col: { [any]: any }): Node
+				if col.cursor == nil then
+					col.cursor = "default"
+				end
 				if corridor and not props.submenu then
 					col.on_pointer_move = function(ev: PointerEvent)
 						corridor:move_parent({ x = ev.x, y = ev.y })
