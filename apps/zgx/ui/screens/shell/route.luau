@@ -176,6 +176,9 @@ local function same(a: any, b: any): boolean
 	end
 	return true
 end
+function M.same_route(a: Current, b: Current): boolean
+	return a.name == b.name and a.session == b.session and a.page == b.page and a.plugin == b.plugin
+end
 local function steady<T>(f: () -> T): any
 	local last: any = nil
 	return ui.computed(function(): T

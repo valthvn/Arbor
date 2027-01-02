@@ -1,4 +1,5 @@
 local ContextMenu = require("@self/context_menu")
+local control = require("@self/control")
 local locale = require("@self/locale")
 
 local M = {}
@@ -34,7 +35,7 @@ end
 
 local function look_up_label(text: string): string
 	local line = string.gsub(string.gsub(text, "%s+", " "), "^ ", "")
-	local short = if (utf8.len(line) or 0) > 24 then string.sub(line, 1, (utf8.offset(line, 25) :: number) - 1) .. "…" else line
+	local short = control.truncate_chars(line, 24, "…")
 	return locale.s("ds.selection_menu.look_up", { text = short })
 end
 M.look_up_label = look_up_label

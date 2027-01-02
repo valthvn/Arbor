@@ -126,4 +126,23 @@ function M.follow<T>(v: T | Readable<T> | (() -> T)): T | (() -> T)
 	return v :: T
 end
 
+function M.truncate_chars(text: string, limit: number, suffix: string?, word_boundary: boolean?): string
+	if #text <= limit then
+		return text
+	end
+	local ok_len, len = pcall(utf8.len, text)
+	if not ok_len or len == nil or len <= limit then
+		return text
+	end
+	local ok_off, at = pcall(utf8.offset, text, limit + 1)
+	if not ok_off or at == nil then
+		return text
+	end
+	local cut = string.sub(text, 1, at - 1)
+	if word_boundary then
+		cut = string.match(cut, "^(.*%S)%s+%S*$") or cut
+	end
+	return cut .. (suffix or "…")
+end
+
 return M

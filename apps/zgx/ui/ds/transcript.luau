@@ -21,6 +21,7 @@ local SelectionMenu = require("@self/selection_menu")
 local Rail = require("@self/rail")
 local motion = require("@self/motion")
 local locale = require("@self/locale")
+local ViewportLatch = require("@self/viewport_latch")
 
 export type Tool = Activity.Tool
 export type Message = {
@@ -1134,99 +1135,37 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 		local near = ui.use_state(was_near == true or reach[run.key] == true)
 		local held = ui.use_state(RUN_HEIGHTS.get(k) or guess_of(run))
 		local r = ui.ref()
-		local returning = false
-		local seen: boolean? = nil
-		local flips = 0
-		local flip_reset = false
-		local latched = ui.use_state(false)
-		local latched_off, latched_vw, latched_vh = 0, 0, 0
-		local viewport_moved = false
-		local function judge()
-			if seen == nil then
-				return
-			end
-			local all = runs:peek()
-			local live = now().streaming == true and #all > 0 and all[#all].key == run.key
-			local c = current_key()
-			local holds = false
-			if c and aside and string.sub(c, 1, #m.id + 1) == `{m.id}:` then
-				local ok, at = pcall(ui.call_sync, "chat.reply_run_of", { id = m.id, block = string.sub(c, #m.id + 2) })
-				holds = ok and at == run.key
-			elseif c and not aside then
-				for _, b in row:peek().blocks do
-					if c == `{m.id}:{b.id}` then
-						holds = true
-						break
-					end
-				end
-			end
-			local raw_shows = live or holds or seen :: boolean
-			local shows = raw_shows
-			if near:peek() ~= shows then
-				flips += 1
-				if not flip_reset then
-					flip_reset = true
-					ui.after(0, function()
-						flips = 0
-						flip_reset = false
-						if latched:peek() then
-							local recheck = viewport_moved
-							viewport_moved = false
-							latched_off = w.offset:peek()
-							latched_vw = w.view.width or 0
-							latched_vh = w.view.height or 0
-							if recheck and seen == false then
-								latched:set(false)
-								judge()
-							end
-						else
-							viewport_moved = false
-						end
-					end)
-				end
-				if flips >= 6 then
-					shows = true
-					if not raw_shows then
-						latched_off = w.offset:peek()
-						latched_vw = w.view.width or 0
-						latched_vh = w.view.height or 0
-						viewport_moved = false
-						if not latched:peek() then
-							latched:set(true)
-						end
-					end
-				end
-			end
-			if raw_shows and latched:peek() then
-				viewport_moved = false
-				latched:set(false)
-			end
-			if RUN_NEAR.get(k) ~= shows then
+		local latch = ViewportLatch.new {
+			view = w,
+			near = near,
+			cache_get = function(): boolean?
+				return RUN_NEAR.get(k)
+			end,
+			cache_set = function(shows: boolean)
 				RUN_NEAR.set(k, shows)
-			end
-			if near:peek() ~= shows then
-				returning = shows
-				near:set(shows)
-			end
-		end
-		ui.effect(function()
-			if not latched:get() then
-				return
-			end
-			local off = w.offset:get()
-			local vw, vh = w.view.width or 0, w.view.height or 0
-			local resized = math.abs(vw - latched_vw) >= 0.5 or math.abs(vh - latched_vh) >= 0.5
-			local scrolled = math.abs(off - latched_off) >= 0.5
-			if resized or scrolled then
-				if flips == 0 then
-					viewport_moved = false
-					latched:set(false)
-					judge()
-				elseif resized then
-					viewport_moved = true
+			end,
+			should_show = function(): boolean
+				local all = runs:peek()
+				local live = now().streaming == true and #all > 0 and all[#all].key == run.key
+				if live then
+					return true
 				end
-			end
-		end)
+				local c = current_key()
+				if c and aside and string.sub(c, 1, #m.id + 1) == `{m.id}:` then
+					local ok, at = pcall(ui.call_sync, "chat.reply_run_of", { id = m.id, block = string.sub(c, #m.id + 2) })
+					return ok and at == run.key
+				elseif c and not aside then
+					for _, b in row:peek().blocks do
+						if c == `{m.id}:{b.id}` then
+							return true
+						end
+					end
+				end
+				return false
+			end,
+			ignore_initial_hidden = true,
+		}
+		local judge = latch.judge
 		local Blocks = ui.component(function(_: {}): Node
 			if aside then
 				return blocks_of(function(): { Block }
@@ -1250,18 +1189,10 @@ local function blocks_of(list: () -> { Block }, m: Message, now: () -> Message, 
 			w_full = true,
 			min_w = 0,
 			visible_margin = RUN_OVERSCAN,
-			on_visible = function(visible: boolean)
-				if seen == nil and not visible and near:peek() then
-					seen = false
-					return
-				end
-				seen = visible
-				judge()
-			end,
+			on_visible = latch.on_visible,
 			on_resize = function(size: { w: number, h: number })
 				local before = held:peek()
-				local back = returning
-				returning = false
+				local back = latch.take_returning()
 				local last_height = RUN_HEIGHTS.get(k)
 				if last_height == nil or math.abs(size.h - last_height) >= 0.5 then
 					RUN_HEIGHTS.set(k, size.h)

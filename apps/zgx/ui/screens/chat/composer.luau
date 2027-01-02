@@ -973,7 +973,7 @@ local function Composer(props: Props?): Node
 	end
 	local composer_sizes = ui.state("chat_composer_sizes", nil :: ds.ComposerSizes?)
 	local function composer(): Node
-		return ds.Composer {
+		return ds.Composer(shared.fill_composer_props({
 			dictation = dictation,
 			on_sizes = function(sizes: ds.ComposerSizes)
 				composer_sizes:set(sizes)
@@ -1044,12 +1044,6 @@ local function Composer(props: Props?): Node
 			effort = effort,
 			fast = fast,
 			options = options,
-			harnesses = function(): { ds.Harness }
-				return store.catalog:get().harnesses
-			end,
-			models_loading = function(): boolean
-				return store.catalog:get().complete ~= true
-			end,
 			model_label = function(): string?
 				local s = open()
 				if s and s.model == model:get() then
@@ -1065,29 +1059,8 @@ local function Composer(props: Props?): Node
 				local m = default_of(store.catalog:get().models, s.harness)
 				return m and m.value
 			end,
-			models = function(): { ds.Model }
-				return store.catalog:get().models
-			end,
-			accounts = accounts.accounts,
-			account_group = accounts.account_group,
-			on_account = accounts.on_account,
-			on_accounts_open = accounts.on_accounts_open,
-			agents = accounts.agents,
-			usage = function(): ds.ComposerUsage?
-				local s = open()
-				if not s or (s.context_tokens == nil and s.context_window == nil) then
-					return nil
-				end
-				return { tokens = s.context_tokens, window = s.context_window }
-			end,
 			project = project,
 			projects = where.projects,
-			on_new_project = function()
-				local add: any = require("@app/screens/shell/boundary").load("@app/screens/shell/add_project")
-				if add then
-					add.open()
-				end
-			end,
 			device = device,
 			devices = where.devices,
 			checkout = checkout,
@@ -1206,7 +1179,7 @@ local function Composer(props: Props?): Node
 			draft_key = function(): any
 				return session_id:get() or ""
 			end,
-		}
+		}, store.catalog, accounts, open))
 	end
 
 	local page = ui.ref()

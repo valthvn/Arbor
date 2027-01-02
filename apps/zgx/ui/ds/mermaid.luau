@@ -2,6 +2,7 @@ local control = require("@self/control")
 local Icon = require("@self/icon")
 local IconButton = require("@self/icon_button").IconButton
 local Lightbox = require("@self/lightbox")
+local CodeFrame = require("@self/code_frame")
 local locale = require("@self/locale")
 
 local M = {}
@@ -110,7 +111,6 @@ M.Diagram = ui.component(function(props: Props): Node
 	local group = `mermaid:{serial}`
 	local result = ui.use_state(nil :: Result?)
 	local source = ui.use_state(false)
-	local copied = ui.use_state(false)
 	local asks: { [string]: { [string]: any } } = {}
 	local closed = props.writing == nil
 	local want = ui.computed(function(): string
@@ -165,17 +165,6 @@ M.Diagram = ui.component(function(props: Props): Node
 		end)
 	end)
 
-	local stop: (() -> ())? = nil
-	local function copy()
-		ui.clipboard.write(text)
-		copied:set(true)
-		if stop then
-			stop()
-		end
-		stop = ui.after(1400, function()
-			copied:set(false)
-		end)
-	end
 	local function drawn(): Drawn?
 		local r = result:get()
 		return if r and (r :: any).svg then r :: Drawn else nil
@@ -194,65 +183,19 @@ M.Diagram = ui.component(function(props: Props): Node
 	end
 
 	local function frame(showing_source: boolean): Node
-		return ui.column {
+		return CodeFrame {
 			class = `md-code lang-mermaid md-mermaid`,
-			w_full = true,
-			min_w = 0,
-			rounded = "$radius.xl",
-			bg = "$arbor.prose.code.bg",
-			border = 1,
-			border_color = "$arbor.prose.code.edge",
-			overflow = "hidden",
-			ui.row {
-				h = 34,
-				pl = "$space.4",
-				pr = ui.raw(5, "even with Copy's room in the 34 strip"),
-				items = "center",
-				gap = "$space.1",
-				selectable = false,
-				focus_group = "horizontal",
-				ui.text {
-					lang,
-					literal = true,
-					text_size = "$font.size.xs",
-					color = "$text.tertiary",
-					grow = 1,
-					min_w = 0,
-				},
-				strip_button {
-					class = "mermaid-toggle",
-					label = locale.t(if showing_source then "ds.mermaid.show_diagram" else "ds.mermaid.show_source"),
-					icon = if showing_source then "eye" else "file-code",
-					on_click = function()
-						source:set(not source:peek())
-					end,
-				},
-				ui.button {
-					label = locale.t("ds.markdown.copy_code"),
-					h = 24,
-					px = "$space.2",
-					gap = "$space.1",
-					items = "center",
-					rounded = ui.raw(control.nest("$radius.xl", 1, 5), "concentric with the code block: its corner less its edge and inset"),
-					bg = "#00000000",
-					color = "$text.tertiary",
-					text_size = "$font.size.xs",
-					hover = { bg = "$hover", color = "$text.primary" },
-					active = { bg = "$pressed" },
-					focus = { border = 0 },
-					on_click = copy,
-					Icon {
-						name = function()
-							return if copied:get() then "check" else "copy"
-						end,
-						size = 12,
-					},
-					ui.text(function()
-						return if copied:get() then locale.s("ds.markdown.copied") else locale.s("common.copy")
-					end),
-				},
+			lang = lang,
+			copy_text = text,
+			action = strip_button {
+				class = "mermaid-toggle",
+				label = locale.t(if showing_source then "ds.mermaid.show_diagram" else "ds.mermaid.show_source"),
+				icon = if showing_source then "eye" else "file-code",
+				on_click = function()
+					source:set(not source:peek())
+				end,
 			},
-			if showing_source
+			body = if showing_source
 				then ui.scroll_x {
 					w_full = true,
 					fade_x = { 16, 32 },

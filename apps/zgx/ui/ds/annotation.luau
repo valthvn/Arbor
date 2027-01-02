@@ -1,3 +1,5 @@
+local control = require("@self/control")
+
 local M = {}
 
 export type Annotation = {
@@ -180,12 +182,7 @@ local LABEL = 40
 function M.label_of(a: Annotation): (string, boolean)
 	local text = string.gsub(string.gsub(a.text, "%s+", " "), "^ ", "")
 	if text ~= "" then
-		if utf8.len(text) and (utf8.len(text) :: number) > LABEL then
-			local cut = string.sub(text, 1, (utf8.offset(text, LABEL + 1) :: number) - 1)
-			local word = string.match(cut, "^(.*%S)%s+%S*$")
-			text = `{word or cut}…`
-		end
-		return text, false
+		return control.truncate_chars(text, LABEL, "…", true), false
 	end
 	if a.name ~= "" then
 		return a.name, false

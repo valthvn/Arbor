@@ -17,6 +17,8 @@ local AttachmentMentions = require("@self/attachment_mentions")
 local locale = require("@self/locale")
 local look = require("@self/look")
 local theme_art = require("@self/theme_art")
+local CodeFrame = require("@self/code_frame")
+local ViewportLatch = require("@self/viewport_latch")
 
 export type LinkEntry = Links.Entry
 export type Props = {
@@ -1066,79 +1068,21 @@ local function code_shown(text: string): string
 end
 
 local CodeBlock = ui.component(function(props: { lang: string, text: string, class: string?, provide: { [string]: any }?, find: CodeFind?, veil: CodeVeil? }): Node
-	local copied = ui.use_state(false)
-	local stop: (() -> ())? = nil
 	local text = code_shown(props.text)
-	local function copy()
-		ui.clipboard.write(text)
-		copied:set(true)
-		if stop then
-			stop()
-		end
-		stop = ui.after(1400, function()
-			copied:set(false)
-		end)
-	end
-	return ui.column {
+	return CodeFrame {
 		class = props.class,
 		provide = props.provide,
-		w_full = true,
-		min_w = 0,
-		rounded = "$radius.xl",
-		bg = "$arbor.prose.code.bg",
-		border = 1,
-		border_color = "$arbor.prose.code.edge",
-		overflow = "hidden",
-		ui.row {
-			h = 34,
-			pl = "$space.4",
-			pr = ui.raw(5, "even with Copy's room in the 34 strip"),
-			items = "center",
-			gap = "$space.1",
-			selectable = false,
-			focus_group = "horizontal",
-			ui.text {
-				if Syntax.highlighter(props.lang) then Syntax.name(props.lang) elseif props.lang == "" then "text" else props.lang,
-				literal = true,
-				text_size = "$font.size.xs",
-				color = "$text.tertiary",
-				grow = 1,
-				min_w = 0,
-			},
-			ToggleButton {
-				on = fit,
-				label = locale.t("ds.markdown.fit_content") :: any,
-				icon = "wrap-text",
-				size = "sm",
-				tooltip = locale.s("ds.markdown.fit_content"),
-				rounded = ui.raw(control.nest("$radius.xl", 1, 5), "concentric with the code block, as Copy"),
-			},
-			ui.button {
-				label = locale.t("ds.markdown.copy_code"),
-				h = 24,
-				px = "$space.2",
-				gap = "$space.1",
-				items = "center",
-				rounded = ui.raw(control.nest("$radius.xl", 1, 5), "concentric with the code block: its corner less its edge and inset"),
-				bg = "#00000000",
-				color = "$text.tertiary",
-				text_size = "$font.size.xs",
-				hover = { bg = "$hover", color = "$text.primary" },
-				active = { bg = "$pressed" },
-				focus = { border = 0 },
-				on_click = copy,
-				Icon {
-					name = function()
-						return if copied:get() then "check" else "copy"
-					end,
-					size = 12,
-				},
-				ui.text(function()
-					return if copied:get() then locale.s("ds.markdown.copied") else locale.s("common.copy")
-				end),
-			},
+		lang = if Syntax.highlighter(props.lang) then Syntax.name(props.lang) elseif props.lang == "" then "text" else props.lang,
+		copy_text = text,
+		action = ToggleButton {
+			on = fit,
+			label = locale.t("ds.markdown.fit_content") :: any,
+			icon = "wrap-text",
+			size = "sm",
+			tooltip = locale.s("ds.markdown.fit_content"),
+			rounded = ui.raw(control.nest("$radius.xl", 1, 5), "concentric with the code block, as Copy"),
 		},
-		ui.presence(function(): boolean
+		body = ui.presence(function(): boolean
 			return fit:get()
 		end, function(fitted: boolean): Node
 			if fitted then
@@ -1791,102 +1735,33 @@ return function(props: Props): Node
 		end
 		local held = ui.use_state(HEIGHTS.get(k) or guess())
 		local r = ui.ref()
-		local returning = false
-		local seen: boolean? = nil
-		local flips = 0
-		local flip_reset = false
-		local latched = ui.use_state(false)
-		local latched_off, latched_vw, latched_vh = 0, 0, 0
-		local viewport_moved = false
-		local function judge(): boolean
-			if seen == nil then
-				return near:peek()
-			end
-			local live = w.live
-			local c = if find then find.current() else nil
-			local holds = c ~= nil and find ~= nil and c.key == w.key and (c.block - 1) // CHUNK + 1 == at
-			local raw_shows = (live ~= nil and live() and last()) or holds or seen :: boolean
-			local shows = raw_shows
-			if near:peek() ~= shows then
-				flips += 1
-				if not flip_reset then
-					flip_reset = true
-					ui.after(0, function()
-						flips = 0
-						flip_reset = false
-						if latched:peek() then
-							local recheck = viewport_moved
-							viewport_moved = false
-							latched_off = w.offset:peek()
-							latched_vw = w.view.width or 0
-							latched_vh = w.view.height or 0
-							if recheck and seen == false then
-								latched:set(false)
-								judge()
-							end
-						else
-							viewport_moved = false
-						end
-					end)
-				end
-				if flips >= 6 then
-					shows = true
-					if not raw_shows then
-						latched_off = w.offset:peek()
-						latched_vw = w.view.width or 0
-						latched_vh = w.view.height or 0
-						viewport_moved = false
-						if not latched:peek() then
-							latched:set(true)
-						end
-					end
-				end
-			end
-			if raw_shows and latched:peek() then
-				viewport_moved = false
-				latched:set(false)
-			end
-			if NEAR.get(k) ~= shows then
+		local latch = ViewportLatch.new {
+			view = w,
+			near = near,
+			cache_get = function(): boolean?
+				return NEAR.get(k)
+			end,
+			cache_set = function(shows: boolean)
 				NEAR.set(k, shows)
-			end
-			if near:peek() ~= shows then
-				returning = shows
-				near:set(shows)
-			end
-			return shows
-		end
-		ui.effect(function()
-			if not latched:get() then
-				return
-			end
-			local off = w.offset:get()
-			local vw, vh = w.view.width or 0, w.view.height or 0
-			local resized = math.abs(vw - latched_vw) >= 0.5 or math.abs(vh - latched_vh) >= 0.5
-			local scrolled = math.abs(off - latched_off) >= 0.5
-			if resized or scrolled then
-				if flips == 0 then
-					viewport_moved = false
-					latched:set(false)
-					judge()
-				elseif resized then
-					viewport_moved = true
-				end
-			end
-		end)
+			end,
+			should_show = function(): boolean
+				local live = w.live
+				local c = if find then find.current() else nil
+				local holds = c ~= nil and find ~= nil and c.key == w.key and (c.block - 1) // CHUNK + 1 == at
+				return (live ~= nil and live() and last()) or holds
+			end,
+		}
+		local judge = latch.judge
 		judges[at] = judge
 		return ui.div {
 			ref = r,
 			w_full = true,
 			min_w = 0,
 			visible_margin = OVERSCAN,
-			on_visible = function(visible: boolean)
-				seen = visible
-				judge()
-			end,
+			on_visible = latch.on_visible,
 			on_resize = function(size: { w: number, h: number })
 				local was = held:peek()
-				local back = returning
-				returning = false
+				local back = latch.take_returning()
 				local last_height = HEIGHTS.get(k)
 				if last_height == nil or math.abs(size.h - last_height) >= 0.5 then
 					HEIGHTS.set(k, size.h)

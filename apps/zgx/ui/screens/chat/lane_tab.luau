@@ -577,7 +577,7 @@ local function composer(chat: string, view: any, name: string, focus: State<numb
 			or (current ~= nil and (current.state == "missing" or current.state == "offline"))
 			or (focused ~= nil and not focused())
 	end, name)
-	return ds.Composer {
+	return ds.Composer(Shared.fill_composer_props({
 		dictation = dictation,
 		on_sizes = if dock_target
 			then function(sizes: ds.ComposerSizes)
@@ -657,27 +657,6 @@ local function composer(chat: string, view: any, name: string, focus: State<numb
 		on_dismiss_notice = function()
 			notice:set(nil)
 		end,
-		harnesses = function(): { any }
-			return store.catalog:get().harnesses
-		end,
-		models_loading = function(): boolean
-			return store.catalog:get().complete ~= true
-		end,
-		models = function(): { any }
-			return store.catalog:get().models
-		end,
-		accounts = accounts.accounts,
-		account_group = accounts.account_group,
-		on_account = accounts.on_account,
-		on_accounts_open = accounts.on_accounts_open,
-		agents = accounts.agents,
-		usage = function(): any
-			local s = session:get()
-			if not s or (s.context_tokens == nil and s.context_window == nil) then
-				return nil
-			end
-			return { tokens = s.context_tokens, window = s.context_window }
-		end,
 		project = project,
 		projects = where.projects,
 		device = device,
@@ -687,12 +666,6 @@ local function composer(chat: string, view: any, name: string, focus: State<numb
 		branches = where.branches,
 		branches_empty = where.branches_empty,
 		branch_fixed = branch_fixed,
-		on_new_project = function()
-			local add: any = boundary.load("@app/screens/shell/add_project")
-			if add then
-				add.open()
-			end
-		end,
 		on_send = function(text: string)
 			if editing:peek() then
 				edits.finish("commit")
@@ -827,7 +800,9 @@ local function composer(chat: string, view: any, name: string, focus: State<numb
 			end)
 		end,
 		tray = tray,
-	}
+	}, store.catalog, accounts, function()
+		return session:get()
+	end))
 end
 
 local function forking(chat: string): Node

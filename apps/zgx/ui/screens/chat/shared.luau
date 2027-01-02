@@ -1342,4 +1342,35 @@ function M.model_accounts(): any
 	}
 end
 
+function M.fill_composer_props(props: { [string]: any }, catalog: Readable<any>, accounts: any, open: () -> any): { [string]: any }
+	props.harnesses = function(): { any }
+		return catalog:get().harnesses
+	end
+	props.models_loading = function(): boolean
+		return catalog:get().complete ~= true
+	end
+	props.models = function(): { any }
+		return catalog:get().models
+	end
+	props.accounts = accounts.accounts
+	props.account_group = accounts.account_group
+	props.on_account = accounts.on_account
+	props.on_accounts_open = accounts.on_accounts_open
+	props.agents = accounts.agents
+	props.usage = function(): any
+		local s = open()
+		if not s or (s.context_tokens == nil and s.context_window == nil) then
+			return nil
+		end
+		return { tokens = s.context_tokens, window = s.context_window }
+	end
+	props.on_new_project = function()
+		local add: any = require("@app/screens/shell/boundary").load("@app/screens/shell/add_project")
+		if add then
+			add.open()
+		end
+	end
+	return props
+end
+
 return M

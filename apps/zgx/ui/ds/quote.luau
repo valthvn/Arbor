@@ -1,3 +1,5 @@
+local control = require("@self/control")
+
 local M = {}
 
 export type Quote = { text: string, who: string, from: string? }
@@ -7,13 +9,7 @@ local EXCERPT = 72
 function M.excerpt(text: string, most: number?): string
 	local line = string.gsub(string.gsub(text, "%s+", " "), "^ ", "")
 	line = string.gsub(line, " $", "")
-	local limit = most or EXCERPT
-	if utf8.len(line) == nil or (utf8.len(line) :: number) <= limit then
-		return line
-	end
-	local cut = string.sub(line, 1, (utf8.offset(line, limit + 1) :: number) - 1)
-	local word = string.match(cut, "^(.*%S)%s+%S*$")
-	return `{word or cut}…`
+	return control.truncate_chars(line, most or EXCERPT, "…", true)
 end
 
 function M.flat(text: string): string

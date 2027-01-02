@@ -57,10 +57,6 @@ end
 
 M.failed = failed
 
-local function same_route(a: route.Current, b: route.Current): boolean
-	return a.name == b.name and a.session == b.session and a.page == b.page and a.plugin == b.plugin
-end
-
 local function opened(fresh: boolean)
 	local from = route.current:peek()
 	if in_flight then
@@ -81,7 +77,7 @@ local function opened(fresh: boolean)
 		current:set(chat.chatId)
 		M.refresh()
 		-- The person may have gone elsewhere since.
-		if same_route(route.current:peek(), pending.from) then
+		if route.same_route(route.current:peek(), pending.from) then
 			route.open_session(chat.chatId)
 		end
 	end, function(err: any)

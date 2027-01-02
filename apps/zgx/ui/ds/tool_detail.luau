@@ -197,14 +197,7 @@ local function expand_tabs(line: string): string
 end
 
 local function cut(line: string): string
-	if #line <= LINE_CHARS then
-		return line
-	end
-	local ok, at = pcall(utf8.offset, line, LINE_CHARS + 1)
-	if ok and at then
-		return string.sub(line, 1, at - 1) .. "…"
-	end
-	return line
+	return control.truncate_chars(line, LINE_CHARS, "…")
 end
 
 local function blank(line: string): boolean
