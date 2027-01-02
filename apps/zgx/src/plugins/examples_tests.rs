@@ -2781,17 +2781,17 @@ fn git_s_empty_page_rows_open_its_tab() {
 
 #[test]
 fn github_puts_create_pull_request_and_its_pull_request_in_git_s_slot() {
-    let github = json!({ "viewer": "ada", "repository": "zeronsh/zeron", "branches": {} });
+    let github = json!({ "viewer": "ada", "repository": "zeronsh/arbor", "branches": {} });
     let (mut app, heard, _) = git_tab(git_world(), Some(github.clone()));
     assert_eq!(app.error(), None);
     assert!(app.wait_until(|app| app.find(".git-branch-actions >> #github-git-create-pr").is_some()), "{}", app.tree());
     app.click("#github-git-create-pr");
     app.frames(5);
     let opened: Vec<String> = heard.borrow().iter().filter(|(k, _)| k == "plugin.github.open_url").map(|(_, v)| v.clone()).collect();
-    assert!(opened.iter().any(|u| u.contains("https://github.com/zeronsh/zeron/compare/main...feature/graph?expand=1")), "{opened:?}");
+    assert!(opened.iter().any(|u| u.contains("https://github.com/zeronsh/arbor/compare/main...feature/graph?expand=1")), "{opened:?}");
     let (mut app, heard, _) = git_tab(
         git_world(),
-        Some(json!({ "viewer": "ada", "repository": "zeronsh/zeron", "branches": { "feature/graph": branch_pr(77, "OPEN", json!({ "headRefName": "feature/graph", "title": "Graph lanes" })) } })),
+        Some(json!({ "viewer": "ada", "repository": "zeronsh/arbor", "branches": { "feature/graph": branch_pr(77, "OPEN", json!({ "headRefName": "feature/graph", "title": "Graph lanes" })) } })),
     );
     assert!(refresh_until(&mut app, |app| app.find(".git-branch-actions >> .github-pr-badge").is_some()), "{}", app.tree());
     assert!(app.find("#github-git-create-pr").is_none());
@@ -3067,7 +3067,7 @@ fn github_puts_faces_pull_requests_and_its_menu_items_in_git_s_history() {
         .unwrap();
     assert!(app.host.run_command("fixture.menu_run"));
     assert!(
-        app.wait_until(|_| heard.borrow().iter().any(|(k, v)| k == "plugin.github.open_url" && v.contains("https://github.com/zeronsh/zeron/commit/1111111111"))),
+        app.wait_until(|_| heard.borrow().iter().any(|(k, v)| k == "plugin.github.open_url" && v.contains("https://github.com/zeronsh/arbor/commit/1111111111"))),
         "{:?}",
         heard.borrow().iter().filter(|(k, _)| k.contains("open_url")).collect::<Vec<_>>()
     );

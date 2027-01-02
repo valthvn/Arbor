@@ -148,7 +148,7 @@ mod tests {
         let t = setup("values");
         let cache = Cache::default();
         write(&t, "ink/arbor-template.json", "{}");
-        write(&t, "ink/theme.luau", "return {\n\tname = \"Ink\",\n\tdark = { background = \"#1a1b26\" },\n\ttokens = { zeron = { menu = { blur = 24 } }, [\"font.sans\"] = \"System Font\" },\n}\n");
+        write(&t, "ink/theme.luau", "return {\n\tname = \"Ink\",\n\tdark = { background = \"#1a1b26\" },\n\ttokens = { arbor = { menu = { blur = 24 } }, [\"font.sans\"] = \"System Font\" },\n}\n");
         let ink = cache.look(&t, "ink");
         assert_eq!(ink["dark"]["palette"]["background"], "#1a1b26");
         for scheme in SCHEMES {
@@ -157,7 +157,7 @@ mod tests {
         }
         assert!(ink["light"].get("palette").is_none());
         write(&t, "shape/arbor-template.json", "{}");
-        write(&t, "shape/theme.luau", "return { tokens = { zeron = { list = { gap = 4 } } } }");
+        write(&t, "shape/theme.luau", "return { tokens = { arbor = { list = { gap = 4 } } } }");
         let shape = cache.look(&t, "shape");
         assert!(shape["stamp"].is_string());
         for scheme in SCHEMES {
