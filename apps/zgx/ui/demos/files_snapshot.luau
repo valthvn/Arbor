@@ -40,7 +40,7 @@ apps/zgx/.cargo/config.toml	117
 apps/zgx/.gitignore	61	
 apps/zgx/Cargo.lock	185367	
 apps/zgx/Cargo.toml	5014	
-apps/zgx/README.md	22444	modified
+apps/zgx/README.md	22444	
 apps/zgx/build.rs	2724	
 apps/zgx/docs/composer.md	15201	
 apps/zgx/docs/i18n.md	9234	
@@ -218,7 +218,7 @@ apps/zgx/scripts/scroll_bench.py	43810
 apps/zgx/scripts/smoke.sh	4486	
 apps/zgx/scripts/smoke_agent.py	3980	
 apps/zgx/scripts/smoke_rpc.py	2006	
-apps/zgx/sounds/appshot.wav	128684	renamed
+apps/zgx/sounds/appshot.wav	128684	
 apps/zgx/sounds/attention.wav	124844	
 apps/zgx/sounds/done.wav	99884	
 apps/zgx/sounds/request.wav	115244	
@@ -226,19 +226,20 @@ apps/zgx/src/about.rs	23600
 apps/zgx/src/access_mode_tests.rs	2078	
 apps/zgx/src/acp_registry.rs	10272	
 apps/zgx/src/activity_cost_tests.rs	51437	
-apps/zgx/src/agents.rs	109036	modified
-apps/zgx/src/appshots/macos.rs	40521	modified
-apps/zgx/src/appshots/mod.rs	26377	modified
+apps/zgx/src/agents.rs	109036	
+apps/zgx/src/appshots/macos.rs	40521	
+apps/zgx/src/appshots/mod.rs	26769	
 apps/zgx/src/audit_shots.rs	9424	
-apps/zgx/src/auth.rs	1465	
+apps/zgx/src/auth.rs	1344	
 apps/zgx/src/bots.rs	18978	
+apps/zgx/src/bridge.rs	904	
 apps/zgx/src/call.rs	12296	
 apps/zgx/src/carried_settings.rs	4396	
-apps/zgx/src/chat.rs	365388	
+apps/zgx/src/chat.rs	365041	
 apps/zgx/src/chat_pending_tests.rs	11922	
 apps/zgx/src/chat_stream_tests.rs	2741	
 apps/zgx/src/chip_copy_tests.rs	5123	
-apps/zgx/src/completion.rs	12377	
+apps/zgx/src/completion.rs	12318	
 apps/zgx/src/composer_atoms_tests.rs	35006	
 apps/zgx/src/composer_layout_tests.rs	4603	
 apps/zgx/src/composer_metrics_tests.rs	9773	
@@ -255,12 +256,12 @@ apps/zgx/src/engine/manager.rs	17058
 apps/zgx/src/engine/mod.rs	14207	
 apps/zgx/src/engine/rpc.rs	26812	
 apps/zgx/src/engine_update.rs	8596	
-apps/zgx/src/favicons.rs	4970	
+apps/zgx/src/favicons.rs	4761	
 apps/zgx/src/fetching.rs	3721	
-apps/zgx/src/files.rs	50820	
+apps/zgx/src/files.rs	50606	
 apps/zgx/src/fit_tests.rs	29173	
 apps/zgx/src/focus_tests.rs	5104	
-apps/zgx/src/fonts.rs	3767	modified
+apps/zgx/src/fonts.rs	3569	
 apps/zgx/src/gif_tests.rs	1772	
 apps/zgx/src/haptics.rs	631	
 apps/zgx/src/heap.rs	1187	
@@ -268,39 +269,39 @@ apps/zgx/src/heavier_text.rs	2395
 apps/zgx/src/hit_sweep_tests.rs	9022	
 apps/zgx/src/hit_tests.rs	3470	
 apps/zgx/src/i18n_tests.rs	14555	
-apps/zgx/src/images.rs	4123	
+apps/zgx/src/images.rs	3925	
 apps/zgx/src/label_fade_tests.rs	2338	
 apps/zgx/src/lead_reply.rs	8373	
 apps/zgx/src/links.rs	4359	
 apps/zgx/src/live_frames_fixture.json	4716	
 apps/zgx/src/long_thread_tests.rs	5448	
-apps/zgx/src/main.rs	97853	modified
-apps/zgx/src/math.rs	6108	
-apps/zgx/src/mcp.rs	29980	
+apps/zgx/src/main.rs	97865	
+apps/zgx/src/math.rs	6065	
+apps/zgx/src/mcp.rs	28488	
 apps/zgx/src/menu_bar.rs	13734	
 apps/zgx/src/menu_bar_tests.rs	18054	
 apps/zgx/src/menu_tests.rs	10207	
-apps/zgx/src/mermaid.rs	29214	
+apps/zgx/src/mermaid.rs	28994	
 apps/zgx/src/palette_focus_tests.rs	9403	
-apps/zgx/src/pasted.rs	3301	
+apps/zgx/src/pasted.rs	3103	
 apps/zgx/src/picker_settle_tests.rs	2425	
 apps/zgx/src/picture_aspect_tests.rs	1922	
 apps/zgx/src/placement_tests.rs	3005	
-apps/zgx/src/plugins/consent.rs	16752	
+apps/zgx/src/plugins/consent.rs	16914	
 apps/zgx/src/plugins/db.rs	7618	
 apps/zgx/src/plugins/elements.rs	10999	
-apps/zgx/src/plugins/examples_tests.rs	200830	modified
+apps/zgx/src/plugins/examples_tests.rs	200830	
 apps/zgx/src/plugins/file_events.rs	16058	
 apps/zgx/src/plugins/file_events_windows.rs	22436	
 apps/zgx/src/plugins/github.rs	24156	
 apps/zgx/src/plugins/host_bar.rs	36859	
 apps/zgx/src/plugins/hotkeys_tests.rs	8484	
-apps/zgx/src/plugins/live.rs	45770	modified
+apps/zgx/src/plugins/live.rs	45770	
 apps/zgx/src/plugins/loading_tests.rs	39847	
 apps/zgx/src/plugins/locales.rs	2979	
 apps/zgx/src/plugins/looks.rs	9265	
 apps/zgx/src/plugins/markdown_tests.rs	3105	
-apps/zgx/src/plugins/mod.rs	232210	modified
+apps/zgx/src/plugins/mod.rs	231791	
 apps/zgx/src/plugins/official.rs	15225	
 apps/zgx/src/plugins/plugin_menus.rs	2932	
 apps/zgx/src/plugins/preview.rs	71532	
@@ -310,7 +311,7 @@ apps/zgx/src/plugins/retired_themes.rs	7948
 apps/zgx/src/plugins/settings.rs	33323	
 apps/zgx/src/plugins/store.rs	1620	
 apps/zgx/src/plugins/surfaces.rs	9767	
-apps/zgx/src/plugins/template_consent.rs	10041	
+apps/zgx/src/plugins/template_consent.rs	9051	
 apps/zgx/src/plugins/templates.rs	6585	
 apps/zgx/src/plugins/tokens.rs	4268	
 apps/zgx/src/popups_tests.rs	2165	
@@ -322,21 +323,21 @@ apps/zgx/src/route_motion_tests.rs	48628
 apps/zgx/src/scroll_script_tests.rs	9916	
 apps/zgx/src/session_home.rs	4877	
 apps/zgx/src/sessions.rs	116663	
-apps/zgx/src/settings.rs	25028	
+apps/zgx/src/settings.rs	24830	
 apps/zgx/src/shell_tests.rs	35651	
 apps/zgx/src/shortcut_tests.rs	26717	
 apps/zgx/src/slide_bench_tests.rs	5134	
 apps/zgx/src/speech.rs	32798	
 apps/zgx/src/split_tests.rs	88273	
 apps/zgx/src/system_sound.rs	2307	
-apps/zgx/src/terminal.rs	31158	
+apps/zgx/src/terminal.rs	30995	
 apps/zgx/src/themes.rs	18257	
 apps/zgx/src/tool_details.rs	19504	
 apps/zgx/src/transcript_paint_tests.rs	8243	
 apps/zgx/src/transcript_scroll_tests.rs	11263	
 apps/zgx/src/transparency.rs	2744	
 apps/zgx/src/updates.rs	10736	
-apps/zgx/src/visuals.rs	53847	
+apps/zgx/src/visuals.rs	53788	
 apps/zgx/src/visuals_tests.rs	28082	
 apps/zgx/src/voice_services.rs	9133	
 apps/zgx/src/waiting_toast_tests.rs	5349	
@@ -380,7 +381,7 @@ apps/zgx/ui/account/mcp.luau	3048
 apps/zgx/ui/account/projects.luau	2438	
 apps/zgx/ui/account/registry.luau	1451	
 apps/zgx/ui/account/sessions.luau	6536	
-apps/zgx/ui/account/task_changes.luau	2174	modified
+apps/zgx/ui/account/task_changes.luau	2174	
 apps/zgx/ui/activity_fixture.luau	728	
 apps/zgx/ui/activity_rows_fixture.luau	1193	
 apps/zgx/ui/agent_marks_fixture.luau	3960	
@@ -1297,13 +1298,13 @@ apps/zgx/ui/composer_transition_preview.luau	2014
 apps/zgx/ui/consent.luau	608	
 apps/zgx/ui/consent_fixture.luau	7859	
 apps/zgx/ui/date_picker_fixture.luau	919	
-apps/zgx/ui/demo_fixture.luau	378	
+apps/zgx/ui/demo_fixture.luau	332	
 apps/zgx/ui/demos/badges.luau	5452	
 apps/zgx/ui/demos/checkbox.luau	3361	
 apps/zgx/ui/demos/choices.luau	5380	
-apps/zgx/ui/demos/code_editor.luau	13165	modified
+apps/zgx/ui/demos/code_editor.luau	13165	
 apps/zgx/ui/demos/command_palette.luau	14454	
-apps/zgx/ui/demos/composer.luau	27996	modified
+apps/zgx/ui/demos/composer.luau	27996	
 apps/zgx/ui/demos/composer_data.luau	14955	
 apps/zgx/ui/demos/context_menu.luau	13908	
 apps/zgx/ui/demos/date_picker.luau	1622	
@@ -1321,7 +1322,7 @@ apps/zgx/ui/demos/example_setup_done.luau	1991
 apps/zgx/ui/demos/example_welcome.luau	374	
 apps/zgx/ui/demos/feedback.luau	2689	
 apps/zgx/ui/demos/files.luau	14931	
-apps/zgx/ui/demos/files_snapshot.luau	370345	
+apps/zgx/ui/demos/files_snapshot.luau	334003	
 apps/zgx/ui/demos/git.luau	8128	
 apps/zgx/ui/demos/git_changes.luau	3016	
 apps/zgx/ui/demos/git_parts.luau	7812	
@@ -1334,7 +1335,7 @@ apps/zgx/ui/demos/menu.luau	3239
 apps/zgx/ui/demos/notices.luau	3703	
 apps/zgx/ui/demos/overlays.luau	3470	
 apps/zgx/ui/demos/patterns.luau	217	
-apps/zgx/ui/demos/primitives.luau	3373	modified
+apps/zgx/ui/demos/primitives.luau	3373	
 apps/zgx/ui/demos/private_text.luau	1552	
 apps/zgx/ui/demos/providers_parts.luau	23699	
 apps/zgx/ui/demos/reply_pictures.luau	2527	
@@ -1350,7 +1351,6 @@ apps/zgx/ui/demos/syntax_tests.luau	18339
 apps/zgx/ui/demos/tabs.luau	1963	
 apps/zgx/ui/demos/text_area.luau	2943	
 apps/zgx/ui/demos/text_field.luau	2444	
-apps/zgx/ui/demos/theme_library.luau	2117	
 apps/zgx/ui/demos/toggle_button.luau	2689	
 apps/zgx/ui/demos/transcript.luau	12523	
 apps/zgx/ui/demos/transcript_samples.luau	12533	
@@ -1360,7 +1360,7 @@ apps/zgx/ui/dropdown_long_fixture.luau	2881
 apps/zgx/ui/ds/activity.luau	38082	
 apps/zgx/ui/ds/agent_look.luau	1222	
 apps/zgx/ui/ds/agent_mark.luau	1378	
-apps/zgx/ui/ds/annotation.luau	5772	
+apps/zgx/ui/ds/annotation.luau	5626	
 apps/zgx/ui/ds/attachment_mentions.luau	7766	
 apps/zgx/ui/ds/avatar.luau	3331	
 apps/zgx/ui/ds/badge.luau	13215	
@@ -1372,6 +1372,7 @@ apps/zgx/ui/ds/checkbox.luau	3866
 apps/zgx/ui/ds/choice_rows.luau	3382	
 apps/zgx/ui/ds/code_editor.luau	81018	
 apps/zgx/ui/ds/code_folds.luau	4822	
+apps/zgx/ui/ds/code_frame.luau	1944	
 apps/zgx/ui/ds/code_view.luau	12427	
 apps/zgx/ui/ds/command_palette.luau	50405	
 apps/zgx/ui/ds/comment.luau	9588	
@@ -1386,7 +1387,7 @@ apps/zgx/ui/ds/composer_metrics.luau	5640
 apps/zgx/ui/ds/composer_motion.luau	9537	
 apps/zgx/ui/ds/context_menu.luau	17602	
 apps/zgx/ui/ds/context_usage.luau	4357	
-apps/zgx/ui/ds/control.luau	3195	
+apps/zgx/ui/ds/control.luau	3721	
 apps/zgx/ui/ds/data_table.luau	2385	
 apps/zgx/ui/ds/date_picker.luau	11569	
 apps/zgx/ui/ds/delegation.luau	7479	
@@ -1398,7 +1399,7 @@ apps/zgx/ui/ds/drop_overlay.luau	743
 apps/zgx/ui/ds/dropdown.luau	39859	
 apps/zgx/ui/ds/editor_menu.luau	2322	
 apps/zgx/ui/ds/effects.luau	10661	
-apps/zgx/ui/ds/effort_row.luau	2722	
+apps/zgx/ui/ds/effort_row.luau	6703	
 apps/zgx/ui/ds/emoji_data.luau	182609	
 apps/zgx/ui/ds/emoji_picker.luau	13934	
 apps/zgx/ui/ds/empty_state.luau	2391	
@@ -1418,10 +1419,10 @@ apps/zgx/ui/ds/glass_tint.luau	561
 apps/zgx/ui/ds/grid.luau	1760	
 apps/zgx/ui/ds/hint.luau	356	
 apps/zgx/ui/ds/hover_card.luau	552	
-apps/zgx/ui/ds/icon.luau	3472	modified
+apps/zgx/ui/ds/icon.luau	3472	
 apps/zgx/ui/ds/icon_button.luau	3283	
-apps/zgx/ui/ds/icon_svgs.luau	69145	modified
-apps/zgx/ui/ds/init.luau	5051	modified
+apps/zgx/ui/ds/icon_svgs.luau	69145	
+apps/zgx/ui/ds/init.luau	5051	
 apps/zgx/ui/ds/inline_block.luau	4438	
 apps/zgx/ui/ds/island.luau	901	
 apps/zgx/ui/ds/kbd.luau	4090	
@@ -1431,10 +1432,10 @@ apps/zgx/ui/ds/lightbox.luau	41213
 apps/zgx/ui/ds/links.luau	4188	
 apps/zgx/ui/ds/list_row.luau	1196	
 apps/zgx/ui/ds/locale.luau	6584	
-apps/zgx/ui/ds/locale_en.luau	51094	modified
+apps/zgx/ui/ds/locale_en.luau	51759	
 apps/zgx/ui/ds/look.luau	2925	
 apps/zgx/ui/ds/mark.luau	3766	
-apps/zgx/ui/ds/markdown.luau	59944	
+apps/zgx/ui/ds/markdown.luau	56865	
 apps/zgx/ui/ds/markdown_edit.luau	6983	
 apps/zgx/ui/ds/markdown_find.luau	6008	
 apps/zgx/ui/ds/material.luau	1744	
@@ -1444,8 +1445,8 @@ apps/zgx/ui/ds/mention_launcher.luau	13987
 apps/zgx/ui/ds/mention_tokens.luau	6773	
 apps/zgx/ui/ds/menu.luau	17123	
 apps/zgx/ui/ds/menu_at.luau	1140	
-apps/zgx/ui/ds/mermaid.luau	9661	
-apps/zgx/ui/ds/model_picker.luau	42363	
+apps/zgx/ui/ds/mermaid.luau	8216	
+apps/zgx/ui/ds/model_picker.luau	38488	
 apps/zgx/ui/ds/motion.luau	4985	
 apps/zgx/ui/ds/onboarding.luau	7203	
 apps/zgx/ui/ds/onboarding_frame.luau	13772	
@@ -1454,10 +1455,10 @@ apps/zgx/ui/ds/palettes.luau	15678
 apps/zgx/ui/ds/panel_home.luau	24249	
 apps/zgx/ui/ds/people.luau	5531	
 apps/zgx/ui/ds/prefers.luau	289	
-apps/zgx/ui/ds/private_text.luau	4241	modified
+apps/zgx/ui/ds/private_text.luau	4241	
 apps/zgx/ui/ds/progress.luau	4731	
 apps/zgx/ui/ds/provider_card.luau	46533	
-apps/zgx/ui/ds/quote.luau	2857	
+apps/zgx/ui/ds/quote.luau	2690	
 apps/zgx/ui/ds/radio.luau	3152	
 apps/zgx/ui/ds/rail.luau	5267	
 apps/zgx/ui/ds/registry_mark.luau	1991	
@@ -1468,7 +1469,7 @@ apps/zgx/ui/ds/search_field.luau	1851
 apps/zgx/ui/ds/section_title.luau	613	
 apps/zgx/ui/ds/segmented.luau	5590	
 apps/zgx/ui/ds/select.luau	8830	
-apps/zgx/ui/ds/selection_menu.luau	2464	
+apps/zgx/ui/ds/selection_menu.luau	2432	
 apps/zgx/ui/ds/session_card.luau	2719	
 apps/zgx/ui/ds/session_lanes.luau	9898	
 apps/zgx/ui/ds/session_row.luau	24764	
@@ -1495,11 +1496,11 @@ apps/zgx/ui/ds/tabs.luau	4826
 apps/zgx/ui/ds/text.luau	1583	
 apps/zgx/ui/ds/text_area.luau	9876	
 apps/zgx/ui/ds/text_field.luau	6582	
-apps/zgx/ui/ds/theme_art/aloft.luau	42321	
-apps/zgx/ui/ds/theme_art/coppice.luau	30447	
+apps/zgx/ui/ds/theme_art/aloft.luau	40903	
+apps/zgx/ui/ds/theme_art/coppice.luau	30272	
 apps/zgx/ui/ds/theme_art/init.luau	5564	
-apps/zgx/ui/ds/theme_art/obsidian.luau	28119	
-apps/zgx/ui/ds/theme_art/parts.luau	8080	
+apps/zgx/ui/ds/theme_art/obsidian.luau	26714	
+apps/zgx/ui/ds/theme_art/parts.luau	10243	
 apps/zgx/ui/ds/theme_swatch.luau	1601	
 apps/zgx/ui/ds/themes/arbor-dark.json	13235	
 apps/zgx/ui/ds/themes/arbor-light.json	13508	
@@ -1510,12 +1511,13 @@ apps/zgx/ui/ds/toggle_button.luau	2823
 apps/zgx/ui/ds/token.luau	386	
 apps/zgx/ui/ds/token_field.luau	3736	
 apps/zgx/ui/ds/tokens.luau	15023	
-apps/zgx/ui/ds/tool_detail.luau	33537	
+apps/zgx/ui/ds/tool_detail.luau	33405	
 apps/zgx/ui/ds/toolbar.luau	1617	
 apps/zgx/ui/ds/tooltip.luau	1113	
-apps/zgx/ui/ds/transcript.luau	88472	
+apps/zgx/ui/ds/transcript.luau	86775	
 apps/zgx/ui/ds/tree_line.luau	1129	
 apps/zgx/ui/ds/user_message.luau	10225	
+apps/zgx/ui/ds/viewport_latch.luau	2909	
 apps/zgx/ui/ds/visual.luau	26222	
 apps/zgx/ui/ds/visual_ink.luau	5818	
 apps/zgx/ui/ds/voice_wave.luau	2861	
@@ -1529,7 +1531,7 @@ apps/zgx/ui/files_stub.luau	13141
 apps/zgx/ui/first_launch_fixture.luau	4489	
 apps/zgx/ui/forward_fixture.luau	502	
 apps/zgx/ui/french_clock.luau	538	
-apps/zgx/ui/gallery.luau	50954	modified
+apps/zgx/ui/gallery.luau	50499	modified
 apps/zgx/ui/git_changes_scroll_fixture.luau	1562	
 apps/zgx/ui/git_diff_fixture.luau	1330	
 apps/zgx/ui/git_fixture.luau	3709	
@@ -1541,9 +1543,9 @@ apps/zgx/ui/hit_fixture.luau	896
 apps/zgx/ui/host_toasts_fixture.luau	672	
 apps/zgx/ui/lanes_fixture.luau	17107	
 apps/zgx/ui/lightbox_fixture.luau	2518	
-apps/zgx/ui/locales/en.json	165694	modified
-apps/zgx/ui/locales/fr.json	188010	modified
-apps/zgx/ui/locales/zh-Hans.json	169182	modified
+apps/zgx/ui/locales/en.json	166030	
+apps/zgx/ui/locales/fr.json	188364	
+apps/zgx/ui/locales/zh-Hans.json	169517	
 apps/zgx/ui/long_chat_fixture.luau	11505	
 apps/zgx/ui/markdown_pictures_fixture.luau	1493	
 apps/zgx/ui/markdown_stream_fixture.luau	4898	
@@ -1559,7 +1561,7 @@ apps/zgx/ui/panel_home_fixture.luau	12183
 apps/zgx/ui/panel_route_fixture.luau	492	
 apps/zgx/ui/parity_fixture.luau	4062	
 apps/zgx/ui/picker_fixture.luau	2606	
-apps/zgx/ui/picker_sources_fixture.luau	1837	modified
+apps/zgx/ui/picker_sources_fixture.luau	1837	
 apps/zgx/ui/picture_aspect_fixture.luau	1286	
 apps/zgx/ui/plugin_settings_fixture.luau	9583	
 apps/zgx/ui/plugin_surfaces_fixture.luau	833	
@@ -1594,7 +1596,7 @@ apps/zgx/ui/screens/chat/carried.luau	6498
 apps/zgx/ui/screens/chat/chat_links.luau	752	
 apps/zgx/ui/screens/chat/comments.luau	2152	
 apps/zgx/ui/screens/chat/completions.luau	8639	
-apps/zgx/ui/screens/chat/composer.luau	41525	
+apps/zgx/ui/screens/chat/composer.luau	40596	
 apps/zgx/ui/screens/chat/composer_place.luau	559	
 apps/zgx/ui/screens/chat/dictation.luau	15282	
 apps/zgx/ui/screens/chat/dock.luau	1805	
@@ -1603,10 +1605,10 @@ apps/zgx/ui/screens/chat/find.luau	6099
 apps/zgx/ui/screens/chat/home.luau	2856	
 apps/zgx/ui/screens/chat/init.luau	1105	
 apps/zgx/ui/screens/chat/invocations.luau	4721	
-apps/zgx/ui/screens/chat/lane_tab.luau	35986	
+apps/zgx/ui/screens/chat/lane_tab.luau	35237	
 apps/zgx/ui/screens/chat/lanes.luau	11163	
 apps/zgx/ui/screens/chat/lead.luau	16285	
-apps/zgx/ui/screens/chat/lead_session.luau	18690	
+apps/zgx/ui/screens/chat/lead_session.luau	18522	
 apps/zgx/ui/screens/chat/link_chips.luau	816	
 apps/zgx/ui/screens/chat/link_menu.luau	1966	
 apps/zgx/ui/screens/chat/link_notice.luau	725	
@@ -1617,8 +1619,8 @@ apps/zgx/ui/screens/chat/queue_age.luau	766
 apps/zgx/ui/screens/chat/quota.luau	5520	
 apps/zgx/ui/screens/chat/reply_images.luau	5596	
 apps/zgx/ui/screens/chat/session.luau	9103	
-apps/zgx/ui/screens/chat/shared.luau	36617	
-apps/zgx/ui/screens/chat/store.luau	7209	
+apps/zgx/ui/screens/chat/shared.luau	37596	
+apps/zgx/ui/screens/chat/store.luau	7724	
 apps/zgx/ui/screens/chat/turn_glue.luau	1467	
 apps/zgx/ui/screens/chat/turn_state.luau	1132	
 apps/zgx/ui/screens/chat/warm.luau	2538	
@@ -1633,7 +1635,7 @@ apps/zgx/ui/screens/language.luau	1802
 apps/zgx/ui/screens/onboarding/actions.luau	1347	
 apps/zgx/ui/screens/onboarding/init.luau	1417	
 apps/zgx/ui/screens/onboarding/project.luau	4754	
-apps/zgx/ui/screens/onboarding/providers.luau	7002	
+apps/zgx/ui/screens/onboarding/providers.luau	3824	
 apps/zgx/ui/screens/onboarding/state.luau	798	
 apps/zgx/ui/screens/onboarding/voice.luau	6513	
 apps/zgx/ui/screens/onboarding/welcome.luau	1654	
@@ -1663,8 +1665,8 @@ apps/zgx/ui/screens/plugins/words.luau	22371
 apps/zgx/ui/screens/settings/about.luau	13143	
 apps/zgx/ui/screens/settings/activity.luau	3429	
 apps/zgx/ui/screens/settings/add_agent.luau	17572	
-apps/zgx/ui/screens/settings/appearance.luau	23763	modified
-apps/zgx/ui/screens/settings/appshots.luau	8168	
+apps/zgx/ui/screens/settings/appearance.luau	23763	
+apps/zgx/ui/screens/settings/appshots.luau	6288	
 apps/zgx/ui/screens/settings/archived.luau	11684	
 apps/zgx/ui/screens/settings/browser.luau	6404	
 apps/zgx/ui/screens/settings/browser_history.luau	9501	
@@ -1678,7 +1680,8 @@ apps/zgx/ui/screens/settings/mcp.luau	57217
 apps/zgx/ui/screens/settings/notifications.luau	6231	
 apps/zgx/ui/screens/settings/prefs.luau	5815	
 apps/zgx/ui/screens/settings/projects.luau	17189	
-apps/zgx/ui/screens/settings/providers.luau	25272	modified
+apps/zgx/ui/screens/settings/provider_cards.luau	6589	
+apps/zgx/ui/screens/settings/providers.luau	20898	
 apps/zgx/ui/screens/settings/rename_row.luau	2101	
 apps/zgx/ui/screens/settings/search.luau	9585	
 apps/zgx/ui/screens/settings/shortcuts.luau	7016	
@@ -1707,7 +1710,7 @@ apps/zgx/ui/screens/shell/plugin_links.luau	1506
 apps/zgx/ui/screens/shell/project_default.luau	2513	
 apps/zgx/ui/screens/shell/project_editor.luau	18601	
 apps/zgx/ui/screens/shell/project_look.luau	4502	
-apps/zgx/ui/screens/shell/route.luau	15048	
+apps/zgx/ui/screens/shell/route.luau	15205	
 apps/zgx/ui/screens/shell/search.luau	17062	
 apps/zgx/ui/screens/shell/session_tabs.luau	16597	
 apps/zgx/ui/screens/shell/settings.luau	17666	
@@ -1753,7 +1756,7 @@ apps/zgx/ui/tests/agent_places.test.luau	2077
 apps/zgx/ui/tests/annotation_flow.test.luau	5109	
 apps/zgx/ui/tests/appearance_fonts.test.luau	3682	
 apps/zgx/ui/tests/appearance_heavier_text.test.luau	1284	
-apps/zgx/ui/tests/appshots.test.luau	5294	
+apps/zgx/ui/tests/appshots.test.luau	5307	
 apps/zgx/ui/tests/attached_chat_card.test.luau	1494	
 apps/zgx/ui/tests/attachment_mentions.test.luau	9022	
 apps/zgx/ui/tests/bot_face.test.luau	1647	
@@ -1803,7 +1806,7 @@ apps/zgx/ui/tests/dropdown_long.test.luau	2988
 apps/zgx/ui/tests/editor_menu.test.luau	3444	
 apps/zgx/ui/tests/elapsed_time.test.luau	231	
 apps/zgx/ui/tests/engine_update.test.luau	2542	
-apps/zgx/ui/tests/examples_in_place.test.luau	1413	
+apps/zgx/ui/tests/examples_in_place.test.luau	767	
 apps/zgx/ui/tests/file_tree_in_place.test.luau	1434	
 apps/zgx/ui/tests/file_viewer_in_place.test.luau	1997	
 apps/zgx/ui/tests/files_in_place.test.luau	30157	
@@ -2003,7 +2006,7 @@ crates/engine/Cargo.toml	2195
 crates/engine/build.rs	10299	
 crates/engine/examples/mcp_standalone_smoke.rs	3239	
 crates/engine/src/acp_registry.rs	20953	
-crates/engine/src/agent_accounts.rs	452555	
+crates/engine/src/agent_accounts.rs	451620	
 crates/engine/src/agent_accounts/api_keys.rs	18354	
 crates/engine/src/agent_accounts/muse.rs	27270	
 crates/engine/src/agent_accounts/oauth.rs	27647	
@@ -2201,7 +2204,7 @@ crates/harness/src/acp/antigravity_paths.rs	6030
 crates/harness/src/acp/ccpa_thoughts.rs	35115	
 crates/harness/src/acp/devin_models.rs	25867	
 crates/harness/src/acp/hermes_names.rs	20285	
-crates/harness/src/acp/mod.rs	428683	
+crates/harness/src/acp/mod.rs	428441	
 crates/harness/src/acp/normalize.rs	53333	
 crates/harness/src/acp/permission.rs	11223	
 crates/harness/src/acp/subagent.rs	20499	
@@ -2244,7 +2247,7 @@ crates/harness/src/executable.rs	52456
 crates/harness/src/install.rs	24650	
 crates/harness/src/jsonl_tail.rs	1960	
 crates/harness/src/jsonrpc.rs	18510	
-crates/harness/src/lib.rs	41277	
+crates/harness/src/lib.rs	41295	
 crates/harness/src/lossy_lines.rs	2491	
 crates/harness/src/mock.rs	55601	
 crates/harness/src/model_context.rs	60813	
@@ -2260,17 +2263,18 @@ crates/harness/src/omp/catalog.rs	6112
 crates/harness/src/omp/mod.rs	38652	
 crates/harness/src/omp/sessions.rs	8151	
 crates/harness/src/opencode/credentials.rs	18084	
-crates/harness/src/opencode/mod.rs	203744	
+crates/harness/src/opencode/mod.rs	203433	
 crates/harness/src/opencode/tests.rs	148692	
 crates/harness/src/pi/PROTOCOL.md	3098	
 crates/harness/src/pi/catalog.rs	6608	
 crates/harness/src/pi/mcp.mjs	9663	
-crates/harness/src/pi/mcp.rs	5601	
+crates/harness/src/pi/mcp.rs	5363	
 crates/harness/src/pi/mod.rs	48491	
 crates/harness/src/pi/normalize.rs	14624	
 crates/harness/src/pi/rpc.rs	17206	
 crates/harness/src/pi/sessions.rs	12889	
 crates/harness/src/pi/ui.rs	13723	
+crates/harness/src/private_file.rs	544	
 crates/harness/src/process.rs	58335	
 crates/harness/src/process/cmd_shim.rs	9435	
 crates/harness/src/process/owned.rs	5904	
@@ -2417,7 +2421,7 @@ crates/preview/tests/misc/transport.rs	3095
 crates/proto/Cargo.toml	254	
 crates/proto/src/agent.rs	62941	
 crates/proto/src/agent_messages.rs	7799	
-crates/proto/src/annotation.rs	12175	
+crates/proto/src/annotation.rs	12104	
 crates/proto/src/attachment_mentions.rs	9869	
 crates/proto/src/bots.rs	6171	
 crates/proto/src/change_request_assessment.rs	14118	
@@ -2425,7 +2429,7 @@ crates/proto/src/chat_mentions.rs	4956
 crates/proto/src/delegation.rs	61705	
 crates/proto/src/device_paths.rs	4822	
 crates/proto/src/entities.rs	71905	
-crates/proto/src/file_mentions.rs	5676	
+crates/proto/src/file_mentions.rs	5700	
 crates/proto/src/invocation.rs	21539	
 crates/proto/src/lead.rs	5076	
 crates/proto/src/lib.rs	1262	
@@ -2473,7 +2477,7 @@ crates/update/tests/update_transaction.rs	35671
 crates/visual-gpu/Cargo.toml	466	
 crates/visual-gpu/examples/render_shader.rs	2564	
 crates/visual-gpu/src/lib.rs	6756	
-crates/visual-gpu/src/scene.rs	64434	
+crates/visual-gpu/src/scene.rs	64359	
 crates/visual-gpu/src/shader.rs	31647	
 crates/visual-gpu/src/textures.rs	10382	
 crates/visual-gpu/tests/mandelbulb.glsl	1762	
@@ -2481,14 +2485,14 @@ crates/visual/Cargo.toml	720
 crates/visual/src/assets.rs	1921	
 crates/visual/src/draw.rs	14010	
 crates/visual/src/image.rs	2834	
-crates/visual/src/lib.rs	19027	
-crates/visual/src/model.rs	17615	
+crates/visual/src/lib.rs	19070	
+crates/visual/src/model.rs	17464	
 crates/visual/src/node.rs	38095	
 crates/visual/src/prelude.luau	1343	
-crates/visual/src/raster.rs	23772	
+crates/visual/src/raster.rs	23532	
 crates/visual/src/scene.rs	48993	
 crates/visual/src/shader.rs	8123	
-crates/visual/src/style.rs	6128	
+crates/visual/src/style.rs	6445	
 crates/visual/src/tests.rs	15915	
 crates/voice/Cargo.toml	780	
 crates/voice/NOTICE.md	4967	
@@ -2586,26 +2590,26 @@ scripts/ci/guarded.sh	1424
 scripts/ci/install-nextest.sh	643	
 scripts/ci/nextest.toml	915	
 scripts/ci/screenshot.ps1	531	
-scripts/ci/test-core.sh	1056	
+scripts/ci/test-core.sh	1047	
 scripts/ci/test-zgx.sh	2684	
 scripts/ci/zgx-known-failures.txt	597	
 scripts/crate-licenses.py	2843	
-scripts/dmg-background.py	6581	modified
-scripts/generate-appshot-sound.py	2282	modified
-scripts/generate-notification-sounds.py	3232	modified
+scripts/dmg-background.py	6581	
+scripts/generate-appshot-sound.py	2282	
+scripts/generate-notification-sounds.py	3232	
 scripts/install.sh	11340	
 scripts/macos-app-icon.sh	939	
-scripts/make-app-icons.py	2495	modified
-scripts/package-linux.sh	19768	modified
-scripts/package-windows.ps1	19239	modified
-scripts/package-zgx-macos.sh	11216	modified
+scripts/make-app-icons.py	2495	
+scripts/package-linux.sh	19768	
+scripts/package-windows.ps1	19239	
+scripts/package-zgx-macos.sh	11216	
 scripts/test-linux-desktop-entry.sh	30098	
 scripts/test-windows-installer.ps1	5440	
-apps/zgx/target/.rustc_info.json	1263	ignored
+apps/zgx/target/.rustc_info.json	3073	ignored
 apps/zgx/target/CACHEDIR.TAG	177	ignored
 apps/zgx/target/debug/	0	ignored
 apps/zgx/target/tmp/	0	ignored
-target/.rustc_info.json	3074	ignored
+target/.rustc_info.json	1264	ignored
 target/CACHEDIR.TAG	177	ignored
 target/debug/	0	ignored
 target/tmp/	0	ignored]],
@@ -3297,7 +3301,7 @@ audit; each line names the mistake it keeps out):
 - Allowing happens in a window of its own with no plugins (`ui/consent.luau`).
 
 **Templates are whole interfaces**, like WordPress themes. Each is a folder, `<data>/templates/<id>/`, holding `arbor-template.json` and any part of Arbor's UI (`app.luau`, `screens/`, `ds/`, `assets/`…). A file it leaves out is Arbor's own.
-- One template is in use at a time. The default, "Arbor v3" (id `zeron`), is always there. "Arbor v2" (id `arbor-v2`), the single-page layout from before v3, is Arbor's too: its files are `ui/templates/arbor-v2/`, installed into `<data>/templates/arbor-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`arbor_v2_is_in_step_with_the_default`).
+- One template is in use at a time. The default, "Arbor v3" (id `arbor`), is always there. "Arbor v2" (id `arbor-v2`), the single-page layout from before v3, is Arbor's too: its files are `ui/templates/arbor-v2/`, installed into `<data>/templates/arbor-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`arbor_v2_is_in_step_with_the_default`).
 - Settings → Templates lists them as Plugins lists plugins: Installed (the default and Arbor v2, built in, first) and Yours, a row each with Use and a ⋯ menu (its folder, Duplicate, Delete), and New template (a copy of Arbor's own).
 - One is out of date when it was made for another version of Arbor: its manifest's `arbor_version` against this build's (the root workspace's version, which `build.rs` hands zgx as `ARBOR_VERSION`). A save to Arbor's own while developing never makes one out of date; `template_status` still names the files whose Arbor original changed.
 - Agents make and change them through Arbor's MCP server: `list_templates`, `create_template`, `use_template`, `template_status`, `delete_template` and `describe_app`.
@@ -3306,7 +3310,7 @@ audit; each line names the mistake it keeps out):
 - Settings → Themes lists Arbor's built-in themes (crates/theme: each family's light and dark together, any other variant alone), each template's own `theme.luau` (read as data), and VS Code themes you import (a `.json` or an extension's folder, by Import theme or dropped on the page; rename and remove). Settings → Appearance has a quick pick for each scheme.
 - You choose one theme for light and one for dark, kept in `<data>/theme-choice.json`. `ds/palettes` wears them as the window's two themes (`theme-light`, `theme-dark`) over whichever template runs. A scheme with nothing chosen wears the running template's own theme, else Arbor's.
 - A theme is data, so it needs no consent and can't run code.
-- The catalogue (what's listed, the library, the choice, palettes and what the window moves to keep them legible) is `zeron_theme::catalog`, shared with the engine. Agents read, make, change, delete and wear themes with Arbor's MCP tools (`list_themes`, `get_theme`, `create_theme`, `update_theme`, `delete_theme`, `use_theme`; guide: `docs/themes.md`). The engine tells the window after each change (`WatchThemes`), and the window reads the files again: a theme changed while it's worn restyles in place.
+- The catalogue (what's listed, the library, the choice, palettes and what the window moves to keep them legible) is `arbor_theme::catalog`, shared with the engine. Agents read, make, change, delete and wear themes with Arbor's MCP tools (`list_themes`, `get_theme`, `create_theme`, `update_theme`, `delete_theme`, `use_theme`; guide: `docs/themes.md`). The engine tells the window after each change (`WatchThemes`), and the window reads the files again: a theme changed while it's worn restyles in place.
 - Built-in themes were templates once (`theme-<key>`). Each launch moves anyone on one to the default template with that theme chosen, and deletes only the folders shaped exactly as Arbor wrote them (`src/plugins/retired_themes.rs`).
 
 **How the window runs one** (`src/plugins/live.rs`):
@@ -3319,7 +3323,7 @@ audit; each line names the mistake it keeps out):
 - A file that fails (at load, at build or later) falls back to Arbor's own for that module alone, with one notice.
 - If its `app.luau` fails, the whole window goes back to Arbor's own and the template shows as broken.
 - Saving the file again retries it.
-- **The way back from any template:** View → **Use Arbor v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Arbor v3" in the command palette, and Revert in a preview's toast), `arbor template use zeron`, or launching with `--arbor-template`.
+- **The way back from any template:** View → **Use Arbor v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Arbor v3" in the command palette, and Revert in a preview's toast), `arbor template use arbor`, or launching with `--arbor-template`.
 
 **Plugins layer on whatever template is in use.** One that aims at an element the template dropped (its id or class) says "Not shown in this template" on the Plugins page. That check is static: only literal selectors are seen. A placed node that needs what its place doesn't give draws nothing, and its row says why.
 
@@ -3339,7 +3343,7 @@ arbor template list|use <id>|create <id> [--from F]|status <id>|delete <id>
 ## Packaging and updates
 
 Release builds compile with `--features beta` (which enables production-only
-endpoints, `zeron` app identity, and managed engine lifecycle) and ship `ui/`
+endpoints, `arbor` app identity, and managed engine lifecycle) and ship `ui/`
 and `plugins-builtin/` beside the binary so templates inherit from Arbor's
 packaged scripts:
 
@@ -3565,23 +3569,13 @@ fn operation_token() -> u64 {
     })
 }
 
-fn text(value: Option<&Value>) -> String {
-    match value {
-        Some(value) => crate::auth::text(value),
-        None => String::new(),
-    }
-}
+use crate::bridge::{field_text as text, opt_text};
 
 fn host_absolute(path: &str) -> bool {
     let bytes = path.as_bytes();
     path.starts_with('/')
         || path.starts_with("\\\\")
         || (bytes.len() >= 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' && matches!(bytes[2], b'\\' | b'/'))
-}
-
-fn opt_text(value: Option<&Value>) -> Option<String> {
-    let t = text(value);
-    (!t.is_empty()).then_some(t)
 }
 
 const ARTWORK_PATHS: &[&str] = &[
@@ -4648,188 +4642,94 @@ mod tests {
     }
 }
 ]=],
-		["apps/zgx/src/haptics.rs"] = [[
-use zgx_script::ScriptHost;
+		["apps/zgx/src/gif_tests.rs"] = [[
+use zgx::scene::{NodeId, NodeKind};
+use zgx_script::{ScriptHost, testing::TestApp};
 
-pub fn install(host: &ScriptHost) {
-    host.action("haptic.step", |_| step());
+fn mount() -> TestApp {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui/reply_pictures_fixture.luau");
+    let app = TestApp::new(|runtime| ScriptHost::new(runtime, path));
+    app.ui.scene.borrow_mut().resize(1000., 7000.);
+    app.frames(30);
+    assert_eq!(app.error(), None, "the fixture failed");
+    app
 }
 
-pub fn step() {
-    #[cfg(target_os = "macos")]
-    {
-        use objc2_app_kit::{
-            NSHapticFeedbackManager, NSHapticFeedbackPattern, NSHapticFeedbackPerformanceTime,
-            NSHapticFeedbackPerformer,
-        };
-        if objc2::MainThreadMarker::new().is_some() {
-            NSHapticFeedbackManager::defaultPerformer().performFeedbackPattern_performanceTime(
-                NSHapticFeedbackPattern::LevelChange,
-                NSHapticFeedbackPerformanceTime::Now,
-            );
+fn animated_under(app: &TestApp, root: NodeId) -> usize {
+    let scene = app.ui.scene.borrow();
+    let mut stack = vec![root];
+    let mut n = 0;
+    while let Some(id) = stack.pop() {
+        if let NodeKind::Image(data) = scene.kind(id)
+            && data.animation().is_some_and(|a| a.len() > 1)
+        {
+            n += 1;
         }
+        stack.extend_from_slice(scene.children(id));
     }
+    n
+}
+
+#[test]
+fn a_gif_in_a_reply_and_its_lightbox_plays() {
+    let mut app = mount();
+    let tile = "role:button \"Open The spinner\"";
+    let shown = app.wait_until(|app| app.find(tile).is_some());
+    if !shown {
+        let tree = app.tree();
+        let near: Vec<&str> = tree.lines().filter(|l| l.contains("pinner") || l.contains("GIF") || l.contains("Open ")).collect();
+        panic!("the GIF's tile never showed:\n{}", near.join("\n"));
+    }
+    app.frames(20);
+    let tile_id = app.target(tile).expect("the GIF's tile");
+    assert_eq!(animated_under(&app, tile_id), 1, "the reply's GIF carries its animation");
+
+    let root = app.ui.scene.borrow().root();
+    let before = animated_under(&app, root);
+    app.click(tile);
+    app.frames(60);
+    let after = animated_under(&app, root);
+    assert!(after > before, "the lightbox's picture carries the animation ({before} → {after})");
+    assert_eq!(app.error(), None);
 }
 ]],
-		["apps/zgx/src/plugins/surfaces.rs"] = [[
-use std::path::Path;
+		["apps/zgx/src/plugins/store.rs"] = [[
+use std::path::PathBuf;
 
-use serde_json::{Value as Json, json};
+use serde_json::{Map, Value as Json};
 
-fn name(value: &Json, max: usize) -> Option<String> {
-    let s = value.as_str()?.trim();
-    let ok = !s.is_empty()
-        && s.len() <= max
-        && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
-    ok.then(|| s.to_string())
+pub const MAX_BYTES: usize = 1024 * 1024;
+
+fn path(id: &str) -> Option<PathBuf> {
+    let safe = !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    safe.then(crate::engine::data_dir)?.map(|d| d.join("plugins").join(".storage").join(format!("{id}.json")))
 }
 
-fn title(value: &Json, max: usize) -> Option<String> {
-    let s: String = value.as_str()?.lines().next()?.trim().chars().take(max).collect();
-    (!s.is_empty()).then_some(s)
+pub fn load(id: &str) -> Map<String, Json> {
+    path(id)
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|t| serde_json::from_str::<Json>(&t).ok())
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default()
 }
 
-pub const DATA_BYTES: usize = 16 * 1024;
-
-pub fn tab(asked: &Json) -> Result<Json, String> {
-    let session = asked["session"].as_str().filter(|s| !s.is_empty());
-    let page = match (name(&asked["page"]["plugin"], 40), name(&asked["page"]["id"], 40)) {
-        (Some(plugin), Some(id)) => Some(json!({ "plugin": plugin, "id": id })),
-        _ => None,
-    };
-    if session.is_none() && page.is_none() {
-        return Err("open_tab needs the panel's session or page (arbor.need(\"panel\"))".into());
-    }
-    let kind = name(&asked["kind"], 40).ok_or("open_tab needs a `kind`: letters, digits, - and _")?;
-    let title = title(&asked["title"], 80).ok_or("open_tab needs a `title`")?;
-    let data = data(&asked["data"])?;
-    let mut out = json!({ "kind": kind, "title": title, "data": data });
-    if let Some(session) = session {
-        out["session"] = json!(session);
-    }
-    if let Some(page) = page {
-        out["page"] = page;
-    }
-    if let Some(icon) = name(&asked["icon"], 40) {
-        out["icon"] = json!(icon);
-    }
-    Ok(out)
-}
-
-pub fn page(asked: &Json) -> Result<Json, String> {
-    let id = name(&asked["id"], 40).ok_or("add_page needs an `id`: letters, digits, - and _")?;
-    let title = title(&asked["title"], 60).ok_or("add_page needs a `title`")?;
-    let mut out = json!({ "id": id, "title": title });
-    if let Some(icon) = name(&asked["icon"], 40) {
-        out["icon"] = json!(icon);
-    }
-    Ok(out)
-}
-
-fn data(value: &Json) -> Result<Json, String> {
-    if value.is_null() {
-        return Ok(Json::Null);
-    }
-    let size = serde_json::to_vec(value).map(|b| b.len()).unwrap_or(usize::MAX);
-    if size > DATA_BYTES {
-        return Err(format!("A tab's data is at most {} KB", DATA_BYTES / 1024));
-    }
-    Ok(value.clone())
-}
-
-pub fn web_link(url: &str) -> bool {
-    let rest = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"));
-    url.len() <= 2000
-        && rest.is_some_and(|r| !r.is_empty() && !r.starts_with('/'))
-        && !url.chars().any(|c| c.is_whitespace() || c.is_control())
-}
-
-pub const BUDGET_PER_BUILD_MS: f64 = 1.0;
-pub const BUDGET_PER_FRAME_MS: f64 = 8.0;
-
-fn ms(v: f64) -> String {
-    if v < 10.0 { format!("{v:.1}") } else { format!("{v:.0}") }
-}
-
-pub fn cost_words(cost: &Json) -> Option<String> {
-    let worst = cost["places"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|p| p["mean_ms"].as_f64().unwrap_or(0.) > BUDGET_PER_BUILD_MS)
-        .max_by(|a, b| a["mean_ms"].as_f64().unwrap_or(0.).total_cmp(&b["mean_ms"].as_f64().unwrap_or(0.)));
-    if let Some(p) = worst {
-        let each = if p["builds"].as_u64().unwrap_or(1) > 1 { "per row" } else { "to build" };
-        return Some(format!("Slow: {} ms {each} (keep it under {} ms)", ms(p["mean_ms"].as_f64().unwrap_or(0.)), ms(BUDGET_PER_BUILD_MS)));
-    }
-    let frame = cost["frame_ms"].as_f64().unwrap_or(0.);
-    (frame > BUDGET_PER_FRAME_MS).then(|| format!("Slow: {} ms in one frame (keep it under {} ms)", ms(frame), ms(BUDGET_PER_FRAME_MS)))
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Region {
-    pub x: f32,
-    pub y: f32,
-    pub w: f32,
-    pub h: f32,
-}
-
-pub fn regions(placements: &Json) -> Vec<Region> {
-    let mut out = Vec::new();
-    for p in placements.as_array().into_iter().flatten() {
-        for r in p["regions"].as_array().into_iter().flatten() {
-            let f = |k: &str| r[k].as_f64().unwrap_or(0.) as f32;
-            let region = Region { x: f("x"), y: f("y"), w: f("w"), h: f("h") };
-            if region.w > 0. && region.h > 0. {
-                out.push(region);
-            }
-        }
-    }
-    out
-}
-
-pub fn around(regions: &[Region], pad: f32, width: f32, height: f32) -> Option<Region> {
-    let first = regions.first()?;
-    let (mut x0, mut y0, mut x1, mut y1) = (first.x, first.y, first.x + first.w, first.y + first.h);
-    for r in &regions[1..] {
-        x0 = x0.min(r.x);
-        y0 = y0.min(r.y);
-        x1 = x1.max(r.x + r.w);
-        y1 = y1.max(r.y + r.h);
-    }
-    let (x0, y0) = ((x0 - pad).max(0.), (y0 - pad).max(0.));
-    let (x1, y1) = ((x1 + pad).min(width), (y1 + pad).min(height));
-    (x1 > x0 && y1 > y0).then_some(Region { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
-}
-
-pub fn crop(rgba: &[u8], width: u32, height: u32, region: Region, scale: f32) -> (u32, u32, Vec<u8>) {
-    let px = |v: f32, max: u32| ((v * scale).round().max(0.) as u32).min(max);
-    let (x0, y0) = (px(region.x, width), px(region.y, height));
-    let (x1, y1) = (px(region.x + region.w, width), px(region.y + region.h, height));
-    let (w, h) = (x1.saturating_sub(x0), y1.saturating_sub(y0));
-    let mut out = Vec::with_capacity((w * h * 4) as usize);
-    for row in y0..y1 {
-        let start = ((row * width + x0) * 4) as usize;
-        let end = start + (w * 4) as usize;
-        if let Some(line) = rgba.get(start..end) {
-            out.extend_from_slice(line);
-        }
-    }
-    (w, h, out)
-}
-
-pub fn save_png(path: &Path, width: u32, height: u32, rgba: &[u8]) -> Result<(), String> {
+pub fn save(id: &str, held: &Map<String, Json>) -> Result<(), String> {
+    let text = serde_json::to_string(held).map_err(|e| e.to_string())?;
+    check(&text)?;
+    let path = path(id).ok_or("there's nowhere to keep it")?;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
-    let file = std::fs::File::create(path).map_err(|e| e.to_string())?;
-    let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), width, height);
-    encoder.set_color(png::ColorType::Rgba);
-    encoder.set_depth(png::BitDepth::Eight);
-    encoder
-        .write_header()
-        .and_then(|mut w| w.write_image_data(rgba))
-        .map_err(|e| e.to_string())
+    let aside = path.with_extension("json.new");
+    std::fs::write(&aside, text).map_err(|e| e.to_string())?;
+    std::fs::rename(&aside, &path).map_err(|e| e.to_string())
+}
+
+fn check(text: &str) -> Result<(), String> {
+    if text.len() > MAX_BYTES {
+        return Err(format!("a plugin keeps at most {} KB", MAX_BYTES / 1024));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -4837,142 +4737,608 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_tab_is_taken_within_its_limits() {
-        let t = tab(&json!({ "session": "s1", "kind": "pr", "title": "PR #12\nmore", "icon": "pull-request", "data": { "n": 12 } })).unwrap();
-        assert_eq!(t, json!({ "session": "s1", "kind": "pr", "title": "PR #12", "icon": "pull-request", "data": { "n": 12 } }));
-        assert!(tab(&json!({ "kind": "pr", "title": "x" })).unwrap_err().contains("session"));
-        let on_page = tab(&json!({ "page": { "plugin": "github", "id": "pulls" }, "kind": "pr", "title": "x" })).unwrap();
-        assert_eq!((on_page["page"]["plugin"].as_str(), on_page["page"]["id"].as_str(), on_page.get("session")), (Some("github"), Some("pulls"), None));
-        assert!(tab(&json!({ "page": { "plugin": "../x", "id": "p" }, "kind": "pr", "title": "x" })).is_err());
-        assert!(tab(&json!({ "session": "s1", "kind": "p r", "title": "x" })).unwrap_err().contains("kind"));
-        let big = "x".repeat(DATA_BYTES + 1);
-        assert!(tab(&json!({ "session": "s1", "kind": "pr", "title": "x", "data": big })).unwrap_err().contains("KB"));
-        let odd = tab(&json!({ "session": "s1", "kind": "pr", "title": "x", "icon": "../etc" })).unwrap();
-        assert!(odd.get("icon").is_none(), "an icon that isn't a name is left out");
-    }
-
-    #[test]
-    fn a_slow_plugin_is_said_so_in_words() {
-        let fast = json!({ "places": [{ "at": ".session-title", "builds": 40, "mean_ms": 0.2, "max_ms": 0.6 }], "frame_ms": 3.0 });
-        assert_eq!(cost_words(&fast), None);
-        let rows = json!({ "places": [{ "at": ".session-title", "builds": 40, "mean_ms": 4.24, "max_ms": 9.0 }], "frame_ms": 30.0 });
-        assert_eq!(cost_words(&rows).as_deref(), Some("Slow: 4.2 ms per row (keep it under 1.0 ms)"));
-        let once = json!({ "places": [{ "at": "#titlebar-actions", "builds": 1, "mean_ms": 12.0, "max_ms": 12.0 }] });
-        assert_eq!(cost_words(&once).as_deref(), Some("Slow: 12 ms to build (keep it under 1.0 ms)"));
-        let crowded = json!({ "places": [{ "at": ".message", "builds": 200, "mean_ms": 0.5, "max_ms": 0.9 }], "frame_ms": 20.0 });
-        assert_eq!(cost_words(&crowded).as_deref(), Some("Slow: 20 ms in one frame (keep it under 8.0 ms)"));
-    }
-
-    #[test]
-    fn only_web_links_open() {
-        assert!(web_link("https://github.com/zeronsh/zgx/pull/1264"));
-        assert!(web_link("http://localhost:3000/"));
-        for bad in ["file:///etc/passwd", "javascript:alert(1)", "arbor://settings", "https://", "https:///x", "https://a b", "ftp://x"] {
-            assert!(!web_link(bad), "{bad}");
-        }
-    }
-
-    #[test]
-    fn a_page_is_an_id_and_a_title() {
-        assert_eq!(page(&json!({ "id": "prs", "title": "Pull requests" })).unwrap(), json!({ "id": "prs", "title": "Pull requests" }));
-        assert!(page(&json!({ "title": "x" })).is_err());
-    }
-
-    #[test]
-    fn the_picture_is_cut_around_every_placement() {
-        let placed = json!([
-            { "at": ".session-row", "regions": [{ "x": 10, "y": 20, "w": 30, "h": 10 }, { "x": 10, "y": 40, "w": 30, "h": 10 }] },
-            { "at": "#bar", "regions": [{ "x": 0, "y": 0, "w": 0, "h": 0 }] },
-        ]);
-        let rs = regions(&placed);
-        assert_eq!(rs.len(), 2, "a box with no size isn't one");
-        let r = around(&rs, 4., 100., 100.).unwrap();
-        assert_eq!(r, Region { x: 6., y: 16., w: 38., h: 38. });
-        assert_eq!(around(&[], 4., 100., 100.), None);
-        let rgba: Vec<u8> = (0..32).collect();
-        let (w, h, px) = crop(&rgba, 4, 2, Region { x: 1., y: 0., w: 1., h: 1. }, 2.);
-        assert_eq!((w, h), (2, 2));
-        assert_eq!(px, vec![8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31]);
+    fn a_plugin_keeps_at_most_its_share() {
+        assert!(check("{}").is_ok());
+        let big = "x".repeat(MAX_BYTES + 1);
+        assert!(check(&big).unwrap_err().contains("KB"));
+        assert!(path("../etc").is_none(), "an id that isn't one has nowhere");
     }
 }
 ]],
-		["apps/zgx/ui/account/task_changes.luau"] = [[
--- How many lines each task changed in its own copy of the project, for the left column. Counted one task at a time, and again only once the task has moved on.
-
-local sessions = require("@account/sessions")
-
+		["apps/zgx/ui/account/sessions.luau"] = [[
 local M = {}
 
-export type Changes = { added: number, removed: number, files: number? }
-M.by = ui.state("task_changes", {} :: { [string]: Changes })
+export type Chat = {
+	id: string,
+	title: string,
+	project: string?,
+	device: string,
+	branch: string?,
+	cwd: string?,
+	status: string?,
+	updated: number,
+	created: number,
+	harness: string?,
+	agent: string?,
+	model: string?,
+	harness_session: string?,
+	running_subagents: number?,
+	side_chats: number?,
+	working_side_chats: number?,
+	waiting: { WaitingOn }?,
+	waiting_since: number?,
+	working_since: number?,
+	sleep_until: number?,
+	woke: number?,
+	turn: string?,
+	turn_fresh: boolean?,
+}
+export type WaitingOn = { id: string, kind: string, label: string, chat: string?, device: string?, harness_name: string?, since: number? }
+export type Child = {
+	id: string,
+	parent: string,
+	title: string,
+	device: string,
+	status: string?,
+	updated: number,
+	created: number,
+	harness: string?,
+	agent: string?,
+	child_kind: string?,
+	harness_name: string?,
+	model: string?,
+	since: number?,
+}
+export type ProjectIcon = { emoji: string?, image: string?, hue: string? }
+export type Project = { id: string, name: string, device: string, path: string, git: boolean, github: string?, repository: string?, created: number?, icon: ProjectIcon?, access: string? }
+export type Device = { id: string, name: string, platform: string, here: boolean, online: boolean?, seen: number?, version: string? }
+export type Section = { id: string, name: string, sessions: { string }, collapsed: boolean? }
+export type Places = { pinned: { string }, sections: { Section } }
+export type Now = {
+	state: string,
+	here: string?,
+	devices: { Device },
+	projects: { Project },
+	chats: { Chat },
+	archived: { Chat },
+	children: { [string]: { Child } }?,
+	places: Places,
+	places_ready: boolean,
+}
 
-local MOST = 30
-local counted: { [string]: string } = {}
-local queue: { string } = {}
-local counting = false
+M.now = ui.shared("sessions", {
+	state = "loading",
+	devices = {},
+	projects = {},
+	chats = {},
+	archived = {},
+	places = { pinned = {}, sections = {} },
+	places_ready = false,
+} :: Now)
 
--- `work`: what the engine said of it (arbor_engine::task_work::TaskWork).
-function M.took(id: string, work: any)
-	local some = type(work) == "table" and work.isolated == true and (work.additions or 0) + (work.deletions or 0) > 0
-	M.by:set_key(id, if some then { added = work.additions, removed = work.deletions, files = work.files } else nil)
+M.projects = ui.computed(function(): { Project }
+	return M.now:get().projects
+end)
+M.devices = ui.computed(function(): { Device }
+	return M.now:get().devices
+end)
+M.places = ui.computed(function(): Places
+	return M.now:get().places
+end)
+M.here = ui.computed(function(): string?
+	return M.now:get().here
+end)
+M.state = ui.computed(function(): string
+	return M.now:get().state
+end)
+M.archived = ui.computed(function(): { Chat }
+	return M.now:get().archived or {}
+end)
+
+local function quietly(): (any) -> ()
+	return function() end
 end
 
-function M.forget(id: string)
-	M.by:set_key(id, nil)
+function M.create(req: { [string]: any }): any
+	return ui.call("sessions.create", req)
 end
 
-local function next_one()
-	local id = table.remove(queue, 1)
-	if not id then
-		counting = false
-		return
+function M.fork(source: string, parent: string?, id: string?): any
+	return ui.call("sessions.fork", { source = source, parent = parent, id = id })
+end
+
+function M.children(id: string?): { Child }
+	if id == nil then
+		return {}
 	end
-	counting = true
-	sessions.task_work(id):after(function(work: any)
-		M.took(id, work)
-		next_one()
-	end, next_one)
+	return (M.now:get().children or {})[id] or {}
 end
 
--- Only a task that works elsewhere than in its project's own folder has lines of its own.
-local function apart(chat: sessions.Chat, paths: { [string]: string }): boolean
-	local own = if chat.project then paths[chat.project] else nil
-	return own ~= nil and chat.cwd ~= nil and chat.cwd ~= own
-end
-
-function M.watch()
-	ui.effect(function()
-		local now = sessions.now:get()
-		local paths: { [string]: string } = {}
-		for _, p in now.projects do
-			paths[p.id] = p.path
-		end
-		local due: { sessions.Chat } = {}
-		for _, c in now.chats do
-			local working = c.status == "working" or c.status == "connecting" or c.status == "waiting"
-			if not working and apart(c, paths) and counted[c.id] ~= `{c.status}@{c.turn}` then
-				table.insert(due, c)
-			end
-		end
-		table.sort(due, function(a, b)
-			return a.updated > b.updated
-		end)
-		for i, c in due do
-			if i > MOST then
+function M.ran_on(c: { [string]: any }): string?
+	local now = M.now:get()
+	local home: string? = nil
+	if c.parent then
+		for _, p in now.chats do
+			if p.id == c.parent then
+				home = p.device
 				break
 			end
-			counted[c.id] = `{c.status}@{c.turn}`
-			if not table.find(queue, c.id) then
-				table.insert(queue, c.id)
+		end
+	end
+	local said: { string } = {}
+	if c.harness_name and c.harness_name ~= "" then
+		table.insert(said, c.harness_name)
+	end
+	for _, d in now.devices or {} do
+		if d.id == c.device then
+			local away = if home then home ~= d.id else not d.here
+			if away and d.name and d.name ~= "" then
+				table.insert(said, d.name)
 			end
+			break
 		end
-		if not counting then
-			next_one()
+	end
+	return if #said > 0 then table.concat(said, " · ") else nil
+end
+
+function M.archive(id: string)
+	ui.call("sessions.archive", id):after(function() end, quietly())
+end
+
+function M.unarchive(id: string)
+	ui.call("sessions.unarchive", id):after(function() end, quietly())
+end
+
+function M.rename(id: string, title: string)
+	ui.call("sessions.rename", { id = id, title = title }):after(function() end, quietly())
+end
+
+function M.rename_project(id: string, name: string)
+	ui.call("sessions.rename_project", { id = id, name = name }):after(function() end, quietly())
+end
+
+function M.set_project_icon(id: string, icon: ProjectIcon?): any
+	local i = icon or {}
+	return ui.call("sessions.set_project_icon", { id = id, emoji = i.emoji, image = i.image, hue = i.hue })
+end
+
+-- The level a project's new tasks start with, and the widest Lead's can have; nil for none of its own.
+function M.set_project_access(id: string, access: string?): any
+	return ui.call("sessions.set_project_access", { id = id, access = access })
+end
+
+function M.project_access(id: string?): string?
+	for _, p in M.projects:get() do
+		if p.id == id then
+			return p.access
 		end
-	end)
+	end
+	return nil
+end
+
+function M.rename_project_or_say(id: string, name: string): any
+	return ui.call("sessions.rename_project", { id = id, name = name })
+end
+
+function M.link(id: string): any
+	return ui.call("sessions.link", id)
+end
+function M.delete(id: string): any
+	return ui.call("sessions.delete", id)
+end
+
+function M.deleted_with(id: string): any
+	return ui.call("sessions.deleted_with", id)
+end
+
+-- What a task changed in its own checkout, and what becomes of it: kept in the project, or thrown away.
+function M.task_work(id: string): any
+	return ui.call("tasks.work", id)
+end
+
+-- How a task whose subscription ran out stands; nil when it isn't paused.
+function M.paused_task(id: string): any
+	return ui.call("tasks.paused", id)
+end
+
+-- Goes on with it: now (with another agent when one is named), later once its quota is back, or never by itself.
+function M.continue_task(id: string, when: string, harness: string?): any
+	return ui.call("tasks.continue", { id = id, when = when, harness = harness })
+end
+
+function M.keep_task(id: string): any
+	return ui.call("tasks.keep", id)
+end
+
+function M.discard_task(id: string): any
+	return ui.call("tasks.discard", id)
+end
+
+function M.collapse(id: string, folded: boolean)
+	ui.invoke("sessions.collapse", { id = id, collapsed = folded })
+end
+
+function M.seen(id: string)
+	ui.invoke("sessions.seen", id)
+end
+
+function M.sleep(id: string, until_at: number?): any
+	return ui.call("sessions.sleep", { id = id, ["until"] = until_at })
+end
+
+function M.stop(id: string): any
+	return ui.call("chat.interrupt", id)
+end
+
+function M.stop_waiting(id: string): any
+	return ui.call("chat.stop_waiting", id)
+end
+
+function M.place(places: Places)
+	ui.invoke("sessions.places", places)
+end
+
+function M.computers(devices: { Device }?, computers_only: boolean?): { Device }
+	local out: { Device } = {}
+	for _, d in devices or {} do
+		local phone = d.platform == "ios" or d.platform == "android"
+		if not (computers_only and phone) then
+			table.insert(out, if d.here then 1 else #out + 1, d)
+		end
+	end
+	return out
 end
 
 return M
+]],
+		["apps/zgx/ui/demos/example_git_review.luau"] = [[
+local ds = require("@ds")
+local Markdown = require("@ds/markdown")
+local git = require("@demos/git_parts")
+local Comment = require("@ds/comment")
+local Changes = require("@demos/git_changes")
+
+local shown = ui.state("ex_gr_state", "running")
+local tab = ui.state("ex_gr_tab", "summary")
+local draft = ui.state("ex_gr_draft", "")
+local review = ui.state("ex_gr_review", "")
+local resolved = ui.state("ex_gr_resolved", false)
+local chosen = ui.state("ex_gr_chosen", "ui/ds/badge.luau")
+local open = ui.state("ex_gr_open", { ["ui/ds/badge.luau"] = true } :: { [string]: boolean })
+local folded = ui.state("ex_gr_folded", {} :: { [string]: boolean })
+local filter = ui.state("ex_gr_filter", "")
+local list_offset = ui.state("ex_gr_list_scroll", 0)
+local pane_offset = ui.state("ex_gr_code_scroll", 0)
+local pane_frame: any = nil
+local composing = ui.state("ex_gr_composing", "")
+local new_draft = ui.state("ex_gr_new", "")
+local reply_draft = ui.state("ex_gr_reply", "")
+local extra = ui.state("ex_gr_extra", {} :: { [string]: string })
+
+local function tab_now(): string
+	local t = tab:get()
+	return if t == "code" or t == "activity" then t else "summary"
+end
+
+local function checks_for(state: string): { git.Check }
+	if state == "running" then
+		return {
+			{ name = "Build", state = "passing", detail = "Passed in 2m 14s" },
+			{ name = "Tests", state = "running", detail = "Running, 3m so far" },
+			{ name = "Lint", state = "passing", detail = "Passed in 41s" },
+		}
+	elseif state == "failed" then
+		return {
+			{ name = "Build", state = "passing", detail = "Passed in 2m 14s" },
+			{ name = "Tests", state = "failing", detail = "2 of 318 failed: badge renders a pull request's state" },
+			{ name = "Lint", state = "passing", detail = "Passed in 41s" },
+		}
+	end
+	return {
+		{ name = "Build", state = "passing", detail = "Passed in 2m 14s" },
+		{ name = "Tests", state = "passing", detail = "318 passed in 4m 02s" },
+		{ name = "Lint", state = "passing", detail = "Passed in 41s" },
+	}
+end
+
+local FAILED_LOG = {
+	"FAIL badge renders a pull request's state (ui/ds/badge.test.luau:88)",
+	"  expected ink $arbor.pr.open, got $arbor.tone.neutral.ink",
+	"FAIL badge keeps a colour given outright (ui/ds/badge.test.luau:102)",
+	"  expected #2ea043, got #8b949e",
+	"316 passed, 2 failed in 4m 02s",
+}
+
+local function verdicts_for(state: string): { git.Verdict }
+	local now = os.time()
+	if state == "changes" then
+		return { { who = git.THEO, verdict = "changes", at = now - 2400 } }
+	elseif state == "approved" then
+		return {
+			{ who = git.THEO, verdict = "approved", at = now - 720 },
+			{ who = git.PRIYA, verdict = "approved", at = now - 60 },
+		}
+	end
+	return {}
+end
+
+return {
+	id = "ex_git_review",
+	title = "Review",
+	about = "The git journey, 3 of 4: the pull request as its reviewers see it, in the app's three tabs. Summary to act (checks folded to a line, verdicts, the review box), Code to read the change and comment on a line, Activity for what happened in order. Then the checks running, one that failed, changes asked for, and the request approved; at the window's width and a side pane's.",
+	demo = function()
+		local function verdicts(state: string): Node?
+			if state == "changes" then
+				return ds.Settings.Group {
+					ds.Settings.Row {
+						label = git.THEO.name,
+						description = "Asked for changes, 40 minutes ago",
+						lead = ds.Avatar { seed = git.THEO.id, size = 32, label = git.THEO.name },
+						badge = ds.ReviewBadge { state = "changes", size = "sm" },
+					},
+					ds.Settings.Row {
+						label = git.PRIYA.name,
+						description = "Hasn't looked yet",
+						lead = ds.Avatar { seed = git.PRIYA.id, size = 32, label = git.PRIYA.name },
+						badge = ds.ReviewBadge { state = "pending", size = "sm" },
+					},
+				}
+			elseif state == "approved" then
+				return ds.Settings.Group {
+					ds.Settings.Row {
+						label = git.THEO.name,
+						description = "Approved, 12 minutes ago",
+						lead = ds.Avatar { seed = git.THEO.id, size = 32, label = git.THEO.name },
+						badge = ds.ReviewBadge { state = "approved", size = "sm" },
+					},
+					ds.Settings.Row {
+						label = git.PRIYA.name,
+						description = "Approved, just now",
+						lead = ds.Avatar { seed = git.PRIYA.id, size = 32, label = git.PRIYA.name },
+						badge = ds.ReviewBadge { state = "approved", size = "sm" },
+					},
+				}
+			end
+			return nil
+		end
+		local function review_box(state: string, narrow: boolean): Node
+			if state == "approved" then
+				return ds.Callout {
+					tone = "success",
+					title = "Approved by Theo and Priya",
+					body = "Every check passed. It's ready to merge.",
+					action = { label = "Merge", primary = true },
+				}
+			end
+			local approve = ds.Button { "Approve", ds.Icon { name = "check", size = 16 }, w_full = narrow }
+			local changes = ds.Button { "Request changes", tone = "secondary", w_full = narrow }
+			local comment = ds.Button { "Comment", tone = "ghost", w_full = narrow }
+			return ui.column {
+				w_full = true,
+				gap = "$space.3",
+				ds.TextArea { value = review, placeholder = "Leave a review", name = "Review", rows = 3, max_rows = 8, w_full = true },
+				if narrow
+					then ui.column { w_full = true, gap = "$space.2", approve, changes, comment }
+					else ui.row { w_full = true, justify = "end", gap = "$space.2", comment, changes, approve },
+			}
+		end
+		local function summary(state: string, checks: { git.Check }, narrow: boolean): Node
+			local failed = state == "failed"
+			local block = git.checks_block { list = checks, open = git.checks_open, log = if failed then git.log(FAILED_LOG) else nil }
+			local description = ds.Settings.Section {
+				title = "Description",
+				ui.column { w_full = true, px = "$space.4", py = "$space.3", rounded = "$radius.xl", bg = "$arbor.settings.card", border = 1, border_color = "$arbor.settings.edge", Markdown { text = git.PR.body } },
+			}
+			return ui.column {
+				w_full = true,
+				gap = "$space.5",
+				if failed then block else description,
+				if failed then description else block,
+				ds.Settings.Section { title = "Review", verdicts(state), review_box(state, narrow) },
+			}
+		end
+		local function blocks_under(state: string, path: string, key: string): { git.Block }?
+			local out: { git.Block } = {}
+			local at = `{path}|{key}`
+			local made = extra:get()
+			if path == "ui/ds/badge.luau" and key == "n42" then
+				table.insert(out, { kind = "thread", build = function(ctx: git.BlockCtx): Node
+					return git.thread { inset = ctx.inset, joined = ctx.joined, draft = draft, resolved = resolved, changes = state == "changes" }
+				end })
+			end
+			if made[at] then
+				table.insert(out, { kind = "made", build = function(ctx: git.BlockCtx): Node
+					local comments: { Comment.Comment } = { { author = git.ME, at = os.time(), body = made[at], mine = true } }
+					return ds.InlineThread {
+						inset = ctx.inset,
+						joined = ctx.joined,
+						location = `{path}:{string.sub(key, 2)}`,
+						draft = reply_draft,
+						me = git.ME,
+						comments = comments,
+					}
+				end })
+			end
+			if composing:get() == at then
+				table.insert(out, { kind = "composer", build = function(ctx: git.BlockCtx): Node
+					return ds.InlineComposer {
+						inset = ctx.inset,
+						joined = ctx.joined,
+						reveal = ctx.reveal,
+						location = `{path}:{string.sub(key, 2)}`,
+						value = new_draft,
+						placeholder = "Comment on this line",
+						submit = "Comment",
+						on_submit = function(text: string)
+							extra:set_key(at, text)
+							composing:set("")
+						end,
+						on_cancel = function()
+							composing:set("")
+						end,
+					}
+				end })
+			end
+			return if #out > 0 then out else nil
+		end
+		local function code(state: string, narrow: boolean): Node
+			local files = Changes.files(git.many:peek())
+			local by_path: { [string]: Changes.File } = {}
+			for _, f in files do
+				by_path[f.path] = f
+			end
+			if not by_path[chosen:peek()] and files[1] then
+				ui.after(0, function()
+					chosen:set(files[1].path)
+				end)
+			end
+			if narrow then
+				local list_frame: any = nil
+				return Changes.panel {
+					files = files,
+					filter = filter,
+					narrow = true,
+					folded = folded,
+					open = open,
+					after = function(path: string, key: string): { git.Block }?
+						return blocks_under(state, path, key)
+					end,
+					on_comment = function(path: string, key: string)
+						composing:set(`{path}|{key}`)
+					end,
+					reveal = {
+						offset = list_offset,
+						frame = function()
+							return list_frame
+						end,
+					},
+					offset = list_offset,
+					on_frame = function(el)
+						list_frame = el
+					end,
+				}
+			end
+			local function diff_now(): Node
+				local f = by_path[chosen:get()] or files[1]
+				return git.diff(f.path, f.status, f.add, f.del, {
+					narrow = false,
+					after = function(key: string): { git.Block }?
+						return blocks_under(state, f.path, key)
+					end,
+					on_comment = function(key: string)
+						composing:set(`{f.path}|{key}`)
+					end,
+					reveal = {
+						offset = pane_offset,
+						frame = function()
+							return pane_frame
+						end,
+					},
+				})
+			end
+			local diff = ui.presence(function(): string
+				return chosen:get()
+			end, function(_: string): Node
+				return diff_now()
+			end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 100 }, exit = { opacity = 0, duration = 50 }, mode = "wait" })
+			local pane = ui.div {
+				grow = 1,
+				min_w = 0,
+				min_h = 0,
+				h_full = true,
+				on_resize = function(_size, el)
+					pane_frame = el
+				end,
+				ui.scroll {
+					id = "diff-scroll",
+					offset = pane_offset,
+					w_full = true,
+					h_full = true,
+					fade = { 16, 16 },
+					fade_overflow = true,
+					diff,
+				},
+			}
+			local panel = Changes.panel {
+				files = files,
+				filter = filter,
+				folded = folded,
+				chosen = chosen,
+				on_choose = function(f: Changes.File)
+					chosen:set(f.path)
+				end,
+				offset = list_offset,
+			}
+			return ui.row {
+				w_full = true,
+				grow = 1,
+				min_h = 0,
+				gap = "$space.4",
+				items = "stretch",
+				ui.column { w = 300, shrink = 0, min_h = 0, panel },
+				pane,
+			}
+		end
+		local function page(state: string, narrow: boolean, fixed: boolean): Node
+			local checks = checks_for(state)
+			local passing = 0
+			for _, c in checks do
+				passing += if c.state == "passing" then 1 else 0
+			end
+			local review_state = if state == "changes" then "changes" elseif state == "approved" then "approved" else "pending"
+			local checks_state = if state == "running" then "running" elseif state == "failed" then "failing" else "passing"
+			local events = git.events { checks = checks, verdicts = verdicts_for(state) }
+			local content: Node = if fixed
+				then code(state, narrow)
+				else ui.presence(tab_now, function(t: string): Node
+					if t == "activity" then
+						return git.activity(events)
+					end
+					return summary(state, checks, narrow)
+				end, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" })
+			return ui.column {
+				w_full = true,
+				grow = if fixed then 1 else nil,
+				min_h = if fixed then 0 else nil,
+				gap = "$space.5",
+				git.header("open", narrow),
+				git.tabs {
+					value = tab,
+					narrow = narrow,
+					options = {
+						{ value = "summary", label = "Summary" },
+						{ value = "code", label = "Code", count = #git.FILES },
+						{ value = "activity", label = "Activity", count = #events },
+					},
+					badges = {
+						ds.ChecksBadge { state = checks_state :: any, passed = passing, total = #checks, size = "md" },
+						ds.ReviewBadge { state = review_state :: any, size = "md" },
+					},
+				},
+				content,
+			}
+		end
+		return git.window {
+			states = {
+				{ value = "running", label = "Checks running" },
+				{ value = "failed", label = "A check failed" },
+				{ value = "changes", label = "Changes requested" },
+				{ value = "approved", label = "Approved" },
+			},
+			state = shown,
+			fixed = function(): boolean
+				return tab_now() == "code"
+			end,
+			body = function(narrow: boolean, fixed: boolean): Node
+				return ui.presence(function(): string
+					return shown:get()
+				end, function(state: string): Node
+					return page(state, narrow, fixed)
+				end, { w_full = true, h_full = fixed, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" })
+			end,
+		}
+	end,
+}
 ]],
 		["apps/zgx/ui/demos/files.luau"] = [[
 local ds = require("@ds")
@@ -5444,84 +5810,6 @@ return {
 				}
 			end, { w_full = true, grow = 1, min_h = 0, items = "start" }),
 		}
-	end,
-}
-]],
-		["apps/zgx/ui/demos/text_field.luau"] = [[
-local ds = require("@ds")
-local kit = require("@demos/kit")
-
-local name = ui.state("tf_name", "")
-local email = ui.state("tf_email", "ada@")
-local password = ui.state("tf_password", "correct horse")
-local token = ui.state("tf_token", "zrn_live_4f9a")
-local url = ui.state("tf_url", "")
-local small = ui.state("tf_small", "")
-local large = ui.state("tf_large", "")
-local readonly = ui.state("tf_disabled", "Can't change this")
-local branch = ui.state("tf_branch", "zeron/primitives")
-
-return {
-	id = "text_field",
-	title = "Text field",
-	about = "One line of text in the field's frame: label, hint, error, count, a leading icon, clear and reveal. Hover firms the hairline; focus takes the accent and the ring.",
-	demo = function()
-		return kit.page(
-			kit.block(
-				"WITH A LABEL AND A HINT",
-				ui.row {
-					gap = "$space.6",
-					items = "start",
-					flex_wrap = true,
-					kit.form(
-						ds.TextField { value = name, label = "Name", placeholder = "Ada Lovelace", hint = "As it shows to your team." },
-						ds.TextField {
-							value = email,
-							label = "Email",
-							placeholder = "you@example.com",
-							icon = "global",
-							inputmode = "email",
-							error = function()
-								local v = email:get()
-								return if v ~= "" and not string.find(v, "@.+%.") then "That isn't a full address yet." else nil
-							end,
-						}
-					),
-					kit.form(
-						ds.TextField { value = password, label = "Password", password = true, hint = "At least 12 characters." },
-						ds.TextField {
-							value = branch,
-							label = "Branch",
-							icon = "git-branch",
-							clearable = true,
-							count = {
-								of = function()
-									return #branch:get()
-								end,
-								soft = 40,
-								max = 60,
-							},
-						}
-					),
-				}
-			),
-			kit.block(
-				"SIZES",
-				kit.row(
-					ds.TextField { value = small, size = "sm", placeholder = "Small", w = 180 },
-					ds.TextField { value = url, placeholder = "Medium", w = 200 },
-					ds.TextField { value = large, size = "lg", placeholder = "Large", w = 220 }
-				)
-			),
-			kit.block(
-				"PIECES",
-				kit.row(
-					ds.TextField { value = token, icon = "lock-keyhole-unlocked", clearable = true, w = 240, name = "Token" },
-					ds.TextField { value = url, placeholder = "Jump to…", icon = "map-arrow-right", trailing = ds.Kbd { keys = "cmd+k" }, w = 220 },
-					ds.TextField { value = readonly, disabled = true, w = 200, name = "Disabled" }
-				)
-			)
-		)
 	end,
 }
 ]],
@@ -8690,254 +8978,6 @@ local FilesPane: FilesPane = setmetatable(M, {
 	end,
 }) :: any
 return FilesPane
-]],
-		["apps/zgx/ui/ds/math.luau"] = [[
-local M = {}
-
-M.render = ui.persist("math_render", true)
-M.face = ui.persist("math_face", "fira")
-M.size = ui.persist("math_size", 100)
-
-local locale = require("@self/locale")
-local function face(value: string, label: string, style_key: string): { value: string, label: string, style: string }
-	return setmetatable({ value = value, label = label }, {
-		__index = function(_, field: string): string?
-			return if field == "style" then locale.s(style_key) else nil
-		end,
-	}) :: any
-end
-M.FACES = {
-	face("fira", "Fira Math", "ds.math.style.fira"),
-	face("stix", "STIX Two", "ds.math.style.stix"),
-	face("computer-modern", "Computer Modern", "ds.math.style.computer_modern"),
-	face("libertinus", "Libertinus", "ds.math.style.libertinus"),
-	face("pagella", "TeX Gyre Pagella", "ds.math.style.pagella"),
-	face("euler", "Euler", "ds.math.style.euler"),
-}
-M.SIZES = { 90, 100, 110, 120, 135, 150 }
-
-export type Layout = { w: number, ascent: number, descent: number, left: number, path: { number } }
-
-function M.lay_out(tex: string, display: boolean?): any
-	local ok, laid = pcall(ui.call_sync, "math.layout", { tex = tex, display = display == true, face = M.face:get() })
-	return if ok then laid else nil
-end
-
-local function path_of(laid: Layout, scale: number): any
-	local p = ui.path()
-	local n = laid.path
-	local i = 1
-	while i <= #n do
-		local op = n[i]
-		if op == 0 then
-			p = p:move(n[i + 1] * scale, n[i + 2] * scale)
-			i += 3
-		elseif op == 1 then
-			p = p:line(n[i + 1] * scale, n[i + 2] * scale)
-			i += 3
-		elseif op == 2 then
-			p = p:quad(n[i + 1] * scale, n[i + 2] * scale, n[i + 3] * scale, n[i + 4] * scale)
-			i += 5
-		elseif op == 3 then
-			p = p:cubic(n[i + 1] * scale, n[i + 2] * scale, n[i + 3] * scale, n[i + 4] * scale, n[i + 5] * scale, n[i + 6] * scale)
-			i += 7
-		else
-			p = p:close()
-			i += 1
-		end
-	end
-	return p
-end
-
-export type Props = {
-	tex: string,
-	display: boolean?,
-	size: number?,
-	ink: string?,
-	laid: Layout?,
-	[any]: any,
-}
-
-function M.Math(props: Props): Node?
-	local first = props.laid or M.lay_out(props.tex, props.display)
-	if first == nil or first.error ~= nil then
-		return nil
-	end
-	local tex, display = props.tex, props.display
-	local laid = ui.computed(function(): any
-		local now = M.lay_out(tex, display)
-		return if now and now.error == nil then now else first
-	end)
-	local text = props.size or (ui.theme.get("arbor.prose.size") :: number?) or 15
-	local function scale(): number
-		return text * M.size:get() / 100
-	end
-	local shape: any, shaped_for: any, shaped_at = nil, nil, 0
-	local function current_shape(): any
-		local l, at = laid:get(), scale()
-		if l ~= shaped_for or at ~= shaped_at then
-			shape, shaped_for, shaped_at = path_of(l, at), l, at
-		end
-		return shape
-	end
-	local ink = props.ink or "$text.primary"
-	local node: { [any]: any } = {
-		w = function(): number
-			return math.ceil(laid:get().w * scale())
-		end,
-		h = function(): number
-			local l = laid:get()
-			return math.ceil((l.ascent + l.descent) * scale())
-		end,
-		shrink = 0,
-		role = "img",
-		label = tex,
-		draw = function(c: any)
-			c:fill(current_shape(), ink)
-		end,
-	}
-	for k, v in props do
-		if k ~= "tex" and k ~= "display" and k ~= "size" and k ~= "ink" and k ~= "laid" then
-			node[k] = v
-		end
-	end
-	return ui.canvas(node)
-end
-
-M.prepare = require("@self/math_source").prepare
-
-function M.Display(tex: string, fallback: () -> Node): Node
-	return ui.presence(function(): string
-		return if M.render:get() then "math" else "code"
-	end, function(kind: string): Node
-		local box = ui.ref()
-		local formula = if kind == "math" then M.Math { tex = tex, display = true, ref = box } else nil
-		if not formula then
-			return fallback()
-		end
-		local function w(): number
-			return box.width or 0
-		end
-		local function h(): number
-			return box.height or 0
-		end
-		local source = `$${tex}$$`
-		local function size(): number
-			return math.max(1, w() / (0.6 * math.max(1, #source)) * 1.3)
-		end
-		return ui.div {
-			class = "md-math",
-			relative = true,
-			w_full = true,
-			min_w = 0,
-			overflow = "hidden",
-			py = ui.raw(6, "a display formula's clear space, as markdown/math.rs's DISPLAY_PAD_Y"),
-			ui.text {
-				source,
-				literal = true,
-				aria_hidden = true,
-				font = "$font.mono",
-				text_size = size,
-				absolute = true,
-				left = 0,
-				top = ui.raw(6, "the formula's top, past the clear space above it"),
-				w = w,
-				h = h,
-				line_height = h,
-				wrap = false,
-				overflow = "hidden",
-				color = ui.raw("#00000000", "unseen: only selection and copy read it"),
-			},
-			formula,
-		}
-	end, { w_full = true })
-end
-
-return M
-]],
-		["apps/zgx/ui/ds/stat.luau"] = [[
-export type Live<T> = T | () -> T
-export type Props = {
-	value: Live<string>,
-	label: Live<string>?,
-	delta: Live<string?>?,
-	tone: Live<any>?,
-	size: string?,
-	line: string?,
-}
-
-local function read<T>(v: Live<T>?): T?
-	if type(v) == "function" then
-		return (v :: any)()
-	end
-	return v :: any
-end
-
-return function(props: Props): Node
-	local function delta(): string
-		local d = read(props.delta)
-		return if type(d) == "string" then d else ""
-	end
-	local function label(): string
-		local l = read(props.label)
-		return if type(l) == "string" then l else ""
-	end
-	return ui.column {
-		class = "stat",
-		gap = "$arbor.space.hair",
-		min_w = 0,
-		ui.row {
-			items = "baseline",
-			gap = "$arbor.space.tight",
-			min_w = 0,
-			ui.text {
-				function(): string
-					return read(props.value) or ""
-				end,
-				literal = true,
-				tabular = true,
-				truncate = true,
-				text_size = props.size or "$arbor.visual.text.xxl.size",
-				line_height = props.line or "$arbor.visual.text.xxl.line",
-				weight = "$font.weight.semibold",
-				letter_spacing = -0.3,
-				color = function(): any
-					local tone = read(props.tone)
-					return if tone and delta() == "" then tone else "$text.primary"
-				end,
-			},
-			ui.show(
-				function(): boolean
-					return delta() ~= ""
-				end,
-				ui.text {
-					delta,
-					literal = true,
-					tabular = true,
-					text_size = "$arbor.visual.text.sm.size",
-					line_height = "$arbor.visual.text.sm.line",
-					weight = "$font.weight.medium",
-					color = function(): any
-						return read(props.tone) or "$text.secondary"
-					end,
-				}
-			),
-		},
-		ui.show(
-			function(): boolean
-				return label() ~= ""
-			end,
-			ui.text {
-				label,
-				literal = true,
-				truncate = true,
-				text_size = "$arbor.visual.text.sm.size",
-				line_height = "$arbor.visual.text.sm.line",
-				color = "$text.secondary",
-			}
-		),
-	}
-end
 ]],
 		["apps/zgx/ui/elapsed_fixture.luau"] = [[
 local locale = require("@ds/locale")

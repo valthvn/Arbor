@@ -219,22 +219,6 @@ local GROUPS: { Group } = {
 					return ui.column { gap = "$arbor.space.hair", table.unpack(rows) }
 				end,
 			},
-			(function(): Page
-				local ok, result = pcall(function()
-					return require("@demos/theme_library")
-				end)
-				if ok then
-					return result
-				end
-				return {
-					id = "theme-library",
-					title = "Theme library",
-					about = "This page didn't load.",
-					demo = function()
-						return ui.text { tostring(result), literal = true, wrap = true, font = "$font.mono", text_size = "$font.size.sm", color = "$danger" }
-					end,
-				}
-			end)(),
 		},
 	},
 	{
