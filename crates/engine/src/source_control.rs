@@ -3506,7 +3506,7 @@ mod tests {
                 .unwrap();
             assert_eq!(runner.requests().len(), index + 1);
             github
-                .list_page("ACME/ZERON", filter, None, false, false)
+                .list_page("ACME/ARBOR", filter, None, false, false)
                 .await
                 .unwrap();
             assert_eq!(runner.requests().len(), index + 1);
@@ -3539,7 +3539,7 @@ mod tests {
         let github = GitHubCli::with_runner(runner.clone());
         let (a, b) = tokio::join!(
             authored(&github, "acme/arbor", false),
-            authored(&github, "ACME/ZERON", false)
+            authored(&github, "ACME/ARBOR", false)
         );
         assert!(a.unwrap().is_empty() && b.unwrap().is_empty());
         authored(&github, "acme/arbor", true).await.unwrap();

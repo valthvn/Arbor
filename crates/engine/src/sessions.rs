@@ -6195,7 +6195,7 @@ async fn drive_run(
             )
         {
             pending_legacy_notice_key = Some(notice_key);
-            request.prompt = format!("<zeron_notice>\n{notice}\n</zeron_notice>\n\n{}", request.prompt);
+            request.prompt = format!("<arbor_notice>\n{notice}\n</arbor_notice>\n\n{}", request.prompt);
         }
     }
     let doc_ref: &SessionDoc = &doc;
@@ -10918,7 +10918,7 @@ mod tests {
         let legacy_entry = tool_entry(
             "m1",
             arbor_proto::ToolCall::Mcp {
-                server: "arbor".into(),
+                server: "zeron".into(),
                 tool: "run_command".into(),
                 input: None,
             },
@@ -10944,7 +10944,7 @@ mod tests {
         let delegation_only = tool_entry(
             "m3",
             arbor_proto::ToolCall::Mcp {
-                server: "arbor".into(),
+                server: "zeron".into(),
                 tool: "create_chat".into(),
                 input: None,
             },
@@ -10959,7 +10959,7 @@ mod tests {
             parts: vec![arbor_doc::MessagePart::Tool {
                 id: format!("{id}-tool"),
                 call: arbor_proto::ToolCall::Mcp {
-                    server: "arbor".into(),
+                    server: "zeron".into(),
                     tool: tool.into(),
                     input: None,
                 },
@@ -11012,7 +11012,7 @@ mod tests {
                 &AgentEvent::ToolCall {
                     id: "m5-tool".into(),
                     call: arbor_proto::ToolCall::Mcp {
-                        server: "arbor".into(),
+                        server: "zeron".into(),
                         tool: "show_image".into(),
                         input: None,
                     },

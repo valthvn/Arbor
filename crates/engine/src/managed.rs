@@ -300,7 +300,7 @@ fn install_cli_shim_for(data_dir: &Path, exe: &Path) -> Option<PathBuf> {
         }
 
         let nonce = uuid::Uuid::new_v4().simple();
-        let tmp = bin_dir.join(format!(".zeron-shim-{}-{nonce}.tmp", std::process::id()));
+        let tmp = bin_dir.join(format!(".arbor-shim-{}-{nonce}.tmp", std::process::id()));
         let mut file = match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -329,7 +329,7 @@ fn install_cli_shim_for(data_dir: &Path, exe: &Path) -> Option<PathBuf> {
 
     #[cfg(windows)]
     {
-        let is_real_zeron_exe = exe
+        let is_real_arbor_exe = exe
             .file_name()
             .and_then(|n| n.to_str())
             .is_some_and(|n| {
@@ -338,7 +338,7 @@ fn install_cli_shim_for(data_dir: &Path, exe: &Path) -> Option<PathBuf> {
                     "arbor.exe" | "arbor-engine.exe" | "helm engine.exe"
                 )
             });
-        if !install_windows_cli_shim(&bin_dir, exe, is_real_zeron_exe) {
+        if !install_windows_cli_shim(&bin_dir, exe, is_real_arbor_exe) {
             return None;
         }
     }
@@ -347,7 +347,7 @@ fn install_cli_shim_for(data_dir: &Path, exe: &Path) -> Option<PathBuf> {
 }
 
 fn acquire_shim_install_lock(bin_dir: &Path) -> Option<std::fs::File> {
-    let lock_path = bin_dir.join(".zeron-shim.lock");
+    let lock_path = bin_dir.join(".arbor-shim.lock");
     match std::fs::symlink_metadata(&lock_path) {
         Ok(meta) if !meta.file_type().is_file() => {
             tracing::warn!(
@@ -790,7 +790,7 @@ fn replace_verified_windows_exe(
     #[cfg(windows)]
     {
         let nonce = uuid::Uuid::new_v4().simple();
-        let aside = bin_dir.join(format!(".zeron-old-{}-{nonce}.tmp", std::process::id()));
+        let aside = bin_dir.join(format!(".arbor-old-{}-{nonce}.tmp", std::process::id()));
         if !win_handle_ops::rename_open_handle_no_replace(&verified_old, &aside) {
             return false;
         }
@@ -804,7 +804,7 @@ fn replace_verified_windows_exe(
     #[cfg(not(windows))]
     {
         let nonce = uuid::Uuid::new_v4().simple();
-        let tmp = bin_dir.join(format!(".zeron-exe-{}-{nonce}.tmp", std::process::id()));
+        let tmp = bin_dir.join(format!(".arbor-exe-{}-{nonce}.tmp", std::process::id()));
         if std::fs::hard_link(new_exe, &tmp).is_err() {
             return false;
         }
@@ -987,7 +987,7 @@ fn write_atomic_regular_file(bin_dir: &Path, prefix: &str, dest: &Path, content:
 }
 
 #[cfg(any(windows, test))]
-fn install_windows_cli_shim(bin_dir: &Path, exe: &Path, is_real_zeron_exe: bool) -> bool {
+fn install_windows_cli_shim(bin_dir: &Path, exe: &Path, is_real_arbor_exe: bool) -> bool {
     let Some(_install_lock) = acquire_shim_install_lock(bin_dir) else {
         return false;
     };
@@ -1004,7 +1004,7 @@ fn install_windows_cli_shim(bin_dir: &Path, exe: &Path, is_real_zeron_exe: bool)
         return false;
     }
 
-    if is_real_zeron_exe {
+    if is_real_arbor_exe {
         let marker_safe = match std::fs::symlink_metadata(&marker) {
             Ok(meta) => meta.file_type().is_file(),
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => true,

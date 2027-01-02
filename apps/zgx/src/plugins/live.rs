@@ -324,11 +324,11 @@ pub fn plan_from(templates: &Path, id: &str, source: &Path, failed: &BTreeSet<St
             if never_templated(&rel) || failed.contains(&rel) {
                 continue;
             }
-            if let Some(zeron_s) = spelled.insert(arbor_plugin_guard::path::fold(&rel), rel.clone())
-                && zeron_s != rel
+            if let Some(arbor_s) = spelled.insert(arbor_plugin_guard::path::fold(&rel), rel.clone())
+                && arbor_s != rel
             {
-                want.remove(&zeron_s);
-                from_template.remove(&zeron_s);
+                want.remove(&arbor_s);
+                from_template.remove(&arbor_s);
             }
             from_template.insert(rel.clone());
             want.insert(rel, path);

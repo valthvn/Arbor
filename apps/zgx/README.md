@@ -274,7 +274,7 @@ audit; each line names the mistake it keeps out):
 - Allowing happens in a window of its own with no plugins (`ui/consent.luau`).
 
 **Templates are whole interfaces**, like WordPress themes. Each is a folder, `<data>/templates/<id>/`, holding `arbor-template.json` and any part of Arbor's UI (`app.luau`, `screens/`, `ds/`, `assets/`…). A file it leaves out is Arbor's own.
-- One template is in use at a time. The default, "Arbor v3" (id `zeron`), is always there. "Arbor v2" (id `arbor-v2`), the single-page layout from before v3, is Arbor's too: its files are `ui/templates/arbor-v2/`, installed into `<data>/templates/arbor-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`arbor_v2_is_in_step_with_the_default`).
+- One template is in use at a time. The default, "Arbor v3" (id `arbor`), is always there. "Arbor v2" (id `arbor-v2`), the single-page layout from before v3, is Arbor's too: its files are `ui/templates/arbor-v2/`, installed into `<data>/templates/arbor-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`arbor_v2_is_in_step_with_the_default`).
 - Settings → Templates lists them as Plugins lists plugins: Installed (the default and Arbor v2, built in, first) and Yours, a row each with Use and a ⋯ menu (its folder, Duplicate, Delete), and New template (a copy of Arbor's own).
 - One is out of date when it was made for another version of Arbor: its manifest's `arbor_version` against this build's (the root workspace's version, which `build.rs` hands zgx as `ARBOR_VERSION`). A save to Arbor's own while developing never makes one out of date; `template_status` still names the files whose Arbor original changed.
 - Agents make and change them through Arbor's MCP server: `list_templates`, `create_template`, `use_template`, `template_status`, `delete_template` and `describe_app`.
@@ -283,7 +283,7 @@ audit; each line names the mistake it keeps out):
 - Settings → Themes lists Arbor's built-in themes (crates/theme: each family's light and dark together, any other variant alone), each template's own `theme.luau` (read as data), and VS Code themes you import (a `.json` or an extension's folder, by Import theme or dropped on the page; rename and remove). Settings → Appearance has a quick pick for each scheme.
 - You choose one theme for light and one for dark, kept in `<data>/theme-choice.json`. `ds/palettes` wears them as the window's two themes (`theme-light`, `theme-dark`) over whichever template runs. A scheme with nothing chosen wears the running template's own theme, else Arbor's.
 - A theme is data, so it needs no consent and can't run code.
-- The catalogue (what's listed, the library, the choice, palettes and what the window moves to keep them legible) is `zeron_theme::catalog`, shared with the engine. Agents read, make, change, delete and wear themes with Arbor's MCP tools (`list_themes`, `get_theme`, `create_theme`, `update_theme`, `delete_theme`, `use_theme`; guide: `docs/themes.md`). The engine tells the window after each change (`WatchThemes`), and the window reads the files again: a theme changed while it's worn restyles in place.
+- The catalogue (what's listed, the library, the choice, palettes and what the window moves to keep them legible) is `arbor_theme::catalog`, shared with the engine. Agents read, make, change, delete and wear themes with Arbor's MCP tools (`list_themes`, `get_theme`, `create_theme`, `update_theme`, `delete_theme`, `use_theme`; guide: `docs/themes.md`). The engine tells the window after each change (`WatchThemes`), and the window reads the files again: a theme changed while it's worn restyles in place.
 - Built-in themes were templates once (`theme-<key>`). Each launch moves anyone on one to the default template with that theme chosen, and deletes only the folders shaped exactly as Arbor wrote them (`src/plugins/retired_themes.rs`).
 
 **How the window runs one** (`src/plugins/live.rs`):
@@ -296,7 +296,7 @@ audit; each line names the mistake it keeps out):
 - A file that fails (at load, at build or later) falls back to Arbor's own for that module alone, with one notice.
 - If its `app.luau` fails, the whole window goes back to Arbor's own and the template shows as broken.
 - Saving the file again retries it.
-- **The way back from any template:** View → **Use Arbor v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Arbor v3" in the command palette, and Revert in a preview's toast), `arbor template use zeron`, or launching with `--arbor-template`.
+- **The way back from any template:** View → **Use Arbor v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Arbor v3" in the command palette, and Revert in a preview's toast), `arbor template use arbor`, or launching with `--arbor-template`.
 
 **Plugins layer on whatever template is in use.** One that aims at an element the template dropped (its id or class) says "Not shown in this template" on the Plugins page. That check is static: only literal selectors are seen. A placed node that needs what its place doesn't give draws nothing, and its row says why.
 
@@ -316,7 +316,7 @@ arbor template list|use <id>|create <id> [--from F]|status <id>|delete <id>
 ## Packaging and updates
 
 Release builds compile with `--features beta` (which enables production-only
-endpoints, `zeron` app identity, and managed engine lifecycle) and ship `ui/`
+endpoints, `arbor` app identity, and managed engine lifecycle) and ship `ui/`
 and `plugins-builtin/` beside the binary so templates inherit from Arbor's
 packaged scripts:
 

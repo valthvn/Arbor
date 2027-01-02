@@ -2,7 +2,7 @@
 
 `arbor mcp` serves the Model Context Protocol on stdin/stdout and proxies every
 tool into the running engine's localhost IPC (`ws://127.0.0.1:$ARBOR_IPC_PORT`,
-default 27654) — the same `zeron_rpc` surface the headed app
+default 27654) — the same `arbor_rpc` surface the headed app
 dials. It is a subcommand of the one `arbor` binary: no Node runtime, no extra
 install, a few MB resident.
 
@@ -105,7 +105,7 @@ dialect and leaves the user's configured servers alone:
 | Oh My Pi | Per-run `--extension` bridges stdio MCP into Oh My Pi tools, reusing Pi's bridge |
 | OpenCode | Child-only `OPENCODE_CONFIG_CONTENT`: `mcp.arbor` on 1.x, `mcp.servers.arbor` on 2.x |
 | Codex   | `thread/start` config overrides `mcp_servers.arbor.{command,args,env}` |
-| Cursor  | SDK `Agent.create` / `Agent.resume` → inline `mcpServers.zeron`, plus `local.settingSources: ["user", "team", "mdm", "plugins"]` so `~/.cursor/mcp.json` and plugin servers load (not `project`: the SDK skips MCP approvals, so repo-defined servers would run unprompted) |
+| Cursor  | SDK `Agent.create` / `Agent.resume` → inline `mcpServers.arbor`, plus `local.settingSources: ["user", "team", "mdm", "plugins"]` so `~/.cursor/mcp.json` and plugin servers load (not `project`: the SDK skips MCP approvals, so repo-defined servers would run unprompted) |
 
 OpenCode preserves inherited inline configuration and other servers. Its config
 shape follows the installed binary's major version. Cursor uses the SDK's
@@ -426,7 +426,7 @@ both the MCP transport and engine support concurrent chat runs.
 
 By default, Arbor runs **CLI-first** (`RunRequest.mcp = None`) instead of injecting 58 `mcp__arbor__*` tool schemas (~45 KB / ~12,000+ tokens) and per-chat MCP connections into every agent:
 
-- **Run-scoped stateless CLI (`ARBOR_RUN_FILE`)**: every agent run receives `ARBOR_RUN_FILE` pointing to a `0600` JSON file (`{"url":"http://127.0.0.1:<port>/mcp","token":"<run-token>"}`) inside a private `0700` per-engine directory (revoked and unlinked when the run's `Grant` drops; the env var name intentionally omits `KEY`/`SECRET`/`TOKEN` so Codex's default shell env policy preserves it), plus `{data_dir}/bin` on `PATH` so `zeron` resolves to the running engine binary. Fast-path std-only subcommands (`crates/mcp/src/cli.rs`) short-circuit before clap/tokio/engine setup (~2–3 ms startup, zero persistent child processes):
+- **Run-scoped stateless CLI (`ARBOR_RUN_FILE`)**: every agent run receives `ARBOR_RUN_FILE` pointing to a `0600` JSON file (`{"url":"http://127.0.0.1:<port>/mcp","token":"<run-token>"}`) inside a private `0700` per-engine directory (revoked and unlinked when the run's `Grant` drops; the env var name intentionally omits `KEY`/`SECRET`/`TOKEN` so Codex's default shell env policy preserves it), plus `{data_dir}/bin` on `PATH` so `arbor` resolves to the running engine binary. Fast-path std-only subcommands (`crates/mcp/src/cli.rs`) short-circuit before clap/tokio/engine setup (~2–3 ms startup, zero persistent child processes):
   - `arbor tool list [--search <query>] [--json]`
   - `arbor tool schema <name> [--json]` (includes full `show_visual` Luau guide)
   - `arbor tool call <name> [<json_args>] [--stdin] [--json]`
@@ -436,8 +436,8 @@ By default, Arbor runs **CLI-first** (`RunRequest.mcp = None`) instead of inject
   - `arbor mcp call <server> <tool> [<json_args>] [--stdin] [--json]`
 - **Compact developer instructions (~150 tokens)**: injected via native system/developer channels (`--append-system-prompt` on Claude Code, Pi and Oh My Pi, `developerInstructions` on Codex `thread/start` and `thread/resume`, and a first-turn `<arbor_cli>` block on ACP/Cursor/OpenCode/Muse), listing the CLI commands, connected external MCP server names, delegation rules, and `wait_on_background` guidance.
 - **2-tool compact MCP bridge for sandboxed Codex**: macOS Seatbelt blocks loopback TCP in Codex `Auto` / `AutoAcceptEdits` / `Supervised` modes (`access != FullAccess`). For those sandboxed Codex runs only, Arbor attaches its loopback MCP server in `compact_bridge` mode, exposing **only 2 tiny tools** (~1.2 KB total instead of 58 tools / ~45 KB):
-  - `arbor_discover { kind?: "zeron"|"mcp", server?, search?, tool?, refresh? }`
-  - `arbor_call { kind?: "zeron"|"mcp", server?, tool, arguments? }`
+  - `arbor_discover { kind?: "arbor"|"mcp", server?, search?, tool?, refresh? }`
+  - `arbor_call { kind?: "arbor"|"mcp", server?, tool, arguments? }`
   Switching a parked Codex chat between `FullAccess` (CLI-only) and sandboxed modes (2-tool bridge) replaces the parked runtime automatically.
 - **One shared upstream client per external MCP server (`McpClientPool`)**: managed external MCP servers (Linear, Slack, Notion, Sentry, custom HTTP/SSE servers, and local stdio servers in **Settings → MCP**) are owned by one engine-hosted `McpClientPool` (`crates/engine/src/mcp_servers/pool.rs`):
   - Persistent Streamable HTTP connection pool with `Mcp-Session-Id` + `MCP-Protocol-Version` tracking, transparent `404` expired-session recovery, and generation-aware single-flight `401` OAuth refresh.

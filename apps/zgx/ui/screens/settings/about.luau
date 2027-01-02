@@ -1,4 +1,4 @@
--- Settings → About & updates: which Zeron this is, and its updates, as the shipping app has them (its About panel and "Check for Updates…", crates/ui app_menus.rs
+-- Settings → About & updates: which Arbor this is, and its updates, as the shipping app has them (its About panel and "Check for Updates…", crates/ui app_menus.rs
 
 local ds = require("@ds")
 local host = require("@app/screens/settings/host")
