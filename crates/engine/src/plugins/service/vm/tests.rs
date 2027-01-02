@@ -65,11 +65,11 @@ async fn ask(vm: &Vm, name: &str, args: Json) -> Result<Reply, &'static str> {
 }
 
 const SERVICE: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 local util = require("./lib/util")
 
 arbor.serve("add", function(args)
-	return { sum = args.a + args.b, device = zeron.device.name }
+	return { sum = args.a + args.b, device = arbor.device.name }
 end, { safe = true })
 
 arbor.serve("run", function(args)
@@ -105,7 +105,7 @@ end)
 arbor.serve("boom", function() error("it broke", 0) end)
 
 arbor.tool { name = "count", run = function(args) return #args.text end }
-zeron.every(60, function() end)
+arbor.every(60, function() end)
 "#;
 
 const UTIL: &str = r#"
@@ -217,7 +217,7 @@ async fn the_sandbox_reads_only_the_plugins_own_files() {
     std::fs::write(outside.path().join("secret.luau"), "return 'secret'").unwrap();
     let escape = format!(
         r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 arbor.serve("try", function(args)
 	local ok, why = pcall(require, args.path)
 	return {{ ok = ok, why = tostring(why) }}

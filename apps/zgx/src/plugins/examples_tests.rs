@@ -696,9 +696,9 @@ fn counting_watch() -> Item {
     std::fs::write(dir.path().join("arbor.luau"), sdk).unwrap();
     std::fs::write(
         dir.path().join("init.luau"),
-        r#"local zeron = require("./arbor")("github")
-local pulls = require("./pulls")(zeron)
-local watch = require("./watch")(zeron, pulls)
+        r#"local arbor = require("./arbor")("github")
+local pulls = require("./pulls")(arbor)
+local watch = require("./watch")(arbor, pulls)
 local reads: { [string]: number } = {}
 arbor.place {
 	at = ".session-title",
@@ -3516,13 +3516,13 @@ fn account_rotate_says_what_its_service_did() {
 #[test]
 fn a_window_listens_through_the_engine_and_hears_only_its_own_listeners() {
     let init = r#"
-local zeron = require("./arbor")("watcher")
+local arbor = require("./arbor")("watcher")
 arbor.on("usage.threshold", function(e, event)
 	arbor.toast(`{event} {e.remaining}`)
 end, { below = 10, provider = "claude-code" })
 local stop = arbor.on("turn.finished", function(e) arbor.toast("never") end)
 stop()
-zeron.usage({ provider = "claude-code" }):after(function(rows)
+arbor.usage({ provider = "claude-code" }):after(function(rows)
 	arbor.toast(`usage {#rows} {rows[1].windows[1].remaining}`)
 end)
 arbor.switch_account({ provider = "claude-code", account = "a2" }):after(nil, function(err)
@@ -3549,14 +3549,14 @@ end)
     let toasts = said(&heard, "plugin.watcher.toast");
     assert!(toasts.iter().any(|t| t.contains("usage 1 60")), "{toasts:?}");
     assert!(toasts.iter().any(|t| t.contains("switch not_allowed")), "{toasts:?}");
-    tell(&mut app, "watcher", "zeron:usage.threshold", json!({ "listener": key, "data": { "remaining": 5 } }));
-    tell(&mut app, "watcher", "zeron:usage.threshold", json!({ "listener": "w999", "data": { "remaining": 1 } }));
+    tell(&mut app, "watcher", "arbor:usage.threshold", json!({ "listener": key, "data": { "remaining": 5 } }));
+    tell(&mut app, "watcher", "arbor:usage.threshold", json!({ "listener": "w999", "data": { "remaining": 1 } }));
     tell(&mut app, "watcher", "usage.threshold", json!({ "remaining": 2 }));
     let toasts = said(&heard, "plugin.watcher.toast");
     assert_eq!(toasts.iter().filter(|t| t.contains("usage.threshold")).count(), 1, "{toasts:?}");
     assert!(toasts.iter().any(|t| t.contains("usage.threshold 5")), "{toasts:?}");
     assert!(!toasts.iter().any(|t| t.contains("never")), "{toasts:?}");
-    tell(&mut app, "watcher", "zeron:plugin.notice", json!({ "listener": "@notice", "data": { "notice": "Its usage.changed listener failed (3 times in a row): boom" } }));
+    tell(&mut app, "watcher", "arbor:plugin.notice", json!({ "listener": "@notice", "data": { "notice": "Its usage.changed listener failed (3 times in a row): boom" } }));
     let problems = said(&heard, "plugin.watcher.problem");
     assert!(problems.iter().any(|p| p.contains("Its usage.changed listener failed (3 times in a row)")), "{problems:?}");
     assert_eq!(app.error(), None);
@@ -3589,14 +3589,14 @@ fn keep_going_says_what_its_service_sent() {
 #[test]
 fn a_window_sends_starts_and_answers_through_the_engine() {
     let init = r#"
-local zeron = require("./arbor")("sender")
+local arbor = require("./arbor")("sender")
 arbor.send_message({ chat = "c1", text = "hello", mode = "steer" }):after(function(r)
 	arbor.toast(`sent {r.delivery}`)
 end)
-zeron.new_chat({ prompt = "Fix the build", harness = "claude-code", effort = "high" }):after(function(r)
+arbor.new_chat({ prompt = "Fix the build", harness = "claude-code", effort = "high" }):after(function(r)
 	arbor.toast(`started {r.chat}`)
 end)
-zeron.answer({ chat = "c1", answers = { q1 = "Yes" } }):after(nil, function(err)
+arbor.answer({ chat = "c1", answers = { q1 = "Yes" } }):after(nil, function(err)
 	arbor.toast(`answer {arbor.reason(err)}`)
 end)
 "#;

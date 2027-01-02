@@ -485,7 +485,7 @@ mod tests {
             .iter()
             .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
             .collect();
-        assert_eq!(names, vec!["empty", "focus", "noentry", "other", "arbor"]);
+        assert_eq!(names, vec!["arbor", "empty", "focus", "noentry", "other"]);
     }
 
     #[test]

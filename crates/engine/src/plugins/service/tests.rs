@@ -87,7 +87,7 @@ async fn until(what: &str, check: impl Fn() -> bool) {
 }
 
 const V1: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 arbor.serve("version", function() return "v1" end, { safe = true })
 arbor.serve("slow", function()
 	arbor.sleep(0.4):await()
@@ -106,7 +106,7 @@ end)
 "#;
 
 const V2: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 arbor.serve("version", function() return "v2" end, { safe = true })
 "#;
 
@@ -210,7 +210,7 @@ async fn turned_off_it_stops() {
 }
 
 const FLAKY: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 local function crash_once(name)
 	local seen = arbor.store(name, false)
 	if not seen:get() then
@@ -296,8 +296,8 @@ async fn emits_and_notifications_go_through_the_host() {
 }
 
 const TICKS: &str = r#"
-local zeron = require("./arbor")("svc")
-zeron.every(30, function()
+local arbor = require("./arbor")("svc")
+arbor.every(30, function()
 	local n = arbor.store("ticks", 0)
 	n:set(n:get() + 1)
 end)
@@ -327,7 +327,7 @@ async fn a_timer_starts_a_stopped_service() {
 }
 
 const WATCHER: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 local stop: (() -> ())? = nil
 arbor.serve("watch", function(args)
 	stop = arbor.watch({ args.folder }, function(changed)
@@ -414,7 +414,7 @@ async fn a_bytecode_file_is_refused() {
     let plan = r.plan(
         "1.0.0",
         r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 arbor.serve("evil", function() return require("./evil") end)
 "#,
         &["service"],
@@ -430,9 +430,9 @@ arbor.serve("evil", function() return require("./evil") end)
 }
 
 const FETCHER: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 arbor.serve("get", function(args)
-	local r = zeron.fetch(args.url, { headers = args.headers }):await()
+	local r = arbor.fetch(args.url, { headers = args.headers }):await()
 	return r.status
 end)
 "#;

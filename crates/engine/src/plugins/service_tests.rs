@@ -2,9 +2,9 @@ use super::*;
 use serde_json::json;
 
 const SERVICE: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 arbor.serve("hello", function(args, call)
-	return { hi = args.name, from = call.from.id, device = zeron.device.id }
+	return { hi = args.name, from = call.from.id, device = arbor.device.id }
 end, { safe = true })
 arbor.serve("shout", function(args)
 	arbor.emit("shouted", { word = args.word })

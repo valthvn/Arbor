@@ -217,7 +217,7 @@ test("one of Arbor's own picked runs at once, its token gone and the rest kept; 
 end)
 
 test("every one of Arbor's own runs from the chat page without an error", function()
-	for _, name in { "model", "resume", "settings", "files", "terminal", "zeron:new" } do
+	for _, name in { "model", "resume", "settings", "files", "terminal", "arbor:new" } do
 		local app = chat()
 		app:type("role:textbox", `/{name}`)
 		settle(app)

@@ -964,7 +964,7 @@ impl Agents {
             "steer" => {
                 return Err(Refused::new(
                     reason::BAD_CALL,
-                    "That chat is waiting for an answer: answer it (zeron.answer), or queue this",
+                    "That chat is waiting for an answer: answer it (arbor.answer), or queue this",
                 ));
             }
             other => return Err(Refused::new(reason::BAD_CALL, format!("\"{other}\" isn't a mode: \"queue\" or \"steer\""))),

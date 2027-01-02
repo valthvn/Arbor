@@ -113,7 +113,7 @@ ui/
   templates/         built-in template overlays (arbor-v2/)
   ds/                the design system: the only place values live
     init.luau        what screens import: Text, Button, Surface, Mark, Steps, setup…
-    tokens.luau      app tokens (zeron.*), declared in standard tokens; loads themes
+    tokens.luau      app tokens (arbor.*), declared in standard tokens; loads themes
     themes/          arbor-dark.json, arbor-light.json (restyle in place as saved)
     palettes.luau    applies chosen light/dark themes over any active template
     text.luau        type styles × tones (ui.variants)
@@ -157,7 +157,7 @@ zgx's design guide has three layers, and this follows them:
 
 1. **Values live in the theme.** Colours, type, radii and spacing are
    tokens: the standard ones (`$text.secondary`, `$space.3`, `$radius.lg`) set
-   by `themes/*.json`, and Arbor's own under `zeron.*`, declared in
+   by `themes/*.json`, and Arbor's own under `arbor.*`, declared in
    `tokens.luau` in terms of standard ones so any theme styles them. To try a
    palette, edit the JSON; every window restyles without reloading scripts.
 2. **Components turn tokens into styles** with `ui.variants` (shadcn's

@@ -8,7 +8,7 @@ use super::agents::tests::{Host, account, chat};
 use super::*;
 
 const ROTATE: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 
 -- Below 10% left on the active Claude Code account: the next saved one.
 arbor.on("usage.threshold", function(e)
@@ -23,7 +23,7 @@ arbor.on("usage.threshold", function(e)
 end, { below = 10, provider = "claude-code" })
 
 arbor.serve("usage", function()
-	return zeron.usage({ provider = "claude-code" }):await()
+	return arbor.usage({ provider = "claude-code" }):await()
 end, { safe = true })
 
 arbor.serve("switch", function(args)
@@ -31,7 +31,7 @@ arbor.serve("switch", function(args)
 end)
 
 arbor.serve("models", function()
-	return zeron.models("claude-code"):await()
+	return arbor.models("claude-code"):await()
 end, { safe = true })
 "#;
 
@@ -209,7 +209,7 @@ async fn agents_a_window_hears_its_events_over_its_channel() {
     agents.observe_accounts(&snapshot(&f));
     let heard = tokio::time::timeout(Duration::from_secs(5), channel.next()).await.unwrap().unwrap();
     assert_eq!(heard["plugin"], "svc");
-    assert_eq!(heard["event"], "zeron:usage.threshold");
+    assert_eq!(heard["event"], "arbor:usage.threshold");
     assert_eq!(heard["data"]["listener"], "w1");
     assert_eq!(heard["data"]["data"]["remaining"], 3.0);
     let usage = call(&f.plugins, methods::PLUGIN_AGENTS, json!({ "plugin": "svc", "op": "usage" })).await;
@@ -354,18 +354,18 @@ fn agents_permissions_are_known_and_controls_stay_outside_the_sandbox() {
 }
 
 const SENDER: &str = r#"
-local zeron = require("./arbor")("svc")
+local arbor = require("./arbor")("svc")
 
 arbor.serve("send", function(args)
 	return arbor.send_message({ chat = args.chat, text = args.text, mode = args.mode }):await()
 end)
 
 arbor.serve("start", function(args)
-	return zeron.new_chat({ prompt = args.prompt, harness = "claude-code" }):await()
+	return arbor.new_chat({ prompt = args.prompt, harness = "claude-code" }):await()
 end)
 
 arbor.serve("answer", function(args)
-	return zeron.answer({ chat = args.chat, answers = { q1 = "Yes" } }):await()
+	return arbor.answer({ chat = args.chat, answers = { q1 = "Yes" } }):await()
 end)
 "#;
 

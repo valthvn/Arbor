@@ -78,7 +78,7 @@ async fn plugins_new_plugin_scaffolds_signs_and_is_on() {
     let dir = f.plugins.plugins_dir().join("hello");
     let init = std::fs::read_to_string(dir.join("init.luau")).unwrap();
     assert!(
-        init.starts_with("local zeron = require(\"./arbor\")(\"hello\")"),
+        init.starts_with("local arbor = require(\"./arbor\")(\"hello\")"),
         "{init}"
     );
     assert_eq!(
@@ -4181,7 +4181,7 @@ async fn plugins_git_update_check_does_not_recreate_missing_root() {
     // Even when a git clone runs after an in-flight `ls-remote` (using the
     // external system scratch tempdir), `plugins/` is never touched or recreated.
     let external_scratch = tempfile::Builder::new()
-        .prefix("zeron-plugin-test-fetch-")
+        .prefix("arbor-plugin-test-fetch-")
         .tempdir()
         .unwrap();
     let fetched = install::fetch_again(&source, external_scratch.path())

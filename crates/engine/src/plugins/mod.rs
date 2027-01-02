@@ -6041,7 +6041,7 @@ impl agents::Sink for AgentSink {
         plugins.inner.channel.push(serde_json::json!({
             "plugin": plugin,
             "from": plugins.here(),
-            "event": format!("zeron:{event}"),
+            "event": format!("arbor:{event}"),
             "here": true,
             "data": { "listener": listener, "data": data },
             "at": crate::now_ms(),

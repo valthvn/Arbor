@@ -167,7 +167,7 @@ impl Plugins {
     /// can never recreate a moved-aside `<data>/plugins` root.
     fn fetch_scratch() -> Result<tempfile::TempDir, RpcError> {
         tempfile::Builder::new()
-            .prefix("zeron-plugin-fetch-")
+            .prefix("arbor-plugin-fetch-")
             .tempdir()
             .map_err(|_| failed("Couldn't make room for it"))
     }

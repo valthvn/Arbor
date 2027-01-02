@@ -12,7 +12,7 @@ use super::scan;
 use super::signing::{self, SigCheck};
 
 pub const FORMAT: &str = "arbor-plugin:v1";
-pub const EXTENSION: &str = "zeron-plugin";
+pub const EXTENSION: &str = "arbor-plugin";
 pub const SOURCE_FILE: &str = ".source.json";
 pub const INCOMING_DIR: &str = ".incoming";
 pub const UPDATES_DIR: &str = ".updates";
