@@ -15,7 +15,7 @@ M.gutter = 52
 M.fleet_side = "left"
 
 local function line(a: number): string
-	return string.format("#c8ebcd%02x", math.floor(a * 255 + 0.5))
+	return parts.alpha("#c8ebcd", a)
 end
 
 M.tokens = {
@@ -526,19 +526,9 @@ fn fill(input:FillInput)->vec4<f32> {
 ]], { fps = parts.FPS })
 
 function M.Voice(loud: () -> number, h: number): Node
-	return parts.Moving {
-		shader = GRASS,
-		always_seen = true,
-		w_full = true,
-		h = h,
-		shrink = 0,
-		runs = function(): boolean
-			return loud() > 0.001
-		end,
-		params = function(): { any }
-			return { "$text.primary", "$arbor.hot.bg", { math.clamp(loud(), 0, 1), 0, 0, 0 }, parts.ZERO }
-		end,
-	}
+	return parts.Voice(GRASS, loud, h, nil, function(level: number): { any }
+		return { "$text.primary", "$arbor.hot.bg", { level, 0, 0, 0 }, parts.ZERO }
+	end)
 end
 
 -- A branch that stirs. The drawing says how light each character is (green), and whether it is in the theme's colour (red).

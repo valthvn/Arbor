@@ -256,6 +256,91 @@ function M.Mark(shader: any, state: State, size: number, seed: number?, stirs: b
 	}
 end
 
+function M.alpha(rgb: string, a: number): string
+	return string.format("%s%02x", rgb, math.floor(a * 255 + 0.5))
+end
+
+function M.Voice(shader: any, loud: () -> number, h: number, w: number?, params: (level: number) -> { any }): Node
+	return M.Moving {
+		shader = shader,
+		always_seen = true,
+		w = w,
+		w_full = if w == nil then true else nil,
+		h = h,
+		shrink = 0,
+		runs = function(): boolean
+			return loud() > 0.001
+		end,
+		params = function(): { any }
+			return params(math.clamp(loud(), 0, 1))
+		end,
+	}
+end
+
+export type DayProps = { hours: () -> { string? }, rows: (() -> { { string? } })?, tall: boolean? }
+export type DayStyle = {
+	palette: () -> (string, string, string, string),
+	looked_r: number,
+	coming_r: number,
+}
+
+local function day_matrix(props: DayProps): { { string? } }
+	if props.rows then
+		local r = props.rows()
+		if #r > 0 then
+			return r
+		end
+	end
+	return { props.hours() }
+end
+
+function M.Day(props: DayProps, style: DayStyle): Node
+	return ui.div {
+		w_full = true,
+		h = function(): number
+			if props.tall then
+				return 48
+			end
+			return math.max(1, #day_matrix(props)) * 16
+		end,
+		relative = true,
+		M.Drawn(function(c: any, w: number, h: number)
+			local rows = day_matrix(props)
+			local n_rows = math.max(1, #rows)
+			local found_ink, looked_ink, coming_ink, faint = style.palette()
+			local function col_x(i: number): number
+				return 6 + i * (w - 12) / 23
+			end
+			for r_idx = 1, n_rows do
+				local row = rows[r_idx]
+				local cy = if props.tall then h * 0.5 else 8 + (r_idx - 1) * 16
+				local few = 0
+				if props.tall then
+					for i = 0, 23 do
+						local st = row[i + 1]
+						if st and st ~= "" then
+							few += 1
+						end
+					end
+				end
+				for i = 0, 23 do
+					local st = row[i + 1]
+					local cx = col_x(i)
+					if st == "found" or (props.tall and st == "looked" and few <= 2) then
+						c:circle(cx, cy, 3.1, found_ink)
+					elseif st == "looked" then
+						c:circle(cx, cy, style.looked_r, looked_ink)
+					elseif st == "coming" then
+						c:stroke(ui.path():arc(cx, cy, style.coming_r, 0, 360), coming_ink, 1)
+					else
+						c:circle(cx, cy, 1.0, faint)
+					end
+				end
+			end
+		end),
+	}
+end
+
 M.ZERO = ZERO
 
 return M

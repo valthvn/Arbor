@@ -14,7 +14,7 @@ M.gutter = 0
 M.fleet_side = "top"
 
 local function line(a: number): string
-	return string.format("#ffffff%02x", math.floor(a * 255 + 0.5))
+	return parts.alpha("#ffffff", a)
 end
 
 M.tokens = {
@@ -743,82 +743,26 @@ fn fill(input:FillInput)->vec4<f32> {
 ]], { fps = parts.FPS })
 
 function M.Voice(loud: () -> number, h: number, w: number?): Node
-	return parts.Moving {
-		shader = VOICE_SHADER,
-		always_seen = true,
-		w = w,
-		w_full = if w == nil then true else nil,
-		h = h,
-		shrink = 0,
-		runs = function(): boolean
-			return loud() > 0.001
-		end,
-		params = function(): { any }
-			return { "$text.primary", { math.clamp(loud(), 0, 1), 0, 0, 0 }, parts.ZERO, parts.ZERO }
-		end,
-	}
+	return parts.Voice(VOICE_SHADER, loud, h, w, function(level: number): { any }
+		return { "$text.primary", { level, 0, 0, 0 }, parts.ZERO, parts.ZERO }
+	end)
 end
 
 -- =========================================================================
 -- BOT 24H TIMELINE (M.Day), NEWBOT SEED CUBE (M.Seed), BOT ICON (M.Bot)
 -- =========================================================================
-M.Day = ui.component(function(props: { hours: () -> { string? }, rows: (() -> { { string? } })?, tall: boolean? }): Node
-	local function matrix(): { { string? } }
-		if props.rows then
-			local r = props.rows()
-			if #r > 0 then
-				return r
-			end
-		end
-		return { props.hours() }
-	end
-	return ui.div {
-		w_full = true,
-		h = function(): number
-			if props.tall then
-				return 48
-			end
-			return math.max(1, #matrix()) * 16
-		end,
-		relative = true,
-		parts.Drawn(function(c: any, w: number, h: number)
-			local rows = matrix()
-			local n_rows = math.max(1, #rows)
+M.Day = ui.component(function(props: parts.DayProps): Node
+	return parts.Day(props, {
+		palette = function(): (string, string, string, string)
 			local ink = theme_ink()
-			local looked = ink .. HEX_BYTE[150]
-			local muted = string.sub((ui.theme.get("text.secondary") :: string?) or "#8b8b92", 1, 7)
-			local faint = line(0.14)
-			local function col_x(i: number): number
-				return 6 + i * (w - 12) / 23
-			end
-			for r_idx = 1, n_rows do
-				local row = rows[r_idx]
-				local cy = if props.tall then h * 0.5 else 8 + (r_idx - 1) * 16
-				local few = 0
-				if props.tall then
-					for i = 0, 23 do
-						local st = row[i + 1]
-						if st and st ~= "" then
-							few += 1
-						end
-					end
-				end
-				for i = 0, 23 do
-					local st = row[i + 1]
-					local cx = col_x(i)
-					if st == "found" or (props.tall and st == "looked" and few <= 2) then
-						c:circle(cx, cy, 3.1, ink)
-					elseif st == "looked" then
-						c:circle(cx, cy, 2.5, looked)
-					elseif st == "coming" then
-						c:stroke(ui.path():arc(cx, cy, 2.5, 0, 360), muted, 1)
-					else
-						c:circle(cx, cy, 1.0, faint)
-					end
-				end
-			end
-		end),
-	}
+			return ink,
+				ink .. HEX_BYTE[150],
+				string.sub((ui.theme.get("text.secondary") :: string?) or "#8b8b92", 1, 7),
+				line(0.14)
+		end,
+		looked_r = 2.5,
+		coming_r = 2.5,
+	})
 end)
 
 M.Seed = ui.component(function(props: { full: () -> number }): Node
