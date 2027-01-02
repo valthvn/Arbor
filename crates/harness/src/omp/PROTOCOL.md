@@ -102,6 +102,6 @@ Model ids are `provider/id`.
 
 Files live under `<agent>/sessions/<project>/<timestamp>_<id>.jsonl`. Line 1 is a
 padded `{"type":"title"}` slot; line 2 is `{"type":"session","id"}`. Arbor keeps
-`<agent>/zeron-sessions/<sha256(id)>.json` and resumes with `--resume <file>`.
+`<agent>/arbor-sessions/<sha256(id)>.json` and resumes with `--resume <file>`.
 OMP creates the file lazily at the first turn, so a session with no turn cannot
 be resumed; Arbor then starts fresh without a lost-context notice.

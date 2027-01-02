@@ -27,7 +27,7 @@ cached in `~/Library/Caches/zgx-ghostty` for every checkout. Without Zig 0.16
 the build stops and says so (`ZIG` points it at another Zig executable).
 
 ```sh
-cargo build -p zeron --bin arbor-engine   # at the repository root
+cargo build -p arbor --bin arbor-engine   # at the repository root
 cd apps/zgx
 cargo run --release -- gallery            # the workbench: every component and demo
 ```
@@ -71,7 +71,7 @@ agents and runs their sign-ins, and runs GitHub's device flow. Dev builds use
 the staging engine, port 27971 with its data in `~/.arbor-staging`
 (`scripts/staging-app.sh`'s): one already running is used as it is,
 otherwise zgx starts `target/debug/arbor-engine` from this checkout's root
-(`cargo build -p zeron --bin arbor-engine` there first), detached, against
+(`cargo build -p arbor --bin arbor-engine` there first), detached, against
 zgx's edge and sign-in client. Signing in restarts it once, to sync. Dev builds
 never touch the production engine unless explicitly requested
 (`ARBOR_ZGX_ENGINE_PRODUCTION=1`): ports 27754/27755, `~/.arbor`,

@@ -1,9 +1,9 @@
-# Zeron MCP server
+# Arbor MCP server
 
-`zeron mcp` serves the Model Context Protocol on stdin/stdout and proxies every
+`arbor mcp` serves the Model Context Protocol on stdin/stdout and proxies every
 tool into the running engine's localhost IPC (`ws://127.0.0.1:$ARBOR_IPC_PORT`,
 default 27654) — the same `zeron_rpc` surface the headed app
-dials. It is a subcommand of the one `zeron` binary: no Node runtime, no extra
+dials. It is a subcommand of the one `arbor` binary: no Node runtime, no extra
 install, a few MB resident.
 
 Crate: `crates/mcp` (`arbor-mcp`). The protocol layer is hand-rolled
@@ -35,7 +35,7 @@ The IPC port is loopback-only, but loopback is not an identity: any local
 process could otherwise drive the engine (start agents, read saved
 sign-ins). Every engine start that binds the port mints a fresh 32-byte token
 and writes it to `{data_dir}/ipc-token` (owner-only `0600`, atomic replace;
-on Windows the file inherits `%LOCALAPPDATA%\Zeron`'s per-user ACL). The
+on Windows the file inherits `%LOCALAPPDATA%\Arbor`'s per-user ACL). The
 WebSocket handshake must carry `Authorization: Bearer <token>` (compared in
 constant time) and is refused with `401` otherwise; the browser `Origin`
 rejection (`403`) still applies on top. In-process (in-memory) transports are
@@ -43,7 +43,7 @@ unaffected.
 
 Clients resolve the token at every dial — `$ARBOR_IPC_TOKEN`, then the file
 named by `$ARBOR_IPC_TOKEN_FILE`, then `{ARBOR_DATA_DIR or ~/.arbor}/ipc-token`
-(`zeron_rpc::connect_ipc`) — so they follow the rotation across engine
+(`arbor_rpc::connect_ipc`) — so they follow the rotation across engine
 restarts. The engine hands injected servers the file PATH
 (`ARBOR_IPC_TOKEN_FILE`), never the token itself: Claude receives this env on
 its command line (`--mcp-config <inline json>`), which other local users can
@@ -51,7 +51,7 @@ read with `ps`. A client run against a different data dir (e.g. a viewport on
 a daemon's port) sets `ARBOR_IPC_TOKEN_FILE` to the daemon's file.
 
 When `ARBOR_CHAT_ID` is set, every `send_message` is prefixed with a
-`[Message from Zeron chat <title> (<id8>) …]` line so the receiving agent and the
+`[Message from Arbor chat <title> (<id8>) …]` line so the receiving agent and the
 human reading that transcript can tell an agent-to-agent message from a typed
 one, and the server refuses to message its own chat. The transcript renders
 this routing header as “Message from **chat name**”, keeping the full routing
@@ -92,7 +92,7 @@ finds them.
 ### Injection
 
 The host engine stamps this server onto every run it drives
-(`RunRequest.mcp`, additive): the same `zeron` binary with `args: ["mcp"]`
+(`RunRequest.mcp`, additive): the same `arbor` binary with `args: ["mcp"]`
 and the variables above, pointed at the port the engine itself serves
 (never a port it lost the bind race for). Each driver spells it in its own
 dialect and leaves the user's configured servers alone:
@@ -103,8 +103,8 @@ dialect and leaves the user's configured servers alone:
 | ACP (Devin, Grok, Hermes, Antigravity) | `session/new` and `session/load` → `mcpServers: [{name, command, args, env}]` |
 | Pi | Per-run `--extension` bridges stdio MCP into Pi tools in the native RPC process |
 | Oh My Pi | Per-run `--extension` bridges stdio MCP into Oh My Pi tools, reusing Pi's bridge |
-| OpenCode | Child-only `OPENCODE_CONFIG_CONTENT`: `mcp.zeron` on 1.x, `mcp.servers.zeron` on 2.x |
-| Codex   | `thread/start` config overrides `mcp_servers.zeron.{command,args,env}` |
+| OpenCode | Child-only `OPENCODE_CONFIG_CONTENT`: `mcp.arbor` on 1.x, `mcp.servers.arbor` on 2.x |
+| Codex   | `thread/start` config overrides `mcp_servers.arbor.{command,args,env}` |
 | Cursor  | SDK `Agent.create` / `Agent.resume` → inline `mcpServers.zeron`, plus `local.settingSources: ["user", "team", "mdm", "plugins"]` so `~/.cursor/mcp.json` and plugin servers load (not `project`: the SDK skips MCP approvals, so repo-defined servers would run unprompted) |
 
 OpenCode preserves inherited inline configuration and other servers. Its config
@@ -114,11 +114,11 @@ shape follows the installed binary's major version. Cursor uses the SDK's
 [2.x MCP format](https://opencode.ai/v2/docs/mcp-servers) differ.
 Pi's temporary extension lives only for the native RPC process lifetime;
 user settings, extensions, and session arguments remain intact. The bridge
-registers `zeron_<tool>` tools, propagates cancellation and errors, and closes
+registers `arbor_<tool>` tools, propagates cancellation and errors, and closes
 the MCP child when the Pi session shuts down.
 
 Title runs never carry it. A run with no served port (embedded engine that
-lost the bind) gets no Zeron tools rather than a dead server.
+lost the bind) gets no Arbor tools rather than a dead server.
 
 ### Forks and the session card
 
@@ -142,7 +142,7 @@ will wake it: `waitingOn`), `awaitingInput`, `completed` (an unseen result), `er
 native execution state. `statusStale` distinguishes expired live reports, and
 `terminalActivity` identifies a terminal's input reason or result. Native waits
 can return `interrupted`; a lost host is never interpreted as successful
-completion. See [agent and terminal status](program-status.md).
+completion.
 
 Chats are referenced by full id, a unique id prefix, or an exact title.
 Projects by id, path, display name, or unique path suffix.
@@ -201,7 +201,6 @@ the active tool: its runtime cleans up background jobs on normal tool completion
 even without steering. Other providers also check a job that outlives that tool.
 
 For conversational redirection, run `cargo run -p arbor-harness --example
-cursor_steering_probe -- gemini-3-flash`. It sends six bare digits during streamed
 prose and requires only the latest requested answer. Counting turn completions
 alone cannot distinguish real steering from serial responses inside one run.
 
@@ -220,7 +219,7 @@ inline in the calling chat, above the agent's final reply. A visual is a Luau
 script, not a web page. The script builds its data and state once and returns a
 view function; the view returns a tree of `ui.*` nodes (rows, columns, grids,
 text, stats, tables, charts, tabs, toggles, sliders, buttons, links, 2D
-canvases, 3D scenes, and GPU shaders). Controls call the script's handlers, and Zeron renders
+canvases, 3D scenes, and GPU shaders). Controls call the script's handlers, and Arbor renders
 the view again.
 
 `crates/visual` (`arbor-visual`) is the runtime. Scripts run in a Luau sandbox
@@ -237,7 +236,7 @@ have no fill, border, shadow, padding, or font props; using one is an error that
 names the rule. 3D scenes render on the GPU (`arbor-visual-gpu`: physically
 based materials, shadows, glass with dispersion, glTF models, textures,
 environment maps, sprites and bloom), with the runtime's software rasterizer
-(`raster.rs`) as the fallback where there's no GPU: Zeron frames an orbit
+(`raster.rs`) as the fallback where there's no GPU: Arbor frames an orbit
 camera on the geometry and draws it into one transparent image. A visual's
 files (`assets`: at most 16, 8 MB each, 10 MB together) are stored beside its
 script as `{id}-asset-{name}` with an `{id}-assets.json` list, and travel to
@@ -245,13 +244,13 @@ other devices like attachments. `ui.shader` takes Shadertoy-style GLSL
 (`mainImage`, `iResolution`, `iTime`, `iMouse`, plus `iCamera` for an orbit
 camera, named float inputs bound to the script's state, `iNoise`, and up to four
 Shadertoy-style buffer passes read as `iChannel0`-`3`, with feedback from their
-own previous frame); `zeron_visual::shader` wraps each pass in a GLSL 4.50
+own previous frame); `arbor_visual::shader` wraps each pass in a GLSL 4.50
 program and validates it with naga, so a compile error reaches the agent with
 its pass and line. A shader composites onto the chat by `blend` (`alpha`,
 `light` for emitted light where black is clear, or `opaque`) with optional
 bloom, so it never sits in a black box.
 
-The engine runs every script before showing it (`zeron_visual::check`: setup,
+The engine runs every script before showing it (`arbor_visual::check`: setup,
 the first render, every canvas and scene draw, then each tab, toggle, slider
 end, and button once) and returns the first error with its line, so the agent
 fixes it before the reader sees anything. A passing script is stored in uploads
@@ -289,7 +288,7 @@ is deleted. Codex rarely finds `show_image` (it defers MCP tools behind its
 tool search) and answers "show me" with `![alt](/abs/path.png)`, the way its
 own app displays local files; the transcript draws such an image in place,
 from the chat's own folder only and never copied (see
-[image-preview.md](image-preview.md#images-in-agent-replies)). Nothing tells
+the desktop transcript lightbox). Nothing tells
 an agent about that: the tool description and server instructions name only
 `show_image`, and no harness prompt changes.
 
@@ -352,7 +351,7 @@ transcript or missing response at the deadline returns `timedOut`.
 
 ## Delegating across providers
 
-The `zeron` server is injected into every real harness (table above), and
+The `arbor` server is injected into every real harness (table above), and
 `create_chat` takes any `harness`, so every provider agent can hand work to any
 other: Claude Code → Codex and the reverse, or to Cursor, OpenCode, and so on.
 `list_harnesses` marks each provider:
@@ -425,33 +424,33 @@ both the MCP transport and engine support concurrent chat runs.
 
 ## CLI-first tools, 2-tool sandboxed bridge & external MCP pool
 
-By default, Zeron runs **CLI-first** (`RunRequest.mcp = None`) instead of injecting 58 `mcp__zeron__*` tool schemas (~45 KB / ~12,000+ tokens) and per-chat MCP connections into every agent:
+By default, Arbor runs **CLI-first** (`RunRequest.mcp = None`) instead of injecting 58 `mcp__arbor__*` tool schemas (~45 KB / ~12,000+ tokens) and per-chat MCP connections into every agent:
 
 - **Run-scoped stateless CLI (`ARBOR_RUN_FILE`)**: every agent run receives `ARBOR_RUN_FILE` pointing to a `0600` JSON file (`{"url":"http://127.0.0.1:<port>/mcp","token":"<run-token>"}`) inside a private `0700` per-engine directory (revoked and unlinked when the run's `Grant` drops; the env var name intentionally omits `KEY`/`SECRET`/`TOKEN` so Codex's default shell env policy preserves it), plus `{data_dir}/bin` on `PATH` so `zeron` resolves to the running engine binary. Fast-path std-only subcommands (`crates/mcp/src/cli.rs`) short-circuit before clap/tokio/engine setup (~2–3 ms startup, zero persistent child processes):
-  - `zeron tool list [--search <query>] [--json]`
-  - `zeron tool schema <name> [--json]` (includes full `show_visual` Luau guide)
-  - `zeron tool call <name> [<json_args>] [--stdin] [--json]`
-  - `zeron mcp servers [--json]`
-  - `zeron mcp tools [<server>] [--search <query>] [--refresh] [--json]`
-  - `zeron mcp schema <server> <tool> [--json]`
-  - `zeron mcp call <server> <tool> [<json_args>] [--stdin] [--json]`
-- **Compact developer instructions (~150 tokens)**: injected via native system/developer channels (`--append-system-prompt` on Claude Code, Pi and Oh My Pi, `developerInstructions` on Codex `thread/start` and `thread/resume`, and a first-turn `<zeron_cli>` block on ACP/Cursor/OpenCode/Muse), listing the CLI commands, connected external MCP server names, delegation rules, and `wait_on_background` guidance.
-- **2-tool compact MCP bridge for sandboxed Codex**: macOS Seatbelt blocks loopback TCP in Codex `Auto` / `AutoAcceptEdits` / `Supervised` modes (`access != FullAccess`). For those sandboxed Codex runs only, Zeron attaches its loopback MCP server in `compact_bridge` mode, exposing **only 2 tiny tools** (~1.2 KB total instead of 58 tools / ~45 KB):
-  - `zeron_discover { kind?: "zeron"|"mcp", server?, search?, tool?, refresh? }`
-  - `zeron_call { kind?: "zeron"|"mcp", server?, tool, arguments? }`
+  - `arbor tool list [--search <query>] [--json]`
+  - `arbor tool schema <name> [--json]` (includes full `show_visual` Luau guide)
+  - `arbor tool call <name> [<json_args>] [--stdin] [--json]`
+  - `arbor mcp servers [--json]`
+  - `arbor mcp tools [<server>] [--search <query>] [--refresh] [--json]`
+  - `arbor mcp schema <server> <tool> [--json]`
+  - `arbor mcp call <server> <tool> [<json_args>] [--stdin] [--json]`
+- **Compact developer instructions (~150 tokens)**: injected via native system/developer channels (`--append-system-prompt` on Claude Code, Pi and Oh My Pi, `developerInstructions` on Codex `thread/start` and `thread/resume`, and a first-turn `<arbor_cli>` block on ACP/Cursor/OpenCode/Muse), listing the CLI commands, connected external MCP server names, delegation rules, and `wait_on_background` guidance.
+- **2-tool compact MCP bridge for sandboxed Codex**: macOS Seatbelt blocks loopback TCP in Codex `Auto` / `AutoAcceptEdits` / `Supervised` modes (`access != FullAccess`). For those sandboxed Codex runs only, Arbor attaches its loopback MCP server in `compact_bridge` mode, exposing **only 2 tiny tools** (~1.2 KB total instead of 58 tools / ~45 KB):
+  - `arbor_discover { kind?: "zeron"|"mcp", server?, search?, tool?, refresh? }`
+  - `arbor_call { kind?: "zeron"|"mcp", server?, tool, arguments? }`
   Switching a parked Codex chat between `FullAccess` (CLI-only) and sandboxed modes (2-tool bridge) replaces the parked runtime automatically.
 - **One shared upstream client per external MCP server (`McpClientPool`)**: managed external MCP servers (Linear, Slack, Notion, Sentry, custom HTTP/SSE servers, and local stdio servers in **Settings → MCP**) are owned by one engine-hosted `McpClientPool` (`crates/engine/src/mcp_servers/pool.rs`):
   - Persistent Streamable HTTP connection pool with `Mcp-Session-Id` + `MCP-Protocol-Version` tracking, transparent `404` expired-session recovery, and generation-aware single-flight `401` OAuth refresh.
   - Legacy SSE (`GET` stream + same-origin `event: endpoint` POST) and lazily spawned local stdio child processes reaped by a deadline-driven, zero-idle-CPU reaper.
   - Paginated `tools/list` (following `nextCursor` across all pages) cached in `Arc` with TTL and invalidated on `notifications/tools/list_changed` or server edits/auth changes.
 - **Legacy escape hatches**:
-  - `ARBOR_LEGACY_MCP=1` restores full 58-tool `RunRequest.mcp` injection for Zeron's own tools.
+  - `ARBOR_LEGACY_MCP=1` restores full 58-tool `RunRequest.mcp` injection for Arbor's own tools.
   - `ARBOR_DIRECT_MCP=1` restores direct per-server stamping of managed external MCP servers into `RunRequest.extra_mcp`.
 
 ## Smoke recipe
 
 ```sh
-BIN=target/debug/zeron
+BIN=target/debug/arbor
 { echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}'
   echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_chats","arguments":{"limit":5}}}'
   sleep 5; } | ARBOR_IPC_PORT=27655 ARBOR_DATA_DIR=/path/to/that/engine/data $BIN mcp

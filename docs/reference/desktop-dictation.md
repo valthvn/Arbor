@@ -10,7 +10,7 @@ No audio files are created by production dictation. Audio stays in a bounded, tr
 
 ## Implementation and limits
 
-`arbor-voice` owns downloads, model integrity, CPAL capture, anti-aliased conversion of device-rate audio to 16 kHz, a capture thread, and a single background transcription worker. `zeron-ui::dictation` owns permissions, local settings and the small transcription event interface. Composer inputs own draft-range/generation protection and grouped undo. Typing on during a dictation is fine: the words land at the caret as the draft then stands (one undo step), after any IME composition ends. Another chat, a queued draft replacing this one, the draft sent or cleared, focus leaving the composer or the window going inactive end the session. Attachments retain their existing behavior.
+`arbor-voice` owns downloads, model integrity, CPAL capture, anti-aliased conversion of device-rate audio to 16 kHz, a capture thread, and a single background transcription worker. `arbor-desktop::dictation` owns permissions, local settings and the small transcription event interface. Composer inputs own draft-range/generation protection and grouped undo. Typing on during a dictation is fine: the words land at the caret as the draft then stands (one undo step), after any IME composition ends. Another chat, a queued draft replacing this one, the draft sent or cleared, focus leaving the composer or the window going inactive end the session. Attachments retain their existing behavior.
 
 Capture starts as soon as permission and the audio device allow, independently of background model verification/loading. “Listening” is emitted once the microphone delivers its first real sound (or after 600 ms of a silent room), since words said before it are lost; there is no hover prewarming. Stop closes capture and retains the bounded audio buffer until the model is ready, within the finalization deadline. A load failure closes capture before reporting failure. The production adapter performs offline final transcription on Stop. No live partials or native streaming are advertised. Editor partial-result behavior is tested through a deterministic adapter. Audio is capped at 60 seconds. Finalizing is due 30 seconds after Stop plus as long again as the recording (three times for a model slow on this computer); past it the person is told, and words that still come land. Cancelling stops the whole session: capture (its loop checks every 10 ms, independently of model loading), and a decode under way, the model's and language ID's, through transcribe.cpp's cancel token, one per session, so the worker is free at once; results that still come are dropped. One worker keeps native work bounded and rejects overlapping sessions until it returns. Weights stay loaded after a dictation for the time chosen in Settings → Voice (Instant, 15 seconds, 1 minute, 5 minutes by default, 15 minutes, 1 hour or Always), and go at once when the model is switched or removed. Settings refuses removal while capture, loading, or inference is still active; a model load can't be interrupted, so after cancelling one, retry removal once it returns.
 
@@ -26,13 +26,10 @@ Linux releases dynamically link the system ALSA runtime (`libasound.so.2`). It i
 
 Deterministic editor fixtures cover partial replacement, Unicode, undo/redo, failure, stale events, cancellation, Send finalization, queue editing, navigation, focus and input-request takeover. `cargo test -p arbor-voice` covers pinned manifest shape/size, cancellation, corrupt cache rejection, and deterministic capture/load barriers for Stop, cancellation, failure, device startup, recording limits, and busy admission. The `verify` example runs explicitly supplied synthetic/public PCM16 WAV files and prints transcripts/timings for development only; production never prints transcripts.
 
-For native startup timing, launch a development bundle with `RUST_LOG=info,zeron_ui::dictation=debug`. The `activation_to_listening_ms` field measures from composer dictation activation to the UI entering Listening, including permission waiting and the 40 ms event polling cadence. It contains no audio or transcript; display presentation may follow on the next frame. Measure cold and cached model runs separately.
+For native startup timing, launch a development bundle with `RUST_LOG=info,arbor_desktop::dictation=debug`. The `activation_to_listening_ms` field measures from composer dictation activation to the UI entering Listening, including permission waiting and the 40 ms event polling cadence. It contains no audio or transcript; display presentation may follow on the next frame. Measure cold and cached model runs separately.
 
 Real-model verification is an explicit development check using the `verify` example and external synthetic/public WAV files. Routine CI does not download the model or retain speech fixtures in the repository.
 
-Future mobile implementation is scoped in the [PR #591 handoff](https://github.com/zeronsh/zeron/pull/591#issuecomment-5869764738), including native capture, lifecycle cancellation, mobile inference benchmarks, UTF-16/UTF-8 selection handling and preservation of iOS delivery modes.
-
-See the task evidence under `/Users/gaelcado/zeron/evidence/voice/` for actual runtime transcripts, hardware measurements and native build captures. Standalone synthetic model accuracy is distinct from a live microphone test.
 
 ## ZGX
 
@@ -40,11 +37,11 @@ ZGX has the same dictation as a feature of the app (`apps/zgx/src/dictation.rs`,
 
 ## Talking to Lead
 
-Holding the microphone on Lead's card, or its shortcut (Settings → Voice), records with the same capture and models as dictation, with `nemo` as its target (`ui/screens/shell/call.luau`). What was heard shows for 2.5 seconds and can be cancelled, then it goes to Lead's conversation as a message. It works with dictation off, as long as a model is installed.
+Holding the microphone on Lead's card, or its shortcut (Settings → Voice), records with the same capture and models as dictation, with `lead` as its target (`ui/screens/shell/call.luau`). What was heard shows for 2.5 seconds and can be cancelled, then it goes to Lead's conversation as a message. It works with dictation off, as long as a model is installed.
 
-`apps/zgx/src/nemo_reply.rs` follows the answer to that message as it is written, and `apps/zgx/src/speech.rs` gives it to `arbor_voice::speaking`, which says each sentence once it is complete. Piper runs as a separate program, kept open between sentences and closed after five minutes without any. Speaking to Lead again stops them.
+`apps/zgx/src/lead_reply.rs` follows the answer to that message as it is written, and `apps/zgx/src/speech.rs` gives it to `arbor_voice::speaking`, which says each sentence once it is complete. Piper runs as a separate program, kept open between sentences and closed after five minutes without any. Speaking to Lead again stops them.
 
-French and English each have several voices (`crates/voice/voices.json`), about 65 MB each, with Piper once (about 25 MB). Settings → Lead and their voice plays a short clip of each before any download, and keeps Lead to one language if the person wants (`SetNemoLanguage` tells the agent they run on too); without a voice Lead answers in writing. `cargo test -p arbor-voice` covers sentences, order, stopping and failures with a captured output; the ignored test `speaking` says recorded requests' answers with the real models and recognises what came out.
+French and English each have several voices (`crates/voice/voices.json`), about 65 MB each, with Piper once (about 25 MB). Settings → Lead and their voice plays a short clip of each before any download, and keeps Lead to one language if the person wants (`SetLeadLanguage` tells the agent they run on too); without a voice Lead answers in writing. `cargo test -p arbor-voice` covers sentences, order, stopping and failures with a captured output; the ignored test `speaking` says recorded requests' answers with the real models and recognises what came out.
 
 ## Voice services
 
@@ -67,7 +64,7 @@ When a service that listens doesn't answer, the installed model hears the same r
 
 What was heard goes to Lead at once, or with what follows when the person is already speaking on. It stays on the screen and can be cancelled until Lead answers: that stops them. Speaking over Lead stops their voice, and the new message reaches them at once rather than after their answer.
 
-As the call starts, and each time the person begins to speak, the app asks the engine to have the agent Lead runs on ready (`OpenNemo` with `speaking`), on the conversation it had, and starts Piper. When Lead has said nothing 1.6 seconds after a request went, a few words ("Je regarde.") say it was heard.
+As the call starts, and each time the person begins to speak, the app asks the engine to have the agent Lead runs on ready (`OpenLead` with `speaking`), on the conversation it had, and starts Piper. When Lead has said nothing 1.6 seconds after a request went, a few words ("Je regarde.") say it was heard.
 
 The echo canceller needs to know how late the echo comes, which changes from one computer to another, so `ear.rs` measures it from the first words Lead says. Until then the microphone's sound is ignored while they speak: they can't be interrupted by voice in the first moments of the first call, but never answer themselves. With headphones there is no echo, and none is looked for further.
 
@@ -77,11 +74,11 @@ When Lead asks for permission they ask aloud. Only a plain yes or no, said after
 
 ## Technical words
 
-`zeron_voice::words` puts right what speech models write for common technical words ("J-Hub" for GitHub, "cloud code" for Claude Code), in calls and in dictation. It replaces only words it knows. The person adds their own in Settings → Voice, one on each line, with what they are misheard as after an equals sign if needed (`Zeron = zero rond`); those are also found by their sound, in French or English.
+`arbor_voice::words` puts right what speech models write for common technical words ("J-Hub" for GitHub, "cloud code" for Claude Code), in calls and in dictation. It replaces only words it knows. The person adds their own in Settings → Voice, one on each line, with what they are misheard as after an equals sign if needed ; those are also found by their sound, in French or English.
 
 ## What happens to tasks
 
-During a call, what happens to tasks is said aloud, once nobody has spoken for 1.2 seconds (8 when a question waits for its answer, which is then asked again). Tasks that end together are said together. Lead tells about the tasks they started in their own words: the engine writes to their conversation (`delegated-…`), and `nemo.reports` gives the window what they answered. The others get a ready-made sentence from `src/speech.rs`. `NemoTells` says which are which.
+During a call, what happens to tasks is said aloud, once nobody has spoken for 1.2 seconds (8 when a question waits for its answer, which is then asked again). Tasks that end together are said together. Lead tells about the tasks they started in their own words: the engine writes to their conversation (`delegated-…`), and `lead.reports` gives the window what they answered. The others get a ready-made sentence from `src/speech.rs`. `LeadTells` says which are which.
 
 Outside a call nothing is said. The window plays a sound and posts a system notification (`ui/screens/settings/chimes.luau`), which opens the task and offers to call Lead when clicked. With no window open, the engine posts it (`crates/engine/src/desktop_notify.rs`) and a click opens Arbor: on Linux through `notify-send`, not on Windows yet. Sounds and notifications are turned off in Settings → Notifications.
 

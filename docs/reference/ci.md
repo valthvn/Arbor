@@ -8,4 +8,4 @@
 
 Tests known to fail go in [`zgx-known-failures.txt`](../../scripts/ci/zgx-known-failures.txt), each with its reason.
 
-Nothing here deploys, publishes or runs on a schedule. Caches live in GitHub Actions only: Zeron's own CI cache server is never used.
+Nothing here deploys, publishes or runs on a schedule. Caches live in GitHub Actions only: Arbor's own CI cache server is never used.

@@ -239,10 +239,10 @@ async fn an_agents_use_template_is_a_preview_with_who_asked() {
     let f = fixture();
     let dir = f._dir.path().join(TEMPLATES_DIR);
     let arbor = dir.join(templates::ARBOR_DIR);
-    std::fs::create_dir_all(&zeron).unwrap();
-    std::fs::write(zeron.join("app.luau"), "return nil").unwrap();
-    std::fs::write(zeron.join(templates::MANIFEST), r#"{"name":"Arbor"}"#).unwrap();
-    std::fs::write(zeron.join(templates::HASHES), "{}").unwrap();
+    std::fs::create_dir_all(&arbor).unwrap();
+    std::fs::write(arbor.join("app.luau"), "return nil").unwrap();
+    std::fs::write(arbor.join(templates::MANIFEST), r#"{"name":"Arbor"}"#).unwrap();
+    std::fs::write(arbor.join(templates::HASHES), "{}").unwrap();
     let mine = dir.join("agent-made");
     std::fs::create_dir_all(&mine).unwrap();
     std::fs::write(mine.join(templates::MANIFEST), r#"{"name":"Agent made"}"#).unwrap();

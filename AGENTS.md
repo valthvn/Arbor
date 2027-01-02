@@ -26,12 +26,12 @@ scripts/ci/test-zgx.sh tests
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `valthvn/arbor`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `valthvn/arbor`, via the `gh` CLI (use `gh repo view --json nameWithOwner` before the first `gh issue create` in a fork so issues target the right repo). PRs are not used as a triage request surface.
 
 ### Triage labels
 
-The five canonical triage roles, each using its default label name. See `docs/agents/triage-labels.md`.
+Use the five canonical default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`.
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. Read them before introducing new domain concepts or changing architecture. See `docs/agents/domain.md`.
+Single-context repo: read `GLOSSARY.md` and relevant ADRs in `docs/adr/` before introducing new domain concepts or changing architecture. Use the glossary's vocabulary and flag any contradiction with an existing ADR explicitly.

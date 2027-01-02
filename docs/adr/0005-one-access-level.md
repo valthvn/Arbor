@@ -8,9 +8,9 @@ Read only is made of what the agent can't do, not of an instruction: the tools t
 
 ## A project's own level
 
-The person can give a project a level. Their new Tasks there start with it, and they can still choose another for one Task. For Nemo, and for a Task of another project, it is the widest a new Task can have: the engine caps what they ask, so it doesn't depend on what an agent was told. A Task's own children in its own project follow the Task, whose level the person chose. Agents can't change a project's level.
+The person can give a project a level. Their new Tasks there start with it, and they can still choose another for one Task. For Lead, and for a Task of another project, it is the widest a new Task can have: the engine caps what they ask, so it doesn't depend on what an agent was told. A Task's own children in its own project follow the Task, whose level the person chose. Agents can't change a project's level.
 
-The level belongs to one copy of the project. Its name and picture are shared between a repository's copies, but a level given on one device says nothing of another. A project with no level leaves things as they were: the person's last pick for them, Full access for Nemo.
+The level belongs to one copy of the project. Its name and picture are shared between a repository's copies, but a level given on one device says nothing of another. A project with no level leaves things as they were: the person's last pick for them, Full access for Lead.
 
 ## What we kept
 

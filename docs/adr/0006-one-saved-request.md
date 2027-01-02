@@ -16,11 +16,11 @@ The action, what it acts on, where it runs, and the reason when the agent gives 
 
 An approval left alone for 30 minutes is a refusal, and the agent is told that nobody was there. What the same turn asks next waits 2 minutes, so a turn can't stay stuck for hours. An ordinary question waits as long as it takes, except from a Bot, whose next Routines would be held back: its Routine ends as "needs you" and the next ones run. A request still open when its turn or Arbor stops is cancelled: what asked is gone, and answering it can't bring it back.
 
-## The person's word through Nemo
+## The person's word through Lead
 
-Nemo doesn't answer, it carries. The engine reads the person's own last message to Nemo and accepts only a plain yes or no, said after the request was made, with the Task named by them or by Nemo just before. A title of one word is easily said by chance: from Nemo, it counts only next to the exact command. What Nemo writes as the answer is dropped. A request that may send, publish or delete something, or that doesn't say exactly what it does, needs a click in the Task.
+Lead doesn't answer, it carries. The engine reads the person's own last message to Lead and accepts only a plain yes or no, said after the request was made, with the Task named by them or by Lead just before. A title of one word is easily said by chance: from Lead, it counts only next to the exact command. What Lead writes as the answer is dropped. A request that may send, publish or delete something, or that doesn't say exactly what it does, needs a click in the Task.
 
 ## Limits we accept
 
 - Finding out that a command publishes or deletes is a list of words. It decides only whether a spoken yes is enough, never whether to ask, and the person can still allow such a command for the Task with a click.
-- Nemo's own cards and changes to MCP servers keep their own queues. They hold no agent back and already need a click.
+- Lead's own cards and changes to MCP servers keep their own queues. They hold no agent back and already need a click.

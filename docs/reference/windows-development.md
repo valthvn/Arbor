@@ -34,7 +34,7 @@ alone is not enough.
 Build the engine from the repository root, then run `apps/zgx`:
 
 ```powershell
-cargo build -p zeron --bin arbor-engine
+cargo build -p arbor --bin arbor-engine
 cd apps/zgx
 cargo run --release              # onboarding / main window 
 cargo run --release -- gallery   # design-system workbench
@@ -46,7 +46,7 @@ Close the app before rebuilding.
 ### Engine / headless CLI (`apps/arbor`)
 
 ```powershell
-cargo run --locked -p zeron -- headless
+cargo run --locked -p arbor -- headless
 ```
 
 For release engine builds (required by `scripts/package-windows.ps1`), set

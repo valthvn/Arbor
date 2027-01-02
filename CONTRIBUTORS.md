@@ -2,7 +2,7 @@
 
 Thanks for helping build Arbor. This guide covers how to set up, what a good
 pull request looks like, and the handful of rules that keep a local-first,
-multi-device app working across versions.
+desktop app working across versions.
 
 ## Before you start
 
@@ -11,7 +11,7 @@ multi-device app working across versions.
 - Keep a pull request to one concern. A bug fix, a refactor, and a new feature
   are three PRs.
 - Read [ARCHITECTURE.md](ARCHITECTURE.md) for the crate map and data model, and
-  [CONTEXT.md](CONTEXT.md) for domain vocabulary. `docs/` holds design notes for
+  [GLOSSARY.md](GLOSSARY.md) for domain vocabulary. `docs/` holds design notes for
   most subsystems (sync, previews, performance, themes); check there before
   redesigning something.
 
@@ -55,14 +55,14 @@ Arbor. Override with `ARBOR_ZGX_ENGINE_PORT`, `ARBOR_ZGX_ENGINE_DATA`, and
 `ARBOR_ZGX_ENGINE_HOME` for a throwaway engine (see
 [`apps/zgx/README.md`](apps/zgx/README.md)).
 
-### Running the engine or headless CLI (`apps/zeron`)
+### Running the engine or headless CLI (`apps/arbor`)
 
 An installed daemon holds the default data directory and IPC port. Give a
 standalone engine or headless CLI run its own so the two never share state:
 
 ```sh
 ARBOR_DATA_DIR=~/.arbor-dev ARBOR_IPC_PORT=27700 cargo run -p arbor --bin arbor-engine
-# Or via the CLI binary (`apps/zeron` opens no window; use `apps/zgx` for desktop):
+# Or via the CLI binary (`apps/arbor` opens no window; use `apps/zgx` for desktop):
 ARBOR_DATA_DIR=~/.arbor-dev ARBOR_IPC_PORT=27700 cargo run -p arbor -- headless
 ```
 
@@ -88,10 +88,10 @@ scripts/ci/test-zgx.sh tests
 scripts/ci/test-zgx.sh ui        # requires `zgx` CLI; see apps/zgx/README.md
 
 # Root workspace crates:
-cargo test --locked -p zeron-engine --lib
-cargo test --locked -p zeron-harness            # includes tests/ fixtures, not just --lib
-cargo test --locked -p zeron-store --lib
-cargo test --locked -p zeron-preview
+cargo test --locked -p arbor-engine --lib
+cargo test --locked -p arbor-harness            # includes tests/ fixtures, not just --lib
+cargo test --locked -p arbor-store --lib
+cargo test --locked -p arbor-preview
 ```
 
 - CI does not cover every crate on every platform. For engine, harness, and sync
@@ -124,16 +124,14 @@ Arbor runs on several devices at once, and they update independently. A UI may
 talk to an older local daemon, and a chat may be hosted on a remote device
 running an older engine. So:
 
-- New fields on wire and document types (`zeron-proto`, `zeron-doc`) must be
+- New fields on wire and document types (`arbor-proto`, `arbor-doc`) must be
   optional or `#[serde(default)]`. Older peers must still parse newer frames,
   and newer code must accept frames without the field.
 - New behavior that needs the other side's cooperation is gated on a
-  capability (`zeron_proto::capabilities`) or a device version check. Features
+  capability (`arbor_proto::capabilities`) or a device version check. Features
   degrade when a peer lacks them; they don't fail.
 - Never rename or repurpose persisted keys, RPC method names, or document
   fields. Add new ones instead.
-- Some infrastructure (Cloudflare worker, R2 buckets) keeps its old `comet`
-  name on purpose. Don't rename it.
 
 ### Agent harnesses
 

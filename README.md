@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="Arbor">
+<img src="dist/arbor.svg" width="64" height="64" alt="Arbor">
 
 # Arbor
 
@@ -22,11 +22,10 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full technical architecture and c
 ```text
 apps/
   arbor/          CLI (`arbor`) and engine binary (`arbor-engine`)
-  zgx/            Native desktop app (`arbor-desktop`) and Luau UI (`ui/`)
+  zgx/            Native desktop app (`arbor-desktop`), Luau UI (`ui/`), fonts, sounds, and plugins
 crates/           Internal Rust workspace crates (`arbor-*` and `zatex`)
-assets/           App icon, UI icons, and notification sounds
-dist/             Linux (.desktop), macOS (.plist / .icon), and Windows (Inno Setup) packaging
-docs/             ADRs, architecture notes, reference guides, and agent conventions
+dist/             App icon, Linux (.desktop), macOS (.plist / .icon), and Windows (Inno Setup) packaging
+docs/             ADRs, architecture notes, and reference guides
 scripts/          Build, CI, packaging, installer, and verification scripts
 ```
 
@@ -76,7 +75,7 @@ Override with `ARBOR_DATA_DIR` (legacy `HELM_ADE_DATA_DIR` is also honored as a 
 
 ## Documentation
 
-- [Glossary](GLOSSARY.md) & [Theme Context](CONTEXT.md)
+- [Glossary](GLOSSARY.md)
 - [Architecture](ARCHITECTURE.md)
 - [Architecture Decision Records](docs/adr/)
 - [Desktop app development](apps/zgx/README.md)
