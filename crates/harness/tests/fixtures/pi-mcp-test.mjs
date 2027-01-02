@@ -91,9 +91,9 @@ if (process.argv[2] === 'server') {
       try {
         await handlers.session_start();
         for (const name of ['create_chat','create_chats','read_chat','send_message','wait_for_turn']) {
-          assert.equal((await tools[`zeron_${name}`].execute('delegation',{})).content[0].text, chat);
+          assert.equal((await tools[`arbor_${name}`].execute('delegation',{})).content[0].text, chat);
         }
-        const envCheck = JSON.parse((await tools.zeron_env_check.execute('env', {})).content[0].text);
+        const envCheck = JSON.parse((await tools.arbor_env_check.execute('env', {})).content[0].text);
         assert.deepEqual(envCheck, {
           own: chat,
           leakedSibling: null,
@@ -101,7 +101,7 @@ if (process.argv[2] === 'server') {
           leakedRunFile: null,
           hasPath: true,
         });
-        const tool = tools.zeron_whoami;
+        const tool = tools.arbor_whoami;
         assert.equal(tool.parameters.type,'object');
         assert.equal(tool.loadMode,'essential');
         const result = await tool.execute('call',{});
@@ -114,9 +114,9 @@ if (process.argv[2] === 'server') {
         await assert.rejects(tool.execute('call',{mode:'crash'}),/exited/);
         assert.equal(handlers.message_end, undefined, "native RPC reports provider failures directly");
         await handlers.session_start();
-        assert.equal((await tools.zeron_whoami.execute('call',{})).content[0].text,chat);
+        assert.equal((await tools.arbor_whoami.execute('call',{})).content[0].text,chat);
       } finally { handlers.session_shutdown(); }
-      await assert.rejects(tools.zeron_whoami.execute('call',{}),/not connected/);
+      await assert.rejects(tools.arbor_whoami.execute('call',{}),/not connected/);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

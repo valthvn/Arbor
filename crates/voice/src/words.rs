@@ -305,7 +305,7 @@ mod tests {
     fn the_persons_own_words_are_found_by_what_they_are_heard_as_and_by_their_sound() {
         assert_eq!(right("Où en est zéro rond ?"), "Où en est Arbor ?");
         assert_eq!(
-            right("Lance zerron sur cubernetes."),
+            right("Lance arbbor sur cubernetes."),
             "Lance Arbor sur Kubernetes."
         );
         assert_eq!(
