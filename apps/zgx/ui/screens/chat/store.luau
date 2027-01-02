@@ -72,6 +72,32 @@ M.messages = ui.shared("chat.messages", {} :: { Message })
 M.draft = ui.shared("chat.draft", { id = "", text = "" } :: Draft)
 M.catalog = ui.shared("chat.catalog", { state = "looking", harnesses = {}, models = {} } :: Catalog)
 
+function M.model_by_id(id: string?, peek: boolean?): any?
+	if not id then
+		return nil
+	end
+	local cat = if peek then M.catalog:peek() else M.catalog:get()
+	for _, m in cat.models do
+		if m.value == id then
+			return m
+		end
+	end
+	return nil
+end
+
+function M.first_model_for(harness: string?, peek: boolean?): any?
+	if not harness then
+		return nil
+	end
+	local cat = if peek then M.catalog:peek() else M.catalog:get()
+	for _, m in cat.models do
+		if m.harness == harness then
+			return m
+		end
+	end
+	return nil
+end
+
 function M.offers_auto(model: string?): boolean
 	if not model then
 		return true

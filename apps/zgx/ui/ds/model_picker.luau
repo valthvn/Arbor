@@ -855,54 +855,62 @@ return ui.component(function(props: Props): Node
 		end
 		return out
 	end)
-	local foot: { Node } = {
-		ui.show(has_account_row, account_row()),
-		ui.show(
-			function(): boolean
-				return #owned:get() > 0
-			end,
-			ui.column {
-				w_full = true,
-				ui.each(owned, function(it: Owned): Node
-					return option_row(it.option)
-				end, {
-					key = function(it: Owned): string
-						return `{it.model.value}/{it.option.id}`
-					end,
+	local function standard_foot(): Node
+		local foot: { Node } = {
+			ui.show(has_account_row, account_row()),
+			ui.show(
+				function(): boolean
+					return #owned:get() > 0
+				end,
+				ui.column {
 					w_full = true,
-					gap = "$arbor.list.gap",
-				}),
-			}
-		),
-		ui.show(
-			function(): boolean
-				return #levels() > 0
-			end,
-			ui.div {
-				w_full = true,
-				EffortRow {
-					value = shown_level,
-					on_change = function(v: string)
-						props.effort:set(v)
-						if props.on_effort then
-							props.on_effort(v)
-						end
-					end,
-					levels = levels,
-					accessory = if accessory then ui.show(has_fast, accessory) else nil,
-				},
-			}
-		),
-	}
-	local switch_row = fast_row()
-	if switch_row then
-		table.insert(
-			foot,
-			ui.show(function(): boolean
-				local m = current()
-				return m ~= nil and m.fast == true and (m.efforts == nil or #m.efforts == 0)
-			end, switch_row)
-		)
+					ui.each(owned, function(it: Owned): Node
+						return option_row(it.option)
+					end, {
+						key = function(it: Owned): string
+							return `{it.model.value}/{it.option.id}`
+						end,
+						w_full = true,
+						gap = "$arbor.list.gap",
+					}),
+				}
+			),
+			ui.show(
+				function(): boolean
+					return #levels() > 0
+				end,
+				ui.div {
+					w_full = true,
+					EffortRow {
+						value = shown_level,
+						on_change = function(v: string)
+							props.effort:set(v)
+							if props.on_effort then
+								props.on_effort(v)
+							end
+						end,
+						levels = levels,
+						accessory = if accessory then ui.show(has_fast, accessory) else nil,
+					},
+				}
+			),
+		}
+		local switch_row = fast_row()
+		if switch_row then
+			table.insert(
+				foot,
+				ui.show(function(): boolean
+					local m = current()
+					return m ~= nil and m.fast == true and (m.efforts == nil or #m.efforts == 0)
+				end, switch_row)
+			)
+		end
+		return ui.column {
+			w_full = true,
+			gap = "$arbor.list.gap",
+			theme = { radius = { md = corner, sm = control.nest(corner, "$arbor.space.hair") } },
+			table.unpack(foot),
+		}
 	end
 
 	-- The agent of the first model the search opened on names.
@@ -1085,41 +1093,36 @@ return ui.component(function(props: Props): Node
 	end
 
 	local function effort_say(level_id: string?): string
-		local fr = string.sub(locale.s("ds.model_picker.starred"), 1, 5) == "Favor"
 		if not level_id then
-			return if fr then "Ce modèle n’a pas de niveau d’effort" else "This model has no effort to set"
+			return locale.s("ds.model_picker.effort_none")
 		end
 		local id = string.lower(level_id)
 		if id == "minimal" or id == "low" then
-			return if fr then "Répond vite, vérifie peu" else "Answers fast, checks little"
+			return locale.s("ds.model_picker.effort_desc.low")
 		elseif id == "medium" then
-			return if fr then "Pour les tâches du quotidien" else "For everyday tasks"
+			return locale.s("ds.model_picker.effort_desc.medium")
 		elseif id == "high" then
-			return if fr then "Réfléchit avant d’agir" else "Thinks before it acts"
+			return locale.s("ds.model_picker.effort_desc.high")
 		elseif id == "xhigh" then
-			return if fr then "Planifie, puis vérifie son travail" else "Plans, then checks its work"
+			return locale.s("ds.model_picker.effort_desc.xhigh")
 		end
-		return if fr then "Prend son temps, pousse au maximum" else "Takes its time, uses the most"
+		return locale.s("ds.model_picker.effort_desc.max")
 	end
 
 	local function drawn_effort_section(): Node
 		local lvl = ui.computed(levels)
-		local fallback_levels = ui.computed(function(): { EffortRow.Level }
+		local fallback_levels = function(): { EffortRow.Level }
 			local list = lvl:get()
 			if #list > 0 then
 				return list
 			end
-			local fr = string.sub(locale.s("ds.model_picker.starred"), 1, 5) == "Favor"
 			return {
-				{ value = "low", label = if fr then "Faible" else "Low" },
-				{ value = "medium", label = if fr then "Moyen" else "Medium" },
-				{ value = "high", label = if fr then "Élevé" else "High" },
-				{ value = "xhigh", label = if fr then "Très élevé" else "Extra high" },
-				{ value = "max", label = "Max" },
+				{ value = "low", label = locale.s("ds.model_picker.effort_level.low") },
+				{ value = "medium", label = locale.s("ds.model_picker.effort_level.medium") },
+				{ value = "high", label = locale.s("ds.model_picker.effort_level.high") },
+				{ value = "xhigh", label = locale.s("ds.model_picker.effort_level.xhigh") },
+				{ value = "max", label = locale.s("ds.model_picker.effort_level.max") },
 			}
-		end)
-		local function has_levels(): boolean
-			return #lvl:get() > 0
 		end
 		local function active_index(): number
 			local list = lvl:get()
@@ -1133,25 +1136,6 @@ return ui.component(function(props: Props): Node
 				end
 			end
 			return 0
-		end
-		local function step_effort(to: (at: number, n: number) -> number)
-			local list = lvl:peek()
-			if #list == 0 then
-				return
-			end
-			local at = 1
-			for i, l in list do
-				if l.value == shown_level:peek() then
-					at = i
-				end
-			end
-			local next_l = list[math.clamp(to(at, #list), 1, #list)]
-			if next_l and next_l.value ~= shown_level:peek() then
-				props.effort:set(next_l.value)
-				if props.on_effort then
-					props.on_effort(next_l.value)
-				end
-			end
 		end
 		local fast_toggle: Node? = nil
 		if fast then
@@ -1188,162 +1172,43 @@ return ui.component(function(props: Props): Node
 				},
 			}
 		end
-		return ui.column {
-			w_full = true,
-			px = "$space.2",
-			py = "$space.2",
-			gap = "$arbor.space.hair",
-			ui.row {
-				w_full = true,
-				h = 24,
-				px = "$space.1",
-				gap = "$space.2",
-				items = "center",
-				ui.text {
-					locale.t("ds.model_picker.reasoning"),
-					shrink = 0,
-					text_size = "$font.size.sm",
-					weight = "$font.weight.medium",
-					color = "$text.primary",
-				},
-				ui.text {
-					function(): string
-						local list = lvl:get()
-						if #list == 0 then
-							return effort_say(nil)
-						end
-						return effort_say(shown_level:get())
-					end,
-					literal = true,
-					grow = 1,
-					min_w = 0,
-					truncate = true,
-					text_size = "$font.size.xs",
-					color = "$text.secondary",
-				},
-				fast_toggle,
-			},
-			ui.div {
-				w_full = true,
-				h = ui.raw(46, "animated effort art + level buttons"),
-				relative = true,
-				ui.column {
-					role = "radiogroup",
-					label = locale.t("ds.model_picker.reasoning"),
-					focusable = has_levels,
-					focus = control.ring,
-					w_full = true,
-					h_full = true,
-					rounded = "$radius.md",
-					on_key = function(e: any): boolean
-						if not has_levels() then
-							return false
-						end
-						if e.key == "ArrowLeft" or e.key == "ArrowDown" then
-							step_effort(function(at)
-								return at - 1
-							end)
-						elseif e.key == "ArrowRight" or e.key == "ArrowUp" then
-							step_effort(function(at)
-								return at + 1
-							end)
-						elseif e.key == "Home" then
-							step_effort(function()
-								return 1
-							end)
-						elseif e.key == "End" then
-							step_effort(function(_, n)
-								return n
-							end)
-						else
-							return false
-						end
-						return true
-					end,
-					ui.each(fallback_levels, function(l: EffortRow.Level): Node
-						local function on(): boolean
-							return has_levels() and shown_level:get() == l.value
-						end
-						return ui.button {
-							label = l.label,
-							tooltip = Tooltip { l.label },
-							role = "radio",
-							checked = on,
-							disabled = function(): boolean
-								return not has_levels()
+		return EffortRow.Drawn {
+			value = shown_level,
+			levels = levels,
+			fallback_levels = fallback_levels,
+			on_change = function(v: string)
+				props.effort:set(v)
+				if props.on_effort then
+					props.on_effort(v)
+				end
+			end,
+			description = function(): string
+				if #lvl:get() == 0 then
+					return effort_say(nil)
+				end
+				return effort_say(shown_level:get())
+			end,
+			header_accessory = fast_toggle,
+			width = DRAWN_W,
+			art = ui.div {
+				absolute = true,
+				left = 0,
+				right = 0,
+				top = 0,
+				h = ui.raw(29, "effort art canvas"),
+				pointer_events = "none",
+				theme_art.Switch(function(art): Node
+					if art.Effort then
+						return art.Effort {
+							count = function(): number
+								local n = #lvl:get()
+								return if n > 0 then n else 5
 							end,
-							focusable = false,
-							w = function(): number
-								return (DRAWN_W - 16) / math.max(1, #fallback_levels:get())
-							end,
-							shrink = 0,
-							h = ui.raw(46, "effort button height"),
-							px = "$arbor.space.hair",
-							pb = ui.raw(2, "level label under effort art"),
-							items = "end",
-							justify = "center",
-							rounded = "$radius.md",
-							cursor = function(): string
-								return if has_levels() then "pointer" else "default"
-							end,
-							opacity = function(): number
-								return if has_levels() then 1 else 0.5
-							end,
-							bg = function(): string
-								return if on() then "$arbor.selected.flat.bg" else "#00000000"
-							end,
-							color = function(): string
-								return if on() then "$text.primary" else "$text.secondary"
-							end,
-							hover = { bg = "$hover", color = "$text.primary" },
-							active = { bg = "$pressed" },
-							on_click = function()
-								if not has_levels() then
-									return
-								end
-								props.effort:set(l.value)
-								if props.on_effort then
-									props.on_effort(l.value)
-								end
-							end,
-							ui.text {
-								l.label,
-								literal = true,
-								truncate = true,
-								text_size = "$font.size.xs",
-								weight = function(): string
-									return if on() then "$font.weight.medium" else "$font.weight.regular"
-								end,
-							},
+							active = active_index,
 						}
-					end, {
-						key = function(l: EffortRow.Level): string
-							return `{l.value}/{l.label}`
-						end,
-						w_full = true,
-						direction = "row",
-					}),
-				},
-				ui.div {
-					absolute = true,
-					left = 0,
-					right = 0,
-					top = 0,
-					h = ui.raw(29, "effort art canvas"),
-					pointer_events = "none",
-					theme_art.Switch(function(art): Node
-						if art.Effort then
-							return art.Effort {
-								count = function(): number
-									local n = #lvl:get()
-									return if n > 0 then n else 5
-								end,
-								active = active_index,
-							}
-						end
-						return ui.div {}
-					end),
-				},
+					end
+					return ui.div {}
+				end),
 			},
 		}
 	end
@@ -1540,14 +1405,7 @@ return ui.component(function(props: Props): Node
 					},
 				}
 				else nil,
-			extra = if drawn
-				then drawn_foot()
-				else ui.column {
-					w_full = true,
-					gap = "$arbor.list.gap",
-					theme = { radius = { md = corner, sm = control.nest(corner, "$arbor.space.hair") } },
-					table.unpack(foot),
-				},
+			extra = if drawn then drawn_foot() else standard_foot(),
 			extra_flush = drawn,
 			extra_full_width = drawn,
 			extra_when = function(): boolean
@@ -1561,5 +1419,7 @@ return ui.component(function(props: Props): Node
 			placement = props.placement,
 		}
 	end
-	return build_dropdown(theme_art.on())
+	return ui.presence(theme_art.on, function(drawn: boolean): Node
+		return build_dropdown(drawn)
+	end, { min_w = 0 })
 end)

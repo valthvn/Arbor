@@ -346,11 +346,9 @@ local function Composer(props: Props?): Node
 		end
 		if any_change then
 			if patch.model then
-				for _, m in store.catalog:peek().models do
-					if m.value == patch.model then
-						patch.harness = m.harness
-						break
-					end
+				local found = store.model_by_id(patch.model, true)
+				if found then
+					patch.harness = found.harness
 				end
 			end
 			store.configure(id, patch)
@@ -419,11 +417,9 @@ local function Composer(props: Props?): Node
 			if p.device ~= nil and p.device ~= here then
 				return nil
 			end
-			for _, m in store.catalog:get().models do
-				if m.value == req.model then
-					(req :: any).harness = m.harness
-					break
-				end
+			local found = store.model_by_id(req.model)
+			if found then
+				(req :: any).harness = found.harness
 			end
 			if (req :: any).harness == nil then
 				return nil
@@ -742,11 +738,9 @@ local function Composer(props: Props?): Node
 					req[k] = v
 				end
 				if pick.model then
-					for _, m in store.catalog:peek().models do
-						if m.value == pick.model then
-							req.harness = m.harness
-							break
-						end
+					local found = store.model_by_id(pick.model, true)
+					if found then
+						req.harness = found.harness
 					end
 					if not req.harness then
 						req.harness = string.match(pick.model, "^([^/]+)/")
@@ -822,11 +816,9 @@ local function Composer(props: Props?): Node
 			access = access:peek(),
 			plan = plan:peek(),
 		}
-		for _, m in store.catalog:peek().models do
-			if m.value == req.model then
-				req.harness = m.harness
-				break
-			end
+		local found = store.model_by_id(req.model, true)
+		if found then
+			req.harness = found.harness
 		end
 		if where.blocked:peek() then
 			return

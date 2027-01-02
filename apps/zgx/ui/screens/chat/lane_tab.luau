@@ -376,11 +376,9 @@ local function composer(chat: string, view: any, name: string, focus: State<numb
 	ui.effect(function()
 		local harness, want, eff, acc = as_made()
 		if not want and harness then
-			for _, m in store.catalog:get().models do
-				if m.harness == harness then
-					want = m.value
-					break
-				end
+			local found = store.first_model_for(harness)
+			if found then
+				want = found.value
 			end
 		end
 		acc = acc or "full"
@@ -495,10 +493,9 @@ local function composer(chat: string, view: any, name: string, focus: State<numb
 	local function picks(): { [string]: any }
 		local m = model:peek()
 		local out: { [string]: any } = { model = m, effort = effort:peek(), access = access:peek(), fast = fast:peek(), options = options:peek(), plan = plan:peek() }
-		for _, c in store.catalog:peek().models do
-			if c.value == m then
-				out.harness = c.harness
-			end
+		local found = store.model_by_id(m, true)
+		if found then
+			out.harness = found.harness
 		end
 		if not out.harness and type(m) == "string" then
 			out.harness = string.match(m, "^([^/]+)/")

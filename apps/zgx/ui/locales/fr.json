@@ -999,7 +999,22 @@
       "agents": "Agents",
       "left": "{percent} % restants",
       "trial": "à l’essai",
-      "more": "Autres agents…"
+      "more": "Autres agents…",
+      "effort_none": "Ce modèle n’a pas de niveau d’effort",
+      "effort_desc": {
+        "low": "Répond vite, vérifie peu",
+        "medium": "Pour les tâches du quotidien",
+        "high": "Réfléchit avant d’agir",
+        "xhigh": "Planifie, puis vérifie son travail",
+        "max": "Prend son temps, pousse au maximum"
+      },
+      "effort_level": {
+        "low": "Faible",
+        "medium": "Moyen",
+        "high": "Élevé",
+        "xhigh": "Très élevé",
+        "max": "Max"
+      }
     },
     "provider_card": {
       "resets_at": "remise à zéro {when}",

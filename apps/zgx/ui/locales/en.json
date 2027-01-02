@@ -999,7 +999,22 @@
       "agents": "Agents",
       "left": "{percent}% left",
       "trial": "on trial",
-      "more": "Other agents…"
+      "more": "Other agents…",
+      "effort_none": "This model has no effort to set",
+      "effort_desc": {
+        "low": "Answers fast, checks little",
+        "medium": "For everyday tasks",
+        "high": "Thinks before it acts",
+        "xhigh": "Plans, then checks its work",
+        "max": "Takes its time, uses the most"
+      },
+      "effort_level": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "xhigh": "Extra high",
+        "max": "Max"
+      }
     },
     "provider_card": {
       "resets_at": "resets {when}",

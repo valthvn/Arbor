@@ -999,7 +999,22 @@
       "agents": "智能体",
       "left": "剩余 {percent}%",
       "trial": "试用",
-      "more": "其他智能体…"
+      "more": "其他智能体…",
+      "effort_none": "此模型没有可设置的推理强度",
+      "effort_desc": {
+        "low": "响应快，检查较少",
+        "medium": "适合日常任务",
+        "high": "先思考再行动",
+        "xhigh": "先规划，再检查结果",
+        "max": "花更多时间，发挥最大能力"
+      },
+      "effort_level": {
+        "low": "低",
+        "medium": "中",
+        "high": "高",
+        "xhigh": "超高",
+        "max": "最大"
+      }
     },
     "provider_card": {
       "resets_at": "{when}重置",
