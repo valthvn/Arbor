@@ -10,6 +10,7 @@ local prefs = require("@app/screens/settings/prefs")
 local registry = require("@account/registry")
 local add_agent = require("@app/screens/settings/add_agent")
 local sign_in_terminal = require("@app/screens/settings/sign_in_terminal")
+local provider_cards = require("@app/screens/settings/provider_cards")
 local theme_art = require("@ds/theme_art")
 
 local M = {}
@@ -198,88 +199,25 @@ local function resets_dialog(): Node
 end
 
 local function card(row: State<agents.Agent>): Node
-	local first = row:peek()
-	local id = first.id
-	local from_registry = (first :: any).registry == true
-	local on = ui.use_state(first.enabled)
-	local engine_said = first.enabled
-	ui.effect(function()
-		local said, flipped = row:get().enabled, on:get()
-		if said ~= engine_said then
-			engine_said = said
-			if flipped ~= said then
-				on:set(said)
-			end
-		elseif flipped ~= said then
-			agents.set_enabled(id, flipped)
-		end
-	end)
-	return ds.ProviderCard.Card {
-		provider = { id = id, name = first.name, mark = first.mark, icon = (first :: any).icon, experimental = agents.experimental(id) },
-		version = function()
-			return row:get().version
+	return provider_cards.card(row, {
+		settings = true,
+		registry_controls = true,
+		device_name = device_name,
+		cant_reach = function(device: string): string
+			return ui.t("settings.providers.cant_reach", { device = device }):get()
 		end,
-		latest = function()
-			return (row:get() :: any).latest
+		on_terminal = function(id: string, name: string, command: string)
+			sign_in_terminal.show {
+				id = id,
+				name = name,
+				command = command,
+				device_name = device_name(),
+			}
 		end,
-		updating = function()
-			return (row:get() :: any).updating == true
-		end,
-		sign_in_only = from_registry,
-		login_note = function(): string?
-			return (row:get() :: any).login_note
-		end,
-		terminal = function(): boolean
-			return (row:get() :: any).login_command ~= nil
-		end,
-		login_page = function(): boolean
-			return (row:get() :: any).login_page ~= nil
-		end,
-		on_open_page = function()
-			agents.open_page(id)
-		end,
-		login_code = function(): string?
-			return (row:get() :: any).login_code
-		end,
-		signed_in = function(): boolean?
-			return (row:get() :: any).signed_in
-		end,
-		signed_in_as = function(): string?
-			return (row:get() :: any).signed_in_as
-		end,
-		can_sign_out = function(): boolean
-			return (row:get() :: any).can_sign_out == true
-		end,
-		signing_out = function(): boolean
-			return (row:get() :: any).signing_out == true
-		end,
-		on_sign_out = function()
-			agents.sign_out(id)
-		end,
-		login_methods = function()
-			return (row:get() :: any).login_methods or {}
-		end,
-		on_sign_in_with = function(method: string)
-			agents.sign_in_with(id, method)
-		end,
-		on_key = function(var: string, value: string)
-			agents.set_key(id, var, value)
-		end,
-		on_terminal = function()
-			local command = (row:peek() :: any).login_command
-			if command then
-				sign_in_terminal.show {
-					id = id,
-					name = first.name,
-					command = command,
-					device_name = device_name(),
-				}
-			end
-		end,
-		on_update = function()
+		on_update = function(id: string, name: string)
 			host.call("agents.update", id):after(function() end, function(err: any)
 				toast.show {
-					title = ui.t("settings.providers.couldnt_update", { name = first.name }):get(),
+					title = ui.t("settings.providers.couldnt_update", { name = name }):get(),
 					body = if err.message == "offline"
 						then ui.t("settings.providers.cant_reach", { device = device_name() }):get()
 						else ui.t("settings.providers.try_later"):get(),
@@ -287,97 +225,16 @@ local function card(row: State<agents.Agent>): Node
 				}
 			end)
 		end,
-		accounts = function()
-			return row:get().accounts :: any
-		end,
-		foot = function()
-			return row:get().login
-		end,
-		enabled = on,
-		active = function()
-			for _, acc in row:get().accounts do
-				if acc.active then
-					return acc.email
-				end
-			end
-			return nil
-		end,
-		settings = true,
-		on_settings = function()
+		on_settings = function(id: string)
 			load_subagents()
 			load_code_modes()
 			load_arbor_only()
 			shown_settings:set(id)
 			open_settings:set(id)
 		end,
-		on_add = function()
-			agents.sign_in(id)
-		end,
-		groups = if first.groups
-			then function()
-				return (row:get().groups or {}) :: any
-			end
-			else nil,
-		login_for = function(): string?
-			return row:get().login_for
-		end,
-		on_add_to = function(provider: string)
-			agents.sign_in_to(id, provider)
-		end,
-		on_add_key = function(provider: string, key: string, name: string?, base_url: string?): any
-			return agents.add_key(id, provider, key, name, base_url)
-		end,
-		on_rename = function(acc, name: string): any
-			return agents.rename(id, acc.id, name)
-		end,
-		key_request = function(): string?
-			local agent, provider = string.match(agents.key_request:get(), "^([^:]+):(.+)$")
-			return if agent == id then provider else nil
-		end,
-		key_request_seen = function()
-			agents.key_request:set("")
-		end,
-		on_code = function(code: string)
-			agents.complete(id, code)
-		end,
-		settle = function(next: string)
-			local login = row:peek().login
-			if next == "waiting" then
-				agents.retry(row:peek())
-			elseif login == "waiting" or login == "code" then
-				agents.cancel(id)
-			else
-				agents.dismiss(id)
-			end
-		end,
-		on_switch = function(acc)
-			if acc.id then
-				agents.switch(id, acc.id):after(function() end, function(err: any)
-					local message = if type(err) == "table" then err.message else nil
-					toast.show {
-						title = ui.t("settings.providers.couldnt_switch"):get(),
-						body = if message == "offline"
-							then ui.t("settings.providers.cant_reach", { device = device_name() }):get()
-							else message,
-						tone = "danger",
-					}
-				end)
-			end
-		end,
-		on_remove = function(acc)
-			if acc.id then
-				agents.remove(id, acc.id)
-			end
-		end,
-		on_reset = function(acc)
-			open_resets(acc.id)
-		end,
-		on_dismiss_reset = function(acc)
-			if acc.id then
-				agents.dismiss_reset(acc.id)
-			end
-		end,
-	}
+		on_reset = open_resets,
+		on_dismiss_reset = agents.dismiss_reset,
+	})
 end
 
 local function cards(): Node
@@ -388,21 +245,13 @@ local function cards(): Node
 			gap = "$space.4",
 			ui.each(ui.computed(installed), function(_a: agents.Agent, _i: number, row: State<agents.Agent>): Node
 				return card(row)
-			end, {
-				key = function(a: agents.Agent): string
-					return a.id
-				end,
-			}),
+			end, { key = provider_cards.by_id }),
 		}
 	)
 end
 
 local function more(): Node
 	local list = ui.computed(missing)
-	local function top(): string?
-		local l = list:get()
-		return if l[1] then l[1].id else nil
-	end
 	local function others(): number
 		local n = 0
 		for _, a in registry.now:get().agents do
@@ -420,20 +269,7 @@ local function more(): Node
 	end
 	local inner = ui.column {
 		w_full = true,
-		ui.each(list, function(_a: agents.Agent, _i: number, row: State<agents.Agent>): Node
-			local a = row:peek()
-			return ui.column {
-				w_full = true,
-				ui.show(function()
-					return top() ~= a.id
-				end, more_rule),
-				ds.ProviderCard.InstallRow({ id = a.id, name = a.name, mark = a.mark, icon = a.icon, manual = not a.can_install, experimental = agents.experimental(a.id) }, function()
-					return row:get().installing
-				end, function()
-					agents.install(a.id)
-				end),
-			}
-		end, { key = by_id }),
+		provider_cards.install_rows(missing, more_rule),
 		ui.show(function()
 			return #list:get() > 0
 		end, more_rule),
@@ -474,12 +310,9 @@ local function more(): Node
 end
 
 local function body(k: string): Node
-	if k == "looking" then
-		return ds.ProviderCard.Loading()
-	elseif k == "unavailable" then
-		return ds.ProviderCard.Unavailable(function()
-			return device_name()
-		end, agents.load)
+	local waiting = provider_cards.status_body(k, device_name)
+	if waiting then
+		return waiting
 	end
 	return ui.column { w_full = true, gap = "$space.6", cards(), more() }
 end
