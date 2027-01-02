@@ -310,17 +310,6 @@
         "right": "Flèche droite"
       }
     },
-    "account_row": {
-      "settings": "Réglages"
-    },
-    "card_actions": {
-      "share_x": "Partager sur X",
-      "shared": "Partagé",
-      "copy_link": "Copier le lien",
-      "copied": "Copié",
-      "save_image": "Enregistrer l’image",
-      "group": "Partager ta carte"
-    },
     "file_viewer": {
       "status": {
         "modified": "Modifié",
@@ -412,19 +401,6 @@
         "clear_search": "Effacer la recherche"
       }
     },
-    "appearance_picker": {
-      "color_scheme": "Thème de couleurs",
-      "scheme": {
-        "system": "Système",
-        "light": "Clair",
-        "dark": "Sombre"
-      },
-      "window": "Fenêtre",
-      "frosted": "Givrée",
-      "opaque": "Opaque",
-      "frosted_hint": "Le bureau transparaît, doucement.",
-      "opaque_hint": "Des surfaces pleines partout."
-    },
     "shortcut_recorder": {
       "none": "Aucun",
       "name": "Raccourci",
@@ -462,20 +438,9 @@
     "layout": {
       "breadcrumbs": "Fil d’Ariane"
     },
-    "org_list": {
-      "invited": "{from} t’a invité(e)",
-      "decline": "Refuser",
-      "accept": "Accepter"
-    },
     "title_bar": {
       "toggle_sidebar": "Afficher ou masquer la barre latérale",
       "forward": "Suivant"
-    },
-    "address_line": {
-      "checking_label": "Vérification de l’adresse",
-      "checking": "Vérification",
-      "available": "Disponible",
-      "taken": "Déjà pris"
     },
     "files_pane": {
       "toggle_tree": "Afficher ou masquer l’arborescence",
@@ -652,23 +617,6 @@
       "files_in_folders": "{count} {n, plural, one {fichier} other {fichiers}} dans {folders} dossiers",
       "files_match": "{n} fichiers sur {total} correspondent",
       "filter": "Filtrer les fichiers"
-    },
-    "github_block": {
-      "connecting": "Connexion à GitHub",
-      "contacting": "Contact avec GitHub…",
-      "waiting": "En attente de ton accord sur GitHub…",
-      "expired": "Le code a expiré avant d’être approuvé.",
-      "not_connected": "Non connecté",
-      "connect": "Connecter",
-      "disconnect": "Déconnecter",
-      "copy_code": "Copier le code GitHub {code}",
-      "enter_code": "Entre ce code sur GitHub",
-      "approve": "Autorise Arbor là-bas. Cette page avance toute seule.",
-      "open_github": "Ouvrir GitHub",
-      "repositories": "{n, plural, one {1 dépôt} other {# dépôts}}",
-      "no_repositories": "Aucun dépôt choisi pour l’instant",
-      "and_more": "{first} et {n} de plus",
-      "choose": "Choisir sur GitHub"
     },
     "lightbox": {
       "image_copied": "Image copiée",
@@ -1052,9 +1000,6 @@
       "left": "{percent} % restants",
       "trial": "à l’essai",
       "more": "Autres agents…"
-    },
-    "effort_slider": {
-      "reasoning": "Réflexion"
     },
     "provider_card": {
       "resets_at": "remise à zéro {when}",

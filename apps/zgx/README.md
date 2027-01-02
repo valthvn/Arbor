@@ -121,10 +121,8 @@ ui/
     surface.luau     plain / raised / sunken / overlay; interactive; selected
     mark.luau        a harness mark on its tile
     steps.luau       progress dots
-    decode.luau      a screen decoding out of characters (layer shader): transitions
     onboarding_frame.luau  setup's window and its steps (ds.Onboarding: Frame,
                      Step and its footer pills, Form)
-    card_wall.luau   columns of member cards drifting beside a screen's words
   screens/
     onboarding/      init.luau (the steps in ds.Onboarding.Frame), state.luau,
                      actions.luau, one module per step: signin first
@@ -148,7 +146,7 @@ ui/
   assets/            art, icons (paths resolve from ui/)
 plugins-builtin/     built-in plugins shipped with the app (git, github, parallax-scenes)
 plugins-dev/         example plugins and staging rig
-fonts/               Schibsted Grotesk, Martian Mono, Geist, Geist Mono and Instrument Serif
+fonts/               Schibsted Grotesk, Martian Mono, Geist, Geist Mono and Figtree
 ```
 
 ## The design system's rules

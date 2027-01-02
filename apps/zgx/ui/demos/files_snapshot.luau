@@ -12,17 +12,15 @@ return {
 .github/workflows/package.yml	9454	
 .github/workflows/release.yml	1730	
 .gitignore	131	
-AGENTS.md	1317	
-ARCHITECTURE.md	19906	
-CHECKLIST.md	38418	
-CONTEXT.md	2556	
-CONTRIBUTORS.md	9511	
-Cargo.lock	162841	
-Cargo.toml	3115	
+AGENTS.md	1520	
+ARCHITECTURE.md	19446	
+CONTRIBUTORS.md	9396	
+Cargo.lock	162329	
+Cargo.toml	2899	
 GLOSSARY.md	1933	
 LICENSE	1061	
-README.md	4275	
-THIRD_PARTY_NOTICES.md	40391	
+README.md	4198	
+THIRD_PARTY_NOTICES.md	24239	
 apps/arbor/Cargo.toml	1130	
 apps/arbor/build.rs	886	
 apps/arbor/src/allocator.rs	3537	
@@ -32,23 +30,23 @@ apps/arbor/src/engine_commands.rs	1793
 apps/arbor/src/lib.rs	1734	
 apps/arbor/src/main.rs	956	
 apps/arbor/src/mcp_cli.rs	37668	
-apps/arbor/src/plugin_cli.rs	10897	modified
+apps/arbor/src/plugin_cli.rs	10897	
 apps/arbor/src/status_cli.rs	726	
 apps/arbor/tests/background_engine.rs	3014	
-apps/arbor/tests/cli.rs	1682	modified
+apps/arbor/tests/cli.rs	1682	
 apps/arbor/tests/no_zeron_host.rs	6810	
 apps/arbor/tests/noop_browser.rs	497	
 apps/zgx/.cargo/config.toml	117	
 apps/zgx/.gitignore	61	
-apps/zgx/Cargo.lock	185405	
+apps/zgx/Cargo.lock	185367	
 apps/zgx/Cargo.toml	5014	
-apps/zgx/README.md	22616	modified
+apps/zgx/README.md	22444	modified
 apps/zgx/build.rs	2724	
 apps/zgx/docs/composer.md	15201	
-apps/zgx/docs/i18n.md	9234	modified
-apps/zgx/docs/plugins.md	70946	modified
-apps/zgx/docs/templates.md	15344	modified
-apps/zgx/docs/themes.md	5867	modified
+apps/zgx/docs/i18n.md	9234	
+apps/zgx/docs/plugins.md	70946	
+apps/zgx/docs/templates.md	15344	
+apps/zgx/docs/themes.md	5835	
 apps/zgx/docs/zgx-layout-probe.patch	3411	
 apps/zgx/fonts/Figtree-Bold.ttf	39768	
 apps/zgx/fonts/Figtree-Italic.ttf	40012	
@@ -64,15 +62,6 @@ apps/zgx/fonts/Geist-SemiBold.ttf	127872
 apps/zgx/fonts/Geist.ttf	126048	
 apps/zgx/fonts/GeistMono-Medium.ttf	149328	
 apps/zgx/fonts/GeistMono.ttf	148516	
-apps/zgx/fonts/HankenGrotesk-Bold.ttf	67476	
-apps/zgx/fonts/HankenGrotesk-Italic.ttf	70492	
-apps/zgx/fonts/HankenGrotesk-Medium.ttf	67560	
-apps/zgx/fonts/HankenGrotesk-OFL.txt	4402	
-apps/zgx/fonts/HankenGrotesk-SemiBold.ttf	67504	
-apps/zgx/fonts/HankenGrotesk.ttf	67548	
-apps/zgx/fonts/InstrumentSerif-Italic.ttf	71592	
-apps/zgx/fonts/InstrumentSerif-OFL.txt	4405	
-apps/zgx/fonts/InstrumentSerif-Regular.ttf	70012	
 apps/zgx/fonts/MartianMono-Medium.ttf	48920	
 apps/zgx/fonts/MartianMono-OFL.txt	4390	
 apps/zgx/fonts/MartianMono.ttf	48732	
@@ -82,43 +71,43 @@ apps/zgx/fonts/SchibstedGrotesk-Medium.ttf	100876
 apps/zgx/fonts/SchibstedGrotesk-OFL.txt	4406	
 apps/zgx/fonts/SchibstedGrotesk-SemiBold.ttf	100996	
 apps/zgx/fonts/SchibstedGrotesk.ttf	100492	
-apps/zgx/native/dictation_permission.m	1049	modified
+apps/zgx/native/dictation_permission.m	1049	
 apps/zgx/pixels/Cargo.toml	107	
 apps/zgx/pixels/src/lib.rs	2533	
-apps/zgx/plugins-builtin/git/arbor-plugin.json	467	renamed
-apps/zgx/plugins-builtin/git/arbor.luau	31637	renamed
-apps/zgx/plugins-builtin/git/branch_row.luau	3019	modified
-apps/zgx/plugins-builtin/git/changes.luau	23030	modified
+apps/zgx/plugins-builtin/git/arbor-plugin.json	467	
+apps/zgx/plugins-builtin/git/arbor.luau	31637	
+apps/zgx/plugins-builtin/git/branch_row.luau	3019	
+apps/zgx/plugins-builtin/git/changes.luau	23030	
 apps/zgx/plugins-builtin/git/graph.luau	2531	
-apps/zgx/plugins-builtin/git/history.luau	41209	modified
+apps/zgx/plugins-builtin/git/history.luau	41209	
 apps/zgx/plugins-builtin/git/icon.svg	689	
-apps/zgx/plugins-builtin/git/init.luau	2939	modified
+apps/zgx/plugins-builtin/git/init.luau	2939	
 apps/zgx/plugins-builtin/git/locales/en.json	10870	
 apps/zgx/plugins-builtin/git/locales/zh-Hans.json	10853	
-apps/zgx/plugins-builtin/git/repo.luau	15018	modified
-apps/zgx/plugins-builtin/git/service.luau	34999	modified
-apps/zgx/plugins-builtin/git/view.luau	12614	modified
-apps/zgx/plugins-builtin/git/words.luau	2388	modified
-apps/zgx/plugins-builtin/github/arbor-plugin.json	808	renamed
-apps/zgx/plugins-builtin/github/arbor.luau	31637	renamed
+apps/zgx/plugins-builtin/git/repo.luau	15018	
+apps/zgx/plugins-builtin/git/service.luau	34999	
+apps/zgx/plugins-builtin/git/view.luau	12614	
+apps/zgx/plugins-builtin/git/words.luau	2388	
+apps/zgx/plugins-builtin/github/arbor-plugin.json	808	
+apps/zgx/plugins-builtin/github/arbor.luau	31637	
 apps/zgx/plugins-builtin/github/badge.luau	1264	
-apps/zgx/plugins-builtin/github/board.luau	16053	modified
+apps/zgx/plugins-builtin/github/board.luau	16053	
 apps/zgx/plugins-builtin/github/card_row.luau	1067	
-apps/zgx/plugins-builtin/github/gh.luau	9216	modified
-apps/zgx/plugins-builtin/github/git_history.luau	8121	modified
-apps/zgx/plugins-builtin/github/git_slot.luau	2445	modified
+apps/zgx/plugins-builtin/github/gh.luau	9216	
+apps/zgx/plugins-builtin/github/git_history.luau	8121	
+apps/zgx/plugins-builtin/github/git_slot.luau	2445	
 apps/zgx/plugins-builtin/github/html.luau	11746	
 apps/zgx/plugins-builtin/github/icon.svg	670	
-apps/zgx/plugins-builtin/github/init.luau	1796	modified
+apps/zgx/plugins-builtin/github/init.luau	1796	
 apps/zgx/plugins-builtin/github/locales/en.json	9909	
 apps/zgx/plugins-builtin/github/locales/zh-Hans.json	9979	
-apps/zgx/plugins-builtin/github/notices.luau	2096	modified
-apps/zgx/plugins-builtin/github/panel_row.luau	2807	modified
-apps/zgx/plugins-builtin/github/pulls.luau	17371	modified
-apps/zgx/plugins-builtin/github/viewer.luau	62037	modified
-apps/zgx/plugins-builtin/github/watch.luau	12365	modified
-apps/zgx/plugins-builtin/parallax-scenes/arbor-plugin.json	2694	renamed
-apps/zgx/plugins-builtin/parallax-scenes/arbor.luau	31637	renamed
+apps/zgx/plugins-builtin/github/notices.luau	2096	
+apps/zgx/plugins-builtin/github/panel_row.luau	2807	
+apps/zgx/plugins-builtin/github/pulls.luau	17371	
+apps/zgx/plugins-builtin/github/viewer.luau	62037	
+apps/zgx/plugins-builtin/github/watch.luau	12365	
+apps/zgx/plugins-builtin/parallax-scenes/arbor-plugin.json	2694	
+apps/zgx/plugins-builtin/parallax-scenes/arbor.luau	31637	
 apps/zgx/plugins-builtin/parallax-scenes/art/aurora/far.webp	24276	
 apps/zgx/plugins-builtin/parallax-scenes/art/aurora/near.webp	26242	
 apps/zgx/plugins-builtin/parallax-scenes/art/aurora/sky.webp	40606	
@@ -165,70 +154,71 @@ apps/zgx/plugins-builtin/parallax-scenes/art/wheat/back.webp	62764
 apps/zgx/plugins-builtin/parallax-scenes/art/wheat/far.webp	74368	
 apps/zgx/plugins-builtin/parallax-scenes/art/wheat/near.webp	34008	
 apps/zgx/plugins-builtin/parallax-scenes/icon.svg	247	
-apps/zgx/plugins-builtin/parallax-scenes/init.luau	2448	modified
+apps/zgx/plugins-builtin/parallax-scenes/init.luau	2448	
 apps/zgx/plugins-builtin/parallax-scenes/locales/en.json	383	
 apps/zgx/plugins-builtin/parallax-scenes/locales/zh-Hans.json	373	
 apps/zgx/plugins-builtin/parallax-scenes/scenes.luau	1409	
-apps/zgx/plugins-dev/README.md	13347	modified
-apps/zgx/plugins-dev/account-pin/arbor-plugin.json	343	renamed
-apps/zgx/plugins-dev/account-pin/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/account-pin/init.luau	304	modified
-apps/zgx/plugins-dev/account-pin/service.luau	1026	modified
-apps/zgx/plugins-dev/account-rotate/arbor-plugin.json	358	renamed
-apps/zgx/plugins-dev/account-rotate/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/account-rotate/init.luau	499	modified
-apps/zgx/plugins-dev/account-rotate/service.luau	1490	modified
-apps/zgx/plugins-dev/checkout-status/arbor-plugin.json	664	renamed
-apps/zgx/plugins-dev/checkout-status/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/checkout-status/init.luau	1171	modified
-apps/zgx/plugins-dev/checkout-status/service.luau	1014	modified
-apps/zgx/plugins-dev/compact-sidebar/arbor-plugin.json	260	renamed
-apps/zgx/plugins-dev/compact-sidebar/arbor.luau	31637	renamed
+apps/zgx/plugins-dev/README.md	13347	
+apps/zgx/plugins-dev/account-pin/arbor-plugin.json	343	
+apps/zgx/plugins-dev/account-pin/arbor.luau	31637	
+apps/zgx/plugins-dev/account-pin/init.luau	304	
+apps/zgx/plugins-dev/account-pin/service.luau	1026	
+apps/zgx/plugins-dev/account-rotate/arbor-plugin.json	358	
+apps/zgx/plugins-dev/account-rotate/arbor.luau	31637	
+apps/zgx/plugins-dev/account-rotate/init.luau	499	
+apps/zgx/plugins-dev/account-rotate/service.luau	1490	
+apps/zgx/plugins-dev/checkout-status/arbor-plugin.json	664	
+apps/zgx/plugins-dev/checkout-status/arbor.luau	31637	
+apps/zgx/plugins-dev/checkout-status/init.luau	1171	
+apps/zgx/plugins-dev/checkout-status/service.luau	1014	
+apps/zgx/plugins-dev/compact-sidebar/arbor-plugin.json	260	
+apps/zgx/plugins-dev/compact-sidebar/arbor.luau	31637	
 apps/zgx/plugins-dev/compact-sidebar/init.luau	74	
-apps/zgx/plugins-dev/compact-sidebar/sidebar.luau	2144	modified
-apps/zgx/plugins-dev/composer-cat/arbor-plugin.json	223	renamed
-apps/zgx/plugins-dev/composer-cat/arbor.luau	31637	renamed
+apps/zgx/plugins-dev/compact-sidebar/sidebar.luau	2144	
+apps/zgx/plugins-dev/composer-cat/arbor-plugin.json	223	
+apps/zgx/plugins-dev/composer-cat/arbor.luau	31637	
 apps/zgx/plugins-dev/composer-cat/art-src/sprite.py	3632	
 apps/zgx/plugins-dev/composer-cat/art/cat-blink.png	409	
 apps/zgx/plugins-dev/composer-cat/art/cat-ear.png	418	
 apps/zgx/plugins-dev/composer-cat/art/cat-idle.png	421	
 apps/zgx/plugins-dev/composer-cat/art/cat-tail-out.png	420	
 apps/zgx/plugins-dev/composer-cat/art/cat-tail-over.png	423	
-apps/zgx/plugins-dev/composer-cat/init.luau	2429	modified
-apps/zgx/plugins-dev/focus/arbor-plugin.json	283	renamed
-apps/zgx/plugins-dev/focus/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/focus/init.luau	1109	modified
-apps/zgx/plugins-dev/install.sh	1377	modified
-apps/zgx/plugins-dev/keep-going/arbor-plugin.json	344	renamed
-apps/zgx/plugins-dev/keep-going/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/keep-going/init.luau	269	modified
-apps/zgx/plugins-dev/keep-going/service.luau	619	modified
-apps/zgx/plugins-dev/md-hello/arbor-plugin.json	315	renamed
-apps/zgx/plugins-dev/md-hello/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/md-hello/init.luau	521	modified
-apps/zgx/plugins-dev/notes-tool/arbor-plugin.json	704	renamed
-apps/zgx/plugins-dev/notes-tool/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/notes-tool/init.luau	674	modified
-apps/zgx/plugins-dev/ping/arbor-plugin.json	238	renamed
-apps/zgx/plugins-dev/ping/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/ping/init.luau	1461	modified
-apps/zgx/plugins-dev/session-status/arbor-plugin.json	246	renamed
-apps/zgx/plugins-dev/session-status/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/session-status/init.luau	551	modified
-apps/zgx/plugins-dev/session-words/arbor-plugin.json	276	renamed
-apps/zgx/plugins-dev/session-words/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/session-words/init.luau	584	modified
+apps/zgx/plugins-dev/composer-cat/init.luau	2429	
+apps/zgx/plugins-dev/focus/arbor-plugin.json	283	
+apps/zgx/plugins-dev/focus/arbor.luau	31637	
+apps/zgx/plugins-dev/focus/init.luau	1109	
+apps/zgx/plugins-dev/install.sh	1377	
+apps/zgx/plugins-dev/keep-going/arbor-plugin.json	344	
+apps/zgx/plugins-dev/keep-going/arbor.luau	31637	
+apps/zgx/plugins-dev/keep-going/init.luau	269	
+apps/zgx/plugins-dev/keep-going/service.luau	619	
+apps/zgx/plugins-dev/md-hello/arbor-plugin.json	315	
+apps/zgx/plugins-dev/md-hello/arbor.luau	31637	
+apps/zgx/plugins-dev/md-hello/init.luau	521	
+apps/zgx/plugins-dev/notes-tool/arbor-plugin.json	704	
+apps/zgx/plugins-dev/notes-tool/arbor.luau	31637	
+apps/zgx/plugins-dev/notes-tool/init.luau	674	
+apps/zgx/plugins-dev/ping/arbor-plugin.json	238	
+apps/zgx/plugins-dev/ping/arbor.luau	31637	
+apps/zgx/plugins-dev/ping/init.luau	1461	
+apps/zgx/plugins-dev/session-status/arbor-plugin.json	246	
+apps/zgx/plugins-dev/session-status/arbor.luau	31637	
+apps/zgx/plugins-dev/session-status/init.luau	551	
+apps/zgx/plugins-dev/session-words/arbor-plugin.json	276	
+apps/zgx/plugins-dev/session-words/arbor.luau	31637	
+apps/zgx/plugins-dev/session-words/init.luau	584	
 apps/zgx/plugins-dev/session-words/locales/en.json	225	
 apps/zgx/plugins-dev/session-words/locales/zh-Hans.json	211	
-apps/zgx/plugins-dev/settings-demo/arbor-plugin.json	1852	renamed
-apps/zgx/plugins-dev/settings-demo/arbor.luau	31637	renamed
-apps/zgx/plugins-dev/settings-demo/init.luau	1006	modified
-apps/zgx/plugins-sdk/arbor.luau	31637	renamed
-apps/zgx/scripts/composer_frames.py	7517	modified
-apps/zgx/scripts/scroll_bench.py	43810	modified
-apps/zgx/scripts/smoke.sh	4486	modified
+apps/zgx/plugins-dev/settings-demo/arbor-plugin.json	1852	
+apps/zgx/plugins-dev/settings-demo/arbor.luau	31637	
+apps/zgx/plugins-dev/settings-demo/init.luau	1006	
+apps/zgx/plugins-sdk/arbor.luau	31637	
+apps/zgx/scripts/composer_frames.py	7517	
+apps/zgx/scripts/scroll_bench.py	43810	
+apps/zgx/scripts/smoke.sh	4486	
 apps/zgx/scripts/smoke_agent.py	3980	
 apps/zgx/scripts/smoke_rpc.py	2006	
+apps/zgx/sounds/appshot.wav	128684	renamed
 apps/zgx/sounds/attention.wav	124844	
 apps/zgx/sounds/done.wav	99884	
 apps/zgx/sounds/request.wav	115244	
@@ -236,32 +226,32 @@ apps/zgx/src/about.rs	23600
 apps/zgx/src/access_mode_tests.rs	2078	
 apps/zgx/src/acp_registry.rs	10272	
 apps/zgx/src/activity_cost_tests.rs	51437	
-apps/zgx/src/agents.rs	109218	
-apps/zgx/src/appshots/macos.rs	41115	
-apps/zgx/src/appshots/mod.rs	26497	
+apps/zgx/src/agents.rs	109036	modified
+apps/zgx/src/appshots/macos.rs	40521	modified
+apps/zgx/src/appshots/mod.rs	26377	modified
 apps/zgx/src/audit_shots.rs	9424	
 apps/zgx/src/auth.rs	1465	
 apps/zgx/src/bots.rs	18978	
 apps/zgx/src/call.rs	12296	
 apps/zgx/src/carried_settings.rs	4396	
-apps/zgx/src/chat.rs	365388	modified
+apps/zgx/src/chat.rs	365388	
 apps/zgx/src/chat_pending_tests.rs	11922	
 apps/zgx/src/chat_stream_tests.rs	2741	
 apps/zgx/src/chip_copy_tests.rs	5123	
-apps/zgx/src/completion.rs	12377	modified
-apps/zgx/src/composer_atoms_tests.rs	35006	modified
+apps/zgx/src/completion.rs	12377	
+apps/zgx/src/composer_atoms_tests.rs	35006	
 apps/zgx/src/composer_layout_tests.rs	4603	
 apps/zgx/src/composer_metrics_tests.rs	9773	
 apps/zgx/src/composer_motion_tests.rs	14086	
 apps/zgx/src/desktop_blur.rs	5990	
 apps/zgx/src/dev.rs	2349	
-apps/zgx/src/dictation.rs	46425	modified
+apps/zgx/src/dictation.rs	46425	
 apps/zgx/src/dictation/meter.rs	4884	
 apps/zgx/src/drop_tests.rs	14594	
 apps/zgx/src/editor_menu.rs	15723	
 apps/zgx/src/editor_scroll_tests.rs	8951	
 apps/zgx/src/engine/lists.rs	13151	
-apps/zgx/src/engine/manager.rs	17058	modified
+apps/zgx/src/engine/manager.rs	17058	
 apps/zgx/src/engine/mod.rs	14207	
 apps/zgx/src/engine/rpc.rs	26812	
 apps/zgx/src/engine_update.rs	8596	
@@ -270,7 +260,7 @@ apps/zgx/src/fetching.rs	3721
 apps/zgx/src/files.rs	50820	
 apps/zgx/src/fit_tests.rs	29173	
 apps/zgx/src/focus_tests.rs	5104	
-apps/zgx/src/fonts.rs	3726	
+apps/zgx/src/fonts.rs	3767	modified
 apps/zgx/src/gif_tests.rs	1772	
 apps/zgx/src/haptics.rs	631	
 apps/zgx/src/heap.rs	1187	
@@ -281,83 +271,82 @@ apps/zgx/src/i18n_tests.rs	14555
 apps/zgx/src/images.rs	4123	
 apps/zgx/src/label_fade_tests.rs	2338	
 apps/zgx/src/lead_reply.rs	8373	
-apps/zgx/src/links.rs	4359	modified
+apps/zgx/src/links.rs	4359	
 apps/zgx/src/live_frames_fixture.json	4716	
 apps/zgx/src/long_thread_tests.rs	5448	
-apps/zgx/src/main.rs	98299	modified
+apps/zgx/src/main.rs	97853	modified
 apps/zgx/src/math.rs	6108	
 apps/zgx/src/mcp.rs	29980	
-apps/zgx/src/menu_bar.rs	13734	modified
-apps/zgx/src/menu_bar_tests.rs	18054	modified
-apps/zgx/src/menu_tests.rs	10207	modified
+apps/zgx/src/menu_bar.rs	13734	
+apps/zgx/src/menu_bar_tests.rs	18054	
+apps/zgx/src/menu_tests.rs	10207	
 apps/zgx/src/mermaid.rs	29214	
 apps/zgx/src/palette_focus_tests.rs	9403	
 apps/zgx/src/pasted.rs	3301	
 apps/zgx/src/picker_settle_tests.rs	2425	
 apps/zgx/src/picture_aspect_tests.rs	1922	
 apps/zgx/src/placement_tests.rs	3005	
-apps/zgx/src/plugins/commands.rs	43	
-apps/zgx/src/plugins/consent.rs	16752	modified
+apps/zgx/src/plugins/consent.rs	16752	
 apps/zgx/src/plugins/db.rs	7618	
-apps/zgx/src/plugins/elements.rs	10999	modified
-apps/zgx/src/plugins/examples_tests.rs	200810	modified
+apps/zgx/src/plugins/elements.rs	10999	
+apps/zgx/src/plugins/examples_tests.rs	200830	modified
 apps/zgx/src/plugins/file_events.rs	16058	
-apps/zgx/src/plugins/file_events_windows.rs	22436	modified
+apps/zgx/src/plugins/file_events_windows.rs	22436	
 apps/zgx/src/plugins/github.rs	24156	
-apps/zgx/src/plugins/host_bar.rs	36859	modified
-apps/zgx/src/plugins/hotkeys_tests.rs	8484	modified
-apps/zgx/src/plugins/live.rs	45505	modified
-apps/zgx/src/plugins/loading_tests.rs	39847	modified
+apps/zgx/src/plugins/host_bar.rs	36859	
+apps/zgx/src/plugins/hotkeys_tests.rs	8484	
+apps/zgx/src/plugins/live.rs	45770	modified
+apps/zgx/src/plugins/loading_tests.rs	39847	
 apps/zgx/src/plugins/locales.rs	2979	
-apps/zgx/src/plugins/looks.rs	9265	modified
-apps/zgx/src/plugins/markdown_tests.rs	3105	modified
-apps/zgx/src/plugins/mod.rs	232168	modified
-apps/zgx/src/plugins/official.rs	15225	modified
+apps/zgx/src/plugins/looks.rs	9265	
+apps/zgx/src/plugins/markdown_tests.rs	3105	
+apps/zgx/src/plugins/mod.rs	232210	modified
+apps/zgx/src/plugins/official.rs	15225	
 apps/zgx/src/plugins/plugin_menus.rs	2932	
-apps/zgx/src/plugins/preview.rs	71532	modified
+apps/zgx/src/plugins/preview.rs	71532	
 apps/zgx/src/plugins/records.rs	9345	
-apps/zgx/src/plugins/recovery.rs	14240	modified
+apps/zgx/src/plugins/recovery.rs	14240	
 apps/zgx/src/plugins/retired_themes.rs	7948	
-apps/zgx/src/plugins/settings.rs	33323	modified
+apps/zgx/src/plugins/settings.rs	33323	
 apps/zgx/src/plugins/store.rs	1620	
-apps/zgx/src/plugins/surfaces.rs	9767	modified
-apps/zgx/src/plugins/template_consent.rs	10041	modified
+apps/zgx/src/plugins/surfaces.rs	9767	
+apps/zgx/src/plugins/template_consent.rs	10041	
 apps/zgx/src/plugins/templates.rs	6585	
-apps/zgx/src/plugins/tokens.rs	4268	modified
+apps/zgx/src/plugins/tokens.rs	4268	
 apps/zgx/src/popups_tests.rs	2165	
-apps/zgx/src/previews.rs	10039	modified
+apps/zgx/src/previews.rs	10039	
 apps/zgx/src/projects.rs	5000	
 apps/zgx/src/quit_prompt.rs	6025	
 apps/zgx/src/relaunch.rs	8527	
-apps/zgx/src/route_motion_tests.rs	48628	modified
+apps/zgx/src/route_motion_tests.rs	48628	
 apps/zgx/src/scroll_script_tests.rs	9916	
-apps/zgx/src/session_home.rs	4877	modified
+apps/zgx/src/session_home.rs	4877	
 apps/zgx/src/sessions.rs	116663	
-apps/zgx/src/settings.rs	25028	modified
+apps/zgx/src/settings.rs	25028	
 apps/zgx/src/shell_tests.rs	35651	
 apps/zgx/src/shortcut_tests.rs	26717	
 apps/zgx/src/slide_bench_tests.rs	5134	
 apps/zgx/src/speech.rs	32798	
-apps/zgx/src/split_tests.rs	88273	modified
+apps/zgx/src/split_tests.rs	88273	
 apps/zgx/src/system_sound.rs	2307	
 apps/zgx/src/terminal.rs	31158	
-apps/zgx/src/themes.rs	18257	modified
+apps/zgx/src/themes.rs	18257	
 apps/zgx/src/tool_details.rs	19504	
 apps/zgx/src/transcript_paint_tests.rs	8243	
-apps/zgx/src/transcript_scroll_tests.rs	11263	modified
+apps/zgx/src/transcript_scroll_tests.rs	11263	
 apps/zgx/src/transparency.rs	2744	
 apps/zgx/src/updates.rs	10736	
 apps/zgx/src/visuals.rs	53847	
-apps/zgx/src/visuals_tests.rs	28082	modified
+apps/zgx/src/visuals_tests.rs	28082	
 apps/zgx/src/voice_services.rs	9133	
 apps/zgx/src/waiting_toast_tests.rs	5349	
-apps/zgx/src/window_buttons_tests.rs	12546	modified
-apps/zgx/src/windows_install.rs	5772	modified
+apps/zgx/src/window_buttons_tests.rs	12546	
+apps/zgx/src/windows_install.rs	5772	
 apps/zgx/tests/archived_list.rs	3965	
 apps/zgx/tests/chat_drop.rs	5447	
 apps/zgx/tests/chat_paste.rs	2305	
 apps/zgx/tests/chat_window.rs	3612	
-apps/zgx/tests/cli.rs	2646	modified
+apps/zgx/tests/cli.rs	2646	
 apps/zgx/tests/design_lint.rs	5698	
 apps/zgx/tests/dictation.rs	25851	
 apps/zgx/tests/full_screen_titlebar.rs	4661	
@@ -368,7 +357,7 @@ apps/zgx/tests/onboarding_continue_ink.rs	2093
 apps/zgx/tests/pointer_cursor.rs	4163	
 apps/zgx/tests/reload.rs	46425	
 apps/zgx/tests/scroll_torture.rs	4186	
-apps/zgx/tests/sidebar_row_ink.rs	3549	modified
+apps/zgx/tests/sidebar_row_ink.rs	3549	
 apps/zgx/tests/streaming_cost.rs	4511	
 apps/zgx/tests/streaming_veil_replay.rs	19817	
 apps/zgx/tests/submenu_corridor.rs	6918	
@@ -377,13 +366,12 @@ apps/zgx/tests/thought_streaming.rs	3309
 apps/zgx/tests/ui_errors.rs	10378	
 apps/zgx/tests/v0327_luau_stability.rs	9654	
 apps/zgx/tools/emoji_data.py	3315	
-apps/zgx/tools/file_icons.py	2945	
-apps/zgx/tools/files_snapshot.py	7334	modified
-apps/zgx/tools/i18n.py	16582	modified
+apps/zgx/tools/files_snapshot.py	7334	
+apps/zgx/tools/i18n.py	16582	
 apps/zgx/tools/icon_svgs.py	763	
 apps/zgx/tools/lead_portrait.py	7160	
 apps/zgx/tools/palette.py	2828	
-apps/zgx/tools/theme_shots.sh	929	modified
+apps/zgx/tools/theme_shots.sh	929	
 apps/zgx/ui/.luaurc	137	
 apps/zgx/ui/account/agents.luau	4508	
 apps/zgx/ui/account/bots.luau	3979	
@@ -392,112 +380,24 @@ apps/zgx/ui/account/mcp.luau	3048
 apps/zgx/ui/account/projects.luau	2438	
 apps/zgx/ui/account/registry.luau	1451	
 apps/zgx/ui/account/sessions.luau	6536	
-apps/zgx/ui/account/task_changes.luau	2174	
+apps/zgx/ui/account/task_changes.luau	2174	modified
 apps/zgx/ui/activity_fixture.luau	728	
 apps/zgx/ui/activity_rows_fixture.luau	1193	
-apps/zgx/ui/agent_marks_fixture.luau	3960	modified
+apps/zgx/ui/agent_marks_fixture.luau	3960	
 apps/zgx/ui/app.luau	619	
 apps/zgx/ui/assets/art/plate-1-night.jpg	320553	
 apps/zgx/ui/assets/art/plate-2-bluehour.jpg	288497	
 apps/zgx/ui/assets/art/plate-3-sunrise.jpg	303228	
-apps/zgx/ui/assets/cards/aqueduct/back.webp	74958	
-apps/zgx/ui/assets/cards/aqueduct/far.webp	74786	
-apps/zgx/ui/assets/cards/aqueduct/near.webp	37784	
-apps/zgx/ui/assets/cards/aurora/far.webp	24276	
-apps/zgx/ui/assets/cards/aurora/near.webp	26242	
-apps/zgx/ui/assets/cards/aurora/sky.webp	40606	
-apps/zgx/ui/assets/cards/bamboo/back.webp	93238	
-apps/zgx/ui/assets/cards/bamboo/detail.webp	23580	
-apps/zgx/ui/assets/cards/bamboo/mid.webp	143910	
-apps/zgx/ui/assets/cards/bamboo/near.webp	104074	
-apps/zgx/ui/assets/cards/black-hole/back.webp	64326	
-apps/zgx/ui/assets/cards/black-hole/far.webp	59522	
-apps/zgx/ui/assets/cards/black-hole/near.webp	63630	
-apps/zgx/ui/assets/cards/blossom/detail.webp	8078	
-apps/zgx/ui/assets/cards/blossom/far.webp	26318	
-apps/zgx/ui/assets/cards/blossom/near.webp	64486	
-apps/zgx/ui/assets/cards/blossom/sky.webp	46716	
-apps/zgx/ui/assets/cards/canyon/back.webp	60110	
-apps/zgx/ui/assets/cards/canyon/detail.webp	7542	
-apps/zgx/ui/assets/cards/canyon/mid.webp	60674	
-apps/zgx/ui/assets/cards/canyon/near.webp	52202	
-apps/zgx/ui/assets/cards/crystals/back.webp	96708	
-apps/zgx/ui/assets/cards/crystals/far.webp	47618	
-apps/zgx/ui/assets/cards/crystals/near.webp	36482	
-apps/zgx/ui/assets/cards/dunes/detail.webp	4778	
-apps/zgx/ui/assets/cards/dunes/far.webp	58032	
-apps/zgx/ui/assets/cards/dunes/near.webp	28080	
-apps/zgx/ui/assets/cards/dunes/sky.webp	45632	
-apps/zgx/ui/assets/cards/forest/back.webp	96536	
-apps/zgx/ui/assets/cards/forest/detail.webp	6520	
-apps/zgx/ui/assets/cards/forest/mid.webp	154118	
-apps/zgx/ui/assets/cards/forest/near.webp	94484	
-apps/zgx/ui/assets/cards/icebergs/back.webp	76476	
-apps/zgx/ui/assets/cards/icebergs/far.webp	85910	
-apps/zgx/ui/assets/cards/icebergs/near.webp	40828	
-apps/zgx/ui/assets/cards/kelp/back.webp	94200	
-apps/zgx/ui/assets/cards/kelp/detail.webp	11246	
-apps/zgx/ui/assets/cards/kelp/mid.webp	143710	
-apps/zgx/ui/assets/cards/kelp/near.webp	112146	
-apps/zgx/ui/assets/cards/lighthouse/far.webp	46686	
-apps/zgx/ui/assets/cards/lighthouse/near.webp	28706	
-apps/zgx/ui/assets/cards/lighthouse/sky.webp	42386	
-apps/zgx/ui/assets/cards/lotus/back.webp	85956	
-apps/zgx/ui/assets/cards/lotus/far.webp	120786	
-apps/zgx/ui/assets/cards/lotus/near.webp	56276	
-apps/zgx/ui/assets/cards/manifest.json	9572	
-apps/zgx/ui/assets/cards/mycelium/back.webp	141838	
-apps/zgx/ui/assets/cards/mycelium/far.webp	118022	
-apps/zgx/ui/assets/cards/mycelium/near.webp	71466	
-apps/zgx/ui/assets/cards/ravine/back.webp	104530	
-apps/zgx/ui/assets/cards/ravine/detail.webp	26298	
-apps/zgx/ui/assets/cards/ravine/mid.webp	105972	
-apps/zgx/ui/assets/cards/ravine/near.webp	95658	
-apps/zgx/ui/assets/cards/rooftops/back.webp	121274	
-apps/zgx/ui/assets/cards/rooftops/far.webp	112704	
-apps/zgx/ui/assets/cards/rooftops/near.webp	39508	
-apps/zgx/ui/assets/cards/ruins/back.webp	104974	
-apps/zgx/ui/assets/cards/ruins/far.webp	134982	
-apps/zgx/ui/assets/cards/ruins/near.webp	77978	
-apps/zgx/ui/assets/cards/salt-flats/back.webp	62390	
-apps/zgx/ui/assets/cards/salt-flats/far.webp	86476	
-apps/zgx/ui/assets/cards/salt-flats/near.webp	24446	
-apps/zgx/ui/assets/cards/saturnine/back.webp	45258	
-apps/zgx/ui/assets/cards/saturnine/detail.webp	4176	
-apps/zgx/ui/assets/cards/saturnine/far.webp	87460	
-apps/zgx/ui/assets/cards/saturnine/near.webp	8500	
-apps/zgx/ui/assets/cards/station/back.webp	67518	
-apps/zgx/ui/assets/cards/station/far.webp	86436	
-apps/zgx/ui/assets/cards/station/near.webp	53010	
-apps/zgx/ui/assets/cards/surf/back.webp	86802	
-apps/zgx/ui/assets/cards/surf/far.webp	105510	
-apps/zgx/ui/assets/cards/surf/near.webp	53704	
-apps/zgx/ui/assets/cards/terraces/back.webp	94720	
-apps/zgx/ui/assets/cards/terraces/far.webp	66138	
-apps/zgx/ui/assets/cards/terraces/near.webp	60772	
-apps/zgx/ui/assets/cards/tram/back.webp	90600	
-apps/zgx/ui/assets/cards/tram/far.webp	119128	
-apps/zgx/ui/assets/cards/tram/near.webp	35590	
-apps/zgx/ui/assets/cards/violet-dusk/far.webp	36912	
-apps/zgx/ui/assets/cards/violet-dusk/near.webp	27976	
-apps/zgx/ui/assets/cards/violet-dusk/sky.webp	36066	
-apps/zgx/ui/assets/cards/volcano/back.webp	57316	
-apps/zgx/ui/assets/cards/volcano/far.webp	55842	
-apps/zgx/ui/assets/cards/volcano/near.webp	32976	
-apps/zgx/ui/assets/cards/wheat/back.webp	62764	
-apps/zgx/ui/assets/cards/wheat/far.webp	74368	
-apps/zgx/ui/assets/cards/wheat/near.webp	34008	
 apps/zgx/ui/assets/composer/shell.png	77142	
 apps/zgx/ui/assets/composer/transcript.png	87785	
-apps/zgx/ui/assets/favicons/arbor.png	2195	renamed
+apps/zgx/ui/assets/favicons/arbor.png	2195	
 apps/zgx/ui/assets/favicons/flint.png	2827	
 apps/zgx/ui/assets/favicons/ios.png	4038	
 apps/zgx/ui/assets/favicons/marigold.png	3405	
 apps/zgx/ui/assets/favicons/zgx.png	1526	
 apps/zgx/ui/assets/icons/acp-registry.svg	2325	
 apps/zgx/ui/assets/icons/antigravity-mark.png	12862	
-apps/zgx/ui/assets/icons/antigravity-mark.svg	7323	
-apps/zgx/ui/assets/icons/arbor-mark.svg	443	renamed
+apps/zgx/ui/assets/icons/arbor-mark.svg	443	
 apps/zgx/ui/assets/icons/claude-mark.svg	1944	
 apps/zgx/ui/assets/icons/cohere-mark.svg	691	
 apps/zgx/ui/assets/icons/cursor-mark.svg	541	
@@ -1199,7 +1099,6 @@ apps/zgx/ui/assets/icons/files/light/folders/folder-yellow-outline.svg	655
 apps/zgx/ui/assets/icons/files/light/folders/folder-yellow.svg	636	
 apps/zgx/ui/assets/icons/files/light/folders/folder-zed.svg	1404	
 apps/zgx/ui/assets/icons/files/light/folders/folder.svg	392	
-apps/zgx/ui/assets/icons/github-mark.svg	670	
 apps/zgx/ui/assets/icons/grok-mark.svg	971	
 apps/zgx/ui/assets/icons/hermes-mark.svg	19769	
 apps/zgx/ui/assets/icons/mcp/README.md	223	
@@ -1263,7 +1162,6 @@ apps/zgx/ui/assets/icons/ui/bell.svg	486
 apps/zgx/ui/assets/icons/ui/bot.svg	963	
 apps/zgx/ui/assets/icons/ui/bus.svg	1062	
 apps/zgx/ui/assets/icons/ui/calendar.svg	339	
-apps/zgx/ui/assets/icons/ui/chat-add.svg	390	
 apps/zgx/ui/assets/icons/ui/chat-round-line.svg	587	
 apps/zgx/ui/assets/icons/ui/check-circle.svg	234	
 apps/zgx/ui/assets/icons/ui/check.svg	195	
@@ -1316,7 +1214,6 @@ apps/zgx/ui/assets/icons/ui/lightbulb-minimalistic.svg	596
 apps/zgx/ui/assets/icons/ui/list.svg	199	
 apps/zgx/ui/assets/icons/ui/lock-keyhole-unlocked.svg	542	
 apps/zgx/ui/assets/icons/ui/magic-stick.svg	2055	
-apps/zgx/ui/assets/icons/ui/magnifer.svg	239	
 apps/zgx/ui/assets/icons/ui/map-arrow-right.svg	425	
 apps/zgx/ui/assets/icons/ui/microphone-off.svg	334	
 apps/zgx/ui/assets/icons/ui/microphone.svg	285	
@@ -1376,8 +1273,6 @@ apps/zgx/ui/assets/icons/ui/widget.svg	847
 apps/zgx/ui/assets/icons/ui/wifi-off.svg	459	
 apps/zgx/ui/assets/icons/ui/worktree.svg	328	
 apps/zgx/ui/assets/icons/ui/wrap-text.svg	564	
-apps/zgx/ui/assets/icons/ui/zeron-logo.svg	453	
-apps/zgx/ui/assets/icons/x-mark.svg	254	
 apps/zgx/ui/assets/lead/faces.png	78250	
 apps/zgx/ui/assets/lightbox/pixels.png	12978	
 apps/zgx/ui/assets/lightbox/tall.png	16116	
@@ -1388,38 +1283,36 @@ apps/zgx/ui/assets/pictures/wide.png	5338
 apps/zgx/ui/auto_access_fixture.luau	2023	
 apps/zgx/ui/bot_face_fixture.luau	1116	
 apps/zgx/ui/boundary_fixture.luau	1001	
-apps/zgx/ui/browser_fixture.luau	4457	modified
-apps/zgx/ui/cargo_fixture.luau	439	modified
-apps/zgx/ui/chart_fixture.luau	4590	modified
-apps/zgx/ui/chat_fixture.luau	75367	modified
+apps/zgx/ui/cargo_fixture.luau	439	
+apps/zgx/ui/chart_fixture.luau	4590	
+apps/zgx/ui/chat_fixture.luau	75367	
 apps/zgx/ui/chimes_fixture.luau	579	
 apps/zgx/ui/command_palette_order_fixture.luau	927	
 apps/zgx/ui/composer_count_fixture.luau	1170	
 apps/zgx/ui/composer_fixture.luau	1253	
-apps/zgx/ui/composer_metrics_fixture.luau	1463	modified
-apps/zgx/ui/composer_place_fixture.luau	4582	modified
+apps/zgx/ui/composer_metrics_fixture.luau	1463	
+apps/zgx/ui/composer_place_fixture.luau	4582	
 apps/zgx/ui/composer_transition_fixture.luau	1696	
-apps/zgx/ui/composer_transition_preview.luau	2014	modified
-apps/zgx/ui/consent.luau	608	modified
-apps/zgx/ui/consent_fixture.luau	7859	modified
+apps/zgx/ui/composer_transition_preview.luau	2014	
+apps/zgx/ui/consent.luau	608	
+apps/zgx/ui/consent_fixture.luau	7859	
 apps/zgx/ui/date_picker_fixture.luau	919	
 apps/zgx/ui/demo_fixture.luau	378	
 apps/zgx/ui/demos/badges.luau	5452	
 apps/zgx/ui/demos/checkbox.luau	3361	
 apps/zgx/ui/demos/choices.luau	5380	
-apps/zgx/ui/demos/code_editor.luau	13198	modified
-apps/zgx/ui/demos/command_palette.luau	14454	modified
-apps/zgx/ui/demos/composer.luau	28008	modified
-apps/zgx/ui/demos/composer_data.luau	14955	modified
-apps/zgx/ui/demos/context_menu.luau	13908	modified
+apps/zgx/ui/demos/code_editor.luau	13165	modified
+apps/zgx/ui/demos/command_palette.luau	14454	
+apps/zgx/ui/demos/composer.luau	27996	modified
+apps/zgx/ui/demos/composer_data.luau	14955	
+apps/zgx/ui/demos/context_menu.luau	13908	
 apps/zgx/ui/demos/date_picker.luau	1622	
 apps/zgx/ui/demos/example_add_agent.luau	1429	
-apps/zgx/ui/demos/example_appearance.luau	2448	modified
-apps/zgx/ui/demos/example_git_commit.luau	8811	modified
+apps/zgx/ui/demos/example_git_commit.luau	8811	
 apps/zgx/ui/demos/example_git_merge.luau	6201	
-apps/zgx/ui/demos/example_git_pr.luau	4968	modified
-apps/zgx/ui/demos/example_git_review.luau	12312	modified
-apps/zgx/ui/demos/example_kit.luau	4405	modified
+apps/zgx/ui/demos/example_git_pr.luau	4968	
+apps/zgx/ui/demos/example_git_review.luau	12312	
+apps/zgx/ui/demos/example_kit.luau	4405	
 apps/zgx/ui/demos/example_plugins.luau	6229	
 apps/zgx/ui/demos/example_providers.luau	2110	
 apps/zgx/ui/demos/example_resets.luau	1574	
@@ -1427,223 +1320,208 @@ apps/zgx/ui/demos/example_setup_agents.luau	4443
 apps/zgx/ui/demos/example_setup_done.luau	1991	
 apps/zgx/ui/demos/example_welcome.luau	374	
 apps/zgx/ui/demos/feedback.luau	2689	
-apps/zgx/ui/demos/files.luau	14931	modified
-apps/zgx/ui/demos/files_snapshot.luau	1797971	
-apps/zgx/ui/demos/git.luau	8128	modified
+apps/zgx/ui/demos/files.luau	14931	
+apps/zgx/ui/demos/files_snapshot.luau	370345	
+apps/zgx/ui/demos/git.luau	8128	
 apps/zgx/ui/demos/git_changes.luau	3016	
-apps/zgx/ui/demos/git_parts.luau	7812	modified
-apps/zgx/ui/demos/glass.luau	1613	modified
-apps/zgx/ui/demos/icon_button.luau	2219	modified
+apps/zgx/ui/demos/git_parts.luau	7812	
+apps/zgx/ui/demos/glass.luau	1613	
+apps/zgx/ui/demos/icon_button.luau	2219	
 apps/zgx/ui/demos/kit.luau	502	
-apps/zgx/ui/demos/lightbox.luau	3564	modified
+apps/zgx/ui/demos/lightbox.luau	3564	
 apps/zgx/ui/demos/math.luau	2209	
-apps/zgx/ui/demos/menu.luau	3239	modified
-apps/zgx/ui/demos/notices.luau	3703	modified
-apps/zgx/ui/demos/onboarding.luau	3887	
-apps/zgx/ui/demos/overlays.luau	3470	modified
+apps/zgx/ui/demos/menu.luau	3239	
+apps/zgx/ui/demos/notices.luau	3703	
+apps/zgx/ui/demos/overlays.luau	3470	
 apps/zgx/ui/demos/patterns.luau	217	
-apps/zgx/ui/demos/primitives.luau	3586	
+apps/zgx/ui/demos/primitives.luau	3373	modified
 apps/zgx/ui/demos/private_text.luau	1552	
-apps/zgx/ui/demos/providers_parts.luau	23699	modified
-apps/zgx/ui/demos/reply_pictures.luau	2527	modified
+apps/zgx/ui/demos/providers_parts.luau	23699	
+apps/zgx/ui/demos/reply_pictures.luau	2527	
 apps/zgx/ui/demos/search_field.luau	1364	
 apps/zgx/ui/demos/session_lanes.luau	2865	
 apps/zgx/ui/demos/settings.luau	3889	
 apps/zgx/ui/demos/setup_parts.luau	748	
 apps/zgx/ui/demos/small_pieces.luau	875	
-apps/zgx/ui/demos/structure.luau	6469	modified
-apps/zgx/ui/demos/syntax.luau	5101	modified
-apps/zgx/ui/demos/syntax_samples.luau	13297	modified
-apps/zgx/ui/demos/syntax_tests.luau	18339	modified
+apps/zgx/ui/demos/structure.luau	6469	
+apps/zgx/ui/demos/syntax.luau	5101	
+apps/zgx/ui/demos/syntax_samples.luau	13297	
+apps/zgx/ui/demos/syntax_tests.luau	18339	
 apps/zgx/ui/demos/tabs.luau	1963	
 apps/zgx/ui/demos/text_area.luau	2943	
 apps/zgx/ui/demos/text_field.luau	2444	
-apps/zgx/ui/demos/theme_library.luau	2117	modified
-apps/zgx/ui/demos/toggle_button.luau	2689	modified
-apps/zgx/ui/demos/transcript.luau	12523	modified
-apps/zgx/ui/demos/transcript_samples.luau	12533	modified
+apps/zgx/ui/demos/theme_library.luau	2117	
+apps/zgx/ui/demos/toggle_button.luau	2689	
+apps/zgx/ui/demos/transcript.luau	12523	
+apps/zgx/ui/demos/transcript_samples.luau	12533	
 apps/zgx/ui/dictation_fixture.luau	2120	
 apps/zgx/ui/display_tools_fixture.luau	330	
-apps/zgx/ui/dropdown_long_fixture.luau	2881	modified
-apps/zgx/ui/ds/account_row.luau	1811	modified
-apps/zgx/ui/ds/activity.luau	38082	modified
-apps/zgx/ui/ds/address_line.luau	1596	modified
-apps/zgx/ui/ds/agent_loader.luau	4181	
-apps/zgx/ui/ds/agent_look.luau	1222	modified
+apps/zgx/ui/dropdown_long_fixture.luau	2881	
+apps/zgx/ui/ds/activity.luau	38082	
+apps/zgx/ui/ds/agent_look.luau	1222	
 apps/zgx/ui/ds/agent_mark.luau	1378	
-apps/zgx/ui/ds/annotation.luau	5772	modified
-apps/zgx/ui/ds/appearance_picker.luau	4980	modified
-apps/zgx/ui/ds/ascii.luau	1850	
-apps/zgx/ui/ds/attachment_mentions.luau	7766	modified
+apps/zgx/ui/ds/annotation.luau	5772	
+apps/zgx/ui/ds/attachment_mentions.luau	7766	
 apps/zgx/ui/ds/avatar.luau	3331	
-apps/zgx/ui/ds/badge.luau	13215	modified
-apps/zgx/ui/ds/banner.luau	4451	modified
+apps/zgx/ui/ds/badge.luau	13215	
+apps/zgx/ui/ds/banner.luau	4451	
 apps/zgx/ui/ds/bot_face.luau	5104	
-apps/zgx/ui/ds/button.luau	4635	modified
-apps/zgx/ui/ds/card_actions.luau	3549	modified
-apps/zgx/ui/ds/card_scenes.luau	2198	
-apps/zgx/ui/ds/card_seed.luau	1126	
-apps/zgx/ui/ds/card_wall.luau	4973	modified
-apps/zgx/ui/ds/chart.luau	11321	modified
-apps/zgx/ui/ds/checkbox.luau	3866	modified
-apps/zgx/ui/ds/choice_rows.luau	3382	modified
-apps/zgx/ui/ds/code_editor.luau	81018	modified
+apps/zgx/ui/ds/button.luau	4635	
+apps/zgx/ui/ds/chart.luau	11321	
+apps/zgx/ui/ds/checkbox.luau	3866	
+apps/zgx/ui/ds/choice_rows.luau	3382	
+apps/zgx/ui/ds/code_editor.luau	81018	
 apps/zgx/ui/ds/code_folds.luau	4822	
 apps/zgx/ui/ds/code_view.luau	12427	
-apps/zgx/ui/ds/command_palette.luau	50405	modified
-apps/zgx/ui/ds/comment.luau	9588	modified
-apps/zgx/ui/ds/composer.luau	80951	modified
-apps/zgx/ui/ds/composer_ask.luau	16077	modified
-apps/zgx/ui/ds/composer_atoms.luau	18534	modified
-apps/zgx/ui/ds/composer_cargo.luau	19774	modified
-apps/zgx/ui/ds/composer_dock.luau	52540	modified
+apps/zgx/ui/ds/command_palette.luau	50405	
+apps/zgx/ui/ds/comment.luau	9588	
+apps/zgx/ui/ds/composer.luau	80951	
+apps/zgx/ui/ds/composer_ask.luau	16077	
+apps/zgx/ui/ds/composer_atoms.luau	18534	
+apps/zgx/ui/ds/composer_cargo.luau	19774	
+apps/zgx/ui/ds/composer_dock.luau	52540	
 apps/zgx/ui/ds/composer_layout.luau	6909	
-apps/zgx/ui/ds/composer_mentions.luau	13579	modified
+apps/zgx/ui/ds/composer_mentions.luau	13579	
 apps/zgx/ui/ds/composer_metrics.luau	5640	
 apps/zgx/ui/ds/composer_motion.luau	9537	
-apps/zgx/ui/ds/context_menu.luau	17602	modified
-apps/zgx/ui/ds/context_usage.luau	4357	modified
-apps/zgx/ui/ds/control.luau	3195	modified
-apps/zgx/ui/ds/data_table.luau	2385	modified
-apps/zgx/ui/ds/date_picker.luau	11569	modified
-apps/zgx/ui/ds/decode.luau	4353	
-apps/zgx/ui/ds/delegation.luau	7479	modified
-apps/zgx/ui/ds/dialog.luau	12007	modified
+apps/zgx/ui/ds/context_menu.luau	17602	
+apps/zgx/ui/ds/context_usage.luau	4357	
+apps/zgx/ui/ds/control.luau	3195	
+apps/zgx/ui/ds/data_table.luau	2385	
+apps/zgx/ui/ds/date_picker.luau	11569	
+apps/zgx/ui/ds/delegation.luau	7479	
+apps/zgx/ui/ds/dialog.luau	12007	
 apps/zgx/ui/ds/dictation.luau	879	
-apps/zgx/ui/ds/dots.luau	4647	modified
+apps/zgx/ui/ds/dots.luau	4647	
 apps/zgx/ui/ds/draft_text.luau	1649	
-apps/zgx/ui/ds/drop_overlay.luau	743	modified
-apps/zgx/ui/ds/dropdown.luau	39859	modified
+apps/zgx/ui/ds/drop_overlay.luau	743	
+apps/zgx/ui/ds/dropdown.luau	39859	
 apps/zgx/ui/ds/editor_menu.luau	2322	
 apps/zgx/ui/ds/effects.luau	10661	
-apps/zgx/ui/ds/effort_row.luau	2722	modified
-apps/zgx/ui/ds/effort_slider.luau	11613	modified
+apps/zgx/ui/ds/effort_row.luau	2722	
 apps/zgx/ui/ds/emoji_data.luau	182609	
-apps/zgx/ui/ds/emoji_picker.luau	13934	modified
-apps/zgx/ui/ds/empty_state.luau	2391	modified
+apps/zgx/ui/ds/emoji_picker.luau	13934	
+apps/zgx/ui/ds/empty_state.luau	2391	
 apps/zgx/ui/ds/fade_text.luau	1092	
-apps/zgx/ui/ds/field.luau	6801	modified
-apps/zgx/ui/ds/file_icons.luau	1905	modified
+apps/zgx/ui/ds/field.luau	6801	
+apps/zgx/ui/ds/file_icons.luau	1905	
 apps/zgx/ui/ds/file_icons_map.luau	55805	
-apps/zgx/ui/ds/file_tree.luau	72803	modified
-apps/zgx/ui/ds/file_viewer.luau	45753	modified
-apps/zgx/ui/ds/files_pane.luau	6836	modified
-apps/zgx/ui/ds/findings.luau	3684	modified
-apps/zgx/ui/ds/fold_button.luau	934	modified
-apps/zgx/ui/ds/git.luau	35411	modified
-apps/zgx/ui/ds/git_changes.luau	28184	modified
-apps/zgx/ui/ds/github_block.luau	7288	modified
-apps/zgx/ui/ds/glass.luau	1436	modified
+apps/zgx/ui/ds/file_tree.luau	72803	
+apps/zgx/ui/ds/file_viewer.luau	45753	
+apps/zgx/ui/ds/files_pane.luau	6836	
+apps/zgx/ui/ds/findings.luau	3684	
+apps/zgx/ui/ds/fold_button.luau	934	
+apps/zgx/ui/ds/git.luau	35411	
+apps/zgx/ui/ds/git_changes.luau	28184	
+apps/zgx/ui/ds/glass.luau	1436	
 apps/zgx/ui/ds/glass_tint.luau	561	
 apps/zgx/ui/ds/grid.luau	1760	
 apps/zgx/ui/ds/hint.luau	356	
 apps/zgx/ui/ds/hover_card.luau	552	
-apps/zgx/ui/ds/icon.luau	3507	modified
-apps/zgx/ui/ds/icon_button.luau	3283	modified
-apps/zgx/ui/ds/icon_svgs.luau	70305	
-apps/zgx/ui/ds/init.luau	5806	
-apps/zgx/ui/ds/inline_block.luau	4438	modified
-apps/zgx/ui/ds/island.luau	901	modified
-apps/zgx/ui/ds/kbd.luau	4090	modified
-apps/zgx/ui/ds/layout.luau	5758	modified
+apps/zgx/ui/ds/icon.luau	3472	modified
+apps/zgx/ui/ds/icon_button.luau	3283	
+apps/zgx/ui/ds/icon_svgs.luau	69145	modified
+apps/zgx/ui/ds/init.luau	5051	modified
+apps/zgx/ui/ds/inline_block.luau	4438	
+apps/zgx/ui/ds/island.luau	901	
+apps/zgx/ui/ds/kbd.luau	4090	
+apps/zgx/ui/ds/layout.luau	5758	
 apps/zgx/ui/ds/lead_portrait.luau	4705	
-apps/zgx/ui/ds/lightbox.luau	41213	modified
+apps/zgx/ui/ds/lightbox.luau	41213	
 apps/zgx/ui/ds/links.luau	4188	
-apps/zgx/ui/ds/list_row.luau	1196	modified
+apps/zgx/ui/ds/list_row.luau	1196	
 apps/zgx/ui/ds/locale.luau	6584	
-apps/zgx/ui/ds/locale_en.luau	53192	
-apps/zgx/ui/ds/look.luau	2925	modified
-apps/zgx/ui/ds/mark.luau	3766	modified
-apps/zgx/ui/ds/markdown.luau	59547	modified
-apps/zgx/ui/ds/markdown_edit.luau	6983	modified
+apps/zgx/ui/ds/locale_en.luau	51094	modified
+apps/zgx/ui/ds/look.luau	2925	
+apps/zgx/ui/ds/mark.luau	3766	
+apps/zgx/ui/ds/markdown.luau	59944	
+apps/zgx/ui/ds/markdown_edit.luau	6983	
 apps/zgx/ui/ds/markdown_find.luau	6008	
-apps/zgx/ui/ds/material.luau	1744	modified
-apps/zgx/ui/ds/math.luau	4578	modified
-apps/zgx/ui/ds/math_source.luau	9702	
-apps/zgx/ui/ds/member_card.luau	15574	modified
-apps/zgx/ui/ds/mention_launcher.luau	13987	modified
-apps/zgx/ui/ds/mention_tokens.luau	6773	modified
-apps/zgx/ui/ds/menu.luau	17123	modified
+apps/zgx/ui/ds/material.luau	1744	
+apps/zgx/ui/ds/math.luau	4578	
+apps/zgx/ui/ds/math_source.luau	9859	
+apps/zgx/ui/ds/mention_launcher.luau	13987	
+apps/zgx/ui/ds/mention_tokens.luau	6773	
+apps/zgx/ui/ds/menu.luau	17123	
 apps/zgx/ui/ds/menu_at.luau	1140	
-apps/zgx/ui/ds/mermaid.luau	9661	modified
-apps/zgx/ui/ds/model_picker.luau	42363	modified
+apps/zgx/ui/ds/mermaid.luau	9661	
+apps/zgx/ui/ds/model_picker.luau	42363	
 apps/zgx/ui/ds/motion.luau	4985	
-apps/zgx/ui/ds/onboarding.luau	7203	modified
-apps/zgx/ui/ds/onboarding_frame.luau	13772	modified
-apps/zgx/ui/ds/org_list.luau	4148	modified
+apps/zgx/ui/ds/onboarding.luau	7203	
+apps/zgx/ui/ds/onboarding_frame.luau	13772	
 apps/zgx/ui/ds/palette.luau	4383	
-apps/zgx/ui/ds/palettes.luau	15678	modified
-apps/zgx/ui/ds/panel_home.luau	24249	modified
-apps/zgx/ui/ds/people.luau	5531	modified
+apps/zgx/ui/ds/palettes.luau	15678	
+apps/zgx/ui/ds/panel_home.luau	24249	
+apps/zgx/ui/ds/people.luau	5531	
 apps/zgx/ui/ds/prefers.luau	289	
-apps/zgx/ui/ds/private_text.luau	3668	modified
-apps/zgx/ui/ds/progress.luau	4731	modified
-apps/zgx/ui/ds/provider_card.luau	46533	modified
+apps/zgx/ui/ds/private_text.luau	4241	modified
+apps/zgx/ui/ds/progress.luau	4731	
+apps/zgx/ui/ds/provider_card.luau	46533	
 apps/zgx/ui/ds/quote.luau	2857	
-apps/zgx/ui/ds/radio.luau	3152	modified
+apps/zgx/ui/ds/radio.luau	3152	
 apps/zgx/ui/ds/rail.luau	5267	
 apps/zgx/ui/ds/registry_mark.luau	1991	
-apps/zgx/ui/ds/reply_picture.luau	26881	modified
+apps/zgx/ui/ds/reply_picture.luau	26881	
 apps/zgx/ui/ds/roll_text.luau	8087	
 apps/zgx/ui/ds/seam.luau	1228	
 apps/zgx/ui/ds/search_field.luau	1851	
 apps/zgx/ui/ds/section_title.luau	613	
-apps/zgx/ui/ds/segmented.luau	5590	modified
-apps/zgx/ui/ds/select.luau	8830	modified
+apps/zgx/ui/ds/segmented.luau	5590	
+apps/zgx/ui/ds/select.luau	8830	
 apps/zgx/ui/ds/selection_menu.luau	2464	
 apps/zgx/ui/ds/session_card.luau	2719	
-apps/zgx/ui/ds/session_lanes.luau	9898	modified
-apps/zgx/ui/ds/session_row.luau	24764	modified
-apps/zgx/ui/ds/settings.luau	26009	modified
+apps/zgx/ui/ds/session_lanes.luau	9898	
+apps/zgx/ui/ds/session_row.luau	24764	
+apps/zgx/ui/ds/settings.luau	26009	
 apps/zgx/ui/ds/shortcut_recorder.luau	3657	
-apps/zgx/ui/ds/sidebar.luau	134480	modified
-apps/zgx/ui/ds/sidebar_icon.luau	1095	modified
-apps/zgx/ui/ds/skeleton.luau	1160	modified
-apps/zgx/ui/ds/slider.luau	6503	modified
-apps/zgx/ui/ds/split_button.luau	4005	modified
-apps/zgx/ui/ds/stat.luau	1853	modified
-apps/zgx/ui/ds/status.luau	9573	modified
+apps/zgx/ui/ds/sidebar.luau	134480	
+apps/zgx/ui/ds/sidebar_icon.luau	1095	
+apps/zgx/ui/ds/skeleton.luau	1160	
+apps/zgx/ui/ds/slider.luau	6503	
+apps/zgx/ui/ds/split_button.luau	4005	
+apps/zgx/ui/ds/stat.luau	1853	
+apps/zgx/ui/ds/status.luau	9573	
 apps/zgx/ui/ds/step_kinds.luau	379	
-apps/zgx/ui/ds/stepper.luau	3641	modified
+apps/zgx/ui/ds/stepper.luau	3641	
 apps/zgx/ui/ds/steps.luau	1434	
-apps/zgx/ui/ds/surface.luau	2358	modified
-apps/zgx/ui/ds/switch.luau	1926	modified
+apps/zgx/ui/ds/surface.luau	2358	
+apps/zgx/ui/ds/switch.luau	1926	
 apps/zgx/ui/ds/syntax/code.luau	14197	
 apps/zgx/ui/ds/syntax/init.luau	7392	
-apps/zgx/ui/ds/syntax/lex.luau	27086	modified
+apps/zgx/ui/ds/syntax/lex.luau	27086	
 apps/zgx/ui/ds/syntax/markup.luau	23112	
-apps/zgx/ui/ds/tab_strip.luau	11010	modified
-apps/zgx/ui/ds/tabs.luau	4826	modified
-apps/zgx/ui/ds/text.luau	1583	modified
-apps/zgx/ui/ds/text_area.luau	9876	modified
-apps/zgx/ui/ds/text_field.luau	6582	modified
-apps/zgx/ui/ds/theme_art/aloft.luau	42321	modified
-apps/zgx/ui/ds/theme_art/coppice.luau	30447	modified
+apps/zgx/ui/ds/tab_strip.luau	11010	
+apps/zgx/ui/ds/tabs.luau	4826	
+apps/zgx/ui/ds/text.luau	1583	
+apps/zgx/ui/ds/text_area.luau	9876	
+apps/zgx/ui/ds/text_field.luau	6582	
+apps/zgx/ui/ds/theme_art/aloft.luau	42321	
+apps/zgx/ui/ds/theme_art/coppice.luau	30447	
 apps/zgx/ui/ds/theme_art/init.luau	5564	
-apps/zgx/ui/ds/theme_art/obsidian.luau	28119	modified
-apps/zgx/ui/ds/theme_art/parts.luau	8080	modified
-apps/zgx/ui/ds/theme_swatch.luau	1601	modified
-apps/zgx/ui/ds/themes/arbor-dark.json	13235	renamed
-apps/zgx/ui/ds/themes/arbor-light.json	13508	renamed
-apps/zgx/ui/ds/tile.luau	4278	modified
-apps/zgx/ui/ds/title_bar.luau	11744	modified
-apps/zgx/ui/ds/toast.luau	7962	modified
-apps/zgx/ui/ds/toggle_button.luau	2823	modified
-apps/zgx/ui/ds/token.luau	386	modified
+apps/zgx/ui/ds/theme_art/obsidian.luau	28119	
+apps/zgx/ui/ds/theme_art/parts.luau	8080	
+apps/zgx/ui/ds/theme_swatch.luau	1601	
+apps/zgx/ui/ds/themes/arbor-dark.json	13235	
+apps/zgx/ui/ds/themes/arbor-light.json	13508	
+apps/zgx/ui/ds/tile.luau	4278	
+apps/zgx/ui/ds/title_bar.luau	11744	
+apps/zgx/ui/ds/toast.luau	7962	
+apps/zgx/ui/ds/toggle_button.luau	2823	
+apps/zgx/ui/ds/token.luau	386	
 apps/zgx/ui/ds/token_field.luau	3736	
-apps/zgx/ui/ds/tokens.luau	15023	modified
-apps/zgx/ui/ds/tool_detail.luau	33537	modified
-apps/zgx/ui/ds/toolbar.luau	1617	modified
+apps/zgx/ui/ds/tokens.luau	15023	
+apps/zgx/ui/ds/tool_detail.luau	33537	
+apps/zgx/ui/ds/toolbar.luau	1617	
 apps/zgx/ui/ds/tooltip.luau	1113	
-apps/zgx/ui/ds/transcript.luau	88472	modified
+apps/zgx/ui/ds/transcript.luau	88472	
 apps/zgx/ui/ds/tree_line.luau	1129	
-apps/zgx/ui/ds/user_message.luau	10225	modified
-apps/zgx/ui/ds/visual.luau	26222	modified
-apps/zgx/ui/ds/visual_ink.luau	5818	modified
-apps/zgx/ui/ds/voice_wave.luau	2861	modified
+apps/zgx/ui/ds/user_message.luau	10225	
+apps/zgx/ui/ds/visual.luau	26222	
+apps/zgx/ui/ds/visual_ink.luau	5818	
+apps/zgx/ui/ds/voice_wave.luau	2861	
 apps/zgx/ui/ds/wallpaper.luau	4552	
 apps/zgx/ui/ds/working.luau	3592	
-apps/zgx/ui/editor_menu_fixture.luau	1480	modified
+apps/zgx/ui/editor_menu_fixture.luau	1480	
 apps/zgx/ui/elapsed_fixture.luau	258	
 apps/zgx/ui/engine_update_fixture.luau	607	
 apps/zgx/ui/files_fixture.luau	975	
@@ -1651,164 +1529,162 @@ apps/zgx/ui/files_stub.luau	13141
 apps/zgx/ui/first_launch_fixture.luau	4489	
 apps/zgx/ui/forward_fixture.luau	502	
 apps/zgx/ui/french_clock.luau	538	
-apps/zgx/ui/gallery.luau	61613	modified
+apps/zgx/ui/gallery.luau	50954	modified
 apps/zgx/ui/git_changes_scroll_fixture.luau	1562	
 apps/zgx/ui/git_diff_fixture.luau	1330	
-apps/zgx/ui/git_fixture.luau	3709	modified
+apps/zgx/ui/git_fixture.luau	3709	
 apps/zgx/ui/git_pages_fixture.luau	458	
-apps/zgx/ui/github_board_fixture.luau	574	modified
-apps/zgx/ui/github_capture_fixture.luau	497	
-apps/zgx/ui/github_viewer_fixture.luau	1608	modified
+apps/zgx/ui/github_board_fixture.luau	574	
+apps/zgx/ui/github_viewer_fixture.luau	1608	
 apps/zgx/ui/hit_cover_fixture.luau	914	
 apps/zgx/ui/hit_fixture.luau	896	
 apps/zgx/ui/host_toasts_fixture.luau	672	
-apps/zgx/ui/lanes_fixture.luau	17107	modified
-apps/zgx/ui/lightbox_fixture.luau	2518	modified
-apps/zgx/ui/locales/en.json	167421	modified
-apps/zgx/ui/locales/fr.json	189832	modified
-apps/zgx/ui/locales/zh-Hans.json	170911	modified
+apps/zgx/ui/lanes_fixture.luau	17107	
+apps/zgx/ui/lightbox_fixture.luau	2518	
+apps/zgx/ui/locales/en.json	165694	modified
+apps/zgx/ui/locales/fr.json	188010	modified
+apps/zgx/ui/locales/zh-Hans.json	169182	modified
 apps/zgx/ui/long_chat_fixture.luau	11505	
 apps/zgx/ui/markdown_pictures_fixture.luau	1493	
-apps/zgx/ui/markdown_stream_fixture.luau	4898	modified
+apps/zgx/ui/markdown_stream_fixture.luau	4898	
 apps/zgx/ui/markdown_window_fixture.luau	1158	
 apps/zgx/ui/math_fixture.luau	986	
-apps/zgx/ui/math_live_fixture.luau	1264	modified
 apps/zgx/ui/mcp_page_fixture.luau	1570	
 apps/zgx/ui/md_blocks_fixture.luau	1007	
-apps/zgx/ui/mermaid_fixture.luau	3097	modified
+apps/zgx/ui/mermaid_fixture.luau	3097	
 apps/zgx/ui/onboarding_order.luau	848	
 apps/zgx/ui/panel_context_fixture.luau	1615	
-apps/zgx/ui/panel_fixture.luau	13335	modified
-apps/zgx/ui/panel_home_fixture.luau	12183	modified
+apps/zgx/ui/panel_fixture.luau	13335	
+apps/zgx/ui/panel_home_fixture.luau	12183	
 apps/zgx/ui/panel_route_fixture.luau	492	
-apps/zgx/ui/parity_fixture.luau	4062	modified
+apps/zgx/ui/parity_fixture.luau	4062	
 apps/zgx/ui/picker_fixture.luau	2606	
-apps/zgx/ui/picker_sources_fixture.luau	1846	
-apps/zgx/ui/picture_aspect_fixture.luau	1286	modified
-apps/zgx/ui/plugin_settings_fixture.luau	9583	modified
+apps/zgx/ui/picker_sources_fixture.luau	1837	modified
+apps/zgx/ui/picture_aspect_fixture.luau	1286	
+apps/zgx/ui/plugin_settings_fixture.luau	9583	
 apps/zgx/ui/plugin_surfaces_fixture.luau	833	
-apps/zgx/ui/plugins_fixture.luau	7381	modified
+apps/zgx/ui/plugins_fixture.luau	7381	
 apps/zgx/ui/private_fixture.luau	1129	
-apps/zgx/ui/provider_groups_fixture.luau	9075	modified
+apps/zgx/ui/provider_groups_fixture.luau	9075	
 apps/zgx/ui/providers_fixture.luau	2954	
 apps/zgx/ui/registry_stub.luau	12455	
 apps/zgx/ui/reply_dictation_fixture.luau	1160	
 apps/zgx/ui/reply_images_fixture.luau	1581	
-apps/zgx/ui/reply_pictures_fixture.luau	6132	modified
+apps/zgx/ui/reply_pictures_fixture.luau	6132	
 apps/zgx/ui/reply_pictures_gallery_fixture.luau	217	
-apps/zgx/ui/resets_fixture.luau	3915	modified
+apps/zgx/ui/resets_fixture.luau	3915	
 apps/zgx/ui/review_fixture.luau	137	
 apps/zgx/ui/ring_visibility_fixture.luau	1354	
 apps/zgx/ui/running_tray_fixture.luau	1017	
 apps/zgx/ui/screens/bots/day.luau	3934	
-apps/zgx/ui/screens/bots/form.luau	27683	modified
+apps/zgx/ui/screens/bots/form.luau	27683	
 apps/zgx/ui/screens/bots/format.luau	5435	
 apps/zgx/ui/screens/bots/init.luau	984	
 apps/zgx/ui/screens/bots/memory.luau	5322	
-apps/zgx/ui/screens/bots/new.luau	12832	modified
+apps/zgx/ui/screens/bots/new.luau	12832	
 apps/zgx/ui/screens/bots/panel.luau	5334	
 apps/zgx/ui/screens/bots/routines.luau	7389	
-apps/zgx/ui/screens/bots/section.luau	9475	modified
-apps/zgx/ui/screens/bots/side.luau	10457	modified
+apps/zgx/ui/screens/bots/section.luau	9475	
+apps/zgx/ui/screens/bots/side.luau	10457	
 apps/zgx/ui/screens/chat/appshots.luau	3409	
-apps/zgx/ui/screens/chat/arbor_commands.luau	2642	renamed
+apps/zgx/ui/screens/chat/arbor_commands.luau	2642	
 apps/zgx/ui/screens/chat/asks.luau	8175	
 apps/zgx/ui/screens/chat/at_work.luau	3707	
 apps/zgx/ui/screens/chat/carried.luau	6498	
-apps/zgx/ui/screens/chat/chat_links.luau	752	modified
-apps/zgx/ui/screens/chat/comments.luau	2152	modified
-apps/zgx/ui/screens/chat/completions.luau	8639	modified
-apps/zgx/ui/screens/chat/composer.luau	41525	modified
+apps/zgx/ui/screens/chat/chat_links.luau	752	
+apps/zgx/ui/screens/chat/comments.luau	2152	
+apps/zgx/ui/screens/chat/completions.luau	8639	
+apps/zgx/ui/screens/chat/composer.luau	41525	
 apps/zgx/ui/screens/chat/composer_place.luau	559	
 apps/zgx/ui/screens/chat/dictation.luau	15282	
-apps/zgx/ui/screens/chat/dock.luau	1805	modified
-apps/zgx/ui/screens/chat/file_links.luau	7468	modified
-apps/zgx/ui/screens/chat/find.luau	6099	modified
+apps/zgx/ui/screens/chat/dock.luau	1805	
+apps/zgx/ui/screens/chat/file_links.luau	7558	
+apps/zgx/ui/screens/chat/find.luau	6099	
 apps/zgx/ui/screens/chat/home.luau	2856	
 apps/zgx/ui/screens/chat/init.luau	1105	
 apps/zgx/ui/screens/chat/invocations.luau	4721	
-apps/zgx/ui/screens/chat/lane_tab.luau	35934	modified
+apps/zgx/ui/screens/chat/lane_tab.luau	35986	
 apps/zgx/ui/screens/chat/lanes.luau	11163	
-apps/zgx/ui/screens/chat/lead.luau	16285	modified
-apps/zgx/ui/screens/chat/lead_session.luau	18690	modified
+apps/zgx/ui/screens/chat/lead.luau	16285	
+apps/zgx/ui/screens/chat/lead_session.luau	18690	
 apps/zgx/ui/screens/chat/link_chips.luau	816	
-apps/zgx/ui/screens/chat/link_menu.luau	1914	modified
+apps/zgx/ui/screens/chat/link_menu.luau	1966	
 apps/zgx/ui/screens/chat/link_notice.luau	725	
-apps/zgx/ui/screens/chat/memory.luau	3648	modified
+apps/zgx/ui/screens/chat/memory.luau	3648	
 apps/zgx/ui/screens/chat/new_task.luau	835	
-apps/zgx/ui/screens/chat/outcome.luau	9309	modified
+apps/zgx/ui/screens/chat/outcome.luau	9309	
 apps/zgx/ui/screens/chat/queue_age.luau	766	
-apps/zgx/ui/screens/chat/quota.luau	5520	modified
-apps/zgx/ui/screens/chat/reply_images.luau	5596	modified
-apps/zgx/ui/screens/chat/session.luau	9051	modified
-apps/zgx/ui/screens/chat/shared.luau	36617	modified
+apps/zgx/ui/screens/chat/quota.luau	5520	
+apps/zgx/ui/screens/chat/reply_images.luau	5596	
+apps/zgx/ui/screens/chat/session.luau	9103	
+apps/zgx/ui/screens/chat/shared.luau	36617	
 apps/zgx/ui/screens/chat/store.luau	7209	
 apps/zgx/ui/screens/chat/turn_glue.luau	1467	
 apps/zgx/ui/screens/chat/turn_state.luau	1132	
 apps/zgx/ui/screens/chat/warm.luau	2538	
 apps/zgx/ui/screens/chat/where.luau	10777	
-apps/zgx/ui/screens/engine/update.luau	4422	modified
+apps/zgx/ui/screens/engine/update.luau	4422	
 apps/zgx/ui/screens/files/api.luau	3534	
 apps/zgx/ui/screens/files/comments.luau	1647	
-apps/zgx/ui/screens/files/init.luau	15317	modified
+apps/zgx/ui/screens/files/init.luau	15317	
 apps/zgx/ui/screens/files/paths.luau	960	
-apps/zgx/ui/screens/files/workspace.luau	30262	modified
-apps/zgx/ui/screens/language.luau	1802	modified
+apps/zgx/ui/screens/files/workspace.luau	30262	
+apps/zgx/ui/screens/language.luau	1802	
 apps/zgx/ui/screens/onboarding/actions.luau	1347	
 apps/zgx/ui/screens/onboarding/init.luau	1417	
 apps/zgx/ui/screens/onboarding/project.luau	4754	
 apps/zgx/ui/screens/onboarding/providers.luau	7002	
 apps/zgx/ui/screens/onboarding/state.luau	798	
-apps/zgx/ui/screens/onboarding/voice.luau	6513	modified
+apps/zgx/ui/screens/onboarding/voice.luau	6513	
 apps/zgx/ui/screens/onboarding/welcome.luau	1654	
-apps/zgx/ui/screens/panel/annotate_script.luau	26547	modified
-apps/zgx/ui/screens/panel/browser.luau	42668	modified
+apps/zgx/ui/screens/panel/annotate_script.luau	26547	
+apps/zgx/ui/screens/panel/browser.luau	42668	
 apps/zgx/ui/screens/panel/browser_api.luau	5262	
-apps/zgx/ui/screens/panel/browser_data.luau	8186	modified
-apps/zgx/ui/screens/panel/browser_suggest.luau	18183	modified
-apps/zgx/ui/screens/panel/find_script.luau	3383	modified
-apps/zgx/ui/screens/panel/home.luau	34254	modified
+apps/zgx/ui/screens/panel/browser_data.luau	8186	
+apps/zgx/ui/screens/panel/browser_suggest.luau	18183	
+apps/zgx/ui/screens/panel/find_script.luau	3383	
+apps/zgx/ui/screens/panel/home.luau	34254	
 apps/zgx/ui/screens/panel/home_api.luau	1074	
-apps/zgx/ui/screens/panel/init.luau	48244	modified
+apps/zgx/ui/screens/panel/init.luau	48244	
 apps/zgx/ui/screens/panel/lanes_seen.luau	1841	
 apps/zgx/ui/screens/panel/previews.luau	3806	
 apps/zgx/ui/screens/panel/state.luau	6076	
 apps/zgx/ui/screens/panel/terminal.luau	5101	
 apps/zgx/ui/screens/panel/terminal_api.luau	1089	
-apps/zgx/ui/screens/plugins/consent.luau	10970	modified
-apps/zgx/ui/screens/plugins/init.luau	10216	modified
+apps/zgx/ui/screens/plugins/consent.luau	10970	
+apps/zgx/ui/screens/plugins/init.luau	10216	
 apps/zgx/ui/screens/plugins/menus.luau	980	
-apps/zgx/ui/screens/plugins/page.luau	12329	modified
+apps/zgx/ui/screens/plugins/page.luau	12329	
 apps/zgx/ui/screens/plugins/permissions.luau	1264	
 apps/zgx/ui/screens/plugins/settings.luau	16171	
 apps/zgx/ui/screens/plugins/state.luau	1748	
 apps/zgx/ui/screens/plugins/waiting.luau	4030	
-apps/zgx/ui/screens/plugins/words.luau	22371	modified
+apps/zgx/ui/screens/plugins/words.luau	22371	
 apps/zgx/ui/screens/settings/about.luau	13143	
-apps/zgx/ui/screens/settings/activity.luau	3429	modified
-apps/zgx/ui/screens/settings/add_agent.luau	17572	modified
-apps/zgx/ui/screens/settings/appearance.luau	24127	modified
+apps/zgx/ui/screens/settings/activity.luau	3429	
+apps/zgx/ui/screens/settings/add_agent.luau	17572	
+apps/zgx/ui/screens/settings/appearance.luau	23763	modified
 apps/zgx/ui/screens/settings/appshots.luau	8168	
-apps/zgx/ui/screens/settings/archived.luau	11684	modified
-apps/zgx/ui/screens/settings/browser.luau	6404	modified
-apps/zgx/ui/screens/settings/browser_history.luau	9501	modified
+apps/zgx/ui/screens/settings/archived.luau	11684	
+apps/zgx/ui/screens/settings/browser.luau	6404	
+apps/zgx/ui/screens/settings/browser_history.luau	9501	
 apps/zgx/ui/screens/settings/chimes.luau	7006	
 apps/zgx/ui/screens/settings/files.luau	2899	
-apps/zgx/ui/screens/settings/general.luau	14106	modified
+apps/zgx/ui/screens/settings/general.luau	14106	
 apps/zgx/ui/screens/settings/host.luau	564	
 apps/zgx/ui/screens/settings/init.luau	2444	
-apps/zgx/ui/screens/settings/main.luau	9570	modified
-apps/zgx/ui/screens/settings/mcp.luau	57217	modified
-apps/zgx/ui/screens/settings/notifications.luau	6231	modified
-apps/zgx/ui/screens/settings/prefs.luau	5815	modified
-apps/zgx/ui/screens/settings/projects.luau	17189	modified
-apps/zgx/ui/screens/settings/providers.luau	25633	modified
-apps/zgx/ui/screens/settings/rename_row.luau	2101	modified
-apps/zgx/ui/screens/settings/search.luau	9585	modified
-apps/zgx/ui/screens/settings/shortcuts.luau	7016	modified
-apps/zgx/ui/screens/settings/sign_in_terminal.luau	3922	modified
-apps/zgx/ui/screens/settings/visits.luau	468	modified
-apps/zgx/ui/screens/settings/voice.luau	21572	modified
+apps/zgx/ui/screens/settings/main.luau	9570	
+apps/zgx/ui/screens/settings/mcp.luau	57217	
+apps/zgx/ui/screens/settings/notifications.luau	6231	
+apps/zgx/ui/screens/settings/prefs.luau	5815	
+apps/zgx/ui/screens/settings/projects.luau	17189	
+apps/zgx/ui/screens/settings/providers.luau	25272	modified
+apps/zgx/ui/screens/settings/rename_row.luau	2101	
+apps/zgx/ui/screens/settings/search.luau	9585	
+apps/zgx/ui/screens/settings/shortcuts.luau	7016	
+apps/zgx/ui/screens/settings/sign_in_terminal.luau	3922	
+apps/zgx/ui/screens/settings/visits.luau	468	
+apps/zgx/ui/screens/settings/voice.luau	21572	
 apps/zgx/ui/screens/settings/voice_services.luau	8931	
 apps/zgx/ui/screens/settings/wallpaper.luau	2949	
 apps/zgx/ui/screens/shell/activity.luau	7017	
@@ -1818,89 +1694,88 @@ apps/zgx/ui/screens/shell/art.luau	225
 apps/zgx/ui/screens/shell/boundary.luau	3277	
 apps/zgx/ui/screens/shell/call.luau	23697	
 apps/zgx/ui/screens/shell/first_call.luau	2296	
-apps/zgx/ui/screens/shell/fit.luau	6611	modified
-apps/zgx/ui/screens/shell/fit_policy.luau	3385	modified
-apps/zgx/ui/screens/shell/header.luau	5920	modified
-apps/zgx/ui/screens/shell/init.luau	17832	modified
+apps/zgx/ui/screens/shell/fit.luau	6611	
+apps/zgx/ui/screens/shell/fit_policy.luau	3385	
+apps/zgx/ui/screens/shell/header.luau	5920	
+apps/zgx/ui/screens/shell/init.luau	17832	
 apps/zgx/ui/screens/shell/keys.luau	6081	
-apps/zgx/ui/screens/shell/lead.luau	5458	modified
-apps/zgx/ui/screens/shell/nav.luau	19812	modified
-apps/zgx/ui/screens/shell/page.luau	56092	modified
-apps/zgx/ui/screens/shell/palette.luau	15888	modified
+apps/zgx/ui/screens/shell/lead.luau	5458	
+apps/zgx/ui/screens/shell/nav.luau	19812	
+apps/zgx/ui/screens/shell/page.luau	56092	
+apps/zgx/ui/screens/shell/palette.luau	15888	
 apps/zgx/ui/screens/shell/plugin_links.luau	1506	
 apps/zgx/ui/screens/shell/project_default.luau	2513	
-apps/zgx/ui/screens/shell/project_editor.luau	18601	modified
+apps/zgx/ui/screens/shell/project_editor.luau	18601	
 apps/zgx/ui/screens/shell/project_look.luau	4502	
-apps/zgx/ui/screens/shell/route.luau	15048	modified
-apps/zgx/ui/screens/shell/search.luau	17062	modified
-apps/zgx/ui/screens/shell/session_tabs.luau	16597	modified
-apps/zgx/ui/screens/shell/settings.luau	17666	modified
+apps/zgx/ui/screens/shell/route.luau	15048	
+apps/zgx/ui/screens/shell/search.luau	17062	
+apps/zgx/ui/screens/shell/session_tabs.luau	16597	
+apps/zgx/ui/screens/shell/settings.luau	17666	
 apps/zgx/ui/screens/shell/shown.luau	2627	
-apps/zgx/ui/screens/shell/sidebar.luau	42444	modified
-apps/zgx/ui/screens/shell/split.luau	22443	modified
+apps/zgx/ui/screens/shell/sidebar.luau	42444	
+apps/zgx/ui/screens/shell/split.luau	22443	
 apps/zgx/ui/screens/shell/tasks.luau	4645	
-apps/zgx/ui/screens/shell/terminal_dock.luau	11963	modified
-apps/zgx/ui/screens/shell/title_bar.luau	9428	modified
-apps/zgx/ui/screens/shell/updates.luau	22022	modified
+apps/zgx/ui/screens/shell/terminal_dock.luau	11963	
+apps/zgx/ui/screens/shell/title_bar.luau	9428	
+apps/zgx/ui/screens/shell/updates.luau	22022	
 apps/zgx/ui/screens/shell/view.luau	2840	
-apps/zgx/ui/screens/templates/consent.luau	6681	modified
+apps/zgx/ui/screens/templates/consent.luau	6681	
 apps/zgx/ui/screens/templates/init.luau	271	
-apps/zgx/ui/screens/templates/page.luau	14770	modified
-apps/zgx/ui/screens/templates/state.luau	4389	modified
+apps/zgx/ui/screens/templates/page.luau	14770	
+apps/zgx/ui/screens/templates/state.luau	4389	
 apps/zgx/ui/screens/visits.luau	1564	
 apps/zgx/ui/screens/voice_setup.luau	9128	
-apps/zgx/ui/scroll_torture_fixture.luau	20345	modified
+apps/zgx/ui/scroll_torture_fixture.luau	20345	
 apps/zgx/ui/segmented_fixture.luau	1298	
 apps/zgx/ui/sent_pictures_fixture.luau	2544	
-apps/zgx/ui/settings_stub.luau	13187	modified
-apps/zgx/ui/shell_fixture.luau	70524	modified
+apps/zgx/ui/settings_stub.luau	13187	
+apps/zgx/ui/shell_fixture.luau	70524	
 apps/zgx/ui/sidebar_defaults_fixture.luau	634	
 apps/zgx/ui/sidebar_fixture.luau	1387	
-apps/zgx/ui/table_fixture.luau	7575	modified
+apps/zgx/ui/table_fixture.luau	7575	
 apps/zgx/ui/tall_reply_fixture.luau	10570	
-apps/zgx/ui/template_consent.luau	610	modified
-apps/zgx/ui/template_consent_fixture.luau	2094	modified
-apps/zgx/ui/templates/arbor-v2/.base.json	384	renamed
-apps/zgx/ui/templates/arbor-v2/ds/sidebar.luau	130623	renamed
-apps/zgx/ui/templates/arbor-v2/ds/tokens.luau	12692	renamed
-apps/zgx/ui/templates/arbor-v2/screens/chat/composer.luau	37558	renamed
-apps/zgx/ui/templates/arbor-v2/screens/chat/lane_tab.luau	28112	renamed
-apps/zgx/ui/templates/arbor-v2/screens/panel/init.luau	35974	renamed
-apps/zgx/ui/templates/arbor-v2/screens/shell/init.luau	15544	renamed
-apps/zgx/ui/templates/arbor-v2/screens/shell/page.luau	17540	renamed
-apps/zgx/ui/templates/arbor-v2/screens/shell/view.luau	1590	renamed
-apps/zgx/ui/templates_fixture.luau	9054	modified
-apps/zgx/ui/tests/accent_throughout.test.luau	2893	modified
+apps/zgx/ui/template_consent.luau	610	
+apps/zgx/ui/template_consent_fixture.luau	2094	
+apps/zgx/ui/templates/arbor-v2/.base.json	384	
+apps/zgx/ui/templates/arbor-v2/ds/sidebar.luau	130623	
+apps/zgx/ui/templates/arbor-v2/ds/tokens.luau	12692	
+apps/zgx/ui/templates/arbor-v2/screens/chat/composer.luau	37558	
+apps/zgx/ui/templates/arbor-v2/screens/chat/lane_tab.luau	28164	
+apps/zgx/ui/templates/arbor-v2/screens/panel/init.luau	35974	
+apps/zgx/ui/templates/arbor-v2/screens/shell/init.luau	15544	
+apps/zgx/ui/templates/arbor-v2/screens/shell/page.luau	17540	
+apps/zgx/ui/templates/arbor-v2/screens/shell/view.luau	1590	
+apps/zgx/ui/templates_fixture.luau	9054	
+apps/zgx/ui/tests/accent_throughout.test.luau	2893	
 apps/zgx/ui/tests/add_agent.test.luau	12196	
 apps/zgx/ui/tests/agent_mark.test.luau	1969	
 apps/zgx/ui/tests/agent_places.test.luau	2077	
-apps/zgx/ui/tests/annotation_flow.test.luau	5109	modified
+apps/zgx/ui/tests/annotation_flow.test.luau	5109	
 apps/zgx/ui/tests/appearance_fonts.test.luau	3682	
 apps/zgx/ui/tests/appearance_heavier_text.test.luau	1284	
 apps/zgx/ui/tests/appshots.test.luau	5294	
-apps/zgx/ui/tests/attached_chat_card.test.luau	1494	modified
-apps/zgx/ui/tests/attachment_mentions.test.luau	9022	modified
+apps/zgx/ui/tests/attached_chat_card.test.luau	1494	
+apps/zgx/ui/tests/attachment_mentions.test.luau	9022	
 apps/zgx/ui/tests/bot_face.test.luau	1647	
 apps/zgx/ui/tests/bots_form.test.luau	6403	
 apps/zgx/ui/tests/bots_from_task.test.luau	1563	
 apps/zgx/ui/tests/bots_open.test.luau	5489	
 apps/zgx/ui/tests/bots_sidebar.test.luau	5333	
 apps/zgx/ui/tests/browser_downloads.test.luau	2022	
-apps/zgx/ui/tests/browser_in_place.test.luau	9334	modified
+apps/zgx/ui/tests/browser_in_place.test.luau	9334	
 apps/zgx/ui/tests/browser_load_error.test.luau	4769	
-apps/zgx/ui/tests/browser_settings.test.luau	15542	modified
-apps/zgx/ui/tests/card_seed.test.luau	4032	modified
+apps/zgx/ui/tests/browser_settings.test.luau	15542	
 apps/zgx/ui/tests/chart_hover.test.luau	2214	
-apps/zgx/ui/tests/chat_actions.test.luau	26233	modified
+apps/zgx/ui/tests/chat_actions.test.luau	26233	
 apps/zgx/ui/tests/chat_catalog_device.test.luau	4604	
 apps/zgx/ui/tests/chat_comments.test.luau	2061	
-apps/zgx/ui/tests/chat_draft_lift.test.luau	1622	modified
+apps/zgx/ui/tests/chat_draft_lift.test.luau	1622	
 apps/zgx/ui/tests/chat_drop.test.luau	1422	
 apps/zgx/ui/tests/chat_find.test.luau	3606	
 apps/zgx/ui/tests/chat_fixture_host.test.luau	531	
 apps/zgx/ui/tests/chat_in_place.test.luau	29342	
-apps/zgx/ui/tests/chat_invocations.test.luau	8406	modified
-apps/zgx/ui/tests/chat_links.test.luau	4689	modified
+apps/zgx/ui/tests/chat_invocations.test.luau	8406	
+apps/zgx/ui/tests/chat_links.test.luau	4689	
 apps/zgx/ui/tests/chat_parity.test.luau	4336	
 apps/zgx/ui/tests/chat_question_back.test.luau	644	
 apps/zgx/ui/tests/chat_sender.test.luau	1355	
@@ -1919,7 +1794,7 @@ apps/zgx/ui/tests/composer_focus.test.luau	5799
 apps/zgx/ui/tests/composer_in_place.test.luau	1667	
 apps/zgx/ui/tests/composer_layout.test.luau	7832	
 apps/zgx/ui/tests/composer_motion.test.luau	7464	
-apps/zgx/ui/tests/composer_place.test.luau	12089	modified
+apps/zgx/ui/tests/composer_place.test.luau	12089	
 apps/zgx/ui/tests/composer_press.test.luau	1244	
 apps/zgx/ui/tests/coppice_pages.test.luau	4886	
 apps/zgx/ui/tests/date_picker.test.luau	4479	
@@ -1940,7 +1815,7 @@ apps/zgx/ui/tests/fit.test.luau	5077
 apps/zgx/ui/tests/focus_composer.test.luau	4553	
 apps/zgx/ui/tests/forward_in_place.test.luau	1138	
 apps/zgx/ui/tests/git_changes_scroll.test.luau	3271	
-apps/zgx/ui/tests/git_diff.test.luau	974	modified
+apps/zgx/ui/tests/git_diff.test.luau	974	
 apps/zgx/ui/tests/git_pages.test.luau	2015	
 apps/zgx/ui/tests/glass_tint.test.luau	1182	
 apps/zgx/ui/tests/hover_lane.test.luau	3975	
@@ -1958,17 +1833,17 @@ apps/zgx/ui/tests/lead_shows.test.luau	3067
 apps/zgx/ui/tests/lead_voices.test.luau	4322	
 apps/zgx/ui/tests/legacy/shell_fixture.luau	386	
 apps/zgx/ui/tests/lightbox.test.luau	6813	
-apps/zgx/ui/tests/link_menus.test.luau	7773	modified
+apps/zgx/ui/tests/link_menus.test.luau	7773	
 apps/zgx/ui/tests/main_screen.test.luau	8554	
 apps/zgx/ui/tests/markdown_edit.test.luau	1175	
 apps/zgx/ui/tests/markdown_pictures.test.luau	1775	
 apps/zgx/ui/tests/markdown_streaming.test.luau	779	
 apps/zgx/ui/tests/markdown_table.test.luau	11251	
 apps/zgx/ui/tests/markdown_window.test.luau	478	
-apps/zgx/ui/tests/math_in_place.test.luau	2359	modified
-apps/zgx/ui/tests/mention_launcher.test.luau	10297	modified
+apps/zgx/ui/tests/math_in_place.test.luau	2359	
+apps/zgx/ui/tests/mention_launcher.test.luau	10297	
 apps/zgx/ui/tests/mention_sessions.test.luau	6247	
-apps/zgx/ui/tests/mentions.test.luau	5876	modified
+apps/zgx/ui/tests/mentions.test.luau	5876	
 apps/zgx/ui/tests/menu_list_follows.test.luau	2617	
 apps/zgx/ui/tests/menu_list_inset.test.luau	7084	
 apps/zgx/ui/tests/mermaid.test.luau	2937	
@@ -1985,20 +1860,20 @@ apps/zgx/ui/tests/open_links.test.luau	825
 apps/zgx/ui/tests/pane_floor.test.luau	14012	
 apps/zgx/ui/tests/panel_context.test.luau	2730	
 apps/zgx/ui/tests/panel_corner.test.luau	3745	
-apps/zgx/ui/tests/panel_home.test.luau	43765	modified
+apps/zgx/ui/tests/panel_home.test.luau	43765	
 apps/zgx/ui/tests/panel_in_place.test.luau	35917	
 apps/zgx/ui/tests/panel_shell.test.luau	11812	
 apps/zgx/ui/tests/panel_widths.test.luau	2407	
 apps/zgx/ui/tests/plugin_compose_replace.test.luau	1589	
-apps/zgx/ui/tests/plugin_draft_read.test.luau	1362	modified
+apps/zgx/ui/tests/plugin_draft_read.test.luau	1362	
 apps/zgx/ui/tests/plugin_links.test.luau	2056	
-apps/zgx/ui/tests/plugin_settings.test.luau	15121	modified
+apps/zgx/ui/tests/plugin_settings.test.luau	15121	
 apps/zgx/ui/tests/plugin_surfaces.test.luau	1194	
 apps/zgx/ui/tests/plugins_consent.test.luau	9432	
 apps/zgx/ui/tests/plugins_in_place.test.luau	10070	
 apps/zgx/ui/tests/private_text.test.luau	2680	
 apps/zgx/ui/tests/project_default.test.luau	4172	
-apps/zgx/ui/tests/project_edit.test.luau	6432	modified
+apps/zgx/ui/tests/project_edit.test.luau	6432	
 apps/zgx/ui/tests/project_icon.test.luau	888	
 apps/zgx/ui/tests/provider_groups.test.luau	11377	
 apps/zgx/ui/tests/providers_stability.test.luau	3195	
@@ -2015,16 +1890,16 @@ apps/zgx/ui/tests/session_card_place.test.luau	952
 apps/zgx/ui/tests/session_opening.test.luau	1449	
 apps/zgx/ui/tests/session_tabs.test.luau	23934	
 apps/zgx/ui/tests/settings_archived.test.luau	11872	
-apps/zgx/ui/tests/settings_in_place.test.luau	22671	modified
+apps/zgx/ui/tests/settings_in_place.test.luau	22671	
 apps/zgx/ui/tests/settings_mcp.test.luau	1926	
-apps/zgx/ui/tests/settings_projects.test.luau	8465	modified
+apps/zgx/ui/tests/settings_projects.test.luau	8465	
 apps/zgx/ui/tests/shell_in_place.test.luau	34175	
 apps/zgx/ui/tests/shell_keyboard.test.luau	3310	
 apps/zgx/ui/tests/shell_relaunch.test.luau	4286	
 apps/zgx/ui/tests/shell_reload.test.luau	1991	
 apps/zgx/ui/tests/shell_route_history.test.luau	805	
 apps/zgx/ui/tests/shell_route_motion.test.luau	6409	
-apps/zgx/ui/tests/side_chat_attach.test.luau	5145	modified
+apps/zgx/ui/tests/side_chat_attach.test.luau	5145	
 apps/zgx/ui/tests/side_chat_parity.test.luau	8066	
 apps/zgx/ui/tests/side_chat_queue.test.luau	5965	
 apps/zgx/ui/tests/sidebar_activity.test.luau	8002	
@@ -2042,7 +1917,7 @@ apps/zgx/ui/tests/sidebar_motion.test.luau	5842
 apps/zgx/ui/tests/sidebar_panel_parity.test.luau	5230	
 apps/zgx/ui/tests/sidebar_repository.test.luau	1676	
 apps/zgx/ui/tests/sidebar_tree.test.luau	13202	
-apps/zgx/ui/tests/solid_text.test.luau	1478	modified
+apps/zgx/ui/tests/solid_text.test.luau	1478	
 apps/zgx/ui/tests/split_jump.test.luau	2018	
 apps/zgx/ui/tests/split_pills.test.luau	7728	
 apps/zgx/ui/tests/startup_account.test.luau	983	
@@ -2051,8 +1926,8 @@ apps/zgx/ui/tests/streaming_veil.test.luau	3234
 apps/zgx/ui/tests/task_outcome.test.luau	3686	
 apps/zgx/ui/tests/task_quota.test.luau	2274	
 apps/zgx/ui/tests/templates_consent.test.luau	2587	
-apps/zgx/ui/tests/templates_in_place.test.luau	10034	modified
-apps/zgx/ui/tests/templates_previews.test.luau	1642	modified
+apps/zgx/ui/tests/templates_in_place.test.luau	10034	
+apps/zgx/ui/tests/templates_previews.test.luau	1642	
 apps/zgx/ui/tests/thought_fold_motion.test.luau	1196	
 apps/zgx/ui/tests/time_ago.test.luau	1380	
 apps/zgx/ui/tests/toasts.test.luau	2044	
@@ -2070,7 +1945,7 @@ apps/zgx/ui/tests/transcript_tall_reply_scroll.test.luau	1068
 apps/zgx/ui/tests/turn_and_outbox.test.luau	1868	
 apps/zgx/ui/tests/ui_errors.test.luau	5768	
 apps/zgx/ui/tests/updates_button.test.luau	10520	
-apps/zgx/ui/tests/voice_models.test.luau	5422	modified
+apps/zgx/ui/tests/voice_models.test.luau	5422	
 apps/zgx/ui/tests/voice_services.test.luau	3183	
 apps/zgx/ui/tests/voice_wave.test.luau	1395	
 apps/zgx/ui/tests/waiting_toasts.test.luau	5121	
@@ -2079,547 +1954,32 @@ apps/zgx/ui/text_area_dictation_fixture.luau	1600
 apps/zgx/ui/theme.luau	11	
 apps/zgx/ui/theme_check_fixture.luau	1566	
 apps/zgx/ui/theme_fixture.luau	13364	
-apps/zgx/ui/titlebar_fixture.luau	1180	modified
+apps/zgx/ui/titlebar_fixture.luau	1180	
 apps/zgx/ui/tool_detail_fixture.luau	4006	
 apps/zgx/ui/tool_pictures_fixture.luau	1041	
 apps/zgx/ui/tree_fixture.luau	684	
 apps/zgx/ui/two_fields_dictation_fixture.luau	1571	
 apps/zgx/ui/ui_errors_fixture.luau	11398	
 apps/zgx/ui/updates_fixture.luau	277	
-apps/zgx/ui/v0327_luau_stability_fixture.luau	10305	modified
-apps/zgx/ui/viewer_fixture.luau	601	modified
-apps/zgx/ui/visuals_fixture.luau	8165	modified
+apps/zgx/ui/v0327_luau_stability_fixture.luau	10305	
+apps/zgx/ui/viewer_fixture.luau	601	
+apps/zgx/ui/visuals_fixture.luau	8165	
 apps/zgx/ui/visuals_folder_fixture.luau	433	
 apps/zgx/ui/visuals_waiting_fixture.luau	217	
 apps/zgx/ui/voice_fixture.luau	170	
-apps/zgx/ui/waiting_toasts_fixture.luau	3390	modified
-assets/file-icons/LICENSE.symbols	1074	
-assets/file-icons/README.md	421	
-assets/file-icons/files/angular-component.svg	403	
-assets/file-icons/files/angular-directive.svg	407	
-assets/file-icons/files/angular-guard.svg	407	
-assets/file-icons/files/angular-module.svg	407	
-assets/file-icons/files/angular-pipe.svg	407	
-assets/file-icons/files/angular-service.svg	403	
-assets/file-icons/files/angular.svg	403	
-assets/file-icons/files/animate.svg	3214	
-assets/file-icons/files/astro.svg	2422	
-assets/file-icons/files/audio.svg	424	
-assets/file-icons/files/babel.svg	1892	
-assets/file-icons/files/biome.svg	387	
-assets/file-icons/files/brackets-blue.svg	1490	
-assets/file-icons/files/brackets-gray.svg	1490	
-assets/file-icons/files/brackets-green.svg	1490	
-assets/file-icons/files/brackets-orange.svg	1490	
-assets/file-icons/files/brackets-pink.svg	1490	
-assets/file-icons/files/brackets-purple.svg	1490	
-assets/file-icons/files/brackets-red.svg	1490	
-assets/file-icons/files/brackets-sky.svg	1490	
-assets/file-icons/files/brackets-yellow.svg	1490	
-assets/file-icons/files/browserslist.svg	3204	
-assets/file-icons/files/bruno.svg	3900	
-assets/file-icons/files/bun.svg	9098	
-assets/file-icons/files/c.svg	1492	
-assets/file-icons/files/caddy.svg	4003	
-assets/file-icons/files/capacitor.svg	442	
-assets/file-icons/files/clapper.svg	482	
-assets/file-icons/files/claude.svg	9517	
-assets/file-icons/files/clojure.svg	2642	
-assets/file-icons/files/cloudflare-workers.svg	1517	
-assets/file-icons/files/cmake.svg	356	
-assets/file-icons/files/code-blue.svg	502	
-assets/file-icons/files/code-gray.svg	502	
-assets/file-icons/files/code-green.svg	502	
-assets/file-icons/files/code-orange.svg	496	
-assets/file-icons/files/code-pink.svg	502	
-assets/file-icons/files/code-purple.svg	502	
-assets/file-icons/files/code-red.svg	496	
-assets/file-icons/files/code-sky.svg	502	
-assets/file-icons/files/code-yellow.svg	496	
-assets/file-icons/files/coffeescript.svg	782	
-assets/file-icons/files/coldfusion.svg	2058	
-assets/file-icons/files/compressed.svg	1003	
-assets/file-icons/files/contentlayer.svg	2708	
-assets/file-icons/files/cplus.svg	1908	
-assets/file-icons/files/crystal.svg	300	
-assets/file-icons/files/csharp.svg	1771	
-assets/file-icons/files/csv.svg	6308	
-assets/file-icons/files/cucumber.svg	4132	
-assets/file-icons/files/cuda.svg	1397	
-assets/file-icons/files/cursor.svg	794	
-assets/file-icons/files/cypress.svg	1631	
-assets/file-icons/files/dart.svg	843	
-assets/file-icons/files/database.svg	4865	
-assets/file-icons/files/deno.svg	2026	
-assets/file-icons/files/docker-green.svg	5200	
-assets/file-icons/files/docker-orange.svg	5200	
-assets/file-icons/files/docker-pink.svg	5199	
-assets/file-icons/files/docker-purple.svg	5200	
-assets/file-icons/files/docker-red.svg	5198	
-assets/file-icons/files/docker-yellow.svg	5201	
-assets/file-icons/files/docker.svg	3562	
-assets/file-icons/files/document.svg	437	
-assets/file-icons/files/docusaurus.svg	19660	
-assets/file-icons/files/drawio.svg	539	
-assets/file-icons/files/drizzle.svg	1166	
-assets/file-icons/files/dts.svg	2901	
-assets/file-icons/files/dune.svg	1007	
-assets/file-icons/files/earthfile.svg	3322	
-assets/file-icons/files/editorconfig.svg	8957	
-assets/file-icons/files/elixir.svg	779	
-assets/file-icons/files/erlang.svg	839	
-assets/file-icons/files/eslint.svg	1523	
-assets/file-icons/files/exe.svg	1328	
-assets/file-icons/files/expressive-code.svg	48148	
-assets/file-icons/files/firebase.svg	1370	
-assets/file-icons/files/font.svg	3714	
-assets/file-icons/files/fortran.svg	2626	
-assets/file-icons/files/fresh.svg	3034	
-assets/file-icons/files/fsharp.svg	646	
-assets/file-icons/files/func.svg	800	
-assets/file-icons/files/gatsby.svg	832	
-assets/file-icons/files/gdextension.svg	1366	
-assets/file-icons/files/gdignore.svg	1366	
-assets/file-icons/files/gdproject.svg	1366	
-assets/file-icons/files/gdscript.svg	1366	
-assets/file-icons/files/gdshader.svg	1366	
-assets/file-icons/files/gear.svg	1168	
-assets/file-icons/files/gif.svg	1291	
-assets/file-icons/files/git.svg	1119	
-assets/file-icons/files/github.svg	1407	
-assets/file-icons/files/gitlab.svg	1933	
-assets/file-icons/files/gleam.svg	5299	
-assets/file-icons/files/globe.svg	668	
-assets/file-icons/files/go-green.svg	3198	
-assets/file-icons/files/go-orange.svg	3198	
-assets/file-icons/files/go-pink.svg	3198	
-assets/file-icons/files/go-purple.svg	3198	
-assets/file-icons/files/go-red.svg	3198	
-assets/file-icons/files/go-yellow.svg	3198	
-assets/file-icons/files/go.svg	3223	
-assets/file-icons/files/gradle.svg	3215	
-assets/file-icons/files/graphql.svg	2102	
-assets/file-icons/files/gulp.svg	543	
-assets/file-icons/files/h.svg	694	
-assets/file-icons/files/haml.svg	2899	
-assets/file-icons/files/haskell.svg	487	
-assets/file-icons/files/http.svg	1942	
-assets/file-icons/files/hugo.svg	62148	
-assets/file-icons/files/i18n.svg	674	
-assets/file-icons/files/ignore.svg	1036	
-assets/file-icons/files/illustrator.svg	847	
-assets/file-icons/files/image.svg	403	
-assets/file-icons/files/ionic.svg	1216	
-assets/file-icons/files/java.svg	835	
-assets/file-icons/files/jenkins.svg	22368	
-assets/file-icons/files/jest.svg	3915	
-assets/file-icons/files/js-test.svg	2518	
-assets/file-icons/files/js.svg	2518	
-assets/file-icons/files/julia-markdown.svg	721	
-assets/file-icons/files/julia.svg	789	
-assets/file-icons/files/keystatic.svg	469	
-assets/file-icons/files/knip.svg	3192	
-assets/file-icons/files/kotlin.svg	234	
-assets/file-icons/files/kubb.svg	90663	
-assets/file-icons/files/laravel.svg	3156	
-assets/file-icons/files/license.svg	808	
-assets/file-icons/files/link.svg	1051	
-assets/file-icons/files/liquid.svg	324	
-assets/file-icons/files/lock.svg	1150	
-assets/file-icons/files/lua.svg	780	
-assets/file-icons/files/luau.svg	770	
-assets/file-icons/files/lunaria.svg	5360	
-assets/file-icons/files/markdoc.svg	849	
-assets/file-icons/files/markdown.svg	330	
-assets/file-icons/files/maven.svg	2925	
-assets/file-icons/files/mdx.svg	362	
-assets/file-icons/files/minecraft.svg	561	
-assets/file-icons/files/mongo.svg	715	
-assets/file-icons/files/nest-controller.svg	12523	
-assets/file-icons/files/nest-decorator.svg	12523	
-assets/file-icons/files/nest-guard.svg	12523	
-assets/file-icons/files/nest-middleware.svg	12523	
-assets/file-icons/files/nest-service.svg	12523	
-assets/file-icons/files/nest.svg	12523	
-assets/file-icons/files/netlify.svg	1468	
-assets/file-icons/files/next.svg	730	
-assets/file-icons/files/nim.svg	1207	
-assets/file-icons/files/nix.svg	1061	
-assets/file-icons/files/node.svg	2446	
-assets/file-icons/files/nodemon.svg	2116	
-assets/file-icons/files/notebook.svg	359	
-assets/file-icons/files/npm.svg	621	
-assets/file-icons/files/nunjucks.svg	570	
-assets/file-icons/files/nuxt.png	567	
-assets/file-icons/files/nuxt.svg	1224	
-assets/file-icons/files/nx.svg	2729	
-assets/file-icons/files/ocaml.svg	4456	
-assets/file-icons/files/orval.svg	12399	
-assets/file-icons/files/oxc.svg	1145	
-assets/file-icons/files/panda.svg	2020	
-assets/file-icons/files/patch.svg	1738	
-assets/file-icons/files/pdf.svg	7623	
-assets/file-icons/files/perl.svg	4711	
-assets/file-icons/files/photoshop.svg	1318	
-assets/file-icons/files/php.svg	2874	
-assets/file-icons/files/pkl.svg	3520	
-assets/file-icons/files/pnpm.svg	1915	
-assets/file-icons/files/postcss.svg	842	
-assets/file-icons/files/prettier.svg	5215	
-assets/file-icons/files/prisma.svg	641	
-assets/file-icons/files/proto.svg	1325	
-assets/file-icons/files/pug.svg	9882	
-assets/file-icons/files/pulumi.svg	2760	
-assets/file-icons/files/puppeteer.svg	13786	
-assets/file-icons/files/puzzle.svg	962	
-assets/file-icons/files/python.svg	1678	
-assets/file-icons/files/r.svg	1263	
-assets/file-icons/files/razor.svg	1303	
-assets/file-icons/files/react-test.svg	1004	
-assets/file-icons/files/react-ts.svg	956	
-assets/file-icons/files/react.svg	956	
-assets/file-icons/files/redux-actions.svg	2169	
-assets/file-icons/files/redux-effects.svg	2169	
-assets/file-icons/files/redux-facade.svg	2169	
-assets/file-icons/files/redux-reducer.svg	2169	
-assets/file-icons/files/redux-selector.svg	2169	
-assets/file-icons/files/rescript-interface.svg	2380	
-assets/file-icons/files/rescript.svg	1821	
-assets/file-icons/files/resource.svg	629	
-assets/file-icons/files/robot.svg	1326	
-assets/file-icons/files/rolldown.svg	549	
-assets/file-icons/files/rome.svg	2270	
-assets/file-icons/files/rsbuild.svg	68569	
-assets/file-icons/files/rslib.svg	141111	
-assets/file-icons/files/rspack.svg	92069	
-assets/file-icons/files/ruby.svg	1284	
-assets/file-icons/files/rust.svg	9930	
-assets/file-icons/files/sanity.svg	828	
-assets/file-icons/files/sass.svg	5436	
-assets/file-icons/files/sbt.svg	578	
-assets/file-icons/files/scala.svg	1993	
-assets/file-icons/files/severless.svg	467	
-assets/file-icons/files/shadcn.svg	331	
-assets/file-icons/files/shell.svg	342	
-assets/file-icons/files/slint.svg	865	
-assets/file-icons/files/solidity.svg	1064	
-assets/file-icons/files/statamic-antlers.svg	1494	
-assets/file-icons/files/storybook.svg	1993	
-assets/file-icons/files/stylelint.svg	2379	
-assets/file-icons/files/stylus.svg	698	
-assets/file-icons/files/supabase.svg	1132	
-assets/file-icons/files/svelte-service.svg	16727	
-assets/file-icons/files/svelte-ts.svg	14726	
-assets/file-icons/files/svelte.svg	14674	
-assets/file-icons/files/svg.svg	438	
-assets/file-icons/files/svx.svg	362	
-assets/file-icons/files/swc.svg	3077	
-assets/file-icons/files/swift.svg	1624	
-assets/file-icons/files/tailwind.svg	916	
-assets/file-icons/files/taskfile.svg	388	
-assets/file-icons/files/tauri.svg	1875	
-assets/file-icons/files/terraform.svg	358	
-assets/file-icons/files/tex.svg	644	
-assets/file-icons/files/text.svg	297	
-assets/file-icons/files/ts-test.svg	1977	
-assets/file-icons/files/ts-types.svg	1977	
-assets/file-icons/files/ts.svg	1977	
-assets/file-icons/files/tsconfig.svg	2269	
-assets/file-icons/files/turborepo.svg	1229	
-assets/file-icons/files/twig.svg	1078	
-assets/file-icons/files/typst.svg	344	
-assets/file-icons/files/unocss.svg	1031	
-assets/file-icons/files/uv.svg	473	
-assets/file-icons/files/v.svg	1368	
-assets/file-icons/files/vanilla-extract.svg	6630	
-assets/file-icons/files/vercel.svg	155	
-assets/file-icons/files/video.svg	490	
-assets/file-icons/files/visual-studio.svg	2980	
-assets/file-icons/files/vite.svg	711	
-assets/file-icons/files/vitest.svg	516	
-assets/file-icons/files/vue.svg	314	
-assets/file-icons/files/webgpu.svg	396	
-assets/file-icons/files/webpack.svg	2661	
-assets/file-icons/files/xml.svg	704	
-assets/file-icons/files/yaml.svg	255	
-assets/file-icons/files/yarn.svg	8511	
-assets/file-icons/files/yummacss.svg	874	
-assets/file-icons/files/zig.svg	368	
-assets/file-icons/folders/folder-actions.svg	2691	
-assets/file-icons/folders/folder-android.svg	6278	
-assets/file-icons/folders/folder-angular.svg	846	
-assets/file-icons/folders/folder-app.svg	1401	
-assets/file-icons/folders/folder-assets.svg	1260	
-assets/file-icons/folders/folder-aws.svg	2814	
-assets/file-icons/folders/folder-azure.svg	1316	
-assets/file-icons/folders/folder-blue-code.svg	1000	
-assets/file-icons/folders/folder-blue-outline.svg	655	
-assets/file-icons/folders/folder-blue.svg	636	
-assets/file-icons/folders/folder-bruno.svg	4242	
-assets/file-icons/folders/folder-build.svg	1273	
-assets/file-icons/folders/folder-changeset.svg	1350	
-assets/file-icons/folders/folder-claude.svg	10095	
-assets/file-icons/folders/folder-config.svg	1637	
-assets/file-icons/folders/folder-constants.svg	784	
-assets/file-icons/folders/folder-context.svg	778	
-assets/file-icons/folders/folder-core.svg	3832	
-assets/file-icons/folders/folder-cursor.svg	1247	
-assets/file-icons/folders/folder-cypress.svg	4612	
-assets/file-icons/folders/folder-database.svg	1533	
-assets/file-icons/folders/folder-docker.svg	4053	
-assets/file-icons/folders/folder-documents.svg	1090	
-assets/file-icons/folders/folder-drizzle.svg	1612	
-assets/file-icons/folders/folder-effects.svg	2691	
-assets/file-icons/folders/folder-expo.svg	1278	
-assets/file-icons/folders/folder-facade.svg	2691	
-assets/file-icons/folders/folder-firebase.svg	1822	
-assets/file-icons/folders/folder-fonts.svg	4414	
-assets/file-icons/folders/folder-github.svg	1865	
-assets/file-icons/folders/folder-gitlab.svg	2426	
-assets/file-icons/folders/folder-globe.svg	1145	
-assets/file-icons/folders/folder-godot.svg	1580	
-assets/file-icons/folders/folder-gradle.svg	3664	
-assets/file-icons/folders/folder-graphql.svg	2591	
-assets/file-icons/folders/folder-gray-code.svg	1000	
-assets/file-icons/folders/folder-gray-outline.svg	655	
-assets/file-icons/folders/folder-gray.svg	636	
-assets/file-icons/folders/folder-green-code.svg	1000	
-assets/file-icons/folders/folder-green-outline.svg	655	
-assets/file-icons/folders/folder-green.svg	636	
-assets/file-icons/folders/folder-helpers.svg	2685	
-assets/file-icons/folders/folder-hooks.svg	1084	
-assets/file-icons/folders/folder-i18n.svg	1174	
-assets/file-icons/folders/folder-images.svg	927	
-assets/file-icons/folders/folder-interceptors.svg	715	
-assets/file-icons/folders/folder-interfaces.svg	1600	
-assets/file-icons/folders/folder-ios.svg	1549	
-assets/file-icons/folders/folder-js.svg	3023	
-assets/file-icons/folders/folder-layout.svg	1284	
-assets/file-icons/folders/folder-lock.svg	1717	
-assets/file-icons/folders/folder-mail.svg	901	
-assets/file-icons/folders/folder-maven.svg	3391	
-assets/file-icons/folders/folder-middleware.svg	1429	
-assets/file-icons/folders/folder-models.svg	1600	
-assets/file-icons/folders/folder-modules.svg	1481	
-assets/file-icons/folders/folder-mongo.svg	1198	
-assets/file-icons/folders/folder-netlify.svg	1882	
-assets/file-icons/folders/folder-next.svg	2023	
-assets/file-icons/folders/folder-nginx.svg	1956	
-assets/file-icons/folders/folder-node-modules.svg	3083	
-assets/file-icons/folders/folder-open.svg	407	
-assets/file-icons/folders/folder-orange-code-1.svg	1008	
-assets/file-icons/folders/folder-orange-code-2.svg	1008	
-assets/file-icons/folders/folder-orange-code-3.svg	1008	
-assets/file-icons/folders/folder-orange-code-4.svg	1008	
-assets/file-icons/folders/folder-orange-code.svg	1000	
-assets/file-icons/folders/folder-orange-outline.svg	655	
-assets/file-icons/folders/folder-orange.svg	636	
-assets/file-icons/folders/folder-pink-code.svg	1000	
-assets/file-icons/folders/folder-pink-outline.svg	654	
-assets/file-icons/folders/folder-pink.svg	636	
-assets/file-icons/folders/folder-pipes.svg	1220	
-assets/file-icons/folders/folder-prisma.svg	1133	
-assets/file-icons/folders/folder-providers.svg	1637	
-assets/file-icons/folders/folder-purple-code.svg	1000	
-assets/file-icons/folders/folder-purple-outline.svg	655	
-assets/file-icons/folders/folder-purple.svg	636	
-assets/file-icons/folders/folder-react.svg	1644	
-assets/file-icons/folders/folder-red-code.svg	1000	
-assets/file-icons/folders/folder-red-outline.svg	655	
-assets/file-icons/folders/folder-red.svg	636	
-assets/file-icons/folders/folder-redis.svg	107092	
-assets/file-icons/folders/folder-reducer.svg	2691	
-assets/file-icons/folders/folder-router.svg	983	
-assets/file-icons/folders/folder-sass.svg	5933	
-assets/file-icons/folders/folder-selector.svg	2691	
-assets/file-icons/folders/folder-services.svg	1637	
-assets/file-icons/folders/folder-shared.svg	2094	
-assets/file-icons/folders/folder-sky-code.svg	1000	
-assets/file-icons/folders/folder-sky-outline.svg	655	
-assets/file-icons/folders/folder-sky.svg	636	
-assets/file-icons/folders/folder-src.svg	1008	
-assets/file-icons/folders/folder-supabase.svg	1614	
-assets/file-icons/folders/folder-target.svg	1396	
-assets/file-icons/folders/folder-tauri.svg	2308	
-assets/file-icons/folders/folder-tina.svg	1731	
-assets/file-icons/folders/folder-utils.svg	1576	
-assets/file-icons/folders/folder-vercel.svg	649	
-assets/file-icons/folders/folder-vscode.svg	5051	
-assets/file-icons/folders/folder-yellow-code.svg	1000	
-assets/file-icons/folders/folder-yellow-outline.svg	655	
-assets/file-icons/folders/folder-yellow.svg	636	
-assets/file-icons/folders/folder-zed.svg	1404	
-assets/file-icons/folders/folder.svg	392	
-assets/fonts/Geist-Bold.ttf	128824	
-assets/fonts/Geist-BoldItalic.ttf	130600	
-assets/fonts/Geist-Italic.ttf	128284	
-assets/fonts/Geist-Medium.ttf	127660	
-assets/fonts/Geist-MediumItalic.ttf	129904	
-assets/fonts/Geist-SemiBold.ttf	127872	
-assets/fonts/Geist-SemiBoldItalic.ttf	130840	
-assets/fonts/Geist.ttf	126048	
-assets/fonts/GeistMono-Bold.ttf	150492	
-assets/fonts/GeistMono-BoldItalic.ttf	157016	
-assets/fonts/GeistMono-Italic.ttf	154508	
-assets/fonts/GeistMono-Medium.ttf	149328	
-assets/fonts/GeistMono-MediumItalic.ttf	155824	
-assets/fonts/GeistMono-SemiBold.ttf	149700	
-assets/fonts/GeistMono-SemiBoldItalic.ttf	156584	
-assets/fonts/GeistMono.ttf	148516	
-assets/fonts/licenses/Geist-OFL.txt	4383	
-assets/fonts/licenses/THIRD_PARTY_NOTICES.md	362	
-assets/icon.svg	587	
-assets/icons/action-build.svg	324	
-assets/icons/action-configure.svg	405	
-assets/icons/action-debug.svg	386	
-assets/icons/action-lint.svg	326	
-assets/icons/action-play.svg	294	
-assets/icons/action-test.svg	383	
-assets/icons/add-circle.svg	232	
-assets/icons/alt-arrow-down.svg	208	
-assets/icons/alt-arrow-left.svg	209	
-assets/icons/alt-arrow-right.svg	208	
-assets/icons/alt-arrow-up.svg	209	
-assets/icons/antigravity-mark.svg	355	
-assets/icons/archive-minimalistic.svg	615	
-assets/icons/archive-up-minimalistic.svg	627	
-assets/icons/arrow-down.svg	230	
-assets/icons/arrow-left.svg	209	
-assets/icons/arrow-right.svg	212	
-assets/icons/arrow-up-right.svg	240	
-assets/icons/arrow-up.svg	229	
-assets/icons/bell.svg	486	
-assets/icons/bot.svg	963	
-assets/icons/calendar.svg	339	
-assets/icons/chat-round-line.svg	587	
-assets/icons/check.svg	195	
-assets/icons/checklist.svg	313	
-assets/icons/claude-mark.svg	1949	
-assets/icons/clock-circle.svg	256	
-assets/icons/close-circle.svg	240	
-assets/icons/close.svg	188	
-assets/icons/cloud.svg	273	
-assets/icons/collapse-arrows.svg	216	
-assets/icons/command.svg	267	
-assets/icons/copy.svg	629	
-assets/icons/cursor-mark.svg	546	
-assets/icons/cursor-square.svg	1156	
-assets/icons/cursor.svg	925	
-assets/icons/danger-triangle.svg	478	
-assets/icons/devin-mark.svg	1451	
-assets/icons/document-add.svg	815	
-assets/icons/document.svg	396	
-assets/icons/drag-handle.svg	372	
-assets/icons/expand-arrows.svg	214	
-assets/icons/eye-closed.svg	305	
-assets/icons/eye.svg	293	
-assets/icons/fast-tier-bold.svg	200	
-assets/icons/fast-tier.svg	201	
-assets/icons/file-code.svg	298	
-assets/icons/file-data.svg	307	
-assets/icons/file-image.svg	316	
-assets/icons/file-markdown.svg	300	
-assets/icons/file-style.svg	298	
-assets/icons/file-tree.svg	336	
-assets/icons/floppy-disk.svg	313	
-assets/icons/fold-vertical.svg	249	
-assets/icons/folder-tree.svg	1880	
-assets/icons/folder-with-files.svg	689	
-assets/icons/folder.svg	272	
-assets/icons/fork.svg	342	
-assets/icons/fx-mark.svg	213	
-assets/icons/gallery.svg	334	
-assets/icons/git-branch.svg	321	
-assets/icons/github-mark.svg	670	
-assets/icons/global.svg	717	
-assets/icons/globe.svg	1074	
-assets/icons/grok-mark.svg	976	
-assets/icons/hard-drive.svg	498	
-assets/icons/hermes-mark.svg	19784	
-assets/icons/home.svg	414	
-assets/icons/info-circle.svg	274	
-assets/icons/key-minimalistic.svg	1811	
-assets/icons/keyboard.svg	812	
-assets/icons/laptop.svg	666	
-assets/icons/list.svg	199	
-assets/icons/logout-2.svg	483	
-assets/icons/magic-stick-3.svg	2055	
-assets/icons/magnifer.svg	239	
-assets/icons/microphone-off.svg	356	
-assets/icons/microphone.svg	285	
-assets/icons/minus.svg	165	
-assets/icons/monitor.svg	419	
-assets/icons/moon.svg	1389	
-assets/icons/more-horizontal.svg	278	
-assets/icons/muse-mark.svg	1582	
-assets/icons/openai-mark.svg	1655	
-assets/icons/opencode-mark.svg	255	
-assets/icons/palette-search.svg	226	
-assets/icons/paperclip.svg	393	
-assets/icons/pen-new-square.svg	785	
-assets/icons/pen.svg	605	
-assets/icons/phone-hang-up.svg	383	
-assets/icons/pi-mark.svg	271	
-assets/icons/pin.svg	258	
-assets/icons/plus.svg	196	
-assets/icons/project-default.svg	354	
-assets/icons/pull-request-draft.svg	522	
-assets/icons/pull-request.svg	358	
-assets/icons/queue-check.svg	234	
-assets/icons/queue-close.svg	220	
-assets/icons/queue-drag-handle.svg	442	
-assets/icons/queue-paperclip.svg	529	
-assets/icons/queue-send.svg	331	
-assets/icons/refresh.svg	565	
-assets/icons/remote-server.svg	1717	
-assets/icons/restart.svg	281	
-assets/icons/return.svg	244	
-assets/icons/settings-minimalistic.svg	641	
-assets/icons/settings.svg	1677	
-assets/icons/smartphone.svg	384	
-assets/icons/sort-vertical.svg	270	
-assets/icons/sort.svg	201	
-assets/icons/split-columns.svg	391	
-assets/icons/star-bold.svg	309	
-assets/icons/star.svg	301	
-assets/icons/stop.svg	134	
-assets/icons/sun.svg	954	
-assets/icons/tag.svg	398	
-assets/icons/terminal.svg	400	
-assets/icons/trash-bin-minimalistic.svg	391	
-assets/icons/tuning.svg	307	
-assets/icons/volume-loud.svg	595	
-assets/icons/wallet.svg	388	
-assets/icons/widget.svg	847	
-assets/icons/wifi-off.svg	459	
-assets/icons/window-maximize.svg	203	
-assets/icons/window-minimize.svg	167	
-assets/icons/window-restore.svg	317	
-assets/icons/worktree.svg	328	
-assets/icons/wrap-text.svg	564	
-assets/icons/zeron-logo.svg	453	
-assets/sounds/appshot.wav	128684	
-assets/sounds/attention.wav	124844	
-assets/sounds/done.wav	99884	
-assets/sounds/request.wav	115244	
-assets/sounds/voice-end.wav	165164	
-assets/sounds/voice-start.wav	172844	
+apps/zgx/ui/waiting_toasts_fixture.luau	3390	
 crates/cli/Cargo.toml	533	
 crates/cli/src/daemon.rs	13611	
 crates/cli/src/env.rs	268	
-crates/cli/src/lib.rs	29147	modified
+crates/cli/src/lib.rs	29147	
 crates/cli/src/logging.rs	13720	
 crates/cli/src/paths.rs	4490	
 crates/cli/src/update_cli.rs	6634	
 crates/doc/Cargo.toml	370	
-crates/doc/examples/app_sum_fixture.rs	2781	
-crates/doc/examples/big_chat_costs.rs	3177	
-crates/doc/examples/gen_fixture.rs	2728	
-crates/doc/examples/rebuild_whale.rs	2041	
-crates/doc/src/commands.rs	11157	modified
+crates/doc/src/commands.rs	11157	
 crates/doc/src/constants.rs	511	
-crates/doc/src/lib.rs	369	
-crates/doc/src/parts.rs	77053	modified
+crates/doc/src/lib.rs	354	
+crates/doc/src/parts.rs	77053	
 crates/doc/src/queue.rs	23866	
 crates/doc/src/rebuild.rs	26957	
 crates/doc/src/registry.rs	47769	
@@ -2630,9 +1990,8 @@ crates/doc/src/registry/sidebar_sections.rs	15612
 crates/doc/src/registry/tests.rs	75582	
 crates/doc/src/schema.rs	135745	
 crates/doc/src/transcript_delta.rs	42189	
-crates/doc/src/voice.rs	3451	
 crates/doc/src/workspace.rs	45271	
-crates/doc/tests/attachments_roundtrip.rs	1443	modified
+crates/doc/tests/attachments_roundtrip.rs	1443	
 crates/doc/tests/fixtures/loro-1.13.7/initial.json	143	
 crates/doc/tests/fixtures/loro-1.13.7/shallow.bin	434	
 crates/doc/tests/fixtures/loro-1.13.7/snapshot.bin	487	
@@ -2641,11 +2000,8 @@ crates/doc/tests/fixtures/loro-1.13.7/updated.json	169
 crates/doc/tests/loro_persistence.rs	1724	
 crates/doc/tests/snapshot_memory.rs	2486	
 crates/engine/Cargo.toml	2195	
-crates/engine/build.rs	10299	modified
-crates/engine/examples/doc_inspect.rs	1205	
+crates/engine/build.rs	10299	
 crates/engine/examples/mcp_standalone_smoke.rs	3239	
-crates/engine/examples/transcript_load_probe.rs	3155	
-crates/engine/examples/workspace_search_bench.rs	4533	
 crates/engine/src/acp_registry.rs	20953	
 crates/engine/src/agent_accounts.rs	452555	
 crates/engine/src/agent_accounts/api_keys.rs	18354	
@@ -2653,32 +2009,32 @@ crates/engine/src/agent_accounts/muse.rs	27270
 crates/engine/src/agent_accounts/oauth.rs	27647	
 crates/engine/src/agent_accounts/pins.rs	9436	
 crates/engine/src/agent_accounts/pins/tests.rs	14960	
-crates/engine/src/agent_accounts/provider_tests.rs	143875	modified
+crates/engine/src/agent_accounts/provider_tests.rs	143875	
 crates/engine/src/agent_accounts/registry_login.rs	6337	
-crates/engine/src/agent_accounts/stores.rs	49441	modified
-crates/engine/src/agent_accounts/usage.rs	33834	modified
+crates/engine/src/agent_accounts/stores.rs	49441	
+crates/engine/src/agent_accounts/usage.rs	33834	
 crates/engine/src/asks.rs	9174	
 crates/engine/src/bots.rs	100786	
-crates/engine/src/change_request_store.rs	17175	modified
-crates/engine/src/change_requests.rs	43649	modified
+crates/engine/src/change_request_store.rs	17175	
+crates/engine/src/change_requests.rs	43649	
 crates/engine/src/chat_persistence.rs	62218	
-crates/engine/src/commands.rs	40667	modified
+crates/engine/src/commands.rs	40667	
 crates/engine/src/commit_credit.rs	9939	
 crates/engine/src/deferred.rs	6792	
 crates/engine/src/delegation.rs	52661	
 crates/engine/src/desktop_notify.rs	34160	
-crates/engine/src/device_stats.rs	25799	modified
+crates/engine/src/device_stats.rs	25799	
 crates/engine/src/diff_sync.rs	62953	
 crates/engine/src/diff_sync/git_status.rs	5216	
 crates/engine/src/diff_sync/turn_snapshot.rs	32596	
-crates/engine/src/doc_host.rs	147438	modified
+crates/engine/src/doc_host.rs	147004	
 crates/engine/src/doc_host_search.rs	7010	
 crates/engine/src/doc_host_waiting.rs	2059	
 crates/engine/src/fs_watch.rs	27060	
 crates/engine/src/git_tree.rs	2423	
-crates/engine/src/harness_updates.rs	254673	modified
+crates/engine/src/harness_updates.rs	254673	
 crates/engine/src/harness_updates/compatibility.json	21	
-crates/engine/src/harness_updates/compatibility.rs	7139	modified
+crates/engine/src/harness_updates/compatibility.rs	7169	
 crates/engine/src/harness_updates/ownership.rs	17339	
 crates/engine/src/heap.rs	219	
 crates/engine/src/home_index.rs	29836	
@@ -2689,186 +2045,170 @@ crates/engine/src/http_error.rs	2275
 crates/engine/src/instance_lock.rs	9841	
 crates/engine/src/keep_running.rs	5826	
 crates/engine/src/lead.rs	21809	
-crates/engine/src/lib.rs	38533	modified
-crates/engine/src/managed.rs	72929	modified
+crates/engine/src/lib.rs	38518	
+crates/engine/src/managed.rs	73233	
 crates/engine/src/mcp_servers/gateway.rs	10090	
 crates/engine/src/mcp_servers/local_store.rs	40495	
-crates/engine/src/mcp_servers/mod.rs	64291	modified
-crates/engine/src/mcp_servers/oauth.rs	60067	modified
-crates/engine/src/mcp_servers/pool.rs	209746	modified
-crates/engine/src/mcp_servers/presets.rs	7216	modified
+crates/engine/src/mcp_servers/mod.rs	64291	
+crates/engine/src/mcp_servers/oauth.rs	60067	
+crates/engine/src/mcp_servers/pool.rs	209746	
+crates/engine/src/mcp_servers/presets.rs	7216	
 crates/engine/src/mcp_servers/requests.rs	21179	
 crates/engine/src/memory.rs	24582	
 crates/engine/src/model_catalogs.rs	68364	
-crates/engine/src/plugin_agents.rs	6468	
+crates/engine/src/plugin_agents.rs	6341	
 crates/engine/src/plugins/agents.rs	67868	
-crates/engine/src/plugins/agents_service_tests.rs	22061	modified
+crates/engine/src/plugins/agents_service_tests.rs	22061	
 crates/engine/src/plugins/agents_tests.rs	50953	
-crates/engine/src/plugins/authority_tests.rs	14268	modified
+crates/engine/src/plugins/authority_tests.rs	14268	
 crates/engine/src/plugins/broker.rs	7042	
 crates/engine/src/plugins/capability.rs	14870	
 crates/engine/src/plugins/files.rs	4643	
-crates/engine/src/plugins/git_service_tests.rs	29403	modified
-crates/engine/src/plugins/guides.rs	3689	modified
-crates/engine/src/plugins/identity_tests.rs	16718	modified
-crates/engine/src/plugins/install.rs	53860	modified
+crates/engine/src/plugins/git_service_tests.rs	29403	
+crates/engine/src/plugins/guides.rs	3689	
+crates/engine/src/plugins/identity_tests.rs	16718	
+crates/engine/src/plugins/install.rs	53860	
 crates/engine/src/plugins/lifecycle.rs	46353	
-crates/engine/src/plugins/manifest.rs	23115	modified
-crates/engine/src/plugins/mod.rs	272967	modified
-crates/engine/src/plugins/package.rs	6726	modified
+crates/engine/src/plugins/manifest.rs	23115	
+crates/engine/src/plugins/mod.rs	272967	
+crates/engine/src/plugins/package.rs	6726	
 crates/engine/src/plugins/reviews.rs	3757	
-crates/engine/src/plugins/scaffold.rs	5035	modified
-crates/engine/src/plugins/scan.rs	19315	modified
+crates/engine/src/plugins/scaffold.rs	5035	
+crates/engine/src/plugins/scan.rs	19315	
 crates/engine/src/plugins/service/commands.rs	52	
-crates/engine/src/plugins/service/mod.rs	32906	modified
-crates/engine/src/plugins/service/prelude.luau	9143	modified
-crates/engine/src/plugins/service/tests.rs	18782	modified
-crates/engine/src/plugins/service/vm.rs	33625	modified
-crates/engine/src/plugins/service/vm/tests.rs	10223	modified
-crates/engine/src/plugins/service_tests.rs	10868	modified
-crates/engine/src/plugins/signing.rs	15159	modified
-crates/engine/src/plugins/snapshot.rs	315233	modified
-crates/engine/src/plugins/status.rs	35556	modified
-crates/engine/src/plugins/template_packages.rs	53570	modified
-crates/engine/src/plugins/templates.rs	36691	modified
-crates/engine/src/plugins/tests.rs	390361	modified
+crates/engine/src/plugins/service/mod.rs	32906	
+crates/engine/src/plugins/service/prelude.luau	9143	
+crates/engine/src/plugins/service/tests.rs	18782	
+crates/engine/src/plugins/service/vm.rs	33625	
+crates/engine/src/plugins/service/vm/tests.rs	10223	
+crates/engine/src/plugins/service_tests.rs	10868	
+crates/engine/src/plugins/signing.rs	15159	
+crates/engine/src/plugins/snapshot.rs	315233	
+crates/engine/src/plugins/status.rs	35556	
+crates/engine/src/plugins/template_packages.rs	53570	
+crates/engine/src/plugins/templates.rs	36729	
+crates/engine/src/plugins/tests.rs	390361	
 crates/engine/src/plugins/themes.rs	4804	
 crates/engine/src/private_file.rs	1239	
 crates/engine/src/profile.rs	8233	
-crates/engine/src/project_actions.rs	37175	modified
+crates/engine/src/project_actions.rs	37175	
 crates/engine/src/quota.rs	16237	
 crates/engine/src/read_page.rs	39102	
-crates/engine/src/registry.rs	75602	modified
-crates/engine/src/repos.rs	116736	modified
+crates/engine/src/registry.rs	75602	
+crates/engine/src/repos.rs	116736	
 crates/engine/src/routines.rs	11941	
-crates/engine/src/rpc.rs	261599	modified
-crates/engine/src/rpc/agent_gate.rs	48691	
+crates/engine/src/rpc.rs	256837	
+crates/engine/src/rpc/agent_gate.rs	48696	
 crates/engine/src/rpc/bots.rs	10192	
 crates/engine/src/rpc/device_stats.rs	655	
 crates/engine/src/rpc/lead_approvals.rs	22806	
 crates/engine/src/rpc/lead_chat.rs	12650	
-crates/engine/src/rpc/voice_chat.rs	6826	
-crates/engine/src/rpc/voice_remote.rs	7210	
 crates/engine/src/run_journal.rs	44449	
 crates/engine/src/self_schedule.rs	10639	
 crates/engine/src/session_activity.rs	10753	
-crates/engine/src/sessions.rs	450266	modified
-crates/engine/src/showing.rs	6435	modified
-crates/engine/src/source_control.rs	179187	modified
+crates/engine/src/sessions.rs	438968	
+crates/engine/src/showing.rs	6435	
+crates/engine/src/source_control.rs	179187	
 crates/engine/src/source_control_review_threads.rs	5325	
-crates/engine/src/spaces.rs	21826	modified
+crates/engine/src/spaces.rs	21826	
 crates/engine/src/task_work.rs	21944	
-crates/engine/src/terminals.rs	55518	modified
+crates/engine/src/terminals.rs	55518	
 crates/engine/src/terminals/program_status.rs	17193	
 crates/engine/src/terminals/replies.rs	5235	
 crates/engine/src/terminals/windows.rs	15000	
-crates/engine/src/titles.rs	17956	modified
+crates/engine/src/titles.rs	17932	
 crates/engine/src/tool_output.rs	19871	
-crates/engine/src/transcript_history.rs	10404	modified
+crates/engine/src/transcript_history.rs	10404	
 crates/engine/src/update_trial.rs	5208	
 crates/engine/src/uploads.rs	62662	
-crates/engine/src/voice.rs	10299	
-crates/engine/src/voice/remote.rs	19532	
-crates/engine/src/warm_start.rs	18949	modified
-crates/engine/src/workspace_files.rs	131011	modified
-crates/engine/src/workspace_files/mutations.rs	35374	modified
+crates/engine/src/warm_start.rs	18949	
+crates/engine/src/workspace_files.rs	131011	
+crates/engine/src/workspace_files/mutations.rs	35374	
 crates/engine/src/workspace_host.rs	57364	
 crates/engine/src/workspace_search.rs	45980	
-crates/engine/src/worktree_settings.rs	10376	modified
-crates/engine/tests/acp_lifecycle.rs	5651	modified
+crates/engine/src/worktree_settings.rs	10376	
+crates/engine/tests/acp_lifecycle.rs	5651	
 crates/engine/tests/acp_registry_rpc.rs	11350	
-crates/engine/tests/adapter_chaos_live.rs	49114	modified
-crates/engine/tests/agent_commands.rs	2529	modified
-crates/engine/tests/agent_lifecycle.rs	34522	modified
-crates/engine/tests/agents_die_with_engine.rs	8633	modified
-crates/engine/tests/antigravity_live.rs	24376	modified
-crates/engine/tests/born_chat2_race.rs	5810	modified
+crates/engine/tests/adapter_chaos_live.rs	49114	
+crates/engine/tests/agent_commands.rs	2529	
+crates/engine/tests/agent_lifecycle.rs	34522	
+crates/engine/tests/agents_die_with_engine.rs	8609	
+crates/engine/tests/antigravity_live.rs	24376	
+crates/engine/tests/born_chat2_race.rs	5810	
 crates/engine/tests/bots.rs	16201	
 crates/engine/tests/codex_catalog.rs	2043	
 crates/engine/tests/codex_login_resolution.rs	4915	
 crates/engine/tests/codex_login_resolver.rs	1370	
 crates/engine/tests/create_chat_reply.rs	1924	
-crates/engine/tests/cursor_live.rs	12337	modified
-crates/engine/tests/delegation.rs	32153	modified
-crates/engine/tests/delete_ends_run.rs	11626	modified
+crates/engine/tests/cursor_live.rs	12337	
+crates/engine/tests/delegation.rs	32153	
+crates/engine/tests/delete_ends_run.rs	11626	
 crates/engine/tests/diff_sync_churn.rs	17645	
-crates/engine/tests/e2e.rs	132369	modified
+crates/engine/tests/e2e.rs	132369	
 crates/engine/tests/fixtures/fake-registry-login.py	1538	
-crates/engine/tests/github_cli_login_shell.rs	3149	modified
-crates/engine/tests/killed_turn.rs	16817	modified
-crates/engine/tests/launch_agents.rs	9688	modified
-crates/engine/tests/lead.rs	70774	modified
+crates/engine/tests/github_cli_login_shell.rs	3149	
+crates/engine/tests/killed_turn.rs	16817	
+crates/engine/tests/launch_agents.rs	9688	
+crates/engine/tests/lead.rs	70774	
 crates/engine/tests/local_first.rs	5861	
-crates/engine/tests/local_requests.rs	7984	modified
-crates/engine/tests/m5_repos_diffs_terminals.rs	89616	modified
-crates/engine/tests/m5c_accounts_uploads_titles.rs	49453	modified
+crates/engine/tests/local_requests.rs	7984	
+crates/engine/tests/m5_repos_diffs_terminals.rs	89616	
+crates/engine/tests/m5c_accounts_uploads_titles.rs	49453	
 crates/engine/tests/message_queue.rs	76013	
-crates/engine/tests/misc/claude_subagents.rs	10462	modified
-crates/engine/tests/misc/codex_subagents.rs	7568	modified
+crates/engine/tests/misc/claude_subagents.rs	10462	
+crates/engine/tests/misc/codex_subagents.rs	7568	
 crates/engine/tests/misc/local_profiles.rs	7473	
 crates/engine/tests/misc/main.rs	107	
-crates/engine/tests/misc/omp_resume.rs	8226	modified
-crates/engine/tests/misc/osc7501.rs	8680	modified
-crates/engine/tests/misc/pi_resume.rs	4915	modified
-crates/engine/tests/previews.rs	2481	modified
+crates/engine/tests/misc/omp_resume.rs	8226	
+crates/engine/tests/misc/osc7501.rs	8680	
+crates/engine/tests/misc/pi_resume.rs	4915	
+crates/engine/tests/previews.rs	2481	
 crates/engine/tests/project_action_commands.rs	4344	
-crates/engine/tests/projectless.rs	12932	modified
-crates/engine/tests/provider_switch.rs	24472	modified
-crates/engine/tests/provider_switch_live.rs	5532	modified
-crates/engine/tests/queue_attachments.rs	16024	modified
-crates/engine/tests/queue_order_live.rs	11021	modified
-crates/engine/tests/queued_attachments.rs	12301	modified
+crates/engine/tests/projectless.rs	12932	
+crates/engine/tests/provider_switch.rs	24472	
+crates/engine/tests/provider_switch_live.rs	5532	
+crates/engine/tests/queue_attachments.rs	16024	
+crates/engine/tests/queue_order_live.rs	11021	
+crates/engine/tests/queued_attachments.rs	12301	
 crates/engine/tests/registry_login.rs	3357	
 crates/engine/tests/restart_hook.rs	984	
-crates/engine/tests/restart_resume.rs	45189	modified
-crates/engine/tests/rich_composer_delivery.rs	19782	modified
-crates/engine/tests/run_recovery.rs	41079	modified
-crates/engine/tests/runtime_survival.rs	28328	modified
-crates/engine/tests/runtime_survival_live.rs	26119	modified
-crates/engine/tests/self_continued_quiesce.rs	8202	modified
-crates/engine/tests/side_chats.rs	35726	modified
-crates/engine/tests/steer_now.rs	69868	modified
-crates/engine/tests/steer_now_live.rs	8423	modified
-crates/engine/tests/steer_tool_live.rs	7588	modified
-crates/engine/tests/steering_live.rs	8609	modified
-crates/engine/tests/subagent_idle_reap.rs	9026	modified
-crates/engine/tests/task_outcome.rs	9584	modified
+crates/engine/tests/restart_resume.rs	45189	
+crates/engine/tests/rich_composer_delivery.rs	19782	
+crates/engine/tests/run_recovery.rs	41079	
+crates/engine/tests/runtime_survival.rs	28328	
+crates/engine/tests/runtime_survival_live.rs	26119	
+crates/engine/tests/self_continued_quiesce.rs	8202	
+crates/engine/tests/side_chats.rs	35726	
+crates/engine/tests/steer_now.rs	69868	
+crates/engine/tests/steer_now_live.rs	8423	
+crates/engine/tests/steer_tool_live.rs	7588	
+crates/engine/tests/steering_live.rs	8609	
+crates/engine/tests/subagent_idle_reap.rs	9026	
+crates/engine/tests/task_outcome.rs	9584	
 crates/engine/tests/terminal_query_order.rs	6548	
 crates/engine/tests/transcript_salvage.rs	3687	
-crates/engine/tests/turn_quiesce.rs	12877	modified
-crates/engine/tests/unarchive_on_send.rs	5298	modified
-crates/engine/tests/voice_runtime.rs	10974	
-crates/engine/tests/warm_start.rs	28367	modified
+crates/engine/tests/turn_quiesce.rs	12877	
+crates/engine/tests/unarchive_on_send.rs	5298	
+crates/engine/tests/warm_start.rs	28367	
 crates/engine/tests/workspace_files.rs	32724	
-crates/engine/tests/workspace_rows.rs	24441	modified
-crates/engine/tests/worktree_on_run.rs	19544	modified
-crates/harness/Cargo.toml	1842	
+crates/engine/tests/workspace_rows.rs	24441	
+crates/engine/tests/worktree_on_run.rs	19544	
+crates/harness/Cargo.toml	1807	
 crates/harness/README.md	7556	
-crates/harness/examples/antigravity_acp_probe.rs	4486	
-crates/harness/examples/codex_models_probe.rs	629	
-crates/harness/examples/cursor_models_probe.rs	485	
-crates/harness/examples/cursor_stability_probe.rs	25477	
-crates/harness/examples/cursor_steering_probe.rs	4548	
-crates/harness/examples/devin_models_probe.rs	2542	
-crates/harness/examples/grok_subagent_probe.rs	3443	
-crates/harness/examples/opencode_models_probe.rs	755	
-crates/harness/examples/opencode_subagent_probe.rs	3442	
-crates/harness/examples/opencode_turn_probe.rs	5215	
-crates/harness/examples/steering_probe.rs	6091	
 crates/harness/src/access.rs	5960	
 crates/harness/src/acp/antigravity_eligibility.rs	8497	
 crates/harness/src/acp/antigravity_paths.rs	6030	
 crates/harness/src/acp/ccpa_thoughts.rs	35115	
 crates/harness/src/acp/devin_models.rs	25867	
 crates/harness/src/acp/hermes_names.rs	20285	
-crates/harness/src/acp/mod.rs	428704	modified
+crates/harness/src/acp/mod.rs	428683	
 crates/harness/src/acp/normalize.rs	53333	
 crates/harness/src/acp/permission.rs	11223	
 crates/harness/src/acp/subagent.rs	20499	
 crates/harness/src/acp/subagent_devin.rs	10857	
 crates/harness/src/acp/system_message.rs	10457	
-crates/harness/src/acp_registry.rs	48113	modified
-crates/harness/src/adapter_install.rs	37359	modified
+crates/harness/src/acp_registry.rs	48113	
+crates/harness/src/adapter_install.rs	37359	
 crates/harness/src/agent_ports.rs	1168	
 crates/harness/src/approval.rs	7207	
 crates/harness/src/archive_install.rs	32725	
@@ -2882,83 +2222,81 @@ crates/harness/src/claude/catalog.rs	33665
 crates/harness/src/claude/discovery.rs	7892	
 crates/harness/src/claude/fork_tail.rs	3257	
 crates/harness/src/claude/mcp_config.rs	15532	
-crates/harness/src/claude/mod.rs	117433	modified
+crates/harness/src/claude/mod.rs	117412	
 crates/harness/src/claude/normalize.rs	131233	
 crates/harness/src/claude/refresh_lock.rs	10271	
 crates/harness/src/claude/testdata/initialize-models-2.1.322.json	5600	
 crates/harness/src/claude/testdata/initialize-models-2.1.354.json	2276	
-crates/harness/src/claude/wire.rs	24056	modified
+crates/harness/src/claude/wire.rs	24056	
 crates/harness/src/code_signature.rs	10999	
 crates/harness/src/codex/catalog.rs	6833	
 crates/harness/src/codex/elicitation.rs	13471	
-crates/harness/src/codex/mod.rs	174780	modified
+crates/harness/src/codex/mod.rs	173723	
 crates/harness/src/codex/normalize.rs	62222	
 crates/harness/src/codex/npm_repair.rs	14362	
-crates/harness/src/codex/realtime.rs	27343	
-crates/harness/src/codex/realtime_host.rs	81	
 crates/harness/src/codex/recovery.rs	13489	
 crates/harness/src/codex/subagents.rs	7673	
 crates/harness/src/cursor/catalog.rs	1371	
-crates/harness/src/cursor/mod.rs	45294	modified
-crates/harness/src/cursor/shim.mjs	27756	modified
-crates/harness/src/cursor/state.rs	4210	modified
+crates/harness/src/cursor/mod.rs	45273	
+crates/harness/src/cursor/shim.mjs	27756	
+crates/harness/src/cursor/state.rs	4210	
 crates/harness/src/executable.rs	52456	
 crates/harness/src/install.rs	24650	
 crates/harness/src/jsonl_tail.rs	1960	
-crates/harness/src/jsonrpc.rs	21774	
-crates/harness/src/lib.rs	41603	modified
+crates/harness/src/jsonrpc.rs	18510	
+crates/harness/src/lib.rs	41277	
 crates/harness/src/lossy_lines.rs	2491	
 crates/harness/src/mock.rs	55601	
-crates/harness/src/model_context.rs	60813	modified
+crates/harness/src/model_context.rs	60813	
 crates/harness/src/muse/account.rs	11310	
 crates/harness/src/muse/catalog.rs	4878	
-crates/harness/src/muse/host.rs	7208	modified
-crates/harness/src/muse/mod.rs	8908	
-crates/harness/src/muse/normalize.rs	21304	modified
+crates/harness/src/muse/host.rs	7208	
+crates/harness/src/muse/mod.rs	8879	
+crates/harness/src/muse/normalize.rs	21304	
 crates/harness/src/muse/rpc.rs	10141	
-crates/harness/src/muse/session.rs	39481	modified
+crates/harness/src/muse/session.rs	39481	
 crates/harness/src/omp/PROTOCOL.md	5687	
 crates/harness/src/omp/catalog.rs	6112	
-crates/harness/src/omp/mod.rs	38681	
-crates/harness/src/omp/sessions.rs	8151	modified
-crates/harness/src/opencode/credentials.rs	18084	modified
-crates/harness/src/opencode/mod.rs	203765	modified
-crates/harness/src/opencode/tests.rs	148824	modified
+crates/harness/src/omp/mod.rs	38652	
+crates/harness/src/omp/sessions.rs	8151	
+crates/harness/src/opencode/credentials.rs	18084	
+crates/harness/src/opencode/mod.rs	203744	
+crates/harness/src/opencode/tests.rs	148692	
 crates/harness/src/pi/PROTOCOL.md	3098	
 crates/harness/src/pi/catalog.rs	6608	
-crates/harness/src/pi/mcp.mjs	9663	modified
-crates/harness/src/pi/mcp.rs	5601	modified
-crates/harness/src/pi/mod.rs	48520	modified
-crates/harness/src/pi/normalize.rs	14624	modified
+crates/harness/src/pi/mcp.mjs	9663	
+crates/harness/src/pi/mcp.rs	5601	
+crates/harness/src/pi/mod.rs	48491	
+crates/harness/src/pi/normalize.rs	14624	
 crates/harness/src/pi/rpc.rs	17206	
-crates/harness/src/pi/sessions.rs	12889	modified
+crates/harness/src/pi/sessions.rs	12889	
 crates/harness/src/pi/ui.rs	13723	
 crates/harness/src/process.rs	58335	
 crates/harness/src/process/cmd_shim.rs	9435	
 crates/harness/src/process/owned.rs	5904	
-crates/harness/src/process/registry.rs	29160	modified
+crates/harness/src/process/registry.rs	29160	
 crates/harness/src/process/windows/command.rs	15345	
 crates/harness/src/process/windows/escrow.rs	3591	
 crates/harness/src/process/windows/mod.rs	9159	
 crates/harness/src/process/windows/stdio.rs	2324	
 crates/harness/src/process/windows/tests.rs	18528	
 crates/harness/src/scratch.rs	4387	
-crates/harness/src/shell_env.rs	42936	modified
+crates/harness/src/shell_env.rs	42936	
 crates/harness/src/skills.rs	34867	
 crates/harness/src/windows_process.rs	7471	
-crates/harness/tests/acp.rs	256810	modified
-crates/harness/tests/acp_quiet.rs	10268	modified
+crates/harness/tests/acp.rs	256762	
+crates/harness/tests/acp_quiet.rs	10244	
 crates/harness/tests/acp_registry.rs	5502	
-crates/harness/tests/acp_registry_live.rs	6712	modified
+crates/harness/tests/acp_registry_live.rs	6712	
 crates/harness/tests/acp_registry_sign_in.rs	8993	
-crates/harness/tests/acp_stall.rs	15370	modified
-crates/harness/tests/acp_tool_fixture.rs	6306	modified
-crates/harness/tests/claude.rs	90355	modified
-crates/harness/tests/claude_refresh_lock.rs	4382	modified
-crates/harness/tests/codex.rs	99017	modified
+crates/harness/tests/acp_stall.rs	15274	
+crates/harness/tests/acp_tool_fixture.rs	6282	
+crates/harness/tests/claude.rs	90283	
+crates/harness/tests/claude_refresh_lock.rs	4358	
+crates/harness/tests/codex.rs	93802	
 crates/harness/tests/codex_availability.rs	2812	
-crates/harness/tests/cursor.rs	26708	modified
-crates/harness/tests/cursor_shim.rs	42952	modified
+crates/harness/tests/cursor.rs	26684	
+crates/harness/tests/cursor_shim.rs	42952	
 crates/harness/tests/fixtures/acp-lifecycle.py	3752	
 crates/harness/tests/fixtures/claude/live-2.1.228-background-subagent.jsonl	57062	
 crates/harness/tests/fixtures/claude/live-2.1.310-foreground-subagent-forwarded.jsonl	25222	
@@ -2970,22 +2308,19 @@ crates/harness/tests/fixtures/codex/child-identity.jsonl	1942
 crates/harness/tests/fixtures/codex/live-0.146.1-multi-agent.jsonl	47157	
 crates/harness/tests/fixtures/codex/v1-subagents.jsonl	2612	
 crates/harness/tests/fixtures/codex/v2-lifecycle.jsonl	4140	
-crates/harness/tests/fixtures/codex/voice-0.159.0.json	13463	
 crates/harness/tests/fixtures/cursor-auth-clock.mjs	835	
 crates/harness/tests/fixtures/cursor-steering-peer.mjs	936	
 crates/harness/tests/fixtures/cursor-stress-proxy.py	566	
 crates/harness/tests/fixtures/fake-acp-tool.py	6352	
-crates/harness/tests/fixtures/fake-acp.sh	24833	modified
+crates/harness/tests/fixtures/fake-acp.sh	24833	
 crates/harness/tests/fixtures/fake-antigravity-acp.sh	7282	
 crates/harness/tests/fixtures/fake-antigravity-auth-path.sh	701	
 crates/harness/tests/fixtures/fake-claude-models.py	577	
-crates/harness/tests/fixtures/fake-claude.sh	45037	modified
-crates/harness/tests/fixtures/fake-codex-voice-host.py	2387	
-crates/harness/tests/fixtures/fake-codex-voice-native.py	4927	
-crates/harness/tests/fixtures/fake-codex-voice.py	1483	
-crates/harness/tests/fixtures/fake-codex.sh	45674	modified
+crates/harness/tests/fixtures/fake-claude.sh	45037	
+crates/harness/tests/fixtures/fake-codex-app-server.py	1423	
+crates/harness/tests/fixtures/fake-codex.sh	45674	
 crates/harness/tests/fixtures/fake-cursor-sdk.mjs	9518	
-crates/harness/tests/fixtures/fake-cursor-shim.sh	7094	modified
+crates/harness/tests/fixtures/fake-cursor-shim.sh	7094	
 crates/harness/tests/fixtures/fake-devin-auth.sh	1003	
 crates/harness/tests/fixtures/fake-fx.py	2853	
 crates/harness/tests/fixtures/fake-hardened-acp.py	4746	
@@ -3010,111 +2345,93 @@ crates/harness/tests/fixtures/muse/subagent.ndjson	18257
 crates/harness/tests/fixtures/native_agent.rs	6966	
 crates/harness/tests/fixtures/omp-rpc-probe.ts	5006	
 crates/harness/tests/fixtures/omp_rpc.rs	21705	
-crates/harness/tests/fixtures/pi-mcp-test.mjs	5485	modified
+crates/harness/tests/fixtures/pi-mcp-test.mjs	5485	
 crates/harness/tests/fixtures/pi-rpc-probe.ts	3562	
 crates/harness/tests/fixtures/pi-slow-model.ts	748	
 crates/harness/tests/fixtures/pi_rpc.rs	14628	
-crates/harness/tests/managed_install.rs	2869	modified
-crates/harness/tests/managed_install_failure.rs	2367	modified
-crates/harness/tests/misc/acp_hardening.rs	9445	modified
+crates/harness/tests/managed_install.rs	2845	
+crates/harness/tests/managed_install_failure.rs	2343	
+crates/harness/tests/misc/acp_hardening.rs	9421	
 crates/harness/tests/misc/claude_availability.rs	2190	
 crates/harness/tests/misc/claude_models.rs	4023	
 crates/harness/tests/misc/main.rs	126	
 crates/harness/tests/misc/model_catalog.rs	10861	
 crates/harness/tests/misc/model_refresh.rs	2748	
 crates/harness/tests/misc/pi_mcp.rs	641	
-crates/harness/tests/misc/run_env.rs	3466	modified
-crates/harness/tests/muse.rs	25266	modified
-crates/harness/tests/muse_account_live.rs	7732	modified
-crates/harness/tests/omp_live.rs	21022	modified
-crates/harness/tests/omp_rpc.rs	37662	modified
-crates/harness/tests/opencode.rs	55923	modified
-crates/harness/tests/pi_live.rs	12742	modified
-crates/harness/tests/pi_rpc.rs	30591	modified
-crates/harness/tests/real_acp_lifecycle.rs	5032	modified
-crates/harness/tests/real_quiet_survey.rs	7957	modified
+crates/harness/tests/misc/run_env.rs	3442	
+crates/harness/tests/muse.rs	25238	
+crates/harness/tests/muse_account_live.rs	7684	
+crates/harness/tests/omp_live.rs	20994	
+crates/harness/tests/omp_rpc.rs	37634	
+crates/harness/tests/opencode.rs	55899	
+crates/harness/tests/pi_live.rs	12666	
+crates/harness/tests/pi_rpc.rs	30563	
+crates/harness/tests/real_acp_lifecycle.rs	5008	
+crates/harness/tests/real_quiet_survey.rs	7933	
 crates/harness/tests/shell_env_resolution.rs	2604	
-crates/harness/tests/windows_native.rs	23223	modified
+crates/harness/tests/windows_native.rs	23147	
 crates/launch/Cargo.toml	428	
 crates/launch/src/lib.rs	8262	
 crates/mcp/Cargo.toml	832	
-crates/mcp/src/arbor.rs	34490	renamed
-crates/mcp/src/cli.rs	76794	modified
-crates/mcp/src/http.rs	98753	modified
-crates/mcp/src/http_tests.rs	53028	modified
-crates/mcp/src/jsonrpc.rs	33411	modified
-crates/mcp/src/lib.rs	1439	modified
+crates/mcp/src/arbor.rs	34490	
+crates/mcp/src/cli.rs	76794	
+crates/mcp/src/http.rs	98753	
+crates/mcp/src/http_tests.rs	53028	
+crates/mcp/src/jsonrpc.rs	33411	
+crates/mcp/src/lib.rs	1439	
 crates/mcp/src/pool.rs	7492	
 crates/mcp/src/proxy.rs	69257	
-crates/mcp/src/tools.rs	195046	modified
-crates/mcp/src/tools/bot.rs	6658	modified
-crates/mcp/src/tools/commands.rs	12807	modified
-crates/mcp/src/tools/delegation.rs	16086	modified
-crates/mcp/src/tools/lead.rs	72173	modified
-crates/mcp/src/tools/lead_bots.rs	38380	modified
-crates/mcp/src/tools/mcp_servers.rs	18651	modified
-crates/mcp/src/tools/plugins.rs	59433	modified
-crates/mcp/src/tools/themes.rs	15388	modified
+crates/mcp/src/tools.rs	195046	
+crates/mcp/src/tools/bot.rs	6658	
+crates/mcp/src/tools/commands.rs	12807	
+crates/mcp/src/tools/delegation.rs	16086	
+crates/mcp/src/tools/lead.rs	72173	
+crates/mcp/src/tools/lead_bots.rs	38380	
+crates/mcp/src/tools/mcp_servers.rs	18651	
+crates/mcp/src/tools/plugins.rs	59433	
+crates/mcp/src/tools/themes.rs	15388	
 crates/mcp/src/transcript.rs	13593	
 crates/notify/Cargo.toml	378	
-crates/notify/src/lib.rs	22323	modified
-crates/notify/src/links.rs	3450	modified
-crates/orb/Cargo.toml	145	
-crates/orb/src/animator.rs	8528	
-crates/orb/src/engine/braid.rs	2142	
-crates/orb/src/engine/concepts.rs	7090	
-crates/orb/src/engine/core.rs	4414	
-crates/orb/src/engine/lattice.rs	9760	
-crates/orb/src/engine/mod.rs	2074	
-crates/orb/src/engine/morph.rs	4244	
-crates/orb/src/engine/orbits.rs	3014	
-crates/orb/src/engine/profiles.rs	10835	
-crates/orb/src/engine/ribbon.rs	3677	
-crates/orb/src/engine/web.rs	4564	
-crates/orb/src/lib.rs	301	
-crates/orb/src/motion.rs	4574	
-crates/orb/src/presets.rs	9123	
-crates/orb/src/types.rs	4498	
-crates/orb/tests/geometry.rs	9410	
-crates/plugin-guard/Cargo.toml	414	modified
+crates/notify/src/lib.rs	22323	
+crates/notify/src/links.rs	3450	
+crates/plugin-guard/Cargo.toml	414	
 crates/plugin-guard/src/commands.rs	26041	
 crates/plugin-guard/src/commands/tests.rs	17498	
 crates/plugin-guard/src/lib.rs	45	
 crates/plugin-guard/src/net.rs	14544	
 crates/plugin-guard/src/path.rs	4580	
-crates/preview-label/Cargo.toml	269	modified
+crates/preview-label/Cargo.toml	269	
 crates/preview-label/src/lib.rs	8761	
 crates/preview/Cargo.toml	949	
-crates/preview/src/catalog.rs	16880	modified
-crates/preview/src/discovery.rs	69775	modified
+crates/preview/src/catalog.rs	16880	
+crates/preview/src/discovery.rs	69775	
 crates/preview/src/lib.rs	139	
 crates/preview/src/mux.rs	16339	
 crates/preview/src/pages.rs	4268	
 crates/preview/src/proxy.rs	12156	
-crates/preview/src/service.rs	30345	modified
-crates/preview/tests/discovery.rs	14046	modified
+crates/preview/src/service.rs	30345	
+crates/preview/tests/discovery.rs	14046	
 crates/preview/tests/misc/main.rs	26	
-crates/preview/tests/misc/proxy.rs	14870	modified
+crates/preview/tests/misc/proxy.rs	14870	
 crates/preview/tests/misc/transport.rs	3095	
-crates/proto/Cargo.toml	276	
-crates/proto/src/agent.rs	62941	modified
-crates/proto/src/agent_messages.rs	7799	modified
-crates/proto/src/annotation.rs	12175	modified
-crates/proto/src/attachment_mentions.rs	9869	modified
+crates/proto/Cargo.toml	254	
+crates/proto/src/agent.rs	62941	
+crates/proto/src/agent_messages.rs	7799	
+crates/proto/src/annotation.rs	12175	
+crates/proto/src/attachment_mentions.rs	9869	
 crates/proto/src/bots.rs	6171	
 crates/proto/src/change_request_assessment.rs	14118	
-crates/proto/src/chat_mentions.rs	4956	modified
-crates/proto/src/delegation.rs	61705	modified
+crates/proto/src/chat_mentions.rs	4956	
+crates/proto/src/delegation.rs	61705	
 crates/proto/src/device_paths.rs	4822	
-crates/proto/src/entities.rs	71905	modified
-crates/proto/src/file_mentions.rs	5676	modified
-crates/proto/src/invocation.rs	21539	modified
-crates/proto/src/lead.rs	4914	
-crates/proto/src/lib.rs	1293	
+crates/proto/src/entities.rs	71905	
+crates/proto/src/file_mentions.rs	5676	
+crates/proto/src/invocation.rs	21539	
+crates/proto/src/lead.rs	5076	
+crates/proto/src/lib.rs	1262	
 crates/proto/src/mcp.rs	13332	
-crates/proto/src/motion.rs	5612	
-crates/proto/src/plan_usage.rs	10474	modified
-crates/proto/src/preview.rs	1840	modified
+crates/proto/src/plan_usage.rs	10474	
+crates/proto/src/preview.rs	1840	
 crates/proto/src/program_status.rs	1657	
 crates/proto/src/projectless.rs	2172	
 crates/proto/src/providers.rs	10473	
@@ -3122,42 +2439,36 @@ crates/proto/src/redact.rs	34806
 crates/proto/src/run_errors.rs	5601	
 crates/proto/src/sidebar_pins.rs	12071	
 crates/proto/src/view.rs	33903	
-crates/proto/src/voice.rs	6705	
-crates/proto/src/voice/remote.rs	5162	
-crates/proto/src/workspace.rs	4717	
+crates/proto/src/workspace.rs	4630	
 crates/rpc/Cargo.toml	558	
-crates/rpc/examples/idle_rig.rs	12805	
 crates/rpc/examples/package_smoke.rs	6660	
-crates/rpc/examples/rpc_probe.rs	1888	
 crates/rpc/src/caller.rs	706	
 crates/rpc/src/client.rs	14573	
-crates/rpc/src/ipc_auth.rs	8580	modified
-crates/rpc/src/lib.rs	42442	modified
+crates/rpc/src/ipc_auth.rs	8580	
+crates/rpc/src/lib.rs	41728	
 crates/rpc/src/server.rs	15106	
 crates/rpc/src/ws.rs	2663	
 crates/store/Cargo.toml	491	
-crates/store/examples/doc_surgery.rs	5470	
 crates/store/src/jobs.rs	4717	
 crates/store/src/lib.rs	257	
-crates/store/src/net_path.rs	1722	modified
+crates/store/src/net_path.rs	1722	
 crates/store/src/store.rs	105047	
 crates/store/src/store_recovery.rs	6710	
 crates/store/src/wake.rs	4238	
 crates/store/tests/store_recovery.rs	6039	
-crates/theme/Cargo.toml	385	
-crates/theme/src/bin/zeron-theme-import.rs	1766	
-crates/theme/src/builtins.rs	49406	modified
-crates/theme/src/catalog.rs	53273	modified
-crates/theme/src/lib.rs	23798	modified
+crates/theme/Cargo.toml	363	
+crates/theme/src/builtins.rs	49406	
+crates/theme/src/catalog.rs	53273	
+crates/theme/src/lib.rs	23798	
 crates/theme/src/library.rs	29699	
 crates/theme/src/luau_data.rs	6147	
-crates/theme/src/vscode.rs	54824	modified
+crates/theme/src/vscode.rs	54824	
 crates/update/Cargo.toml	657	
 crates/update/src/channel.rs	12234	
 crates/update/src/desktop.rs	2206	
-crates/update/src/lib.rs	236676	modified
-crates/update/src/transaction.rs	63540	modified
-crates/update/src/windows.rs	258412	modified
+crates/update/src/lib.rs	236676	
+crates/update/src/transaction.rs	63540	
+crates/update/src/windows.rs	258412	
 crates/update/tests/update_transaction.rs	35671	
 crates/visual-gpu/Cargo.toml	466	
 crates/visual-gpu/examples/render_shader.rs	2564	
@@ -3176,14 +2487,9 @@ crates/visual/src/node.rs	38095
 crates/visual/src/prelude.luau	1343	
 crates/visual/src/raster.rs	23772	
 crates/visual/src/scene.rs	48993	
-crates/visual/src/shader.rs	8123	modified
+crates/visual/src/shader.rs	8123	
 crates/visual/src/style.rs	6128	
 crates/visual/src/tests.rs	15915	
-crates/voice-media/Cargo.toml	408	
-crates/voice-media/src/lib.rs	23323	
-crates/voice-session/Cargo.toml	494	
-crates/voice-session/src/lib.rs	21963	
-crates/voice-session/src/view.rs	15641	
 crates/voice/Cargo.toml	780	
 crates/voice/NOTICE.md	4967	
 crates/voice/examples/verify.rs	1119	
@@ -3212,7 +2518,7 @@ crates/voice/src/resample.rs	4962
 crates/voice/src/session_tests.rs	22968	
 crates/voice/src/speaking.rs	30991	
 crates/voice/src/speaking_tests.rs	13447	
-crates/voice/src/words.rs	10323	modified
+crates/voice/src/words.rs	10323	
 crates/voice/testdata/README.md	605	
 crates/voice/testdata/en-fleurs-1548.wav	209358	
 crates/voice/testdata/fr-fleurs-1570.wav	192078	
@@ -3240,91 +2546,61 @@ crates/zatex/src/parse.rs	37009
 crates/zatex/src/symbols.rs	13958	
 crates/zatex/src/tests.rs	19832	
 crates/zatex/src/unicode.rs	4998	
-dist/README.md	5031	modified
+dist/README.md	5031	
 dist/arbor.desktop	324	
 dist/arbor.png	36546	
 dist/arbor.svg	593	
 dist/macos/Arbor.entitlements	385	
 dist/macos/Arbor.icon/Assets/mark.svg	443	
 dist/macos/Arbor.icon/icon.json	1725	
-dist/macos/Info-unbundled.plist	431	
-dist/macos/Info.plist	1987	modified
+dist/macos/Info-unbundled.plist	331	
+dist/macos/Info.plist	1887	
 dist/macos/dmg-background.png	22764	
 dist/macos/dmg-background@2x.png	82723	
 dist/macos/icon-1024.png	33095	
-dist/voice/Codex-LICENSE.txt	10926	
-dist/voice/README.md	1557	
 dist/windows/README.md	676	
 dist/windows/arbor.ico	18712	
-dist/windows/arbor.iss	4053	modified
+dist/windows/arbor.iss	4053	
 dist/windows/arbor.rc	19	
 docs/adr/0001-hard-fork-of-zeron.md	622	
 docs/adr/0002-local-voice-with-subscription-brain.md	1441	
-docs/adr/0003-custom-themes-compile-to-resolved-families.md	2588	
-docs/adr/0004-separate-surface-preference-from-theme-selection.md	799	
 docs/adr/0005-one-access-level.md	2669	
 docs/adr/0006-one-saved-request.md	2750	
-docs/agents/domain.md	2042	
-docs/agents/issue-tracker.md	5299	
-docs/agents/triage-labels.md	1057	
-docs/appshots.md	4296	
-docs/background-processes.md	5810	
 docs/context-usage.md	2575	
 docs/delegation.md	6561	
-docs/design/desktop-parakeet-v3.md	2275	
-docs/design/main-screen.png	573323	
-docs/design/model-panel.png	138432	
-docs/design/settings.png	544651	
-docs/file-tree-interactions.md	8490	
 docs/harness-skill-completion.md	5990	
-docs/image-preview.md	12378	
-docs/markdown-preview.md	15522	
-docs/mcp.md	29364	
-docs/memory-plan.md	11252	
+docs/mcp.md	29200	
 docs/omp.md	3865	
-docs/pi.md	4236	
-docs/plans/coppice-themes-reprise.md	11181	
-docs/plans/future-ideas.md	1576	
-docs/preview-networking.md	4972	
-docs/reference/browser-annotations.md	5259	
-docs/reference/browser-profiles.md	6620	
+docs/pi.md	4241	
+docs/preview-networking.md	4978	
 docs/reference/ci.md	817	
-docs/reference/desktop-dictation.md	17105	
+docs/reference/desktop-dictation.md	16584	
 docs/reference/linux-browser.md	1445	
 docs/reference/message-queue.md	5037	
-docs/reference/project-actions.md	4963	
+docs/reference/project-actions.md	5098	
 docs/reference/windows-development.md	6101	
-docs/syntax-highlighting.md	2945	
-docs/theme-system.md	8131	
-docs/todo-panel.md	5065	
-docs/transcript-browser-links.md	6430	
 rust-toolchain.toml	66	
-scripts/build-linux-dev.sh	2064	
 scripts/ci/apt-install.sh	1816	
 scripts/ci/build-zgx-cli.sh	691	
 scripts/ci/guarded.sh	1424	
 scripts/ci/install-nextest.sh	643	
 scripts/ci/nextest.toml	915	
 scripts/ci/screenshot.ps1	531	
-scripts/ci/test-core.sh	1133	
+scripts/ci/test-core.sh	1056	
 scripts/ci/test-zgx.sh	2684	
 scripts/ci/zgx-known-failures.txt	597	
-scripts/crate-licenses.py	2843	modified
-scripts/dmg-background.py	6579	
-scripts/generate-appshot-sound.py	2280	
-scripts/generate-notification-sounds.py	3230	
+scripts/crate-licenses.py	2843	
+scripts/dmg-background.py	6581	modified
+scripts/generate-appshot-sound.py	2282	modified
+scripts/generate-notification-sounds.py	3232	modified
 scripts/install.sh	11340	
 scripts/macos-app-icon.sh	939	
-scripts/make-app-icons.py	2694	modified
-scripts/package-linux.sh	19607	modified
-scripts/package-voice-runtime.py	6744	
-scripts/package-windows.ps1	18913	modified
-scripts/package-zgx-macos.sh	11035	modified
+scripts/make-app-icons.py	2495	modified
+scripts/package-linux.sh	19768	modified
+scripts/package-windows.ps1	19239	modified
+scripts/package-zgx-macos.sh	11216	modified
 scripts/test-linux-desktop-entry.sh	30098	
 scripts/test-windows-installer.ps1	5440	
-scripts/tests/test_voice_packaging.py	7758	
-scripts/tests/test_voice_remote.py	10423	
-scripts/tests/voice_remote_fixture.py	4323	
 apps/zgx/target/.rustc_info.json	1263	ignored
 apps/zgx/target/CACHEDIR.TAG	177	ignored
 apps/zgx/target/debug/	0	ignored
@@ -3356,14 +2632,10 @@ target/tmp/	0	ignored]],
 		["apps/zgx/ui/assets/pictures/circles.png"] = { 2400, 600 },
 		["apps/zgx/ui/assets/pictures/tiny.png"] = { 24, 24 },
 		["apps/zgx/ui/assets/pictures/wide.png"] = { 2400, 360 },
-		["assets/file-icons/files/nuxt.png"] = { 24, 24 },
 		["dist/arbor.png"] = { 1024, 1024 },
 		["dist/macos/dmg-background.png"] = { 660, 400 },
 		["dist/macos/dmg-background@2x.png"] = { 1320, 800 },
 		["dist/macos/icon-1024.png"] = { 1024, 1024 },
-		["docs/design/main-screen.png"] = { 1348, 938 },
-		["docs/design/model-panel.png"] = { 1348, 938 },
-		["docs/design/settings.png"] = { 1348, 938 },
 	},
 	texts = {
 		[".gitignore"] = [[
@@ -3410,24 +2682,21 @@ scripts/ci/test-zgx.sh tests
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues on `valthvn/arbor`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues on `valthvn/arbor`, via the `gh` CLI (use `gh repo view --json nameWithOwner` before the first `gh issue create` in a fork so issues target the right repo). PRs are not used as a triage request surface.
 
 ### Triage labels
 
-The five canonical triage roles, each using its default label name. See `docs/agents/triage-labels.md`.
+Use the five canonical default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`.
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. Read them before introducing new domain concepts or changing architecture. See `docs/agents/domain.md`.
+Single-context repo: read `GLOSSARY.md` and relevant ADRs in `docs/adr/` before introducing new domain concepts or changing architecture. Use the glossary's vocabulary and flag any contradiction with an existing ADR explicitly.
 ]],
 		["Cargo.toml"] = [[
 [workspace]
 resolver = "2"
 members = [
     "crates/voice",
-    "crates/voice-media",
-    "crates/voice-session",
-    "crates/orb",
     "crates/theme",
     "crates/proto",
     "crates/preview",
@@ -3456,9 +2725,6 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-arbor-voice-session = { path = "crates/voice-session" }
-arbor-orb = { path = "crates/orb" }
-arbor-voice-media = { path = "crates/voice-media" }
 arbor-proto = { path = "crates/proto" }
 arbor-preview = { path = "crates/preview" }
 arbor-preview-label = { path = "crates/preview-label" }
@@ -3544,7 +2810,7 @@ opt-level = 3
 opt-level = 3
 ]],
 		["README.md"] = [[
-<img src="assets/icon.svg" width="64" height="64" alt="Arbor">
+<img src="dist/arbor.svg" width="64" height="64" alt="Arbor">
 
 # Arbor
 
@@ -3568,11 +2834,10 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full technical architecture and c
 ```text
 apps/
   arbor/          CLI (`arbor`) and engine binary (`arbor-engine`)
-  zgx/            Native desktop app (`arbor-desktop`) and Luau UI (`ui/`)
+  zgx/            Native desktop app (`arbor-desktop`), Luau UI (`ui/`), fonts, sounds, and plugins
 crates/           Internal Rust workspace crates (`arbor-*` and `zatex`)
-assets/           App icon, UI icons, and notification sounds
-dist/             Linux (.desktop), macOS (.plist / .icon), and Windows (Inno Setup) packaging
-docs/             ADRs, architecture notes, reference guides, and agent conventions
+dist/             App icon, Linux (.desktop), macOS (.plist / .icon), and Windows (Inno Setup) packaging
+docs/             ADRs, architecture notes, and reference guides
 scripts/          Build, CI, packaging, installer, and verification scripts
 ```
 
@@ -3622,7 +2887,7 @@ Override with `ARBOR_DATA_DIR` (legacy `HELM_ADE_DATA_DIR` is also honored as a 
 
 ## Documentation
 
-- [Glossary](GLOSSARY.md) & [Theme Context](CONTEXT.md)
+- [Glossary](GLOSSARY.md)
 - [Architecture](ARCHITECTURE.md)
 - [Architecture Decision Records](docs/adr/)
 - [Desktop app development](apps/zgx/README.md)
@@ -3785,7 +3050,7 @@ cached in `~/Library/Caches/zgx-ghostty` for every checkout. Without Zig 0.16
 the build stops and says so (`ZIG` points it at another Zig executable).
 
 ```sh
-cargo build -p zeron --bin arbor-engine   # at the repository root
+cargo build -p arbor --bin arbor-engine   # at the repository root
 cd apps/zgx
 cargo run --release -- gallery            # the workbench: every component and demo
 ```
@@ -3829,7 +3094,7 @@ agents and runs their sign-ins, and runs GitHub's device flow. Dev builds use
 the staging engine, port 27971 with its data in `~/.arbor-staging`
 (`scripts/staging-app.sh`'s): one already running is used as it is,
 otherwise zgx starts `target/debug/arbor-engine` from this checkout's root
-(`cargo build -p zeron --bin arbor-engine` there first), detached, against
+(`cargo build -p arbor --bin arbor-engine` there first), detached, against
 zgx's edge and sign-in client. Signing in restarts it once, to sync. Dev builds
 never touch the production engine unless explicitly requested
 (`ARBOR_ZGX_ENGINE_PRODUCTION=1`): ports 27754/27755, `~/.arbor`,
@@ -3871,7 +3136,7 @@ ui/
   templates/         built-in template overlays (arbor-v2/)
   ds/                the design system: the only place values live
     init.luau        what screens import: Text, Button, Surface, Mark, Steps, setup…
-    tokens.luau      app tokens (zeron.*), declared in standard tokens; loads themes
+    tokens.luau      app tokens (arbor.*), declared in standard tokens; loads themes
     themes/          arbor-dark.json, arbor-light.json (restyle in place as saved)
     palettes.luau    applies chosen light/dark themes over any active template
     text.luau        type styles × tones (ui.variants)
@@ -3879,10 +3144,8 @@ ui/
     surface.luau     plain / raised / sunken / overlay; interactive; selected
     mark.luau        a harness mark on its tile
     steps.luau       progress dots
-    decode.luau      a screen decoding out of characters (layer shader): transitions
     onboarding_frame.luau  setup's window and its steps (ds.Onboarding: Frame,
                      Step and its footer pills, Form)
-    card_wall.luau   columns of member cards drifting beside a screen's words
   screens/
     onboarding/      init.luau (the steps in ds.Onboarding.Frame), state.luau,
                      actions.luau, one module per step: signin first
@@ -3906,7 +3169,7 @@ ui/
   assets/            art, icons (paths resolve from ui/)
 plugins-builtin/     built-in plugins shipped with the app (git, github, parallax-scenes)
 plugins-dev/         example plugins and staging rig
-fonts/               Schibsted Grotesk, Martian Mono, Geist, Geist Mono and Instrument Serif
+fonts/               Schibsted Grotesk, Martian Mono, Geist, Geist Mono and Figtree
 ```
 
 ## The design system's rules
@@ -3915,7 +3178,7 @@ zgx's design guide has three layers, and this follows them:
 
 1. **Values live in the theme.** Colours, type, radii and spacing are
    tokens: the standard ones (`$text.secondary`, `$space.3`, `$radius.lg`) set
-   by `themes/*.json`, and Arbor's own under `zeron.*`, declared in
+   by `themes/*.json`, and Arbor's own under `arbor.*`, declared in
    `tokens.luau` in terms of standard ones so any theme styles them. To try a
    palette, edit the JSON; every window restyles without reloading scripts.
 2. **Components turn tokens into styles** with `ui.variants` (shadcn's
@@ -5385,221 +4648,188 @@ mod tests {
     }
 }
 ]=],
-		["apps/zgx/src/heavier_text.rs"] = [[
-use std::cell::RefCell;
-use std::path::Path;
+		["apps/zgx/src/haptics.rs"] = [[
+use zgx_script::ScriptHost;
 
-use zgx_desktop::{WindowContext, WindowHandle};
-use zgx_gpu::text;
-use zgx_script::{ScriptHost, Value};
-
-const KEPT: &str = "screens%2Fsettings%2Fprefs.luau%3A%3Asettings_heavier_text.json";
-
-thread_local! {
-    static WINDOWS: RefCell<Vec<WindowHandle>> = const { RefCell::new(Vec::new()) };
+pub fn install(host: &ScriptHost) {
+    host.action("haptic.step", |_| step());
 }
 
-pub fn start(state: Option<&Path>) {
-    apply(state.is_some_and(kept));
-}
-
-pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
-    WINDOWS.with(|windows| {
-        let mut windows = windows.borrow_mut();
-        windows.retain(|window| !window.is_closed());
-        windows.push(cx.window.clone());
-    });
-    host.action("appearance.set_heavier_text", |on| {
-        if apply(matches!(on, Value::Bool(true))) {
-            WINDOWS.with(|windows| {
-                windows.borrow_mut().retain(|window| {
-                    window.request_redraw();
-                    !window.is_closed()
-                })
-            });
+pub fn step() {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::{
+            NSHapticFeedbackManager, NSHapticFeedbackPattern, NSHapticFeedbackPerformanceTime,
+            NSHapticFeedbackPerformer,
+        };
+        if objc2::MainThreadMarker::new().is_some() {
+            NSHapticFeedbackManager::defaultPerformer().performFeedbackPattern_performanceTime(
+                NSHapticFeedbackPattern::LevelChange,
+                NSHapticFeedbackPerformanceTime::Now,
+            );
         }
-    });
-}
-
-fn kept(state: &Path) -> bool {
-    std::fs::read(state.join(KEPT))
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
-        .and_then(|value| value.as_bool())
-        .unwrap_or(false)
-}
-
-fn smoothing(heavier: bool) -> Option<bool> {
-    Some(heavier)
-}
-
-fn apply(heavier: bool) -> bool {
-    let before = text::font_smoothing_epoch();
-    text::set_font_smoothing(smoothing(heavier));
-    text::font_smoothing_epoch() != before
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn text_is_thin_unless_heavier_text_was_turned_on() {
-        let dir = tempfile::tempdir().unwrap();
-        assert!(!kept(dir.path()));
-        std::fs::write(dir.path().join(KEPT), "true").unwrap();
-        assert!(kept(dir.path()));
-        std::fs::write(dir.path().join(KEPT), "false").unwrap();
-        assert!(!kept(dir.path()));
-        std::fs::write(dir.path().join(KEPT), "{").unwrap();
-        assert!(!kept(dir.path()));
-        assert_eq!(smoothing(false), Some(false));
-        assert_eq!(smoothing(true), Some(true));
-    }
-
-    #[test]
-    fn the_file_read_is_the_one_settings_keeps() {
-        let prefs = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/screens/settings/prefs.luau");
-        let source = std::fs::read_to_string(prefs).unwrap();
-        assert!(source.contains(r#"ui.persist("settings_heavier_text", false)"#));
     }
 }
 ]],
-		["apps/zgx/src/plugins/templates.rs"] = [[
-use std::{collections::BTreeSet, path::Path};
+		["apps/zgx/src/plugins/surfaces.rs"] = [[
+use std::path::Path;
 
-pub fn module_of(rel: &str) -> String {
-    let stem = rel.strip_suffix(".luau").unwrap_or(rel);
-    let stem = stem.strip_suffix("/init").unwrap_or(stem);
-    format!("@app/{stem}")
+use serde_json::{Value as Json, json};
+
+fn name(value: &Json, max: usize) -> Option<String> {
+    let s = value.as_str()?.trim();
+    let ok = !s.is_empty()
+        && s.len() <= max
+        && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    ok.then(|| s.to_string())
 }
 
-pub fn title(module: &str) -> String {
-    let stem = module.strip_prefix("@app/screens/").unwrap_or(module);
-    stem.split('/')
-        .map(|part| {
-            let words = part.replace('_', " ");
-            let mut chars = words.chars();
-            match chars.next() {
-                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-                None => String::new(),
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" › ")
+fn title(value: &Json, max: usize) -> Option<String> {
+    let s: String = value.as_str()?.lines().next()?.trim().chars().take(max).collect();
+    (!s.is_empty()).then_some(s)
 }
 
-pub fn catalog(ui: &Path) -> serde_json::Value {
-    let mut screens = Vec::new();
-    for (rel, path) in super::live::files(&ui.join("screens"), |rel| rel.ends_with(".luau")) {
-        let Ok(source) = std::fs::read_to_string(&path) else { continue };
-        let rel = format!("screens/{rel}");
-        let module = module_of(&rel);
-        if module.starts_with("@app/screens/onboarding") {
-            continue;
-        }
-        screens.push(serde_json::json!({
-            "module": module,
-            "file": rel,
-            "title": title(&module),
-            "description": describe(&source),
-            "elements": elements(&source),
-        }));
+pub const DATA_BYTES: usize = 16 * 1024;
+
+pub fn tab(asked: &Json) -> Result<Json, String> {
+    let session = asked["session"].as_str().filter(|s| !s.is_empty());
+    let page = match (name(&asked["page"]["plugin"], 40), name(&asked["page"]["id"], 40)) {
+        (Some(plugin), Some(id)) => Some(json!({ "plugin": plugin, "id": id })),
+        _ => None,
+    };
+    if session.is_none() && page.is_none() {
+        return Err("open_tab needs the panel's session or page (arbor.need(\"panel\"))".into());
     }
-    serde_json::json!({ "screens": screens })
-}
-
-pub fn elements(source: &str) -> Vec<String> {
-    let mut ids = BTreeSet::new();
-    let mut classes = BTreeSet::new();
-    for line in source.lines() {
-        let code = line.split("--").next().unwrap_or("");
-        if let Some(at) = prop_at(code, "id") {
-            if let Some(first) = strings(&code[at..]).into_iter().next() {
-                ids.insert(format!("#{first}"));
-            }
-        }
-        if let Some(at) = prop_at(code, "class") {
-            for text in strings(&code[at..]) {
-                classes.extend(text.split_whitespace().map(|c| format!(".{c}")));
-            }
-        }
+    let kind = name(&asked["kind"], 40).ok_or("open_tab needs a `kind`: letters, digits, - and _")?;
+    let title = title(&asked["title"], 80).ok_or("open_tab needs a `title`")?;
+    let data = data(&asked["data"])?;
+    let mut out = json!({ "kind": kind, "title": title, "data": data });
+    if let Some(session) = session {
+        out["session"] = json!(session);
     }
-    ids.into_iter().chain(classes).collect()
-}
-
-fn prop_at(code: &str, name: &str) -> Option<usize> {
-    let pattern = format!("{name} = ");
-    let mut from = 0;
-    while let Some(i) = code[from..].find(&pattern) {
-        let at = from + i;
-        let before = code[..at].chars().next_back();
-        let plain = before.is_none_or(|c| !(c.is_alphanumeric() || c == '_' || c == '.'));
-        if plain {
-            return Some(at + pattern.len());
-        }
-        from = at + pattern.len();
+    if let Some(page) = page {
+        out["page"] = page;
     }
-    None
+    if let Some(icon) = name(&asked["icon"], 40) {
+        out["icon"] = json!(icon);
+    }
+    Ok(out)
 }
 
-fn strings(code: &str) -> Vec<String> {
+pub fn page(asked: &Json) -> Result<Json, String> {
+    let id = name(&asked["id"], 40).ok_or("add_page needs an `id`: letters, digits, - and _")?;
+    let title = title(&asked["title"], 60).ok_or("add_page needs a `title`")?;
+    let mut out = json!({ "id": id, "title": title });
+    if let Some(icon) = name(&asked["icon"], 40) {
+        out["icon"] = json!(icon);
+    }
+    Ok(out)
+}
+
+fn data(value: &Json) -> Result<Json, String> {
+    if value.is_null() {
+        return Ok(Json::Null);
+    }
+    let size = serde_json::to_vec(value).map(|b| b.len()).unwrap_or(usize::MAX);
+    if size > DATA_BYTES {
+        return Err(format!("A tab's data is at most {} KB", DATA_BYTES / 1024));
+    }
+    Ok(value.clone())
+}
+
+pub fn web_link(url: &str) -> bool {
+    let rest = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"));
+    url.len() <= 2000
+        && rest.is_some_and(|r| !r.is_empty() && !r.starts_with('/'))
+        && !url.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+pub const BUDGET_PER_BUILD_MS: f64 = 1.0;
+pub const BUDGET_PER_FRAME_MS: f64 = 8.0;
+
+fn ms(v: f64) -> String {
+    if v < 10.0 { format!("{v:.1}") } else { format!("{v:.0}") }
+}
+
+pub fn cost_words(cost: &Json) -> Option<String> {
+    let worst = cost["places"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|p| p["mean_ms"].as_f64().unwrap_or(0.) > BUDGET_PER_BUILD_MS)
+        .max_by(|a, b| a["mean_ms"].as_f64().unwrap_or(0.).total_cmp(&b["mean_ms"].as_f64().unwrap_or(0.)));
+    if let Some(p) = worst {
+        let each = if p["builds"].as_u64().unwrap_or(1) > 1 { "per row" } else { "to build" };
+        return Some(format!("Slow: {} ms {each} (keep it under {} ms)", ms(p["mean_ms"].as_f64().unwrap_or(0.)), ms(BUDGET_PER_BUILD_MS)));
+    }
+    let frame = cost["frame_ms"].as_f64().unwrap_or(0.);
+    (frame > BUDGET_PER_FRAME_MS).then(|| format!("Slow: {} ms in one frame (keep it under {} ms)", ms(frame), ms(BUDGET_PER_FRAME_MS)))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Region {
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub h: f32,
+}
+
+pub fn regions(placements: &Json) -> Vec<Region> {
     let mut out = Vec::new();
-    let mut chars = code.char_indices().peekable();
-    while let Some((_, c)) = chars.next() {
-        match c {
-            '"' | '\'' | '`' => {
-                let mut text = String::new();
-                let mut depth = 0;
-                for (_, ch) in chars.by_ref() {
-                    if c == '`' && ch == '{' {
-                        depth += 1;
-                        if depth == 1 {
-                            text.push('*');
-                        }
-                    } else if c == '`' && ch == '}' && depth > 0 {
-                        depth -= 1;
-                    } else if depth == 0 && ch == c {
-                        break;
-                    } else if depth == 0 {
-                        text.push(ch);
-                    }
-                }
-                if !text.is_empty() && text.chars().all(|ch| ch.is_alphanumeric() || "-_ *".contains(ch)) {
-                    out.push(text);
-                }
+    for p in placements.as_array().into_iter().flatten() {
+        for r in p["regions"].as_array().into_iter().flatten() {
+            let f = |k: &str| r[k].as_f64().unwrap_or(0.) as f32;
+            let region = Region { x: f("x"), y: f("y"), w: f("w"), h: f("h") };
+            if region.w > 0. && region.h > 0. {
+                out.push(region);
             }
-            ',' | '}' | ')' | ';' => break,
-            _ => {}
         }
     }
     out
 }
 
-pub fn describe(source: &str) -> String {
-    let mut words = String::new();
-    for line in source.lines() {
-        let Some(text) = line.trim().strip_prefix("--") else { break };
-        let text = text.trim();
-        if text.is_empty() {
-            if words.is_empty() {
-                continue;
-            }
-            break;
-        }
-        if !words.is_empty() {
-            words.push(' ');
-        }
-        words.push_str(text);
+pub fn around(regions: &[Region], pad: f32, width: f32, height: f32) -> Option<Region> {
+    let first = regions.first()?;
+    let (mut x0, mut y0, mut x1, mut y1) = (first.x, first.y, first.x + first.w, first.y + first.h);
+    for r in &regions[1..] {
+        x0 = x0.min(r.x);
+        y0 = y0.min(r.y);
+        x1 = x1.max(r.x + r.w);
+        y1 = y1.max(r.y + r.h);
     }
-    let end = words.find(". ").map(|i| i + 1).unwrap_or(words.len());
-    let first: String = words[..end].chars().take(160).collect();
-    first.trim_end_matches(':').to_string()
+    let (x0, y0) = ((x0 - pad).max(0.), (y0 - pad).max(0.));
+    let (x1, y1) = ((x1 + pad).min(width), (y1 + pad).min(height));
+    (x1 > x0 && y1 > y0).then_some(Region { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
 }
 
-pub fn write_if_changed(path: &Path, value: &serde_json::Value) -> bool {
-    let bytes = serde_json::to_vec_pretty(value).unwrap_or_default();
-    super::live::put(path, &bytes).unwrap_or(false)
+pub fn crop(rgba: &[u8], width: u32, height: u32, region: Region, scale: f32) -> (u32, u32, Vec<u8>) {
+    let px = |v: f32, max: u32| ((v * scale).round().max(0.) as u32).min(max);
+    let (x0, y0) = (px(region.x, width), px(region.y, height));
+    let (x1, y1) = (px(region.x + region.w, width), px(region.y + region.h, height));
+    let (w, h) = (x1.saturating_sub(x0), y1.saturating_sub(y0));
+    let mut out = Vec::with_capacity((w * h * 4) as usize);
+    for row in y0..y1 {
+        let start = ((row * width + x0) * 4) as usize;
+        let end = start + (w * 4) as usize;
+        if let Some(line) = rgba.get(start..end) {
+            out.extend_from_slice(line);
+        }
+    }
+    (w, h, out)
+}
+
+pub fn save_png(path: &Path, width: u32, height: u32, rgba: &[u8]) -> Result<(), String> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let file = std::fs::File::create(path).map_err(|e| e.to_string())?;
+    let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    encoder.set_depth(png::BitDepth::Eight);
+    encoder
+        .write_header()
+        .and_then(|mut w| w.write_image_data(rgba))
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -5607,328 +4837,142 @@ mod tests {
     use super::*;
 
     #[test]
-    fn files_name_the_modules_they_are() {
-        assert_eq!(module_of("screens/shell/sidebar.luau"), "@app/screens/shell/sidebar");
-        assert_eq!(module_of("screens/chat/init.luau"), "@app/screens/chat");
-        assert_eq!(title("@app/screens/shell/title_bar"), "Shell › Title bar");
+    fn a_tab_is_taken_within_its_limits() {
+        let t = tab(&json!({ "session": "s1", "kind": "pr", "title": "PR #12\nmore", "icon": "pull-request", "data": { "n": 12 } })).unwrap();
+        assert_eq!(t, json!({ "session": "s1", "kind": "pr", "title": "PR #12", "icon": "pull-request", "data": { "n": 12 } }));
+        assert!(tab(&json!({ "kind": "pr", "title": "x" })).unwrap_err().contains("session"));
+        let on_page = tab(&json!({ "page": { "plugin": "github", "id": "pulls" }, "kind": "pr", "title": "x" })).unwrap();
+        assert_eq!((on_page["page"]["plugin"].as_str(), on_page["page"]["id"].as_str(), on_page.get("session")), (Some("github"), Some("pulls"), None));
+        assert!(tab(&json!({ "page": { "plugin": "../x", "id": "p" }, "kind": "pr", "title": "x" })).is_err());
+        assert!(tab(&json!({ "session": "s1", "kind": "p r", "title": "x" })).unwrap_err().contains("kind"));
+        let big = "x".repeat(DATA_BYTES + 1);
+        assert!(tab(&json!({ "session": "s1", "kind": "pr", "title": "x", "data": big })).unwrap_err().contains("KB"));
+        let odd = tab(&json!({ "session": "s1", "kind": "pr", "title": "x", "icon": "../etc" })).unwrap();
+        assert!(odd.get("icon").is_none(), "an icon that isn't a name is left out");
     }
 
     #[test]
-    fn the_catalog_says_what_each_screen_draws_and_the_elements_it_names() {
-        let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
-        let catalog = catalog(&ui);
-        let screens = catalog["screens"].as_array().unwrap();
-        let bar = screens.iter().find(|s| s["module"] == "@app/screens/shell/title_bar").unwrap();
-        assert_eq!(bar["file"], "screens/shell/title_bar.luau");
-        assert!(!bar["description"].as_str().unwrap().is_empty());
-        let named = |s: &serde_json::Value| -> Vec<String> {
-            s["elements"].as_array().unwrap().iter().map(|e| e.as_str().unwrap().to_string()).collect()
-        };
-        assert!(named(bar).contains(&"#titlebar".to_string()) && named(bar).contains(&"#titlebar-actions".to_string()));
-        assert!(screens.iter().all(|s| s.get("hooks").is_none()));
-        assert!(screens.iter().all(|s| !s["module"].as_str().unwrap().starts_with("@app/screens/onboarding")));
-        assert_eq!(
-            elements(concat!(
-                "ui.row { id = \"bar\", class = \"row wide\" }\n",
-                "x.id = \"not-a-prop\"\nlocal ids = { \"no\" }\n",
-                "-- id = \"commented\"\n",
-                "ui.div { class = if on then \"tab file-tab\" else \"tab\", id = `row-{t.id}` }\n",
-                "ui.div { class = `plugin-tab plugin-{name}` }\n",
-                "{ id = s.id }\n",
-            )),
-            vec!["#bar", "#row-*", ".file-tab", ".plugin-*", ".plugin-tab", ".row", ".tab", ".wide"]
-        );
-        assert_eq!(
-            describe("-- The main window's sidebar: rows. More words here.\n-- And on.\n\nlocal x = 1"),
-            "The main window's sidebar: rows."
-        );
+    fn a_slow_plugin_is_said_so_in_words() {
+        let fast = json!({ "places": [{ "at": ".session-title", "builds": 40, "mean_ms": 0.2, "max_ms": 0.6 }], "frame_ms": 3.0 });
+        assert_eq!(cost_words(&fast), None);
+        let rows = json!({ "places": [{ "at": ".session-title", "builds": 40, "mean_ms": 4.24, "max_ms": 9.0 }], "frame_ms": 30.0 });
+        assert_eq!(cost_words(&rows).as_deref(), Some("Slow: 4.2 ms per row (keep it under 1.0 ms)"));
+        let once = json!({ "places": [{ "at": "#titlebar-actions", "builds": 1, "mean_ms": 12.0, "max_ms": 12.0 }] });
+        assert_eq!(cost_words(&once).as_deref(), Some("Slow: 12 ms to build (keep it under 1.0 ms)"));
+        let crowded = json!({ "places": [{ "at": ".message", "builds": 200, "mean_ms": 0.5, "max_ms": 0.9 }], "frame_ms": 20.0 });
+        assert_eq!(cost_words(&crowded).as_deref(), Some("Slow: 20 ms in one frame (keep it under 8.0 ms)"));
+    }
+
+    #[test]
+    fn only_web_links_open() {
+        assert!(web_link("https://github.com/zeronsh/zgx/pull/1264"));
+        assert!(web_link("http://localhost:3000/"));
+        for bad in ["file:///etc/passwd", "javascript:alert(1)", "arbor://settings", "https://", "https:///x", "https://a b", "ftp://x"] {
+            assert!(!web_link(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_page_is_an_id_and_a_title() {
+        assert_eq!(page(&json!({ "id": "prs", "title": "Pull requests" })).unwrap(), json!({ "id": "prs", "title": "Pull requests" }));
+        assert!(page(&json!({ "title": "x" })).is_err());
+    }
+
+    #[test]
+    fn the_picture_is_cut_around_every_placement() {
+        let placed = json!([
+            { "at": ".session-row", "regions": [{ "x": 10, "y": 20, "w": 30, "h": 10 }, { "x": 10, "y": 40, "w": 30, "h": 10 }] },
+            { "at": "#bar", "regions": [{ "x": 0, "y": 0, "w": 0, "h": 0 }] },
+        ]);
+        let rs = regions(&placed);
+        assert_eq!(rs.len(), 2, "a box with no size isn't one");
+        let r = around(&rs, 4., 100., 100.).unwrap();
+        assert_eq!(r, Region { x: 6., y: 16., w: 38., h: 38. });
+        assert_eq!(around(&[], 4., 100., 100.), None);
+        let rgba: Vec<u8> = (0..32).collect();
+        let (w, h, px) = crop(&rgba, 4, 2, Region { x: 1., y: 0., w: 1., h: 1. }, 2.);
+        assert_eq!((w, h), (2, 2));
+        assert_eq!(px, vec![8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31]);
     }
 }
 ]],
-		["apps/zgx/ui/agent_marks_fixture.luau"] = [[
-ui.theme.strict("warn")
-local ds = require("@ds")
-ds.setup()
+		["apps/zgx/ui/account/task_changes.luau"] = [[
+-- How many lines each task changed in its own copy of the project, for the left column. Counted one task at a time, and again only once the task has moved on.
 
-type Agent = { name: string, seed: string, mark: string?, src: string?, by: string? }
+local sessions = require("@account/sessions")
 
-local BUILT_IN: { Agent } = {
-	{ name = "Claude Code", seed = "claude-code", mark = "claude", by = "Anthropic" },
-	{ name = "Codex", seed = "codex", mark = "openai", by = "OpenAI" },
-	{ name = "Cursor", seed = "cursor", mark = "cursor", by = "Cursor" },
-	{ name = "Antigravity", seed = "antigravity", mark = "antigravity", by = "Google" },
-}
-local function registry(id: string, name: string, by: string): Agent
-	return { name = name, seed = id, src = `assets/icons/registry/{id}.svg`, by = by }
-end
-local REGISTRY: { Agent } = {
-	registry("factory-droid", "Factory Droid", "Factory AI"),
-	registry("gemini", "Gemini CLI", "Google"),
-	registry("kimi", "Kimi CLI", "Moonshot AI"),
-	registry("qwen-code", "Qwen Code", "Alibaba Qwen"),
-	registry("goose", "goose", "Block"),
-	registry("cline", "Cline", "Cline Bot"),
-	registry("github-copilot-cli", "Copilot", "GitHub"),
-	registry("junie", "Junie", "JetBrains"),
-	registry("kilo", "Kilo", "Kilo Code"),
-	registry("mistral-vibe", "Mistral Vibe", "Mistral AI"),
-	registry("auggie", "Auggie CLI", "Augment Code"),
-	registry("deepagents", "DeepAgents", "LangChain"),
-	registry("amp-acp", "Amp", "Sourcegraph"),
-	{ name = "Corust Agent", seed = "corust-agent", by = "Corust" },
-}
-local OWN: Agent = { name = "Halcyon agent", seed = "own.halcyon-agent", by = "Yours" }
+local M = {}
 
-local function mark(a: Agent, size: number, bare: boolean?): Node
-	return ds.AgentMark { label = a.name, seed = a.seed, mark = a.mark, src = a.src, size = size, bare = bare }
+export type Changes = { added: number, removed: number, files: number? }
+M.by = ui.state("task_changes", {} :: { [string]: Changes })
+
+local MOST = 30
+local counted: { [string]: string } = {}
+local queue: { string } = {}
+local counting = false
+
+-- `work`: what the engine said of it (arbor_engine::task_work::TaskWork).
+function M.took(id: string, work: any)
+	local some = type(work) == "table" and work.isolated == true and (work.additions or 0) + (work.deletions or 0) > 0
+	M.by:set_key(id, if some then { added = work.additions, removed = work.deletions, files = work.files } else nil)
 end
 
-local function heading(text: string): Node
-	return ui.text { text, text_size = "$font.size.xs", weight = "$font.weight.semibold", color = "$text.tertiary" }
+function M.forget(id: string)
+	M.by:set_key(id, nil)
 end
 
-local function all(): { Agent }
-	local out = table.clone(BUILT_IN)
-	for _, a in REGISTRY do
-		table.insert(out, a)
+local function next_one()
+	local id = table.remove(queue, 1)
+	if not id then
+		counting = false
+		return
 	end
-	table.insert(out, OWN)
-	return out
+	counting = true
+	sessions.task_work(id):after(function(work: any)
+		M.took(id, work)
+		next_one()
+	end, next_one)
 end
 
-local function board(theme: string, title: string): Node
-	local cards: { Node } = {}
-	for _, a in all() do
-		table.insert(cards, ui.row {
-			gap = "$space.3",
-			items = "center",
-			mark(a, 32),
-			ui.column {
-				gap = "$space.1",
-				ui.text { a.name, text_size = "$font.size.md", weight = "$font.weight.medium", color = "$text.primary" },
-				ui.text { a.by or "", text_size = "$font.size.xs", color = "$text.tertiary" },
-			},
-		})
-	end
-	local tabs: { Node } = {}
-	for _, a in all() do
-		table.insert(tabs, ui.div { w = 28, h = 28, items = "center", justify = "center", mark(a, 16, true) })
-	end
-	local rows: { Node } = {}
-	for i, a in all() do
-		if i % 2 == 1 then
-			table.insert(rows, ui.row {
-				gap = "$space.2",
-				items = "center",
-				ui.div { w = 18, h = 18, items = "center", justify = "center", mark(a, 14, true) },
-				ui.text { a.name, text_size = "$font.size.sm", color = "$text.primary" },
-			})
+-- Only a task that works elsewhere than in its project's own folder has lines of its own.
+local function apart(chat: sessions.Chat, paths: { [string]: string }): boolean
+	local own = if chat.project then paths[chat.project] else nil
+	return own ~= nil and chat.cwd ~= nil and chat.cwd ~= own
+end
+
+function M.watch()
+	ui.effect(function()
+		local now = sessions.now:get()
+		local paths: { [string]: string } = {}
+		for _, p in now.projects do
+			paths[p.id] = p.path
 		end
-	end
-	local sidebar: { Node } = {}
-	for i, a in all() do
-		if i % 2 == 0 then
-			table.insert(sidebar, ui.row {
-				gap = "$space.2",
-				items = "center",
-				ui.div { opacity = 0.9, mark(a, 14, true) },
-				ui.text { `Chat on {a.name}`, text_size = "$font.size.sm", color = "$text.secondary" },
-			})
-		end
-	end
-	return ui.column {
-		theme = theme,
-		w = 560,
-		p = "$space.6",
-		gap = "$space.5",
-		bg = "$arbor.window",
-		ui.text { title, text_size = "$font.size.lg", weight = "$font.weight.semibold", color = "$text.primary" },
-		heading("PROVIDERS · ADD AN AGENT (32, on the tile)"),
-		ui.grid { w_full = true, cols = 2, gap = "$space.3", table.unpack(cards) },
-		heading("MODEL PICKER (tabs 16, rows 14, bare)"),
-		ui.row { gap = "$space.1", flex_wrap = true, table.unpack(tabs) },
-		ui.column { gap = "$space.2", table.unpack(rows) },
-		heading("SIDEBAR (14, bare)"),
-		ui.column { gap = "$space.2", table.unpack(sidebar) },
-	}
-end
-
-return ui.row {
-	id = "agent-marks",
-	w_full = true,
-	h_full = true,
-	board("arbor-light", "Light"),
-	board("arbor-dark", "Dark"),
-}
-]],
-		["apps/zgx/ui/demos/example_plugins.luau"] = [[
-local ds = require("@ds")
-local kit = require("@demos/example_kit")
-
-local tab = ui.state("ex_pl_tab", "installed")
-local query = ui.state("ex_pl_query", "")
-local shown = ui.state("ex_pl_state", "ready")
-local removing = ui.state("ex_pl_removing", false)
-local enabled = {
-	linear = ui.state("ex_pl_linear", true),
-	sentry = ui.state("ex_pl_sentry", true),
-	postgres = ui.state("ex_pl_postgres", false),
-	playwright = ui.state("ex_pl_playwright", true),
-}
-
-local INSTALLED = {
-	{ id = "linear", name = "Linear", by = "Arbor", hue = "indigo", version = "2.4.1", about = "Read issues and move them along from a chat." },
-	{ id = "sentry", name = "Sentry", by = "Functional Software", hue = "rose", version = "1.9.0", update = "1.10.0", about = "Pull a stack trace and its release into the conversation." },
-	{ id = "postgres", name = "Postgres", by = "Arbor", hue = "sky", version = "0.8.3", about = "Let agents read a schema and run read-only queries." },
-	{ id = "playwright", name = "Playwright", by = "Microsoft", hue = "emerald", version = "3.2.0", about = "Drive a browser to check what an agent built." },
-}
-local CATALOG = {
-	{ id = "figma", name = "Figma", by = "Figma, Inc.", hue = "orange", version = "1.2.0", about = "Read frames and variables from a design file." },
-	{ id = "slack", name = "Slack", by = "Salesforce", hue = "purple", version = "4.0.2", about = "Hear when an agent needs you, where you already are." },
-	{ id = "datadog", name = "Datadog", by = "Datadog, Inc.", hue = "violet", version = "0.5.1", about = "Bring a monitor's graph and its logs into a chat." },
-}
-
-local function matches(p: any): boolean
-	local q = string.lower(query:get())
-	return q == "" or string.find(string.lower(p.name .. " " .. p.about), q, 1, true) ~= nil
-end
-
-local found = ui.computed(function(): { any }
-	local out = {}
-	for _, p in (if tab:get() == "installed" then INSTALLED else CATALOG) do
-		if matches(p) then
-			table.insert(out, p)
-		end
-	end
-	return out
-end)
-
-local function row(p: any, installed: boolean): Node
-	local control: Node
-	if installed then
-		control = ui.row {
-			gap = "$space.2",
-			items = "center",
-			if p.update then ds.Button { "Update", tone = "secondary", size = "sm" } else nil,
-			ds.Switch { value = enabled[p.id], label = p.name },
-			ds.IconButton { icon = "trash-bin-minimalistic", label = `Remove {p.name}`, size = "sm", tone = "quiet", on_click = function() removing:set(true) end },
-		}
-	else
-		control = ds.Button { "Install", tone = "secondary", size = "sm" }
-	end
-	return ds.Settings.Row {
-		label = p.name,
-		description = p.about,
-		lead = ds.Tile { label = p.name, hue = p.hue, size = 32 },
-		badge = if p.update
-			then ds.Badge { `{p.version} → {p.update}`, tone = "accent", tabular = true }
-			else ds.Badge { p.version, tabular = true },
-		control = control,
-	}
-end
-
-return {
-	id = "ex_plugins",
-	title = "Plugins",
-	about = "Settings → Plugins: what's installed and what could be, searched; each switched on or off, updated or removed. And what shows while the catalog loads, when it can't be reached, and when nothing matches.",
-	demo = function()
-		local function list(which: string): Node
-			return ds.Settings.Each(found, function(p: any): Node
-				return row(p, which == "installed")
-			end, {
-				key = function(p: any): string
-					return p.id
-				end,
-			})
-		end
-		local function nothing(): Node
-			return ds.EmptyState {
-				icon = "search",
-				title = function(): string
-					return `Nothing matches “{query:get()}”`
-				end,
-				body = "Try another word, or look in the other tab.",
-				size = "sm",
-				action = { label = "Clear search", on_click = function() query:set("") end },
-			}
-		end
-		local function body(key: string): Node
-			if key == "loading" then
-				return ds.Settings.Group {
-					ds.SkeletonRow { trail = 40 },
-					ds.SkeletonRow { title = 96, line = 280, trail = 40 },
-					ds.SkeletonRow { title = 120, line = 200, trail = 40 },
-					ds.SkeletonRow { title = 84, line = 260, trail = 40 },
-				}
-			elseif key == "failed" then
-				return ds.Callout {
-					tone = "danger",
-					title = "Couldn't reach the plugin catalog",
-					body = "Your installed plugins still work. Arbor will try again when you're back online.",
-					action = { label = "Try again", on_click = function() shown:set("ready") end },
-				}
-			elseif key == "none" then
-				return ds.EmptyState {
-					icon = "widget",
-					title = "No plugins yet",
-					body = "Plugins give your agents tools: issue trackers, databases, browsers.",
-					action = { label = "Browse plugins", on_click = function() shown:set("ready"); tab:set("browse") end },
-				}
+		local due: { sessions.Chat } = {}
+		for _, c in now.chats do
+			local working = c.status == "working" or c.status == "connecting" or c.status == "waiting"
+			if not working and apart(c, paths) and counted[c.id] ~= `{c.status}@{c.turn}` then
+				table.insert(due, c)
 			end
-			if string.match(key, ":nothing$") then
-				return nothing()
-			end
-			return list(string.match(key, "^list:(%a+)") or "installed")
 		end
-		return kit.stage {
-			states = {
-				{ value = "ready", label = "Ready" },
-				{ value = "loading", label = "Loading" },
-				{ value = "none", label = "Empty" },
-				{ value = "failed", label = "Failed" },
-			},
-			state = shown,
-			w = 900,
-			h = 640,
-			overlays = {
-				ds.Dialog {
-					open = removing,
-					title = "Remove Sentry?",
-					body = "Agents lose its tools in every project. Its settings stay, in case it comes back.",
-					tone = "danger",
-					confirm = { label = "Remove" },
-				},
-			},
-			kit.settings {
-				page = "plugins",
-				ds.Settings.Page {
-					title = "Plugins",
-					description = "Tools your agents can use, in every project in Halcyon Labs.",
-					trail = ds.SearchField { value = query, placeholder = "Search plugins", size = "sm", w = 200 },
-					ui.column {
-						w_full = true,
-						gap = "$space.4",
-						ds.Tabs {
-							value = tab,
-							label = "Plugins",
-							options = {
-								{ value = "installed", label = "Installed", count = #INSTALLED },
-								{ value = "browse", label = "Browse", count = #CATALOG },
-							},
-						},
-						ui.presence(function(): string
-							local s = shown:get()
-							if s ~= "ready" then
-								return s
-							end
-							return if #found:get() > 0 then `list:{tab:get()}` else `list:{tab:get()}:nothing`
-						end, body, { w_full = true, enter = { opacity = { 0, 1 }, duration = 120 }, exit = { opacity = 0, duration = 60 }, mode = "wait" }),
-					},
-				},
-			},
-		}
-	end,
-}
+		table.sort(due, function(a, b)
+			return a.updated > b.updated
+		end)
+		for i, c in due do
+			if i > MOST then
+				break
+			end
+			counted[c.id] = `{c.status}@{c.turn}`
+			if not table.find(queue, c.id) then
+				table.insert(queue, c.id)
+			end
+		end
+		if not counting then
+			next_one()
+		end
+	end)
+end
+
+return M
 ]],
 		["apps/zgx/ui/demos/files.luau"] = [[
 local ds = require("@ds")
@@ -6403,70 +5447,81 @@ return {
 	end,
 }
 ]],
-		["apps/zgx/ui/demos/toggle_button.luau"] = [[
+		["apps/zgx/ui/demos/text_field.luau"] = [[
 local ds = require("@ds")
+local kit = require("@demos/kit")
 
-local function block(title: string, ...: Child): Node
-	return ui.column { gap = "$space.3", ds.SectionTitle { title }, ... }
-end
-local function row(...: Child): Node
-	return ui.row { gap = "$space.3", items = "center", flex_wrap = true, ... }
-end
+local name = ui.state("tf_name", "")
+local email = ui.state("tf_email", "ada@")
+local password = ui.state("tf_password", "correct horse")
+local token = ui.state("tf_token", "zrn_live_4f9a")
+local url = ui.state("tf_url", "")
+local small = ui.state("tf_small", "")
+local large = ui.state("tf_large", "")
+local readonly = ui.state("tf_disabled", "Can't change this")
+local branch = ui.state("tf_branch", "zeron/primitives")
 
 return {
-	id = "toggle-button",
-	title = "Toggle button",
-	about = "An icon button that stays on: the same square, inks and tooltip, holding a selection's flat wash while on.",
-	demo = function(): Node
-		local case = ui.state("toggle_case", false)
-		local word = ui.state("toggle_word", true)
-		local regex = ui.state("toggle_regex", false)
-		local wrap = ui.state("toggle_wrap", true)
-		local on = ui.state("toggle_on", true)
-		local off = ui.state("toggle_off", false)
-		return ui.column {
-			gap = "$space.6",
-			block(
-				"OFF AND ON",
-				row(
-					ds.ToggleButton { on = off, label = "Off", text = "Aa" },
-					ds.ToggleButton { on = on, label = "On", text = "Aa" },
-					ds.ToggleButton { on = off, label = "Off", icon = "wrap-text" },
-					ds.ToggleButton { on = on, label = "On", icon = "wrap-text" },
-					ds.ToggleButton { on = off, label = "Disabled", icon = "wrap-text", disabled = true }
-				)
-			),
-			block(
-				"SIZES",
-				row(
-					ds.ToggleButton { on = wrap, label = "Small", icon = "wrap-text", size = "sm" },
-					ds.ToggleButton { on = wrap, label = "Medium", icon = "wrap-text", size = "md" },
-					ds.ToggleButton { on = wrap, label = "Large", icon = "wrap-text", size = "lg" },
-					ds.ToggleButton { on = case, label = "Small", text = "Aa", size = "sm" },
-					ds.ToggleButton { on = case, label = "Medium", text = "Aa", size = "md" },
-					ds.ToggleButton { on = case, label = "Large", text = "Aa", size = "lg" }
-				)
-			),
-			block(
-				"BESIDE ICON BUTTONS",
-				ds.Glass {
-					kind = "island",
-					p = "$space.1",
-					w = 300,
-					ui.row {
-						gap = "$arbor.space.hair",
-						items = "center",
-						ui.text { "Find", grow = 1, px = "$space.2", text_size = "$font.size.sm", color = "$text.tertiary" },
-						ds.ToggleButton { on = case, label = "Match Case", text = "Aa", size = "sm", tooltip_side = "bottom" },
-						ds.ToggleButton { on = word, label = "Whole Word", text = "ab", size = "sm", tooltip_side = "bottom" },
-						ds.ToggleButton { on = regex, label = "Use Pattern", text = ".*", size = "sm", tooltip_side = "bottom" },
-						ds.IconButton { icon = "arrow-up", label = "Previous Match", size = "sm", tooltip_side = "bottom" },
-						ds.IconButton { icon = "arrow-down", label = "Next Match", size = "sm", tooltip_side = "bottom" },
-						ds.IconButton { icon = "close", label = "Close", size = "sm", tooltip_side = "bottom" },
-					},
+	id = "text_field",
+	title = "Text field",
+	about = "One line of text in the field's frame: label, hint, error, count, a leading icon, clear and reveal. Hover firms the hairline; focus takes the accent and the ring.",
+	demo = function()
+		return kit.page(
+			kit.block(
+				"WITH A LABEL AND A HINT",
+				ui.row {
+					gap = "$space.6",
+					items = "start",
+					flex_wrap = true,
+					kit.form(
+						ds.TextField { value = name, label = "Name", placeholder = "Ada Lovelace", hint = "As it shows to your team." },
+						ds.TextField {
+							value = email,
+							label = "Email",
+							placeholder = "you@example.com",
+							icon = "global",
+							inputmode = "email",
+							error = function()
+								local v = email:get()
+								return if v ~= "" and not string.find(v, "@.+%.") then "That isn't a full address yet." else nil
+							end,
+						}
+					),
+					kit.form(
+						ds.TextField { value = password, label = "Password", password = true, hint = "At least 12 characters." },
+						ds.TextField {
+							value = branch,
+							label = "Branch",
+							icon = "git-branch",
+							clearable = true,
+							count = {
+								of = function()
+									return #branch:get()
+								end,
+								soft = 40,
+								max = 60,
+							},
+						}
+					),
 				}
 			),
-		}
+			kit.block(
+				"SIZES",
+				kit.row(
+					ds.TextField { value = small, size = "sm", placeholder = "Small", w = 180 },
+					ds.TextField { value = url, placeholder = "Medium", w = 200 },
+					ds.TextField { value = large, size = "lg", placeholder = "Large", w = 220 }
+				)
+			),
+			kit.block(
+				"PIECES",
+				kit.row(
+					ds.TextField { value = token, icon = "lock-keyhole-unlocked", clearable = true, w = 240, name = "Token" },
+					ds.TextField { value = url, placeholder = "Jump to…", icon = "map-arrow-right", trailing = ds.Kbd { keys = "cmd+k" }, w = 220 },
+					ds.TextField { value = readonly, disabled = true, w = 200, name = "Disabled" }
+				)
+			)
+		)
 	end,
 }
 ]],
@@ -9636,36 +8691,290 @@ local FilesPane: FilesPane = setmetatable(M, {
 }) :: any
 return FilesPane
 ]],
-		["apps/zgx/ui/panel_route_fixture.luau"] = [[
-local ds = require("@ds")
--- Closed until a test opens it, or asks for the default (main_screen.test.luau).
-require("@app/screens/settings/prefs").open_panel_with_task:set(false)
-ds.setup()
-local route = require("@app/screens/shell/route")
-route.open_session("unresolved")
-
-local Panel = require("@app/screens/panel")
-ui.command { id = "test.new_chat", title = "New Chat", run = function()
-	route.new_chat("none")
-end }
-
-return Panel.Panel { no_project = true, w_full = true, h_full = true }
-]],
-		["apps/zgx/ui/screens/chat/composer_place.luau"] = [[
--- Placement only: dimensions come from the composer's size contract.
-
+		["apps/zgx/ui/ds/math.luau"] = [[
 local M = {}
 
-function M.new_offset(page: number, rest: number, presented: number, foot: number, hero_offset: number): number
-	local centered = hero_offset - rest / 2
-	return if page > 0 then math.min(centered, page / 2 - foot - presented) else centered
+M.render = ui.persist("math_render", true)
+M.face = ui.persist("math_face", "fira")
+M.size = ui.persist("math_size", 100)
+
+local locale = require("@self/locale")
+local function face(value: string, label: string, style_key: string): { value: string, label: string, style: string }
+	return setmetatable({ value = value, label = label }, {
+		__index = function(_, field: string): string?
+			return if field == "style" then locale.s(style_key) else nil
+		end,
+	}) :: any
+end
+M.FACES = {
+	face("fira", "Fira Math", "ds.math.style.fira"),
+	face("stix", "STIX Two", "ds.math.style.stix"),
+	face("computer-modern", "Computer Modern", "ds.math.style.computer_modern"),
+	face("libertinus", "Libertinus", "ds.math.style.libertinus"),
+	face("pagella", "TeX Gyre Pagella", "ds.math.style.pagella"),
+	face("euler", "Euler", "ds.math.style.euler"),
+}
+M.SIZES = { 90, 100, 110, 120, 135, 150 }
+
+export type Layout = { w: number, ascent: number, descent: number, left: number, path: { number } }
+
+function M.lay_out(tex: string, display: boolean?): any
+	local ok, laid = pcall(ui.call_sync, "math.layout", { tex = tex, display = display == true, face = M.face:get() })
+	return if ok then laid else nil
 end
 
-function M.dock_offset(page: number, rest: number, presented: number, foot: number, hero_offset: number): number
-	return page / 2 + M.new_offset(page, rest, presented, foot, hero_offset) + presented - (page - foot)
+local function path_of(laid: Layout, scale: number): any
+	local p = ui.path()
+	local n = laid.path
+	local i = 1
+	while i <= #n do
+		local op = n[i]
+		if op == 0 then
+			p = p:move(n[i + 1] * scale, n[i + 2] * scale)
+			i += 3
+		elseif op == 1 then
+			p = p:line(n[i + 1] * scale, n[i + 2] * scale)
+			i += 3
+		elseif op == 2 then
+			p = p:quad(n[i + 1] * scale, n[i + 2] * scale, n[i + 3] * scale, n[i + 4] * scale)
+			i += 5
+		elseif op == 3 then
+			p = p:cubic(n[i + 1] * scale, n[i + 2] * scale, n[i + 3] * scale, n[i + 4] * scale, n[i + 5] * scale, n[i + 6] * scale)
+			i += 7
+		else
+			p = p:close()
+			i += 1
+		end
+	end
+	return p
+end
+
+export type Props = {
+	tex: string,
+	display: boolean?,
+	size: number?,
+	ink: string?,
+	laid: Layout?,
+	[any]: any,
+}
+
+function M.Math(props: Props): Node?
+	local first = props.laid or M.lay_out(props.tex, props.display)
+	if first == nil or first.error ~= nil then
+		return nil
+	end
+	local tex, display = props.tex, props.display
+	local laid = ui.computed(function(): any
+		local now = M.lay_out(tex, display)
+		return if now and now.error == nil then now else first
+	end)
+	local text = props.size or (ui.theme.get("arbor.prose.size") :: number?) or 15
+	local function scale(): number
+		return text * M.size:get() / 100
+	end
+	local shape: any, shaped_for: any, shaped_at = nil, nil, 0
+	local function current_shape(): any
+		local l, at = laid:get(), scale()
+		if l ~= shaped_for or at ~= shaped_at then
+			shape, shaped_for, shaped_at = path_of(l, at), l, at
+		end
+		return shape
+	end
+	local ink = props.ink or "$text.primary"
+	local node: { [any]: any } = {
+		w = function(): number
+			return math.ceil(laid:get().w * scale())
+		end,
+		h = function(): number
+			local l = laid:get()
+			return math.ceil((l.ascent + l.descent) * scale())
+		end,
+		shrink = 0,
+		role = "img",
+		label = tex,
+		draw = function(c: any)
+			c:fill(current_shape(), ink)
+		end,
+	}
+	for k, v in props do
+		if k ~= "tex" and k ~= "display" and k ~= "size" and k ~= "ink" and k ~= "laid" then
+			node[k] = v
+		end
+	end
+	return ui.canvas(node)
+end
+
+M.prepare = require("@self/math_source").prepare
+
+function M.Display(tex: string, fallback: () -> Node): Node
+	return ui.presence(function(): string
+		return if M.render:get() then "math" else "code"
+	end, function(kind: string): Node
+		local box = ui.ref()
+		local formula = if kind == "math" then M.Math { tex = tex, display = true, ref = box } else nil
+		if not formula then
+			return fallback()
+		end
+		local function w(): number
+			return box.width or 0
+		end
+		local function h(): number
+			return box.height or 0
+		end
+		local source = `$${tex}$$`
+		local function size(): number
+			return math.max(1, w() / (0.6 * math.max(1, #source)) * 1.3)
+		end
+		return ui.div {
+			class = "md-math",
+			relative = true,
+			w_full = true,
+			min_w = 0,
+			overflow = "hidden",
+			py = ui.raw(6, "a display formula's clear space, as markdown/math.rs's DISPLAY_PAD_Y"),
+			ui.text {
+				source,
+				literal = true,
+				aria_hidden = true,
+				font = "$font.mono",
+				text_size = size,
+				absolute = true,
+				left = 0,
+				top = ui.raw(6, "the formula's top, past the clear space above it"),
+				w = w,
+				h = h,
+				line_height = h,
+				wrap = false,
+				overflow = "hidden",
+				color = ui.raw("#00000000", "unseen: only selection and copy read it"),
+			},
+			formula,
+		}
+	end, { w_full = true })
 end
 
 return M
+]],
+		["apps/zgx/ui/ds/stat.luau"] = [[
+export type Live<T> = T | () -> T
+export type Props = {
+	value: Live<string>,
+	label: Live<string>?,
+	delta: Live<string?>?,
+	tone: Live<any>?,
+	size: string?,
+	line: string?,
+}
+
+local function read<T>(v: Live<T>?): T?
+	if type(v) == "function" then
+		return (v :: any)()
+	end
+	return v :: any
+end
+
+return function(props: Props): Node
+	local function delta(): string
+		local d = read(props.delta)
+		return if type(d) == "string" then d else ""
+	end
+	local function label(): string
+		local l = read(props.label)
+		return if type(l) == "string" then l else ""
+	end
+	return ui.column {
+		class = "stat",
+		gap = "$arbor.space.hair",
+		min_w = 0,
+		ui.row {
+			items = "baseline",
+			gap = "$arbor.space.tight",
+			min_w = 0,
+			ui.text {
+				function(): string
+					return read(props.value) or ""
+				end,
+				literal = true,
+				tabular = true,
+				truncate = true,
+				text_size = props.size or "$arbor.visual.text.xxl.size",
+				line_height = props.line or "$arbor.visual.text.xxl.line",
+				weight = "$font.weight.semibold",
+				letter_spacing = -0.3,
+				color = function(): any
+					local tone = read(props.tone)
+					return if tone and delta() == "" then tone else "$text.primary"
+				end,
+			},
+			ui.show(
+				function(): boolean
+					return delta() ~= ""
+				end,
+				ui.text {
+					delta,
+					literal = true,
+					tabular = true,
+					text_size = "$arbor.visual.text.sm.size",
+					line_height = "$arbor.visual.text.sm.line",
+					weight = "$font.weight.medium",
+					color = function(): any
+						return read(props.tone) or "$text.secondary"
+					end,
+				}
+			),
+		},
+		ui.show(
+			function(): boolean
+				return label() ~= ""
+			end,
+			ui.text {
+				label,
+				literal = true,
+				truncate = true,
+				text_size = "$arbor.visual.text.sm.size",
+				line_height = "$arbor.visual.text.sm.line",
+				color = "$text.secondary",
+			}
+		),
+	}
+end
+]],
+		["apps/zgx/ui/elapsed_fixture.luau"] = [[
+local locale = require("@ds/locale")
+
+return ui.column {
+	ui.text { locale.elapsed(42), literal = true },
+	ui.text { locale.elapsed(60), literal = true },
+	ui.text { locale.elapsed(202), literal = true },
+	ui.text { locale.elapsed(3922), literal = true },
+}
+]],
+		["apps/zgx/ui/plugin_surfaces_fixture.luau"] = [[
+local node = require("./shell_fixture")
+local route = require("@app/screens/shell/route")
+-- Closed until a test opens it, or asks for the default (main_screen.test.luau).
+require("@app/screens/settings/prefs").open_panel_with_task:set(false)
+local Panel = require("@app/screens/panel")
+
+ui.command {
+	id = "page",
+	title = "A plugin lists a page",
+	run = function()
+		ui.shared("plugins.pages", {} :: { any }):set({
+			{ plugin = "prs", plugin_name = "PRs", id = "open", title = "Pull requests", icon = "pull-request" },
+		})
+	end,
+}
+ui.command {
+	id = "tab",
+	title = "A plugin opens a tab in the open session's panel",
+	run = function()
+		local session = route.current:peek().session
+		Panel.open_plugin_tab(session, { plugin = "prs", kind = "pr", title = "PR 12", icon = "pull-request", data = { n = 12 } })
+	end,
+}
+
+return node
 ]],
 	},
 }

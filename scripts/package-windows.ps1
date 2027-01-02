@@ -120,7 +120,7 @@ function Get-StagedBuiltinsDigest($BuiltinsSha256) {
 }
 
 function Copy-Scripts([string]$From, [string]$To) {
-    robocopy $From $To /E /NFL /NDL /NJH /NJS /NP /XD .zgx /XF .lock .DS_Store | Out-Null
+    robocopy $From $To /E /NFL /NDL /NJH /NJS /NP /XD .zgx | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copying $From failed ($LASTEXITCODE)" }
     $global:LASTEXITCODE = 0
 }
@@ -195,12 +195,19 @@ try {
     Copy-Item -LiteralPath 'LICENSE','THIRD_PARTY_NOTICES.md','dist/arbor.png' -Destination $stage
     $licenses = Join-Path $stage 'licenses/fonts'
     New-Item -ItemType Directory -Force -Path $licenses | Out-Null
-    Copy-Item -Path 'assets/fonts/licenses/*' -Destination $licenses
+    Copy-Item -Path 'apps/zgx/fonts/*-OFL.txt' -Destination $licenses
     Copy-Item -LiteralPath 'crates/voice/NOTICE.md' -Destination (Join-Path $stage 'licenses/speech-models.txt')
     if ($ZgxVersion) {
         $files = Join-Path $stage "beta/$version"
         Copy-Scripts 'apps/zgx/ui' (Join-Path $files 'ui')
-        Remove-Item -LiteralPath (Join-Path $files 'ui/tests') -Recurse -Force
+        $uiDest = Join-Path $files 'ui'
+        foreach ($dir in @('tests', 'demos')) {
+            $p = Join-Path $uiDest $dir
+            if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force }
+        }
+        foreach ($pat in @('gallery.luau', '*_fixture.luau', '*_stub.luau', '*_preview.luau', 'french_clock.luau', 'onboarding_order.luau', '.lock', '.DS_Store')) {
+            Get-ChildItem -LiteralPath $uiDest -Filter $pat -File -Force | Remove-Item -Force
+        }
         Copy-BuiltinPlugins 'apps/zgx/plugins-builtin' (Join-Path $files 'plugins-builtin')
         # Each ships the canonical SDK, as scripts/package-zgx-macos.sh.
         foreach ($dir in Get-ChildItem -Directory -LiteralPath (Join-Path $files 'plugins-builtin')) {
@@ -247,7 +254,6 @@ try {
                 throw "Built-in plugins digest mismatch: $ZgxEngine embeds $engineBuiltinsDigest, but staged package-manifest.json hashes to $stagedBuiltinsDigest. Supply a matching -ZgxEngine or rebuild arbor.exe from this checkout."
             }
         }
-        Copy-Item -Path 'apps/zgx/fonts/*-OFL.txt' -Destination $licenses
         python scripts/crate-licenses.py (Join-Path $stage 'licenses/rust-crates.txt')
         if ($LASTEXITCODE -ne 0) { throw 'Collecting the licences failed' }
     }

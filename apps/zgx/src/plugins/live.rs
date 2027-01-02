@@ -17,7 +17,11 @@ fn not_the_app(rel: &str) -> bool {
     let first = rel.split('/').next().unwrap_or(rel);
     matches!(first, "demos" | "tests" | ".zgx") || super::official::source_file(rel)
         || matches!(rel, "gallery.luau" | "consent.luau" | "template_consent.luau")
-        || (!rel.contains('/') && rel.ends_with("_fixture.luau"))
+        || (!rel.contains('/')
+            && (rel.ends_with("_fixture.luau")
+                || rel.ends_with("_stub.luau")
+                || rel.ends_with("_preview.luau")
+                || matches!(rel, "french_clock.luau" | "onboarding_order.luau")))
 }
 
 pub fn never_templated(rel: &str) -> bool {
@@ -1039,7 +1043,7 @@ mod tests {
         assert_eq!((id.as_str(), name.as_str()), ("t-copy", "Tidy copy"));
         assert_eq!(new_id(&t, "My Dark  Theme!"), "my-dark-theme");
         assert_eq!(new_id(&t, "T"), "template-t");
-        assert_eq!(new_id(&t, "Zeron"), "template-zeron");
+        assert_eq!(new_id(&t, "Arbor"), "template-arbor");
         assert_eq!(new_id(&t, "  "), "template");
         std::fs::create_dir_all(t.join("airy")).unwrap();
         assert_eq!(new_id(&t, "Airy"), "airy-2");

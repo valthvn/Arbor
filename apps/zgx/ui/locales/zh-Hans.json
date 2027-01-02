@@ -310,17 +310,6 @@
         "right": "右箭头"
       }
     },
-    "account_row": {
-      "settings": "设置"
-    },
-    "card_actions": {
-      "share_x": "分享到 X",
-      "shared": "已分享",
-      "copy_link": "拷贝链接",
-      "copied": "已拷贝",
-      "save_image": "保存图像",
-      "group": "分享你的名片"
-    },
     "file_viewer": {
       "status": {
         "modified": "已修改",
@@ -412,19 +401,6 @@
         "clear_search": "清除搜索"
       }
     },
-    "appearance_picker": {
-      "color_scheme": "配色方案",
-      "scheme": {
-        "system": "跟随系统",
-        "light": "浅色",
-        "dark": "深色"
-      },
-      "window": "窗口",
-      "frosted": "毛玻璃",
-      "opaque": "不透明",
-      "frosted_hint": "柔和地透出桌面。",
-      "opaque_hint": "所有表面均不透明。"
-    },
     "shortcut_recorder": {
       "none": "无",
       "name": "快捷键",
@@ -462,20 +438,9 @@
     "layout": {
       "breadcrumbs": "路径导航"
     },
-    "org_list": {
-      "invited": "{from}邀请了你",
-      "decline": "拒绝",
-      "accept": "接受"
-    },
     "title_bar": {
       "toggle_sidebar": "切换侧边栏",
       "forward": "前进"
-    },
-    "address_line": {
-      "checking_label": "正在检查地址",
-      "checking": "正在检查",
-      "available": "可用",
-      "taken": "已被使用"
     },
     "files_pane": {
       "toggle_tree": "切换文件树",
@@ -652,23 +617,6 @@
       "files_in_folders": "{folders} 个文件夹中的 {count} {n, plural, other {个文件}}",
       "files_match": "{total} 个文件中有 {n} 个匹配",
       "filter": "筛选文件"
-    },
-    "github_block": {
-      "connecting": "正在连接 GitHub",
-      "contacting": "正在联系 GitHub…",
-      "waiting": "等待你在 GitHub 上批准…",
-      "expired": "代码在批准前已过期。",
-      "not_connected": "未连接",
-      "connect": "连接",
-      "disconnect": "断开连接",
-      "copy_code": "拷贝 GitHub 代码 {code}",
-      "enter_code": "在 GitHub 上输入此代码",
-      "approve": "在 GitHub 上批准 Arbor。此页面会自动继续。",
-      "open_github": "打开 GitHub",
-      "repositories": "{n, plural, other {# 个仓库}}",
-      "no_repositories": "尚未选择仓库",
-      "and_more": "{first}及另外 {n} 个",
-      "choose": "在 GitHub 上选择"
     },
     "lightbox": {
       "image_copied": "已拷贝图像",
@@ -1052,9 +1000,6 @@
       "left": "剩余 {percent}%",
       "trial": "试用",
       "more": "其他智能体…"
-    },
-    "effort_slider": {
-      "reasoning": "推理强度"
     },
     "provider_card": {
       "resets_at": "{when}重置",

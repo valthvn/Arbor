@@ -1,4 +1,3 @@
-local CardSeed = require("@self/card_seed")
 local FadeText = require("@self/fade_text")
 local locale = require("@self/locale")
 local theme_art = require("@self/theme_art")
@@ -10,10 +9,37 @@ M.hidden = ui.persist("private_text_hidden", false)
 local ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
 local KEEP = "[@%.%-_+]"
 local STEP = 0x9e3779b9
+local TWO_16 = 0x10000
 local TWO_32 = 0x100000000
 
+local function mul32(a: number, b: number): number
+	local a_lo = a % TWO_16
+	local a_hi = (a - a_lo) / TWO_16
+	local lo = (a_lo * b) % TWO_32
+	local hi = ((a_hi * b) % TWO_16) * TWO_16
+	return (lo + hi) % TWO_32
+end
+
+local function mix(h: number): number
+	h = bit32.bxor(h, bit32.rshift(h, 16))
+	h = mul32(h, 0x85ebca6b)
+	h = bit32.bxor(h, bit32.rshift(h, 13))
+	h = mul32(h, 0xc2b2ae35)
+	h = bit32.bxor(h, bit32.rshift(h, 16))
+	return h
+end
+
+local function hash(s: string): number
+	local h = 0x811c9dc5
+	for i = 1, #s do
+		h = bit32.bxor(h, string.byte(s, i))
+		h = mul32(h, 0x01000193)
+	end
+	return mix(h)
+end
+
 function M.stand_in(value: string): string
-	local seed = CardSeed.hash(value)
+	local seed = hash(value)
 	local out = table.create(#value)
 	local n = #ALPHABET
 	local place = 0
@@ -22,7 +48,7 @@ function M.stand_in(value: string): string
 		if string.find(ch, KEEP) then
 			table.insert(out, ch)
 		else
-			local h = CardSeed.mix((seed + place * STEP) % TWO_32)
+			local h = mix((seed + place * STEP) % TWO_32)
 			local at = (h % n) + 1
 			table.insert(out, string.sub(ALPHABET, at, at))
 		end

@@ -4,7 +4,7 @@ use zgx_script::{ScriptHost, Value};
 
 static FAMILIES: OnceLock<Vec<(String, bool)>> = OnceLock::new();
 
-const BUNDLED: [&str; 2] = ["Geist", "Geist Mono"];
+const BUNDLED: [&str; 5] = ["Figtree", "Geist", "Geist Mono", "Martian Mono", "Schibsted Grotesk"];
 
 pub fn install(host: &ScriptHost) {
     host.async_action("fonts.list", |_| async {
@@ -95,7 +95,7 @@ mod tests {
         assert!(is_fixed_width(&face(include_bytes!("../fonts/GeistMono.ttf"))));
         assert!(is_fixed_width(&face(include_bytes!("../fonts/GeistMono-Medium.ttf"))));
         assert!(!is_fixed_width(&face(include_bytes!("../fonts/Geist.ttf"))));
-        assert!(!is_fixed_width(&face(include_bytes!("../fonts/InstrumentSerif-Regular.ttf"))));
+        assert!(!is_fixed_width(&face(include_bytes!("../fonts/SchibstedGrotesk.ttf"))));
     }
 
     #[test]

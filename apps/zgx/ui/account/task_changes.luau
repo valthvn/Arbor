@@ -12,7 +12,7 @@ local counted: { [string]: string } = {}
 local queue: { string } = {}
 local counting = false
 
--- `work`: what the engine said of it (zeron_engine::task_work::TaskWork).
+-- `work`: what the engine said of it (arbor_engine::task_work::TaskWork).
 function M.took(id: string, work: any)
 	local some = type(work) == "table" and work.isolated == true and (work.additions or 0) + (work.deletions or 0) > 0
 	M.by:set_key(id, if some then { added = work.additions, removed = work.deletions, files = work.files } else nil)

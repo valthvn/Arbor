@@ -310,17 +310,6 @@
         "right": "Right Arrow"
       }
     },
-    "account_row": {
-      "settings": "Settings"
-    },
-    "card_actions": {
-      "share_x": "Share on X",
-      "shared": "Shared",
-      "copy_link": "Copy link",
-      "copied": "Copied",
-      "save_image": "Save image",
-      "group": "Share your card"
-    },
     "file_viewer": {
       "status": {
         "modified": "Modified",
@@ -412,19 +401,6 @@
         "clear_search": "Clear search"
       }
     },
-    "appearance_picker": {
-      "color_scheme": "Color scheme",
-      "scheme": {
-        "system": "System",
-        "light": "Light",
-        "dark": "Dark"
-      },
-      "window": "Window",
-      "frosted": "Frosted",
-      "opaque": "Opaque",
-      "frosted_hint": "The desktop shows through, softly.",
-      "opaque_hint": "Solid surfaces throughout."
-    },
     "shortcut_recorder": {
       "none": "None",
       "name": "Shortcut",
@@ -462,20 +438,9 @@
     "layout": {
       "breadcrumbs": "Breadcrumbs"
     },
-    "org_list": {
-      "invited": "{from} invited you",
-      "decline": "Decline",
-      "accept": "Accept"
-    },
     "title_bar": {
       "toggle_sidebar": "Toggle sidebar",
       "forward": "Forward"
-    },
-    "address_line": {
-      "checking_label": "Checking the address",
-      "checking": "Checking",
-      "available": "Available",
-      "taken": "Taken"
     },
     "files_pane": {
       "toggle_tree": "Toggle File Tree",
@@ -652,23 +617,6 @@
       "files_in_folders": "{count} {n, plural, one {file} other {files}} in {folders} folders",
       "files_match": "{n} of {total} files match",
       "filter": "Filter files"
-    },
-    "github_block": {
-      "connecting": "Connecting GitHub",
-      "contacting": "Contacting GitHub…",
-      "waiting": "Waiting for you to approve on GitHub…",
-      "expired": "The code expired before it was approved.",
-      "not_connected": "Not connected",
-      "connect": "Connect",
-      "disconnect": "Disconnect",
-      "copy_code": "Copy GitHub code {code}",
-      "enter_code": "Enter this code on GitHub",
-      "approve": "Approve Arbor there. This page moves on by itself.",
-      "open_github": "Open GitHub",
-      "repositories": "{n, plural, one {1 repository} other {# repositories}}",
-      "no_repositories": "No repositories selected yet",
-      "and_more": "{first} and {n} more",
-      "choose": "Choose on GitHub"
     },
     "lightbox": {
       "image_copied": "Image copied",
@@ -1052,9 +1000,6 @@
       "left": "{percent}% left",
       "trial": "on trial",
       "more": "Other agents…"
-    },
-    "effort_slider": {
-      "reasoning": "Reasoning"
     },
     "provider_card": {
       "resets_at": "resets {when}",

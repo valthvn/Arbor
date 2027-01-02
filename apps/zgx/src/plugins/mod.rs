@@ -10,7 +10,6 @@ pub mod records;
 pub mod surfaces;
 pub mod github;
 pub mod store;
-pub mod commands;
 pub mod db;
 pub mod settings;
 pub mod recovery;
@@ -1835,7 +1834,7 @@ pub fn dev_plugins(host: &ScriptHost) {
         let allowed: Vec<String> = manifest["commands"].as_array().into_iter().flatten().filter_map(|c| c.as_str().map(str::to_string)).collect();
         host.async_action(format!("plugin.{id}.run"), move |asked: Value| {
             let (asked, allowed) = (value_json(&asked), allowed.clone());
-            async move { off_thread(move || commands::run(&asked, &allowed)).await.ok_or("The program couldn't be run")?.map(|v| json_value(&v)) }
+            async move { off_thread(move || arbor_plugin_guard::commands::run(&asked, &allowed)).await.ok_or("The program couldn't be run")?.map(|v| json_value(&v)) }
         });
         let db_path = db::path_in(&std::env::temp_dir().join(format!("zgx-dev-plugins-{}", std::process::id())), &id);
         host.async_action(format!("plugin.{id}.db"), move |asked: Value| {
@@ -1878,7 +1877,7 @@ fn dev_github(host: &ScriptHost, id: &str) {
             async move {
                 match hit {
                     Some(p) => Ok(json_value(&json!({ "status": 0, "stdout": p["stdout"].as_str().unwrap_or_default(), "stderr": "" }))),
-                    None => off_thread(move || commands::run(&asked, &real)).await.ok_or("The program couldn't be run")?.map(|v| json_value(&v)),
+                    None => off_thread(move || arbor_plugin_guard::commands::run(&asked, &real)).await.ok_or("The program couldn't be run")?.map(|v| json_value(&v)),
                 }
             }
         });
@@ -3255,7 +3254,7 @@ impl Bridge {
                     }
                     let allowed: Vec<String> = item.json["commands"].as_array().into_iter().flatten().filter_map(|c| c.as_str().map(str::to_string)).collect();
                     let asked = value_json(&asked);
-                    let ran = off_thread(move || commands::run(&asked, &allowed)).await.ok_or("The program couldn't be run")??;
+                    let ran = off_thread(move || arbor_plugin_guard::commands::run(&asked, &allowed)).await.ok_or("The program couldn't be run")??;
                     Ok(json_value(&ran))
                 }
             }

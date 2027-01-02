@@ -72,9 +72,6 @@ return {
 			page("settings", "Settings", function()
 				return require("@demos/settings")
 			end),
-			page("onboarding_blocks", "Onboarding", function()
-				return require("@demos/onboarding")
-			end),
 			page("structure", "Structure and actions", function()
 				return require("@demos/structure")
 			end),
@@ -88,9 +85,6 @@ return {
 		pages = {
 			page("ex_welcome", "Welcome", function()
 				return require("@demos/example_welcome")
-			end),
-			page("ex_appearance", "Make it yours", function()
-				return require("@demos/example_appearance")
 			end),
 			page("ex_setup_agents", "Your agents", function()
 				return require("@demos/example_setup_agents")

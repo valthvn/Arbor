@@ -88,7 +88,12 @@ plutil -replace LSMinimumSystemVersion -string "13.0" "$PLIST"
 plutil -convert xml1 "$PLIST"
 plutil -lint "$PLIST" >/dev/null
 
-rsync -a --exclude '.zgx/' --exclude '/tests/' --exclude '.lock' --exclude '.DS_Store' \
+rsync -a \
+  --exclude '.zgx/' --exclude '/tests/' --exclude '/demos/' \
+  --exclude '/gallery.luau' --exclude '/*_fixture.luau' \
+  --exclude '/*_stub.luau' --exclude '/*_preview.luau' \
+  --exclude '/french_clock.luau' --exclude '/onboarding_order.luau' \
+  --exclude '.lock' --exclude '.DS_Store' \
   "$ROOT/apps/zgx/ui/" "$APP/Contents/Resources/ui/"
 # Exclude all dot-named files and directories in built-in plugins to match
 # runtime plugin hashing/snapshot inspection (`crates/engine/src/plugins/files.rs`).
@@ -183,7 +188,7 @@ PY
 fi
 
 mkdir -p "$APP/Contents/Resources/licenses/fonts"
-cp "$ROOT/assets/fonts/licenses/"* "$ROOT/apps/zgx/fonts/"*-OFL.txt "$APP/Contents/Resources/licenses/fonts/"
+cp "$ROOT/apps/zgx/fonts/"*-OFL.txt "$APP/Contents/Resources/licenses/fonts/"
 cp "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/LICENSE" "$APP/Contents/Resources/licenses/"
 cp "$ROOT/crates/voice/NOTICE.md" "$APP/Contents/Resources/licenses/speech-models.txt"
 

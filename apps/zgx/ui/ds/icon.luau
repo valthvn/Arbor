@@ -122,7 +122,6 @@ export type Name =
 	| "check-circle"
 	| "tag"
 	| "inbox"
-	| "chat-add"
 	| "user-rounded"
 	| "users-group-rounded"
 	| "tuning"
@@ -148,7 +147,7 @@ export type Props = {
 	color: any?,
 }
 
-local SAME: { [string]: string } = { magnifer = "search" }
+local SAME: { [string]: string } = {}
 local SVGS: { [string]: string } = require("@ds/icon_svgs")
 local function file(name: string): string
 	local key = SAME[name] or name

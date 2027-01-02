@@ -2,9 +2,9 @@ ui.theme.strict("warn")
 local ds = require("@ds")
 ds.setup()
 local ModelPicker = require("@ds/model_picker")
-local EffortSlider = require("@ds/effort_slider")
+local EffortRow = require("@ds/effort_row")
 
-local THREE: { EffortSlider.Level } = {
+local THREE: { EffortRow.Level } = {
 	{ value = "low", label = "Low" },
 	{ value = "medium", label = "Medium" },
 	{ value = "high", label = "High" },

@@ -9,7 +9,7 @@ local Cargo = require("@ds/composer_cargo")
 local Dock = require("@ds/composer_dock")
 local Ask = require("@ds/composer_ask")
 local Dropdown = require("@ds/dropdown")
-local EffortSlider = require("@ds/effort_slider")
+local EffortRow = require("@ds/effort_row")
 
 type Page = { id: string, title: string, about: string, demo: () -> Node, foot: (() -> Node)?, fill: boolean? }
 
@@ -53,14 +53,14 @@ local HARNESSES: { ds.Harness } = {
 	{ id = "codex", label = "Codex", mark = "openai" },
 	{ id = "grok", label = "Grok", mark = "grok" },
 }
-local CLAUDE_EFFORT: { EffortSlider.Level } = {
+local CLAUDE_EFFORT: { EffortRow.Level } = {
 	{ value = "low", label = "Low" },
 	{ value = "medium", label = "Medium" },
 	{ value = "high", label = "High" },
 	{ value = "xhigh", label = "Extra high" },
 	{ value = "max", label = "Max" },
 }
-local GPT_EFFORT: { EffortSlider.Level } = {
+local GPT_EFFORT: { EffortRow.Level } = {
 	{ value = "minimal", label = "Minimal" },
 	{ value = "low", label = "Low" },
 	{ value = "medium", label = "Medium" },

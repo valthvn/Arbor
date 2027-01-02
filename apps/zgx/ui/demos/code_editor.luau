@@ -185,8 +185,7 @@ local JSON = [[
   "themes": ["arbor-dark", "arbor-light"],
   "fonts": {
     "sans": "Geist",
-    "mono": "Geist Mono",
-    "serif": "Instrument Serif"
+    "mono": "Geist Mono"
   },
   "editor": {
     "tabSize": 4,

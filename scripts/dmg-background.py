@@ -5,7 +5,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FONT = os.path.join(ROOT, "assets/fonts/GeistMono.ttf")
+FONT = os.path.join(ROOT, "apps/zgx/fonts/GeistMono.ttf")
 OUT = os.path.join(ROOT, "dist/macos")
 
 W, H = 660, 400

@@ -14,23 +14,7 @@ local theme_art = require("@ds/theme_art")
 
 local M = {}
 
-local function settings_rule(): Node
-	if ds.Settings.Rule then
-		return ds.Settings.Rule()
-	end
-	return ui.div {
-		class = "settings-rule",
-		h = 1,
-		w_full = true,
-		shrink = 0,
-		bg = "$arbor.settings.rule",
-		aria_hidden = true,
-	}
-end
-
-local later = ds.Settings.Later or function(on: () -> boolean, row: Node): Node
-	return ui.show(on, ui.column { w_full = true, settings_rule(), row })
-end
+local later = ds.Settings.Later
 
 M.ID = "providers"
 M.TITLE = "Providers"
@@ -432,7 +416,7 @@ local function more(): Node
 		if theme_art.on() then
 			return ui.div { h = 1, w_full = true, shrink = 0, bg = "$arbor.page.edge", aria_hidden = true }
 		end
-		return settings_rule()
+		return ds.Settings.Rule()
 	end
 	local inner = ui.column {
 		w_full = true,

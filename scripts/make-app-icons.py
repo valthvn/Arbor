@@ -55,15 +55,12 @@ def ico(sizes):
 
 def main():
     icons = ROOT / "apps/zgx/ui/assets"
-    (ROOT / "assets/icon.svg").write_text(tile())
     (ROOT / "dist/arbor.svg").write_text(tile(6))
     (ROOT / "dist/arbor.png").write_bytes(png(tile(6), 1024))
     (ROOT / "dist/macos/icon-1024.png").write_bytes(png(tile(10), 1024))
     (ROOT / "dist/macos/Arbor.icon/Assets/mark.svg").write_text(mark(INK))
     (ROOT / "dist/windows/arbor.ico").write_bytes(ico((16, 24, 32, 48, 64, 128, 256)))
     (icons / "icons/arbor-mark.svg").write_text(mark(INK))
-    (icons / "icons/ui/zeron-logo.svg").write_text(mark("currentColor"))
-    (ROOT / "assets/icons/zeron-logo.svg").write_text(mark("currentColor"))
     (icons / "favicons/arbor.png").write_bytes(png(tile(3), 64))
 
 

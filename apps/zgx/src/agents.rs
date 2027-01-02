@@ -329,11 +329,6 @@ pub fn install(host: &ScriptHost) {
         { let allowed = crate::plugins::preview::refuse("agents.install"); async move { allowed?; a.install(text(&id)).await.map_err(String::from) } }
     });
     let a = agents.clone();
-    host.action("agents.cancel_install", move |id| {
-        let id = text(&id);
-        a.spawn_call("CancelInstall", json!({ "harness": id }));
-    });
-    let a = agents.clone();
     host.async_action("agents.use_reset", move |args| {
         let a = a.clone();
         let account = args.field("account").map(text).unwrap_or_default();

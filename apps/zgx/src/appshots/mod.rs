@@ -354,6 +354,7 @@ pub fn tag_attachments(list: Value, shots: &[Shown]) -> Value {
 
 pub type Capturer = Arc<dyn Fn() -> Result<Captured, CaptureError> + Send + Sync>;
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn platform_capturer() -> Capturer {
     #[cfg(target_os = "macos")]
     {
@@ -373,6 +374,7 @@ pub async fn capture_off_thread(capturer: Capturer, dir: PathBuf) -> Result<Stag
     rx.recv().await.unwrap_or_else(|| Err("The capture stopped.".into()))
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn staged_value(s: &Staged) -> Value {
     let mut fields = vec![
         ("id", Value::from(s.id.as_str())),
@@ -405,6 +407,7 @@ struct Prefs {
     asked_text: bool,
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 struct Appshots {
     prefs: RefCell<Prefs>,
     state: Shared,
@@ -415,6 +418,7 @@ struct Appshots {
     tasks: TaskSpawner,
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 impl Appshots {
     fn active(&self) -> Option<Shortcut> {
         let p = self.prefs.borrow();
@@ -476,12 +480,15 @@ impl Appshots {
     }
 }
 
-pub(crate) static SOUND: &[u8] = include_bytes!("../../../../assets/sounds/appshot.wav");
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) static SOUND: &[u8] = include_bytes!("../../sounds/appshot.wav");
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn play_sound() {
     std::thread::spawn(|| crate::settings::play(SOUND));
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 #[allow(unexpected_cfgs)]
 fn app_is_active() -> bool {
     #[cfg(target_os = "macos")]
@@ -587,8 +594,6 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
         let _ = first;
         me.publish();
     });
-    let me = shots.clone();
-    host.action("appshots.capture", move |_| me.capture(platform_capturer()));
 }
 
 #[cfg(test)]
