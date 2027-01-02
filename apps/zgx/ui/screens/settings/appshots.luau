@@ -1,6 +1,7 @@
 -- Settings → Appshots: the shipping app's page (crates/ui settings/ appshots.rs), its rows and words: Appshots on or off, their sound, the global shortcut (record
 
 local ds = require("@ds")
+local Shortcut = require("@ds/shortcut_recorder")
 local search = require("@app/screens/settings/search")
 local Appshots = require("@app/screens/chat/appshots")
 
@@ -29,103 +30,6 @@ end
 local function badge(ready: () -> boolean, missing: Message): Node
 	return ui.show(ready, ds.Badge { ui.t("settings.appshots.ready"), tone = "success" }, ds.Badge { missing, tone = "warning" })
 end
-
-local function shown(combo: string): string
-	return ui.shortcut_text(combo)
-end
-
-local NAMED: { [string]: string } = {
-	[" "] = "space",
-	Tab = "tab",
-	Enter = "enter",
-	ArrowUp = "up",
-	ArrowDown = "down",
-	ArrowLeft = "left",
-	ArrowRight = "right",
-	Home = "home",
-	End = "end",
-	PageUp = "pageup",
-	PageDown = "pagedown",
-}
-local function combo_of(e: KeyEvent): string?
-	if not (e.ctrl or e.alt or e.meta) then
-		return nil
-	end
-	local key = NAMED[e.key]
-	if not key and string.match(e.key, "^F%d+$") then
-		local n = tonumber(string.sub(e.key, 2)) or 0
-		key = if n >= 1 and n <= 20 then string.lower(e.key) else nil
-	end
-	if not key and e.code then
-		local letter = string.match(e.code, "^Key(%a)$") or string.match(e.code, "^Digit(%d)$")
-		key = if letter then string.lower(letter) else nil
-	end
-	if not key and string.match(e.key, "^%w$") then
-		key = string.lower(e.key)
-	end
-	if not key then
-		return nil
-	end
-	local parts = {}
-	if e.ctrl then
-		table.insert(parts, "ctrl")
-	end
-	if e.alt then
-		table.insert(parts, "alt")
-	end
-	if e.shift then
-		table.insert(parts, "shift")
-	end
-	if e.meta then
-		table.insert(parts, "cmd")
-	end
-	table.insert(parts, key)
-	return table.concat(parts, "+")
-end
-
-local Recorder = ui.component(function(_: {}): Node
-	local listening = ui.use_state(false)
-	local function stop()
-		listening:set(false)
-		Appshots.set_recording(false)
-	end
-	return ds.Button {
-		tone = "secondary",
-		size = "sm",
-		label = function(): string
-			return if listening:get() then ui.t("settings.appshots.press"):get() else ui.t("settings.appshots.change_shortcut", { keys = shown(Appshots.shortcut:get()) }):get()
-		end,
-		on_click = function()
-			listening:set(true)
-			Appshots.set_recording(true)
-		end,
-		on_blur = function()
-			if listening:peek() then
-				stop()
-			end
-		end,
-		on_key = function(e: KeyEvent): boolean?
-			if not listening:peek() then
-				return nil
-			end
-			if e.key == "Escape" then
-				stop()
-				return true
-			end
-			local combo = combo_of(e)
-			if combo then
-				Appshots.shortcut:set(combo)
-				stop()
-			end
-			return true
-		end,
-		ui.text {
-			function(): string
-				return if listening:get() then ui.t("settings.appshots.press_now"):get() else shown(Appshots.shortcut:get())
-			end,
-		},
-	} :: any
-end)
 
 local function grant(which: string, first: Message): Node
 	local asked = ui.use_state(false)
@@ -176,7 +80,21 @@ M.view = ui.component(function(_: {}): Node
 							then ui.t("settings.appshots.shortcut.ready"):get()
 							else ui.t("settings.appshots.shortcut.unavailable"):get()
 					end,
-					control = ui.row { gap = "$space.2", items = "center", badge(shortcut_ready, ui.t("settings.appshots.set_up")), Recorder {} },
+					control = ui.row {
+						gap = "$space.2",
+						items = "center",
+						badge(shortcut_ready, ui.t("settings.appshots.set_up")),
+						Shortcut.Recorder {
+							value = function(): string
+								return Appshots.shortcut:get()
+							end,
+							on_change = function(combo: string)
+								Appshots.shortcut:set(combo)
+							end,
+							label = ui.t("settings.appshots.shortcut.label"),
+							on_listening = Appshots.set_recording,
+						},
+					},
 				}),
 				row("destination", {
 					label = ui.t("settings.appshots.destination.label"),
