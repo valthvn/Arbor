@@ -1,5 +1,3 @@
-use zgx_script::Value;
-
 pub fn open_sign_in(url: &str) -> std::io::Result<()> {
     if no_browser(url) {
         return Ok(());
@@ -38,9 +36,4 @@ pub fn no_browser(url: &str) -> bool {
     true
 }
 
-pub fn text(value: &Value) -> String {
-    match value {
-        Value::Str(s) => s.to_string(),
-        _ => String::new(),
-    }
-}
+pub(crate) use crate::bridge::text;

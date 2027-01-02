@@ -52,14 +52,7 @@ pub fn install(cx: &mut WindowContext, host: &ScriptHost) {
     } });
 }
 
-fn text(value: Option<&Value>) -> String {
-    value.map(crate::auth::text).unwrap_or_default()
-}
-
-fn opt_text(value: Option<&Value>) -> Option<String> {
-    let t = text(value);
-    (!t.is_empty()).then_some(t)
-}
+use crate::bridge::{field_text as text, opt_text};
 
 fn said(error: String) -> String {
     if engine::outcome(&error) == "offline" {

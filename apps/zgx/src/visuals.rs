@@ -395,9 +395,7 @@ pub fn draw(id: &str, arg: Value) -> Value {
     VISUALS.with(|v| v.with(id, |e| e.draw(&arg)).unwrap_or(Value::Nil))
 }
 
-fn text(value: Option<&Value>) -> String {
-    value.map(crate::auth::text).unwrap_or_default()
-}
+use crate::bridge::field_text as text;
 
 async fn open(v: Rc<Visuals>, arg: Value) -> Result<Value, String> {
     let id = text(arg.field("id"));

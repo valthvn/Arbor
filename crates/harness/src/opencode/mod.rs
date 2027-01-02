@@ -1228,21 +1228,10 @@ fn http_client() -> reqwest::Client {
         .unwrap_or_default()
 }
 
+use arbor_proto::file_mentions::percent_encode_path;
+
 fn encode_directory(dir: &str) -> String {
     percent_encode_path(dir)
-}
-
-fn percent_encode_path(dir: &str) -> String {
-    let mut out = String::with_capacity(dir.len());
-    for b in dir.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => {
-                out.push(b as char)
-            }
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 fn truncate_body(body: &str) -> String {

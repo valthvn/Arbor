@@ -514,6 +514,7 @@ pub mod model_context;
 pub mod omp;
 pub mod opencode;
 pub mod pi;
+mod private_file;
 pub mod process;
 mod scratch;
 pub mod shell_env;

@@ -289,25 +289,9 @@ fn lit(base: [f32; 4], normal: V3, key: V3, glow: f32) -> [f32; 4] {
     let light = ambient + key_light + fill + glow;
     let mut out = base;
     for channel in &mut out[..3] {
-        *channel = to_srgb((to_linear(*channel) * light).min(1.0));
+        *channel = crate::linear_to_srgb((crate::srgb_to_linear(*channel) * light).min(1.0));
     }
     out
-}
-
-fn to_linear(c: f32) -> f32 {
-    if c <= 0.04045 {
-        c / 12.92
-    } else {
-        ((c + 0.055) / 1.055).powf(2.4)
-    }
-}
-
-fn to_srgb(c: f32) -> f32 {
-    if c <= 0.0031308 {
-        c * 12.92
-    } else {
-        1.055 * c.powf(1.0 / 2.4) - 0.055
-    }
 }
 
 fn clip_near(polygon: &[Vertex], near: f32) -> Vec<Vertex> {

@@ -86,13 +86,7 @@ impl SetPlugins for ScriptHost {
 }
 const MOST_FALLBACKS: usize = 12;
 
-pub(crate) fn json_value(json: &Json) -> Value {
-    Value::from_json(&json.to_string()).unwrap_or(Value::Nil)
-}
-
-pub(crate) fn value_json(value: &Value) -> Json {
-    serde_json::from_str(&value.to_json()).unwrap_or(Json::Null)
-}
+pub(crate) use crate::bridge::{json_value, off_thread, value_json};
 
 #[derive(Clone, Debug, Default)]
 pub struct Item {
@@ -1481,14 +1475,6 @@ thread_local! {
     static LIVE_OVERLAY: RefCell<live::Overlay> = RefCell::default();
     static LIVE_JUDGED: RefCell<Option<live::Judged>> = const { RefCell::new(None) };
     static LIVE_LAID: RefCell<live::Laid> = RefCell::default();
-}
-
-pub(crate) async fn off_thread<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
-    let (tell, mut heard) = zgx::task::latest::<T>();
-    std::thread::spawn(move || {
-        tell.send(work());
-    });
-    heard.recv().await
 }
 
 fn lays_again(previewing: bool, overlay: &live::Overlay, trust: Option<&live::Judged>, id: &str) -> bool {

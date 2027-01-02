@@ -47,13 +47,7 @@ fn cache_dir() -> PathBuf {
     cache.unwrap_or_else(std::env::temp_dir).join("arbor/mermaid")
 }
 
-async fn off_thread<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
-    let (tx, mut rx) = zgx::task::latest();
-    std::thread::spawn(move || {
-        tx.send(work());
-    });
-    rx.recv().await
-}
+use crate::bridge::off_thread;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Rgba([f32; 4]);
@@ -109,18 +103,17 @@ pub struct Request {
 
 impl Request {
     fn from_value(arg: &Value) -> Result<Request, String> {
-        let text = |v: Option<&Value>| v.map(crate::auth::text).unwrap_or_default();
-        let source = text(arg.field("source"));
+        let source = crate::bridge::field_text(arg.field("source"));
         let dark = arg.field("dark").is_some_and(Value::truthy);
         let colors = arg.field("colors");
         let color = |name: &str, fallback: Rgba| {
-            Rgba::parse(&text(colors.and_then(|c| c.field(name)))).unwrap_or(fallback)
+            Rgba::parse(&crate::bridge::field_text(colors.and_then(|c| c.field(name)))).unwrap_or(fallback)
         };
         let (ink, ground) = if dark { (Rgba::WHITE, Rgba::BLACK) } else { (Rgba::BLACK, Rgba::WHITE) };
         let text_color = color("text", ink.opacity(0.92));
         Ok(Request {
             dark,
-            font: text(arg.field("font")),
+            font: crate::bridge::field_text(arg.field("font")),
             background: color("background", ground),
             code: color("code", text_color.opacity(0.04)),
             text: text_color,

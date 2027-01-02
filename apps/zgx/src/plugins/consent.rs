@@ -158,7 +158,7 @@ pub fn review(bridge: &Rc<Bridge>, id: &str) {
     let seen: Seen = Rc::default();
     let weak = Rc::downgrade(bridge);
     let (ids, slot, seen_) = (id_cell.clone(), shown_cell.clone(), seen.clone());
-    let window = bridge.windows.open(options(), move |cx| {
+    let window = bridge.windows.open(sheet_options(), move |cx| {
         let Some(bridge) = weak.upgrade() else { return };
         let host = host(cx, &bridge, ids.clone(), slot.clone(), seen_.clone());
         crate::serve_sheet(cx, host, "consent.luau", crate::dev::switch("ARBOR_ZGX_REVIEW").is_some());
@@ -172,24 +172,21 @@ pub fn review(bridge: &Rc<Bridge>, id: &str) {
     *bridge.consent.borrow_mut() = Some(Consent { window, id: id_cell, shown: shown_cell, seen });
 }
 
-fn options() -> WindowOptions {
+pub(super) fn sheet_options() -> WindowOptions {
     WindowOptions {
         resizable: false,
         ..crate::arbor_window(SIZE.0, SIZE.1)
     }
 }
 
-fn host(cx: &mut WindowContext, bridge: &Rc<Bridge>, id: Rc<RefCell<String>>, slot: Rc<RefCell<Option<Shared>>>, seen: Seen) -> ScriptHost {
-    let host = ScriptHost::new(&cx.ui.runtime, crate::ui_dir().join("consent.luau"))
+pub(super) fn sheet_host(cx: &mut WindowContext, entry: &str) -> ScriptHost {
+    let host = ScriptHost::new(&cx.ui.runtime, crate::ui_dir().join(entry))
         .app_id(crate::APP_ID)
         .large_heap_goal(150)
         .limits(crate::script_limits());
     host.window_chrome(cx.window_info.titlebar_area.clone(), cx.window_info.controls.clone());
     host.window_zoom(&cx.ui);
     crate::transparency::install(cx, &host);
-    let shared = host.shared("consent", shown(bridge, &id.borrow(), false, None));
-    see(&seen, bridge, &id.borrow());
-    *slot.borrow_mut() = Some(shared.clone());
     let window = cx.window.clone();
     host.action("appearance", move |value| {
         crate::set_appearance(
@@ -202,6 +199,14 @@ fn host(cx: &mut WindowContext, bridge: &Rc<Bridge>, id: Rc<RefCell<String>>, sl
     });
     let window = cx.window.clone();
     host.action("close", move |_| window.close());
+    host
+}
+
+fn host(cx: &mut WindowContext, bridge: &Rc<Bridge>, id: Rc<RefCell<String>>, slot: Rc<RefCell<Option<Shared>>>, seen: Seen) -> ScriptHost {
+    let host = sheet_host(cx, "consent.luau");
+    let shared = host.shared("consent", shown(bridge, &id.borrow(), false, None));
+    see(&seen, bridge, &id.borrow());
+    *slot.borrow_mut() = Some(shared.clone());
 
     let (weak, window, out, ids, seen_) = (Rc::downgrade(bridge), cx.window.clone(), shared.clone(), id.clone(), seen.clone());
     host.action("plugins.decide", move |arg| {
@@ -326,7 +331,7 @@ async fn mint_review(id: &str, hash: &str) -> Result<String, String> {
     answer["review"].as_str().map(str::to_string).ok_or_else(|| "review: none given".to_string())
 }
 
-fn said(error: &str) -> String {
+pub(super) fn said(error: &str) -> String {
     match error {
         "offline" | "closed" => "Arbor isn't running right now. Try again in a moment.".into(),
         other => other.to_string(),

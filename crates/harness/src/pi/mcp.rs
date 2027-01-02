@@ -1,4 +1,3 @@
-use std::io::Write as _;
 use std::path::Path;
 
 use crate::{HarnessError, process::Command, scratch::ScratchDir};
@@ -6,16 +5,7 @@ use crate::{HarnessError, process::Command, scratch::ScratchDir};
 const CONFIG_FILE_SENTINEL: &str = "const CONFIG_FILE = null;";
 
 fn write_private_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let mut opts = std::fs::OpenOptions::new();
-    opts.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt as _;
-        opts.mode(0o600);
-    }
-    let mut file = opts.open(path)?;
-    file.write_all(bytes)?;
-    file.flush()
+    crate::private_file::write_private_file(path, bytes, true)
 }
 
 fn write_attachment(

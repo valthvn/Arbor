@@ -263,13 +263,7 @@ fn keep_words_at(path: &std::path::Path, words: serde_json::Map<String, Json>) -
     write_settings_at(path, serde_json::Map::from_iter([(NEWS_WORDS.to_owned(), words)]))
 }
 
-async fn off_thread<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
-    let (tx, mut rx) = zgx::task::latest();
-    std::thread::spawn(move || {
-        tx.send(work());
-    });
-    rx.recv().await
-}
+use crate::bridge::off_thread;
 
 const BANNERS: &str = "notificationsEnabled";
 const BACKGROUND_ONLY: &str = "notificationsBackgroundOnly";

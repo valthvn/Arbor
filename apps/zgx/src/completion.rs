@@ -10,9 +10,7 @@ pub fn install(host: &ScriptHost) {
     host.async_action("chat.invocations", |arg| async move { invocations(arg).await });
 }
 
-fn text(value: Option<&Value>) -> String {
-    value.map(crate::auth::text).unwrap_or_default()
-}
+use crate::bridge::field_text as text;
 
 async fn invocations(arg: Value) -> Result<Value, String> {
     let harness = text(arg.field("harness"));

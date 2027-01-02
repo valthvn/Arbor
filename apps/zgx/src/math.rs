@@ -114,10 +114,9 @@ fn to_value(laid: &Laid) -> Value {
 
 pub fn install(host: &ScriptHost) {
     host.function("math.layout", |arg| {
-        let text = |v: Option<&Value>| v.map(crate::auth::text).unwrap_or_default();
-        let tex = text(arg.field("tex"));
+        let tex = crate::bridge::field_text(arg.field("tex"));
         let display = arg.field("display").is_some_and(Value::truthy);
-        let face = face(&text(arg.field("face")));
+        let face = face(&crate::bridge::field_text(arg.field("face")));
         KEPT.with(|kept| to_value(&kept.borrow_mut().get(&tex, display, face)))
     });
 }

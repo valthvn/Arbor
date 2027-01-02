@@ -205,23 +205,13 @@ fn operation_token() -> u64 {
     })
 }
 
-fn text(value: Option<&Value>) -> String {
-    match value {
-        Some(value) => crate::auth::text(value),
-        None => String::new(),
-    }
-}
+use crate::bridge::{field_text as text, opt_text};
 
 fn host_absolute(path: &str) -> bool {
     let bytes = path.as_bytes();
     path.starts_with('/')
         || path.starts_with("\\\\")
         || (bytes.len() >= 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' && matches!(bytes[2], b'\\' | b'/'))
-}
-
-fn opt_text(value: Option<&Value>) -> Option<String> {
-    let t = text(value);
-    (!t.is_empty()).then_some(t)
 }
 
 const ARTWORK_PATHS: &[&str] = &[

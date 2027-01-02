@@ -3589,11 +3589,7 @@ async fn warm_cleared(args: Value) -> Result<Value, Outcome> {
     if !warm_latest(&id, n) {
         return Ok(Value::Nil);
     }
-    unwarm(json_value(json!({ "id": id }))).await
-}
-
-fn json_value(json: Json) -> Value {
-    Value::from_json(&json.to_string()).unwrap_or(Value::Nil)
+    unwarm(crate::bridge::json_value(&json!({ "id": id }))).await
 }
 
 fn plain_id(id: &str) -> bool {
@@ -3705,13 +3701,7 @@ fn use_local_path_directly(
     true
 }
 
-async fn off_thread<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Option<T> {
-    let (tx, mut rx) = zgx::task::latest();
-    std::thread::spawn(move || {
-        tx.send(work());
-    });
-    rx.recv().await
-}
+use crate::bridge::off_thread;
 
 fn base_name(name: &str) -> &str {
     std::path::Path::new(name)
@@ -5167,9 +5157,7 @@ fn switch_mark(harness: &str) -> Option<String> {
     crate::agents::glyph(harness)
 }
 
-fn single_line(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
-}
+use arbor_proto::view::single_line;
 
 fn copy_value(text: &str) -> Value {
     if text.trim().is_empty() { Value::Nil } else { Value::from(text) }

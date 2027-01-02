@@ -9,8 +9,8 @@ pub struct FileMentionLink {
     pub is_dir: bool,
 }
 
-fn percent_encode_path(path: &str) -> String {
-    let mut out = String::new();
+pub fn percent_encode_path(path: &str) -> String {
+    let mut out = String::with_capacity(path.len());
     for byte in path.bytes() {
         if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~' | b'/') {
             out.push(byte as char);

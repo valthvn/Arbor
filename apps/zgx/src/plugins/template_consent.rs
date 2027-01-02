@@ -3,14 +3,13 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use serde_json::{Value as Json, json};
-use zgx_desktop::{WindowContext, WindowHandle, WindowOptions};
+use zgx_desktop::{WindowContext, WindowHandle};
 use zgx_script::{ScriptHost, Shared, Value};
 
 use super::{Bridge, json_value};
 use crate::auth::text;
 use crate::engine;
 
-const SIZE: (f64, f64) = (460., 540.);
 const RECHECK: Duration = Duration::from_millis(1000);
 const RECHECKS: u32 = 10;
 
@@ -133,7 +132,7 @@ pub fn review(bridge: &Rc<Bridge>, pending: &str) {
     let last: Last = Rc::default();
     let weak = Rc::downgrade(bridge);
     let (names, slot, gen_, last_) = (pending_cell.clone(), shown_cell.clone(), generation.clone(), last.clone());
-    let window = bridge.windows.open(options(), move |cx| {
+    let window = bridge.windows.open(super::consent::sheet_options(), move |cx| {
         let Some(bridge) = weak.upgrade() else { return };
         let host = host(cx, &bridge, names.clone(), slot.clone(), gen_.clone(), last_.clone());
         crate::serve_sheet(cx, host, "template_consent.luau", crate::dev::switch("ARBOR_ZGX_TEMPLATE_REVIEW").is_some());
@@ -146,13 +145,6 @@ pub fn review(bridge: &Rc<Bridge>, pending: &str) {
     });
 }
 
-fn options() -> WindowOptions {
-    WindowOptions {
-        resizable: false,
-        ..crate::arbor_window(SIZE.0, SIZE.1)
-    }
-}
-
 fn host(
     cx: &mut WindowContext,
     bridge: &Rc<Bridge>,
@@ -161,28 +153,10 @@ fn host(
     generation: Rc<Cell<u64>>,
     last: Last,
 ) -> ScriptHost {
-    let host = ScriptHost::new(&cx.ui.runtime, crate::ui_dir().join("template_consent.luau"))
-        .app_id(crate::APP_ID)
-        .large_heap_goal(150)
-        .limits(crate::script_limits());
-    host.window_chrome(cx.window_info.titlebar_area.clone(), cx.window_info.controls.clone());
-    host.window_zoom(&cx.ui);
-    crate::transparency::install(cx, &host);
+    let host = super::consent::sheet_host(cx, "template_consent.luau");
     let shared = host.shared("template_consent", record(None, true, None));
     *slot.borrow_mut() = Some(shared.clone());
     fetch(shared.clone(), last.clone(), pending.borrow().clone(), generation.clone(), None);
-    let window = cx.window.clone();
-    host.action("appearance", move |value| {
-        crate::set_appearance(
-            &window,
-            match value {
-                Value::Bool(dark) => Some(dark),
-                _ => None,
-            },
-        )
-    });
-    let window = cx.window.clone();
-    host.action("close", move |_| window.close());
 
     let (weak, window, out) = (Rc::downgrade(bridge), cx.window.clone(), shared);
     host.action("templates.decide", move |arg| {
@@ -250,17 +224,10 @@ fn host(
                 Ok(_) => window.close(),
                 Err(error) => {
                     let name = pending.borrow().clone();
-                    fetch(out, last, name, generation, Some(said(&error)));
+                    fetch(out, last, name, generation, Some(super::consent::said(&error)));
                 }
             }
         });
     });
     host
-}
-
-fn said(error: &str) -> String {
-    match error {
-        "offline" | "closed" => "Arbor isn't running right now. Try again in a moment.".into(),
-        other => other.to_string(),
-    }
 }

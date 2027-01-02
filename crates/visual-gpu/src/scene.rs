@@ -794,19 +794,11 @@ fn normalize(a: V3) -> V3 {
     }
 }
 
-fn to_linear(c: f32) -> f32 {
-    if c <= 0.04045 {
-        c / 12.92
-    } else {
-        ((c + 0.055) / 1.055).powf(2.4)
-    }
-}
-
 fn linear(rgba: [f32; 4]) -> [f32; 4] {
     [
-        to_linear(rgba[0]),
-        to_linear(rgba[1]),
-        to_linear(rgba[2]),
+        arbor_visual::srgb_to_linear(rgba[0]),
+        arbor_visual::srgb_to_linear(rgba[1]),
+        arbor_visual::srgb_to_linear(rgba[2]),
         rgba[3],
     ]
 }

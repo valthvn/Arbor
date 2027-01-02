@@ -8,6 +8,7 @@ mod agents;
 mod appshots;
 mod auth;
 mod bots;
+mod bridge;
 mod carried_settings;
 mod call;
 mod chat;

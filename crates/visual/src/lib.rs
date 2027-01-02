@@ -25,7 +25,10 @@ pub use scene::{
     Camera, CameraFrame, Environment, FaceView, Material, Prim, Projection, Scene, Sprite,
     TextureData, TextureSource, V3,
 };
-pub use style::{Align, CHART_SERIES, Color, Justify, TOKEN_NAMES, TextSize, Token, Weight};
+pub use style::{
+    Align, CHART_SERIES, Color, Justify, TOKEN_NAMES, TextSize, Token, Weight, linear_to_srgb,
+    srgb_to_linear,
+};
 
 pub const MAX_SCRIPT_BYTES: usize = 256 * 1024;
 const MEMORY_LIMIT: usize = 64 * 1024 * 1024;

@@ -101,6 +101,18 @@ impl Mcp {
         self.publish_auth();
     }
 
+    fn set_auth_error(&self, id: &str, generation: u64, flow_id: Option<String>, message: impl Into<String>) {
+        self.set_auth(
+            id,
+            AuthFlow {
+                generation,
+                phase: "error",
+                flow_id,
+                error: Some(message.into()),
+            },
+        );
+    }
+
     fn clear_auth(&self, id: &str) -> Option<String> {
         let prev = self.auth.borrow_mut().remove(id);
         self.publish_auth();
@@ -138,15 +150,7 @@ impl Mcp {
                         .call("CancelMcpAuth", json!({ "flowId": flow_id }))
                         .await;
                     if mcp.is_current_generation(&id, generation) {
-                        mcp.set_auth(
-                            &id,
-                            AuthFlow {
-                                generation,
-                                phase: "error",
-                                flow_id: Some(flow_id),
-                                error: Some("Authorization timed out.".to_string()),
-                            },
-                        );
+                        mcp.set_auth_error(&id, generation, Some(flow_id), "Authorization timed out.");
                     }
                     return;
                 }
@@ -189,26 +193,15 @@ impl Mcp {
                                     .filter(|s| !s.trim().is_empty())
                                     .unwrap_or("Authorization failed.")
                                     .to_string();
-                                mcp.set_auth(
-                                    &id,
-                                    AuthFlow {
-                                        generation,
-                                        phase: "error",
-                                        flow_id: Some(flow_id),
-                                        error: Some(message),
-                                    },
-                                );
+                                mcp.set_auth_error(&id, generation, Some(flow_id), message);
                                 return;
                             }
                             other => {
-                                mcp.set_auth(
+                                mcp.set_auth_error(
                                     &id,
-                                    AuthFlow {
-                                        generation,
-                                        phase: "error",
-                                        flow_id: Some(flow_id),
-                                        error: Some(format!("Unexpected authorization status: {other}")),
-                                    },
+                                    generation,
+                                    Some(flow_id),
+                                    format!("Unexpected authorization status: {other}"),
                                 );
                                 return;
                             }
@@ -221,15 +214,7 @@ impl Mcp {
                         if error == "closed" || error == "offline" {
                             continue;
                         }
-                        mcp.set_auth(
-                            &id,
-                            AuthFlow {
-                                generation,
-                                phase: "error",
-                                flow_id: Some(flow_id),
-                                error: Some(error),
-                            },
-                        );
+                        mcp.set_auth_error(&id, generation, Some(flow_id), error);
                         return;
                     }
                 }
@@ -487,15 +472,7 @@ pub fn install(host: &ScriptHost) {
                 Ok(reply) => reply,
                 Err(error) => {
                     if m.is_current_generation(&id, generation) {
-                        m.set_auth(
-                            &id,
-                            AuthFlow {
-                                generation,
-                                phase: "error",
-                                flow_id: None,
-                                error: Some(error.clone()),
-                            },
-                        );
+                        m.set_auth_error(&id, generation, None, error.clone());
                     }
                     return Err(error);
                 }
@@ -520,15 +497,7 @@ pub fn install(host: &ScriptHost) {
                         .await;
                 }
                 let msg = "Refused to open an invalid authorization URL.".to_string();
-                m.set_auth(
-                    &id,
-                    AuthFlow {
-                        generation,
-                        phase: "error",
-                        flow_id: None,
-                        error: Some(msg.clone()),
-                    },
-                );
+                m.set_auth_error(&id, generation, None, msg.clone());
                 return Err(msg);
             }
 
@@ -540,15 +509,7 @@ pub fn install(host: &ScriptHost) {
                         .await;
                 }
                 let msg = format!("Could not open browser for sign-in: {error}");
-                m.set_auth(
-                    &id,
-                    AuthFlow {
-                        generation,
-                        phase: "error",
-                        flow_id: None,
-                        error: Some(msg.clone()),
-                    },
-                );
+                m.set_auth_error(&id, generation, None, msg.clone());
                 return Err(msg);
             }
 

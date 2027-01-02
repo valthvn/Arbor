@@ -30,17 +30,8 @@ pub(crate) struct ModelMaterial {
 const MAX_TRIANGLES: usize = 400_000;
 const MAX_NODE_VISITS: usize = 100_000;
 
-fn to_srgb(c: f32) -> f32 {
-    let c = c.clamp(0.0, 1.0);
-    if c <= 0.0031308 {
-        c * 12.92
-    } else {
-        1.055 * c.powf(1.0 / 2.4) - 0.055
-    }
-}
-
 fn rgb_of(linear: [f32; 3]) -> u32 {
-    let channel = |c: f32| (to_srgb(c) * 255.0).round() as u32;
+    let channel = |c: f32| (crate::linear_to_srgb(c) * 255.0).round() as u32;
     channel(linear[0]) << 16 | channel(linear[1]) << 8 | channel(linear[2])
 }
 

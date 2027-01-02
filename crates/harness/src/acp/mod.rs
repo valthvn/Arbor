@@ -1482,17 +1482,7 @@ pub fn ensure_antigravity_oauth_token(home: &Path) -> std::io::Result<()> {
 }
 
 fn write_private_file(path: &Path, contents: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    let mut opts = std::fs::OpenOptions::new();
-    opts.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        opts.mode(0o600);
-    }
-    let mut file = opts.open(path)?;
-    file.write_all(contents)?;
-    file.flush()
+    crate::private_file::write_private_file(path, contents, false)
 }
 
 pub fn antigravity_saved_auth_method(home: &Path) -> Option<String> {

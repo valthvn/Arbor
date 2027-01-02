@@ -150,9 +150,7 @@ impl BrowserAnnotation {
     }
 }
 
-fn single_line(value: &str) -> String {
-    value.split_whitespace().collect::<Vec<_>>().join(" ")
-}
+use crate::view::single_line;
 
 fn escape_envelope(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
