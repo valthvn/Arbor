@@ -24,7 +24,7 @@ fn refuse(why: impl Into<String>) -> EngineError {
 /// Whether `service` is a preview of the chat `id`, which works in `cwd` on `device`.
 pub(crate) fn is_preview_of(service: &PreviewService, id: &str, device: &str, cwd: Option<&Path>) -> bool {
     service.device_id == device
-        && service.zeron_owned
+        && service.arbor_owned
         && (service.chat_id.as_deref() == Some(id) || cwd.is_some_and(|cwd| cwd == Path::new(&service.project_cwd)))
 }
 

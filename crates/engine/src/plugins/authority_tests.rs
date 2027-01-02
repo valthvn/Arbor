@@ -238,7 +238,7 @@ async fn an_ipc_token_holder_cannot_allow_a_template_without_the_consent_window(
 async fn an_agents_use_template_is_a_preview_with_who_asked() {
     let f = fixture();
     let dir = f._dir.path().join(TEMPLATES_DIR);
-    let zeron = dir.join(templates::ZERON_DIR);
+    let arbor = dir.join(templates::ARBOR_DIR);
     std::fs::create_dir_all(&zeron).unwrap();
     std::fs::write(zeron.join("app.luau"), "return nil").unwrap();
     std::fs::write(zeron.join(templates::MANIFEST), r#"{"name":"Arbor"}"#).unwrap();
@@ -258,7 +258,7 @@ async fn an_agents_use_template_is_a_preview_with_who_asked() {
     let record: Value = serde_json::from_slice(&std::fs::read(dir.join(templates::ACTIVE_BY)).unwrap()).unwrap();
     assert_eq!((record["id"].as_str(), record["by"]["chat"].as_str()), (Some("agent-made"), Some("chat-7")));
 
-    let back = call(&f.plugins, methods::USE_TEMPLATE, json!({ "id": "zeron" })).await.unwrap();
+    let back = call(&f.plugins, methods::USE_TEMPLATE, json!({ "id": "arbor" })).await.unwrap();
     assert_eq!(back["preview"], false, "{back}");
     assert!(back.get("by").is_none());
     assert!(!dir.join(templates::ACTIVE_BY).exists());
@@ -315,7 +315,7 @@ async fn the_agent_token_cannot_allow_over_ipc() {
 async fn an_agent_cannot_choose_where_a_template_is_exported() {
     let f = fixture();
     let outside = tempfile::tempdir().unwrap();
-    let path = outside.path().join("x.zeron-template");
+    let path = outside.path().join("x.arbor-template");
     for caller in [Caller::Agent { chat: None }, Caller::Agent { chat: Some("chat-1".into()) }] {
         let refused = with_caller(
             caller,
@@ -336,7 +336,7 @@ async fn an_agent_exports_a_plugin_only_to_the_exports_folder() {
     let f = fixture();
     call(&f.plugins, methods::NEW_PLUGIN, json!({ "id": "hello", "name": "Hello" })).await.unwrap();
     let outside = tempfile::tempdir().unwrap();
-    let path = outside.path().join("x.zeron-plugin");
+    let path = outside.path().join("x.arbor-plugin");
     for caller in [Caller::Agent { chat: None }, Caller::Agent { chat: Some("chat-1".into()) }] {
         let refused = with_caller(
             caller,
@@ -350,7 +350,7 @@ async fn an_agent_exports_a_plugin_only_to_the_exports_folder() {
         .await
         .unwrap();
     let saved = Path::new(exported["path"].as_str().unwrap());
-    assert_eq!(saved, f._dir.path().join("plugin-exports").join("hello-0.1.0.zeron-plugin"));
+    assert_eq!(saved, f._dir.path().join("plugin-exports").join("hello-0.1.0.arbor-plugin"));
     assert_eq!(exported["bytes"].as_u64().unwrap(), std::fs::metadata(saved).unwrap().len());
 }
 

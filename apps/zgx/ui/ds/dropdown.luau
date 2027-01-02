@@ -114,7 +114,7 @@ end
 
 local VIEW, INSET, GUTTER = 220, 4, ROW
 local function gap(): number
-	return (ui.theme.get("zeron.list.gap") :: number?) or 2
+	return (ui.theme.get("arbor.list.gap") :: number?) or 2
 end
 local function step(): number
 	return ROW + gap()
@@ -127,7 +127,7 @@ local function tall_row(): number
 		local v = ui.theme.get(name)
 		return if type(v) == "number" then v else default
 	end
-	return token("space.2", 8) * 2 + token("font.line.md", 20) + token("zeron.space.hair", 2) + token("font.line.sm", 16)
+	return token("space.2", 8) * 2 + token("font.line.md", 20) + token("arbor.space.hair", 2) + token("font.line.sm", 16)
 end
 local EMPTY_H = 128
 
@@ -170,7 +170,7 @@ local function tile(item: Item): Node
 		h = 18,
 		shrink = 0,
 		rounded = "$radius.sm",
-		bg = "$zeron.secondary.bg",
+		bg = "$arbor.secondary.bg",
 		items = "center",
 		justify = "center",
 		ui.text {
@@ -190,18 +190,18 @@ local TRIGGER = {
 		gap = "$space.1",
 		rounded = "$radius.md",
 		text_size = "$font.size.sm",
-		bg = "$zeron.secondary.bg",
+		bg = "$arbor.secondary.bg",
 		color = "$text.secondary",
-		hover = { bg = "$zeron.secondary.hover", color = "$text.primary" },
-		active = { bg = "$zeron.secondary.active", color = "$text.primary" },
+		hover = { bg = "$arbor.secondary.hover", color = "$text.primary" },
+		active = { bg = "$arbor.secondary.active", color = "$text.primary" },
 		label = "$text.primary",
 		detail = "$text.tertiary",
 		glyph = 14,
 	},
 	ghost = {
 		h = 32,
-		px = "$zeron.space.tight",
-		gap = "$zeron.space.tight",
+		px = "$arbor.space.tight",
+		gap = "$arbor.space.tight",
 		rounded = "$radius.md",
 		text_size = "$font.size.sm",
 		bg = "#00000000",
@@ -229,11 +229,11 @@ local TRIGGER = {
 	},
 	outlined = {
 		h = 32,
-		px = "$zeron.space.snug",
-		gap = "$zeron.space.tight",
+		px = "$arbor.space.snug",
+		gap = "$arbor.space.tight",
 		rounded = "$radius.md",
-		text_size = "$zeron.list.text",
-		lift = "$zeron.space.hair",
+		text_size = "$arbor.list.text",
+		lift = "$arbor.space.hair",
 		bg = "#00000000",
 		border = 1,
 		color = "$text.primary",
@@ -245,32 +245,32 @@ local TRIGGER = {
 	},
 	field = {
 		h = 32,
-		px = "$zeron.space.snug",
+		px = "$arbor.space.snug",
 		gap = "$space.2",
 		rounded = "$radius.lg",
 		text_size = "$font.size.md",
-		bg = "$zeron.field.bg",
+		bg = "$arbor.field.bg",
 		border = 1,
 		color = "$text.primary",
-		hover = { bg = "$zeron.field.hover" },
-		active = { bg = "$zeron.field.hover" },
+		hover = { bg = "$arbor.field.hover" },
+		active = { bg = "$arbor.field.hover" },
 		label = "$text.primary",
 		detail = "$text.tertiary",
 		glyph = 16,
 	},
 	chip = {
 		h = 24,
-		px = "$zeron.space.tight",
-		gap = "$zeron.space.tight",
+		px = "$arbor.space.tight",
+		gap = "$arbor.space.tight",
 		rounded = "$radius.lg",
 		text_size = "$font.size.sm",
-		lift = "$zeron.space.hair",
+		lift = "$arbor.space.hair",
 		bg = "#00000000",
-		color = "$zeron.dropdown.chip.ink",
-		hover = { bg = "$hover", color = "$zeron.dropdown.chip.ink_hover" },
-		active = { bg = "$pressed", color = "$zeron.dropdown.chip.ink_hover" },
+		color = "$arbor.dropdown.chip.ink",
+		hover = { bg = "$hover", color = "$arbor.dropdown.chip.ink_hover" },
+		active = { bg = "$pressed", color = "$arbor.dropdown.chip.ink_hover" },
 		label = nil,
-		detail = "$zeron.dropdown.chip.detail",
+		detail = "$arbor.dropdown.chip.detail",
 		glyph = 12,
 	},
 }
@@ -924,7 +924,7 @@ return ui.component(function(props: Props): Node
 		weight = if tone == "outlined" or tone == "field" then "$font.weight.regular" else "$font.weight.medium",
 		min_w = 0,
 		border = trigger_props.border,
-		border_color = if trigger_props.border then (if tone == "field" then "$zeron.field.edge" else "$zeron.outline") else nil,
+		border_color = if trigger_props.border then (if tone == "field" then "$arbor.field.edge" else "$arbor.outline") else nil,
 		bg = trigger_props.bg,
 		color = trigger_props.color,
 		hover = trigger_props.hover,
@@ -957,7 +957,7 @@ return ui.component(function(props: Props): Node
 		open = open,
 		anchor = trigger,
 		placement = props.placement or { side = "bottom", align = "start", offset = 6 },
-		w = props.width or "$zeron.menu.width",
+		w = props.width or "$arbor.menu.width",
 		build = function()
 			local search_el: any = nil
 			local function keys(e): boolean
@@ -997,7 +997,7 @@ return ui.component(function(props: Props): Node
 					table.insert(rows, gated(rule()))
 				end
 				if props.head then
-					table.insert(rows, ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", props.head })
+					table.insert(rows, ui.column { w_full = true, p = "$space.1", gap = "$arbor.list.gap", props.head })
 					table.insert(rows, gated(rule()))
 				end
 				if props.search ~= false then
@@ -1071,7 +1071,7 @@ return ui.component(function(props: Props): Node
 						selected = is_selected,
 						bg = function()
 							if value:get() == item.value then
-								return "$zeron.menu.selected"
+								return "$arbor.menu.selected"
 							end
 							return if hi:get() == item.value then "$hover" else "#00000000"
 						end,
@@ -1100,7 +1100,7 @@ return ui.component(function(props: Props): Node
 							then ui.column {
 								grow = 1,
 								min_w = 0,
-								gap = "$zeron.space.hair",
+								gap = "$arbor.space.hair",
 								if item.private
 									then PrivateText {
 										item_label,
@@ -1171,7 +1171,7 @@ return ui.component(function(props: Props): Node
 							return #shown:get() == 0 and props.loading ~= nil and props.loading()
 						end, ui.column {
 							w_full = true,
-							gap = "$zeron.list.gap",
+							gap = "$arbor.list.gap",
 							Skeleton.Bar { w_full = true, h = ROW, rounded = Menu.row_radius() },
 							Skeleton.Bar { w_full = true, h = ROW, rounded = Menu.row_radius() },
 							Skeleton.Bar { w_full = true, h = ROW, rounded = Menu.row_radius() },
@@ -1185,7 +1185,7 @@ return ui.component(function(props: Props): Node
 							overflow = "hidden",
 							rounded = Menu.row_radius(),
 							px = "$space.4",
-							gap = "$zeron.space.tight",
+							gap = "$arbor.space.tight",
 							items = "center",
 							justify = "center",
 							ui.text {
@@ -1225,13 +1225,13 @@ return ui.component(function(props: Props): Node
 							end,
 							ui.each(shown, function(item: Item)
 								return item_row(item, false)
-							end, { key = key_of, w_full = true, gap = "$zeron.list.gap" })
+							end, { key = key_of, w_full = true, gap = "$arbor.list.gap" })
 						),
 					}
 					for _, node in nothing() do
 						table.insert(items, node)
 					end
-					table.insert(rows, gated(ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", table.unpack(items) }))
+					table.insert(rows, gated(ui.column { w_full = true, p = "$space.1", gap = "$arbor.list.gap", table.unpack(items) }))
 				else
 					local h = list_height
 					local list = ui.show(
@@ -1273,7 +1273,7 @@ return ui.component(function(props: Props): Node
 								w_full = true,
 								shrink = 0,
 								p = "$space.1",
-								gap = "$zeron.list.gap",
+								gap = "$arbor.list.gap",
 								ui.div { w_full = true },
 								table.unpack(nothing()),
 							},
@@ -1320,7 +1320,7 @@ return ui.component(function(props: Props): Node
 								w_full = true,
 								gap = 0,
 								rule(),
-								ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", table.unpack(acts) },
+								ui.column { w_full = true, p = "$space.1", gap = "$arbor.list.gap", table.unpack(acts) },
 							}
 						)
 					)
@@ -1335,7 +1335,7 @@ return ui.component(function(props: Props): Node
 			if props.extra then
 				local foot = if props.extra_flush
 					then ui.column { w_full = true, rule(), props.extra }
-					else ui.column { w_full = true, rule(), ui.column { w_full = true, p = "$space.1", gap = "$zeron.list.gap", props.extra } }
+					else ui.column { w_full = true, rule(), ui.column { w_full = true, p = "$space.1", gap = "$arbor.list.gap", props.extra } }
 				local shown_foot = if props.extra_when then ui.show(props.extra_when, foot) else foot
 				if props.extra_full_width and props.side then
 					full_extra = shown_foot

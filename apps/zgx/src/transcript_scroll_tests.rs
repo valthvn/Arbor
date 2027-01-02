@@ -287,7 +287,7 @@ return View {}
             .unwrap_or(0)
     ));
     std::fs::create_dir_all(dir.join("ds").join("themes")).unwrap();
-    for theme in ["zeron-dark.json", "zeron-light.json"] {
+    for theme in ["arbor-dark.json", "arbor-light.json"] {
         std::fs::copy(
             ui_path.join("ds").join("themes").join(theme),
             dir.join("ds").join("themes").join(theme),

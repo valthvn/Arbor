@@ -150,9 +150,9 @@ return {
 						h = 200,
 						relative = true,
 						rounded = "$radius.xl",
-						bg = "$zeron.settings.card",
+						bg = "$arbor.settings.card",
 						border = 1,
-						border_color = "$zeron.settings.edge",
+						border_color = "$arbor.settings.edge",
 						overflow = "hidden",
 						on_resize = function(size)
 							rail_view:set(size.h)

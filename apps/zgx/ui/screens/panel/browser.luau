@@ -1,4 +1,4 @@
--- A browser tab: a web page beside the chat, as Zeron's right panel has it (crates/ui/src/browser: the address bar, back and forward, reload, open in the default
+-- A browser tab: a web page beside the chat, as Arbor's right panel has it (crates/ui/src/browser: the address bar, back and forward, reload, open in the default
 
 local ds = require("@ds")
 local Icon = require("@ds/icon")
@@ -475,7 +475,7 @@ Page = ui.component(function(props: Props): Node
 	end)
 
 	local function stop_annotating()
-		web:run("window.__zeronAnnotator && window.__zeronAnnotator.stop();")
+		web:run("window.__arborAnnotator && window.__arborAnnotator.stop();")
 		if annotating:peek()[id] then
 			annotating:set_key(id, nil)
 		end
@@ -493,7 +493,7 @@ Page = ui.component(function(props: Props): Node
 		local nonce = math.random(1, 2147483647)
 		nonces:set_key(id, nonce)
 		session_picks:set_key(id, nil)
-		web:run(`{SCRIPT}\n;window.__zeronAnnotator.start({nonce}, {js(annotate_theme())});`)
+		web:run(`{SCRIPT}\n;window.__arborAnnotator.start({nonce}, {js(annotate_theme())});`)
 		annotating:set_key(id, true)
 		if not mode:peek() then
 			mode:set(true)
@@ -560,13 +560,13 @@ Page = ui.component(function(props: Props): Node
 		session_picks:set_key(id, made)
 		local marker = if type(pick.marker) == "number" then pick.marker else nil
 		if marker then
-			web:run(`window.__zeronAnnotator && window.__zeronAnnotator.label({marker}, {shared.next_annotation()});`)
+			web:run(`window.__arborAnnotator && window.__arborAnnotator.label({marker}, {shared.next_annotation()});`)
 			marked:set_key(id, true)
 		end
 		local chip_id = shared.attach_annotation(pick, { tab = id, marker = marker })
 		last_chips:set_key(id, chip_id)
 		if made >= MOST_PICKS then
-			web:run("window.__zeronAnnotator && window.__zeronAnnotator.stop();")
+			web:run("window.__arborAnnotator && window.__arborAnnotator.stop();")
 			on_state("done")
 		end
 	end
@@ -602,7 +602,7 @@ Page = ui.component(function(props: Props): Node
 		end
 		local now = table.concat(pairs_, ",")
 		if now ~= synced and (synced ~= nil or marked:peek()[id]) then
-			web:run(`window.__zeronAnnotator && window.__zeronAnnotator.sync([{now}]);`)
+			web:run(`window.__arborAnnotator && window.__arborAnnotator.sync([{now}]);`)
 			if now == "" and marked:peek()[id] then
 				marked:set_key(id, nil)
 			end
@@ -630,7 +630,7 @@ Page = ui.component(function(props: Props): Node
 		end
 		if n ~= lit then
 			lit = n
-			web:run(`window.__zeronAnnotator && window.__zeronAnnotator.focus({n or 0});`)
+			web:run(`window.__arborAnnotator && window.__arborAnnotator.focus({n or 0});`)
 		end
 	end)
 
@@ -675,7 +675,7 @@ Page = ui.component(function(props: Props): Node
 		if #items == 0 then
 			return
 		end
-		web:run(`{SCRIPT}\n;window.__zeronAnnotator.restore([{table.concat(items, ",")}]);`)
+		web:run(`{SCRIPT}\n;window.__arborAnnotator.restore([{table.concat(items, ",")}]);`)
 		marked:set_key(id, true)
 	end
 
@@ -808,9 +808,9 @@ Page = ui.component(function(props: Props): Node
 					h = 20,
 					px = "$space.2",
 					rounded = "$radius.full",
-					bg = "$zeron.secondary.bg",
-					hover = { bg = "$zeron.secondary.hover" },
-					active = { bg = "$zeron.secondary.active" },
+					bg = "$arbor.secondary.bg",
+					hover = { bg = "$arbor.secondary.hover" },
+					active = { bg = "$arbor.secondary.active" },
 					cursor = "pointer",
 					on_click = function()
 						zoom(0)
@@ -960,7 +960,7 @@ Page = ui.component(function(props: Props): Node
 		pb = "$space.2",
 		gap = "$space.1",
 		items = "center",
-		color = "$zeron.tone.danger.ink",
+		color = "$arbor.tone.danger.ink",
 		live = "polite",
 		ui.div { y = -0.5, aria_hidden = true, Icon { name = "danger-triangle", size = 12 } },
 		ui.text {
@@ -995,7 +995,7 @@ Page = ui.component(function(props: Props): Node
 		if not has_page(web) then
 			return
 		end
-		web:eval(`{FIND_SCRIPT}\n;window.__zeronFind.find({js_string(text)}, {find_theme()})`, function(value: any)
+		web:eval(`{FIND_SCRIPT}\n;window.__arborFind.find({js_string(text)}, {find_theme()})`, function(value: any)
 			took(value)
 		end)
 	end
@@ -1003,7 +1003,7 @@ Page = ui.component(function(props: Props): Node
 		if not has_page(web) or found:peek().count == 0 then
 			return
 		end
-		web:eval(`{FIND_SCRIPT}\n;window.__zeronFind.step({by})`, function(value: any)
+		web:eval(`{FIND_SCRIPT}\n;window.__arborFind.step({by})`, function(value: any)
 			took(value)
 		end)
 	end
@@ -1012,7 +1012,7 @@ Page = ui.component(function(props: Props): Node
 			finding:set_key(id, nil)
 		end
 		if has_page(web) then
-			web:run("window.__zeronFind && window.__zeronFind.clear();")
+			web:run("window.__arborFind && window.__arborFind.clear();")
 			web:focus()
 		end
 		found:set({ count = 0, current = 0 })
@@ -1162,7 +1162,7 @@ Page = ui.component(function(props: Props): Node
 			h = 32,
 			gap = "$space.2",
 			items = "center",
-			ui.div { w = "$zeron.icon_button.sm", shrink = 0, items = "center", justify = "center", aria_hidden = true, FileIcon { name = one.name, size = 16 } },
+			ui.div { w = "$arbor.icon_button.sm", shrink = 0, items = "center", justify = "center", aria_hidden = true, FileIcon { name = one.name, size = 16 } },
 			FadeText { function(): string
 				return it().name
 			end, literal = true, shrink = 1, text_size = "$font.size.sm", color = "$text.primary" },
@@ -1175,7 +1175,7 @@ Page = ui.component(function(props: Props): Node
 				tabular = true,
 				text_size = "$font.size.sm",
 				color = function(): string
-					return if phase() == "failed" then "$zeron.tone.danger.ink" else "$text.tertiary"
+					return if phase() == "failed" then "$arbor.tone.danger.ink" else "$text.tertiary"
 				end,
 			},
 			ui.div { grow = 1 },
@@ -1248,7 +1248,7 @@ Page = ui.component(function(props: Props): Node
 		items = "center",
 		border_sides = { 0, 0, 1, 0 },
 		border_color = "$border.subtle",
-		ui.div { w = "$zeron.icon_button.sm", shrink = 0, items = "center", justify = "center", color = "$text.tertiary", Icon { name = "search", size = 14 } },
+		ui.div { w = "$arbor.icon_button.sm", shrink = 0, items = "center", justify = "center", color = "$text.tertiary", Icon { name = "search", size = 14 } },
 		ds.TextField {
 			input_ref = find_input,
 			value = query,
@@ -1286,7 +1286,7 @@ Page = ui.component(function(props: Props): Node
 		ui.div { grow = 0.001 },
 		ui.row {
 			shrink = 0,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			items = "center",
 			IconButton {
 				icon = "arrow-up",
@@ -1351,8 +1351,8 @@ Page = ui.component(function(props: Props): Node
 		return ui.column {
 			id = `panel-browser-servers-{id}`,
 			w_full = true,
-			max_w = ui.theme.get("zeron.form.list") :: number?,
-			gap = "$zeron.list.gap",
+			max_w = ui.theme.get("arbor.form.list") :: number?,
+			gap = "$arbor.list.gap",
 			ui.each(ui.computed(held), function(sv: any): Node
 				local name = if sv.name and sv.name ~= "" then sv.name else api.host_of(sv.url) or sv.url
 				return PanelHome.Row {
@@ -1405,7 +1405,7 @@ Page = ui.component(function(props: Props): Node
 			min_h = 0,
 			on_message = function(value: any, _origin: string, main_frame: boolean)
 				heard:set({ value = value, main_frame = main_frame })
-				if not main_frame or type(value) ~= "table" or value.kind ~= "zeron.annotation" then
+				if not main_frame or type(value) ~= "table" or value.kind ~= "arbor.annotation" then
 					return
 				end
 				if value.nonce ~= nonces:peek()[id] then

@@ -22,12 +22,12 @@ local function expect_accented(t: { [string]: any })
 	expect(t.accent).to_be_nil()
 	expect(t.accented_ink).to_be(t.accent_ink)
 	for _, key in { "link", "working", "working_dot", "file_token", "marker" } do
-		expect(t[key]).to_be("$zeron.accented.ink")
+		expect(t[key]).to_be("$arbor.accented.ink")
 	end
-	expect(t.find).to_be("$zeron.accented.find")
-	expect(t.find_current).to_be("$zeron.accented.find_current")
-	expect(t.quote_rail).to_be("$zeron.accented.rail")
-	expect(t.code_wash).to_be("$zeron.accented.code_wash")
+	expect(t.find).to_be("$arbor.accented.find")
+	expect(t.find_current).to_be("$arbor.accented.find_current")
+	expect(t.quote_rail).to_be("$arbor.accented.rail")
+	expect(t.code_wash).to_be("$arbor.accented.code_wash")
 end
 
 test("Appearance shows no accent radio, custom colour or throughout switch", function()

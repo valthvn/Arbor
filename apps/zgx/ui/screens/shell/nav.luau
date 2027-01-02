@@ -62,7 +62,7 @@ local function row(props: {
 		rounded = ui.raw(RADIUS, "a row's corner in the drawn themes"),
 		cursor = "pointer",
 		bg = function(): string
-			return if props.selected() then "$zeron.selected.flat.bg" else "#00000000"
+			return if props.selected() then "$arbor.selected.flat.bg" else "#00000000"
 		end,
 		hover = { bg = "$hover" },
 		on_click = props.on_click,
@@ -504,7 +504,7 @@ return ui.component(function(props: Props): Node
 								if lead.on_call() then
 									return "$accent"
 								end
-								return if #lead.asks:get() > 0 then "$zeron.hot.bg" else "$text.secondary"
+								return if #lead.asks:get() > 0 then "$arbor.hot.bg" else "$text.secondary"
 							end,
 							selected = function(): boolean
 								local now = route.current:get()
@@ -642,7 +642,7 @@ return ui.component(function(props: Props): Node
 					justify = "start",
 					rounded = "$radius.md",
 					bg = function(): string
-						return if props.settings_open and props.settings_open() then "$zeron.selected.flat.bg" else "#00000000"
+						return if props.settings_open and props.settings_open() then "$arbor.selected.flat.bg" else "#00000000"
 					end,
 					color = function(): string
 						return if props.settings_open and props.settings_open() then "$text.primary" else "$text.secondary"

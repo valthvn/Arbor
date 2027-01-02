@@ -8,8 +8,8 @@ use sha2::Digest as _;
 
 use super::manifest::Manifest;
 
-pub const PAYLOAD_PREFIX: &str = "zeron-plugin:v1\n";
-pub const TEMPLATE_PAYLOAD_PREFIX: &str = "zeron-template:v1\n";
+pub const PAYLOAD_PREFIX: &str = "arbor-plugin:v1\n";
+pub const TEMPLATE_PAYLOAD_PREFIX: &str = "arbor-template:v1\n";
 pub const KEY_FILE: &str = "plugin-signing-key";
 
 pub type FileHashes = BTreeMap<String, String>;
@@ -354,7 +354,7 @@ mod tests {
         let raw = serde_json::json!({ "name": "Pin", "id": "pin" });
         let bytes = payload(&raw, "KEY", &files());
         let expected = format!(
-            "zeron-plugin:v1\n{{\"id\":\"pin\",\"name\":\"Pin\",\"signature\":{{\"files\":{{\"init.luau\":\"{}\"}},\"key\":\"KEY\"}}}}",
+            "arbor-plugin:v1\n{{\"id\":\"pin\",\"name\":\"Pin\",\"signature\":{{\"files\":{{\"init.luau\":\"{}\"}},\"key\":\"KEY\"}}}}",
             sha256_hex(b"print(1)")
         );
         assert_eq!(String::from_utf8(bytes).unwrap(), expected);

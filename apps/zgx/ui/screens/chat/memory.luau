@@ -75,7 +75,7 @@ local function row(id: string): Node
 			grow = 1,
 			basis = 0,
 			min_w = 0,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			ui.text { name, literal = true, truncate = true, text_size = "$font.size.md", weight = "$font.weight.medium", color = "$text.primary" },
 			ui.text {
 				function(): string

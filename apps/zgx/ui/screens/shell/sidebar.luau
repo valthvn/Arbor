@@ -802,11 +802,11 @@ local function copies_menu(c: sessions.Chat): { any }
 		},
 	}
 	table.insert(copies, {
-		label = locale.s("shell.sidebar.menu.zeron_link"),
+		label = locale.s("shell.sidebar.menu.arbor_link"),
 		icon = "arrow-up-right",
 		on_select = function()
 			sessions.link(c.id):after(function(link: any)
-				copy(if type(link) == "string" then link else nil, locale.s("shell.sidebar.menu.zeron_link"))
+				copy(if type(link) == "string" then link else nil, locale.s("shell.sidebar.menu.arbor_link"))
 			end, function()
 				ds.toast.show { title = locale.s("shell.sidebar.menu.link_not_ready"), tone = "danger" }
 			end)
@@ -1411,7 +1411,7 @@ M.Sidebar = ui.component(function(props: Props): Node
 				then nil
 				else ui.column {
 					w_full = true,
-					gap = "$zeron.list.gap",
+					gap = "$arbor.list.gap",
 					require("@app/screens/bots/section").Section(),
 					project_filter(),
 					filter_notice(),

@@ -229,7 +229,7 @@ function M.Logo(dots: { Dot }, size: number): Node
 		draw = function(c)
 			local s = size / 24
 			for _, d in dots do
-				c:circle(d[1] * s, d[2] * s, d[3] * s, if d[4] == 1 then "$zeron.hot.bg" else "$text.primary")
+				c:circle(d[1] * s, d[2] * s, d[3] * s, if d[4] == 1 then "$arbor.hot.bg" else "$text.primary")
 			end
 		end,
 	}
@@ -241,7 +241,7 @@ export type State = "ask" | "work" | "done"
 -- `stirs`: one that waits moves too.
 function M.Mark(shader: any, state: State, size: number, seed: number?, stirs: boolean?): Node
 	local at = if state == "ask" then 2 elseif state == "work" then 1 else 0
-	local ink = if state == "ask" then "$zeron.hot.bg" elseif state == "done" then "$text.secondary" else "$text.primary"
+	local ink = if state == "ask" then "$arbor.hot.bg" elseif state == "done" then "$text.secondary" else "$text.primary"
 	local params = { ink, { at, seed or 0, 0, 0 }, ZERO, ZERO }
 	if state ~= "work" and not (stirs and state == "ask") then
 		return ui.div { w = size, h = size, shrink = 0, pointer_events = "none", aria_hidden = true, bg_shader = shader, shader_params = params }

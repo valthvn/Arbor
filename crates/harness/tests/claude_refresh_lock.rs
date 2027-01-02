@@ -14,7 +14,7 @@ esac
 trap 'echo term >> "$dir/events"; exit 0' TERM
 : > "$dir/ready"
 read line
-echo '{"type":"control_response","response":{"subtype":"success","request_id":"zeron-command-probe","response":{"commands":[{"name":"review","description":"Review"}]}}}'
+echo '{"type":"control_response","response":{"subtype":"success","request_id":"arbor-command-probe","response":{"commands":[{"name":"review","description":"Review"}]}}}'
 while read line; do :; done
 echo eof >> "$dir/events"
 "#;
@@ -79,7 +79,7 @@ async fn a_run_is_torn_down_only_once_no_login_refresh_is_in_flight() {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         resume: None,
         attachments: Vec::new(),
         worktree: None,

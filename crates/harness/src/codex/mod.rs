@@ -116,7 +116,7 @@ fn codex_mcp_overrides(mcp: &arbor_proto::McpServer) -> Vec<(String, Value)> {
     };
     transport.into_iter().chain([
         (key("default_tools_approval_mode"), "approve".into()),
-        (key("tool_timeout_sec"), ZERON_TOOL_TIMEOUT_SECS.into()),
+        (key("tool_timeout_sec"), ARBOR_TOOL_TIMEOUT_SECS.into()),
         (key("startup_timeout_sec"), 30.into()),
     ])
     .collect()
@@ -198,7 +198,7 @@ async fn plugin_mcp_servers_off(client: &RpcClient, cwd: &str) -> Option<Value> 
     (!off.is_empty()).then_some(Value::Object(off))
 }
 
-const ZERON_TOOL_TIMEOUT_SECS: u64 = 3600 + 120;
+const ARBOR_TOOL_TIMEOUT_SECS: u64 = 3600 + 120;
 
 pub fn login_command(codex_home: &std::path::Path) -> Result<Command, HarnessError> {
     let exe = CodexHarness::new().resolve_executable()?;
@@ -316,7 +316,7 @@ impl CodexHarness {
                     "initialize",
                     json!({
                         "clientInfo": {
-                            "name": "zeron-native",
+                            "name": "arbor-native",
                             "title": "Arbor",
                             "version": env!("CARGO_PKG_VERSION"),
                         },
@@ -363,7 +363,7 @@ impl CodexHarness {
                     "initialize",
                     json!({
                         "clientInfo": {
-                            "name": "zeron-native",
+                            "name": "arbor-native",
                             "title": "Arbor",
                             "version": env!("CARGO_PKG_VERSION"),
                         },
@@ -760,7 +760,7 @@ impl Harness for CodexHarness {
             && live.access == next.access
             && live.plan == next.plan
             && live.code_mode == next.code_mode
-            && live.zeron_mcp_only == next.zeron_mcp_only
+            && live.arbor_mcp_only == next.arbor_mcp_only
             && live.system_instructions == next.system_instructions
             && live.disable_native_subagents == next.disable_native_subagents
     }
@@ -771,7 +771,7 @@ impl Harness for CodexHarness {
             && same_transport
             && live.access.is_read_only() == next.access.is_read_only()
             && live.code_mode == next.code_mode
-            && live.zeron_mcp_only == next.zeron_mcp_only
+            && live.arbor_mcp_only == next.arbor_mcp_only
             && (next.model.is_some() || live.model.is_none())
             && (to_effort(next.reasoning).is_some() || to_effort(live.reasoning).is_none())
             && (service_tier(next).is_some() || service_tier(live).is_none())
@@ -1104,7 +1104,7 @@ fn initialize_params(opt_out: bool) -> Value {
     }
     json!({
         "clientInfo": {
-            "name": "zeron-native",
+            "name": "arbor-native",
             "title": "Arbor",
             "version": env!("CARGO_PKG_VERSION"),
         },
@@ -1624,7 +1624,7 @@ async fn run_session(session: Session) {
                     json!({"includeLayers": false, "cwd": request.cwd}),
                 )
                 .await?;
-            let zerons: HashSet<&str> = request
+            let arbors: HashSet<&str> = request
                 .mcp
                 .iter()
                 .chain(&request.extra_mcp)
@@ -1636,7 +1636,7 @@ async fn run_session(session: Session) {
                     .or_insert_with(|| json!({}))
                     .as_object_mut()
                     .expect("thread/start config overrides are an object");
-                for name in servers.keys().filter(|name| !zerons.contains(name.as_str())) {
+                for name in servers.keys().filter(|name| !arbors.contains(name.as_str())) {
                     overrides.insert(format!("mcp_servers.{name}.enabled"), false.into());
                 }
             }
@@ -3668,7 +3668,7 @@ mod tests {
             access,
             plan,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: Vec::new(),
             worktree: None,
             resume: None,
@@ -4082,10 +4082,10 @@ mod tests {
         code_mode.code_mode = true;
         assert!(!harness.same_runtime(&live, &code_mode));
         assert!(!harness.reconfigures_in_place(&live, &code_mode));
-        let mut zeron_only = run_request(AccessMode::FullAccess, false);
-        zeron_only.zeron_mcp_only = true;
-        assert!(!harness.same_runtime(&live, &zeron_only));
-        assert!(!harness.reconfigures_in_place(&live, &zeron_only));
+        let mut arbor_only = run_request(AccessMode::FullAccess, false);
+        arbor_only.arbor_mcp_only = true;
+        assert!(!harness.same_runtime(&live, &arbor_only));
+        assert!(!harness.reconfigures_in_place(&live, &arbor_only));
         assert_eq!(harness.access_modes(), AccessMode::ALL);
         assert!(harness.supports_plan());
     }
@@ -4295,8 +4295,8 @@ mod mcp_injection_tests {
     #[test]
     fn an_engine_served_zeron_server_is_codex_http() {
         let mcp = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor-engine".into(),
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor-engine".into(),
             args: vec!["mcp-proxy".into()],
             env: Default::default(),
             http: Some(arbor_proto::McpHttp {
@@ -4308,19 +4308,19 @@ mod mcp_injection_tests {
         };
         let overrides: std::collections::HashMap<String, Value> =
             codex_mcp_overrides(&mcp).into_iter().collect();
-        assert_eq!(overrides["mcp_servers.zeron.url"], "http://127.0.0.1:4321/mcp");
-        assert_eq!(overrides["mcp_servers.zeron.http_headers"]["Authorization"], "Bearer t");
-        assert!(!overrides.contains_key("mcp_servers.zeron.command"));
-        assert!(!overrides.contains_key("mcp_servers.zeron.env"));
-        assert_eq!(overrides["mcp_servers.zeron.default_tools_approval_mode"], "approve");
-        assert_eq!(overrides["mcp_servers.zeron.tool_timeout_sec"], ZERON_TOOL_TIMEOUT_SECS);
+        assert_eq!(overrides["mcp_servers.arbor.url"], "http://127.0.0.1:4321/mcp");
+        assert_eq!(overrides["mcp_servers.arbor.http_headers"]["Authorization"], "Bearer t");
+        assert!(!overrides.contains_key("mcp_servers.arbor.command"));
+        assert!(!overrides.contains_key("mcp_servers.arbor.env"));
+        assert_eq!(overrides["mcp_servers.arbor.default_tools_approval_mode"], "approve");
+        assert_eq!(overrides["mcp_servers.arbor.tool_timeout_sec"], ARBOR_TOOL_TIMEOUT_SECS);
     }
 
     #[test]
     fn codex_mcp_overrides_use_the_dotted_mcp_servers_keys() {
         let mcp = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp".into()],
             env: [("ARBOR_CHAT_ID".to_owned(), "chat-1".to_owned())]
                 .into_iter()
@@ -4329,18 +4329,18 @@ mod mcp_injection_tests {
         };
         let overrides: serde_json::Map<String, Value> =
             codex_mcp_overrides(&mcp).into_iter().collect();
-        assert_eq!(overrides["mcp_servers.zeron.command"], "/opt/zeron/arbor");
-        assert_eq!(overrides["mcp_servers.zeron.args"], json!(["mcp"]));
+        assert_eq!(overrides["mcp_servers.arbor.command"], "/opt/arbor/arbor");
+        assert_eq!(overrides["mcp_servers.arbor.args"], json!(["mcp"]));
         assert_eq!(
-            overrides["mcp_servers.zeron.env"],
+            overrides["mcp_servers.arbor.env"],
             json!({ "ARBOR_CHAT_ID": "chat-1" })
         );
         assert_eq!(
-            overrides["mcp_servers.zeron.default_tools_approval_mode"],
+            overrides["mcp_servers.arbor.default_tools_approval_mode"],
             "approve"
         );
-        assert!(overrides["mcp_servers.zeron.tool_timeout_sec"].as_u64().unwrap() > 3600);
-        assert_eq!(overrides["mcp_servers.zeron.startup_timeout_sec"], 30);
+        assert!(overrides["mcp_servers.arbor.tool_timeout_sec"].as_u64().unwrap() > 3600);
+        assert_eq!(overrides["mcp_servers.arbor.startup_timeout_sec"], 30);
     }
     #[test]
     fn codex_extra_mcp_overrides_leave_approval_to_the_access_mode() {
@@ -4379,7 +4379,7 @@ mod mcp_injection_tests {
     fn codex_extra_mcp_overrides_emit_http_url_headers_and_startup_timeout_without_auto_approve() {
         let http_extra = arbor_proto::McpServer {
             name: "linear".into(),
-            command: "/opt/zeron/arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp-proxy".into()],
             env: Default::default(),
             http: Some(arbor_proto::McpHttp {
@@ -4429,7 +4429,7 @@ mod skill_discovery_tests {
             json!({"type":"skill","name":"review","path":"/repo/a b/SKILL.md"})
         );
         assert_eq!(input[2]["path"], "/repo/other/SKILL.md");
-        assert!(!input[0]["text"].as_str().unwrap().contains("zeron-invoke:"));
+        assert!(!input[0]["text"].as_str().unwrap().contains("arbor-invoke:"));
         for raw in [
             "$review".into(),
             format!("`{}`", a.link()),
@@ -4471,8 +4471,8 @@ mod skill_discovery_tests {
             json!({"type":"skill", "name":"review`ui", "path":"/repo/é skill/SKILL.md"})
         );
         let text = input[0]["text"].as_str().unwrap();
-        assert!(!text.contains("zeron-invoke:"));
-        assert!(!text.contains("zeron-file:"));
+        assert!(!text.contains("arbor-invoke:"));
+        assert!(!text.contains("arbor-file:"));
         assert_eq!(text.matches("/repo/%C3%A9%20skill/SKILL.md").count(), 2);
     }
 

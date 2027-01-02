@@ -35,7 +35,7 @@ async fn managed_install_reaches_session_started() {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -83,5 +83,5 @@ async fn managed_install_reaches_session_started() {
         .next()
         .expect("a pinned version dir")
         .path();
-    assert!(version_dir.join(".zeron-install-ok").exists());
+    assert!(version_dir.join(".arbor-install-ok").exists());
 }

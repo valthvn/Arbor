@@ -1,4 +1,4 @@
-local zeron = require("./zeron")("checkout-status")
+local arbor = require("./arbor")("checkout-status")
 
 local WHY: { [string]: string } = {
 	offline = "isn't reachable right now",
@@ -9,26 +9,26 @@ local WHY: { [string]: string } = {
 	old_engine = "needs a newer Arbor",
 }
 
-zeron.menu {
+arbor.menu {
 	kind = "session",
 	id = "checkout-status",
 	label = "Checkout status",
 	run = function(row: any)
-		local session = zeron.sessions()[row.id]
+		local session = arbor.sessions()[row.id]
 		if not session or not session.cwd then
-			zeron.toast("This chat has no checkout")
+			arbor.toast("This chat has no checkout")
 			return
 		end
-		zeron.service(session.device):call("status", { cwd = session.cwd }):after(function(s: any)
+		arbor.service(session.device):call("status", { cwd = session.cwd }):after(function(s: any)
 			local changes = if s.changes == 1 then "1 change" else `{s.changes} changes`
-			zeron.toast(`{s.device}: {s.branch} · {changes}`)
+			arbor.toast(`{s.device}: {s.branch} · {changes}`)
 		end, function(err: any)
-			local words = WHY[zeron.reason(err)]
-			zeron.toast(if words then `That device {words}` else tostring(err))
+			local words = WHY[arbor.reason(err)]
+			arbor.toast(if words then `That device {words}` else tostring(err))
 		end)
 	end,
 }
 
-zeron.service():on("checked", function(data: any)
+arbor.service():on("checked", function(data: any)
 	print(`checkout-status: {data.cwd} has {data.changes} changes (asked from {data.asked_from})`)
 end)

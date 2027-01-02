@@ -44,7 +44,7 @@ fn request(prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -228,8 +228,8 @@ async fn happy_path_normalizes_events_and_tags_subagents() {
 #[tokio::test]
 async fn a_side_chats_only_run_launches_without_subagent_tools() {
     let mut server = arbor_proto::McpServer {
-        name: "zeron".into(),
-        command: "zeron".into(),
+        name: "arbor".into(),
+        command: "arbor".into(),
         args: vec!["mcp".into()],
         env: Default::default(),
         http: None,

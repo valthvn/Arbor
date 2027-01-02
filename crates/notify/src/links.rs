@@ -23,7 +23,7 @@ pub fn conversation_link(chat_id: &str, workspace: &str) -> String {
 pub fn parse_conversation_link(url: &str) -> Result<ConversationDeepLink, &'static str> {
     let rest = url
         .strip_prefix("arbor://open/chat/")
-        .ok_or("not a Arbor conversation link")?;
+        .ok_or("not an Arbor conversation link")?;
     let (chat_id, query) = rest.split_once('?').ok_or("missing workspace locator")?;
     if chat_id.is_empty() || chat_id.contains('/') {
         return Err("invalid conversation id");

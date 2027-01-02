@@ -155,7 +155,7 @@ local function inked(text: string, failed: boolean): Node
 	local lines = string.split(text, "\n")
 	for i, l in lines do
 		local well = string.find(l, "^%s*ok%f[%s]") ~= nil or string.find(l, "%.%.%. ok%s*$") ~= nil or string.find(l, "test result: ok", 1, true) ~= nil
-		local own = if well then "$zeron.diff.added" elseif failed then "$danger" else "$text.secondary"
+		local own = if well then "$arbor.diff.added" elseif failed then "$danger" else "$text.secondary"
 		if own ~= ink then
 			put()
 			ink = own
@@ -294,7 +294,7 @@ local function tab_button(id: string, words: Message, sign: Node): Node
 		rounded = "$radius.md",
 		cursor = "pointer",
 		bg = function(): string
-			return if on() then "$zeron.selected.flat.bg" else "#00000000"
+			return if on() then "$arbor.selected.flat.bg" else "#00000000"
 		end,
 		color = function(): string
 			return if on() then "$text.primary" else "$text.secondary"
@@ -331,7 +331,7 @@ function M.Dock(props: { room: () -> number }): Node
 		end,
 		bg = "$background",
 		pointer_events = "auto",
-		ui.div { w_full = true, h = 1, shrink = 0, bg = "$zeron.page.edge" },
+		ui.div { w_full = true, h = 1, shrink = 0, bg = "$arbor.page.edge" },
 		ui.row {
 			w_full = true,
 			h = HEAD,

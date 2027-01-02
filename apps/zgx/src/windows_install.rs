@@ -1,6 +1,6 @@
-//! A Windows install the old Zeron's updater left as this `zeron.exe` alone.
+//! A Windows install the old Arbor's updater left as this `zeron.exe` alone.
 //!
-//! Zeron before this app was one self-contained `zeron.exe`, and its updater
+//! Arbor before this app was one self-contained `zeron.exe`, and its updater
 //! (still running on every PC that hasn't updated) installs a release by
 //! swapping that one file (`zeron-<version>-windows-<arch>.exe`). This app
 //! also needs its version's folder beside it (`beta\<version>\`: scripts,

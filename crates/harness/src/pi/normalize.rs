@@ -250,8 +250,8 @@ fn tool(name: &str, args: &Value, omp: bool) -> ToolCall {
         "glob" if omp => ToolCall::Glob {
             pattern: string(args, "pattern").into(),
         },
-        name if name.starts_with("zeron_") => ToolCall::Mcp {
-            server: "zeron".into(),
+        name if name.starts_with("arbor_") || name.starts_with("zeron_") => ToolCall::Mcp {
+            server: "arbor".into(),
             tool: name[6..].into(),
             input: Some(args.clone()),
         },

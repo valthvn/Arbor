@@ -19,7 +19,8 @@ pub const MAX_PROJECT_ACTION_ID_BYTES: usize = 96;
 
 const STORE_FILE: &str = "project-actions.json";
 const STORE_VERSION: u32 = 1;
-const PROJECT_FILE: &str = "zeron.json";
+const PROJECT_FILE: &str = "arbor.json";
+const LEGACY_PROJECT_FILE: &str = "zeron.json";
 const MAX_PROJECT_FILE_BYTES: u64 = 256 * 1024;
 const SETUP_HANDOFF_TTL: Duration = Duration::from_secs(10 * 60);
 
@@ -510,7 +511,15 @@ fn read_project_file(project_root: &Path) -> (Vec<ProjectActionDraft>, Option<St
     let path = project_root.join(PROJECT_FILE);
     let file = match open_project_file(&path) {
         Ok(file) => file,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return (Vec::new(), None),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            match open_project_file(&project_root.join(LEGACY_PROJECT_FILE)) {
+                Ok(file) => file,
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                    return (Vec::new(), None);
+                }
+                Err(err) => return project_file_issue(format!("could not read file: {err}")),
+            }
+        }
         Err(err) => return project_file_issue(format!("could not read file: {err}")),
     };
     let bytes = match read_project_file_bytes(file) {

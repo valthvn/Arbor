@@ -99,7 +99,7 @@ fn request(prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -2318,8 +2318,8 @@ async fn idle_voice_runtime_has_no_initial_turn_and_preserves_mcp() {
     let mut req = request("must never be submitted");
     req.cwd = dir.path().display().to_string();
     req.mcp = Some(arbor_proto::McpServer {
-        name: "zeron".into(),
-        command: "zeron".into(),
+        name: "arbor".into(),
+        command: "arbor".into(),
         args: vec!["mcp".into()],
         env: Default::default(),
         http: None,
@@ -2384,8 +2384,8 @@ async fn a_side_chats_only_thread_starts_without_agent_tools() {
         let mut req = request("delegate this");
         req.cwd = dir.path().display().to_string();
         let mut server = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "zeron".into(),
+            name: "arbor".into(),
+            command: "arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
@@ -2417,7 +2417,7 @@ async fn a_side_chats_only_thread_starts_without_agent_tools() {
             .find(|frame| frame["method"] == "thread/start")
             .expect("a thread starts");
         let config = &start["params"]["config"];
-        assert_eq!(config["mcp_servers.zeron.command"], "zeron", "{config}");
+        assert_eq!(config["mcp_servers.arbor.command"], "arbor", "{config}");
         for key in [
             "features.multi_agent",
             "features.multi_agent_v2",
@@ -2523,7 +2523,7 @@ async fn lead_gets_arbors_tools_and_none_of_codexs() {
 }
 
 #[tokio::test]
-async fn zeron_mcp_only_hides_apps_and_configured_servers() {
+async fn arbor_mcp_only_hides_apps_and_configured_servers() {
     let fixture =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/fake-codex-voice.py");
     let driver = CodexHarness::new()
@@ -2552,10 +2552,10 @@ async fn zeron_mcp_only_hides_apps_and_configured_servers() {
         std::fs::write(dir.path().join("plugin-slow.json"), r#"{"silent": true}"#).unwrap();
         let mut req = request("only zeron's");
         req.cwd = dir.path().display().to_string();
-        req.zeron_mcp_only = only;
+        req.arbor_mcp_only = only;
         req.extra_mcp = vec![arbor_proto::McpServer {
             name: "linear".into(),
-            command: "zeron".into(),
+            command: "arbor".into(),
             ..Default::default()
         }];
         let (controls, _steer, token) = controls("Yes");
@@ -2631,8 +2631,8 @@ async fn external_voice_keeps_canonical_events_without_any_local_helper() {
     let mut req = request("");
     req.cwd = dir.path().display().to_string();
     req.mcp = Some(arbor_proto::McpServer {
-        name: "zeron".into(),
-        command: "zeron".into(),
+        name: "arbor".into(),
+        command: "arbor".into(),
         args: vec!["mcp".into()],
         env: Default::default(),
         http: None,

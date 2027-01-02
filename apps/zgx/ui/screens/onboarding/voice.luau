@@ -69,7 +69,7 @@ local function download(): Node
 				ui.show(is("off"), ds.Button { ui.t("settings.voice.model.download"), tone = "primary", size = "sm", on_click = setup.begin }),
 				ui.show(is("failed"), ds.Button { ui.t("onboarding.voice.download.again"), tone = "primary", size = "sm", on_click = setup.begin }),
 				ui.show(is("downloading"), ds.Button { ui.t("common.cancel"), tone = "secondary", size = "sm", on_click = setup.cancel }),
-				ui.show(is("ready"), ui.div { color = "$zeron.tone.success.ink", ds.Icon { name = "check-circle", size = 16 } }),
+				ui.show(is("ready"), ui.div { color = "$arbor.tone.success.ink", ds.Icon { name = "check-circle", size = 16 } }),
 			},
 		},
 		ui.show(

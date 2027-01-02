@@ -19,42 +19,42 @@ local function line(a: number): string
 end
 
 M.tokens = {
-	["zeron.drawn"] = 1,
+	["arbor.drawn"] = 1,
 	["backdrop"] = "#080d0a9e",
 	["font.sans"] = '"Figtree"',
 	["font.mono"] = '"Geist Mono"',
-	["zeron.hot.bg"] = "#ff9dc2",
-	["zeron.hot.ink"] = "#2a0614",
-	["zeron.hot.hover"] = "#e38eae",
-	["zeron.hot.active"] = "#cc819d",
-	["zeron.page.bg"] = "#0d1410",
-	["zeron.page.edge"] = line(0.09),
-	["zeron.edge.strong"] = line(0.18),
-	["zeron.composer.solid"] = "#15201a",
-	["zeron.composer.tint"] = "#15201a",
-	["zeron.composer.focus"] = "#15201a",
-	["zeron.composer.edge"] = line(0.09),
+	["arbor.hot.bg"] = "#ff9dc2",
+	["arbor.hot.ink"] = "#2a0614",
+	["arbor.hot.hover"] = "#e38eae",
+	["arbor.hot.active"] = "#cc819d",
+	["arbor.page.bg"] = "#0d1410",
+	["arbor.page.edge"] = line(0.09),
+	["arbor.edge.strong"] = line(0.18),
+	["arbor.composer.solid"] = "#15201a",
+	["arbor.composer.tint"] = "#15201a",
+	["arbor.composer.focus"] = "#15201a",
+	["arbor.composer.edge"] = line(0.09),
 	["popover.bg"] = "#15201a",
-	["zeron.menu.solid"] = "#15201a",
-	["zeron.switch.track"] = line(0.18),
-	["zeron.switch.knob"] = "#94a698",
-	["zeron.secondary.bg"] = line(0.1),
-	["zeron.secondary.hover"] = line(0.14),
-	["zeron.secondary.active"] = line(0.18),
-	["zeron.prose.bubble.bg"] = line(0.1),
-	["zeron.selected.flat.bg"] = line(0.1),
-	["zeron.rule"] = line(0.09),
-	["zeron.status.input"] = "#ff9dc2",
-	["zeron.status.dot.input"] = "#ff9dc2",
+	["arbor.menu.solid"] = "#15201a",
+	["arbor.switch.track"] = line(0.18),
+	["arbor.switch.knob"] = "#94a698",
+	["arbor.secondary.bg"] = line(0.1),
+	["arbor.secondary.hover"] = line(0.14),
+	["arbor.secondary.active"] = line(0.18),
+	["arbor.prose.bubble.bg"] = line(0.1),
+	["arbor.selected.flat.bg"] = line(0.1),
+	["arbor.rule"] = line(0.09),
+	["arbor.status.input"] = "#ff9dc2",
+	["arbor.status.dot.input"] = "#ff9dc2",
 	["hover"] = line(0.06),
-	["zeron.composer.radius"] = 16,
-	["zeron.prose.bubble.radius"] = 12,
-	["zeron.prose.code.inline"] = 12,
-	["zeron.prose.code_wash"] = line(0.1),
-	["zeron.composer.shadow"] = "0 24 60 -28 #000000",
-	["zeron.composer.rest"] = "0 24 60 -28 #000000",
-	["zeron.tone.success.wash"] = "#50be781c",
-	["zeron.tone.danger.wash"] = "#eb645a1f",
+	["arbor.composer.radius"] = 16,
+	["arbor.prose.bubble.radius"] = 12,
+	["arbor.prose.code.inline"] = 12,
+	["arbor.prose.code_wash"] = line(0.1),
+	["arbor.composer.shadow"] = "0 24 60 -28 #000000",
+	["arbor.composer.rest"] = "0 24 60 -28 #000000",
+	["arbor.tone.success.wash"] = "#50be781c",
+	["arbor.tone.danger.wash"] = "#eb645a1f",
 }
 
 local LOGO = {
@@ -269,7 +269,7 @@ M.Home = ui.component(function(props: any): Node
 				local at = props.pointer()
 				return {
 					ui.theme.get("text.primary"),
-					ui.theme.get("zeron.hot.bg"),
+					ui.theme.get("arbor.hot.bg"),
 					if shoot
 						then { shoots[1]:get(), shoots[2]:get(), shoots[3]:get(), shoots[4]:get() }
 						else { grown:get(), 0, 0, if props.talking then light() else 0 },
@@ -393,7 +393,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 			params = function(): { any }
 				return {
 					ui.theme.get("text.primary"),
-					ui.theme.get("zeron.hot.bg"),
+					ui.theme.get("arbor.hot.bg"),
 					{ grown:get(), 0, 0, 0 },
 					parts.ZERO,
 				}
@@ -414,7 +414,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 			params = function(): { any }
 				return {
 					ui.theme.get("text.primary"),
-					ui.theme.get("zeron.hot.bg"),
+					ui.theme.get("arbor.hot.bg"),
 					{ grown:get(), 0, 0.1, 1 },
 					{ 0, 0, 0, if hot() then (box.width or 0) * 0.46 else 0 },
 				}
@@ -469,7 +469,7 @@ M.Ask = ui.component(function(props: { answer: (() -> string?)? }): Node
 		draw = function(c: any, w: number, h: number)
 			local t, said = now:get(), answer()
 			local o = open:get() + (if said == nil then math.sin(t * 1.8) * 0.05 else 0)
-			local ink, hot = ui.theme.get("text.primary") :: string, ui.theme.get("zeron.hot.bg") :: string
+			local ink, hot = ui.theme.get("text.primary") :: string, ui.theme.get("arbor.hot.bg") :: string
 			local text = { size = 10, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
 			local x0, y0, reach = w / 2, h * 0.47, math.min(w, h) * 0.5 * o
 			local function put(ch: string, x: number, y: number, color: string, light: number)
@@ -536,7 +536,7 @@ function M.Voice(loud: () -> number, h: number): Node
 			return loud() > 0.001
 		end,
 		params = function(): { any }
-			return { "$text.primary", "$zeron.hot.bg", { math.clamp(loud(), 0, 1), 0, 0, 0 }, parts.ZERO }
+			return { "$text.primary", "$arbor.hot.bg", { math.clamp(loud(), 0, 1), 0, 0, 0 }, parts.ZERO }
 		end,
 	}
 end
@@ -560,7 +560,7 @@ M.Day = ui.component(function(props: { hours: () -> { string? }, tall: boolean? 
 		w_full = true,
 		h = if props.tall then 60 else 76,
 		params = function(): { any }
-			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), parts.ZERO, parts.ZERO }
+			return { ui.theme.get("text.primary"), ui.theme.get("arbor.hot.bg"), parts.ZERO, parts.ZERO }
 		end,
 		parts.Drawn(function(c: any, w: number, h: number)
 			local hours = props.hours()
@@ -638,7 +638,7 @@ M.Seed = ui.component(function(props: { full: () -> number }): Node
 		h = 200,
 		ref = box,
 		params = function(): { any }
-			return { ui.theme.get("text.primary"), ui.theme.get("zeron.hot.bg"), { grown:get(), 0, 0.3, 0 }, { 0, 0, 0, if grown:get() > 0.8 then (box.width or 0) / 2 else 0 } }
+			return { ui.theme.get("text.primary"), ui.theme.get("arbor.hot.bg"), { grown:get(), 0, 0.3, 0 }, { 0, 0, 0, if grown:get() > 0.8 then (box.width or 0) / 2 else 0 } }
 		end,
 		parts.Drawn(function(c: any, w: number, h: number)
 			stem(c, 0, w / 2, h - 1, w / 2, h * 0.3, { s = 7, every = 5, leaves = 9, bend = 0.04, flowers = true })
@@ -726,7 +726,7 @@ function M.Along(working: () -> boolean, from: () -> number, upto: () -> number)
 		phase = (ui.now() / 1000) % 600,
 		runs = working,
 		params = function(): { any }
-			return { "$text.primary", "$zeron.hot.bg", { if working() then 1 else 0, from(), upto(), 0 }, parts.ZERO }
+			return { "$text.primary", "$arbor.hot.bg", { if working() then 1 else 0, from(), upto(), 0 }, parts.ZERO }
 		end,
 	}
 end
@@ -793,7 +793,7 @@ M.Effort = ui.component(function(props: { count: () -> number, active: () -> num
 			local n = math.max(1, props.count())
 			local active = props.active()
 			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
-			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("arbor.hot.bg") :: string, 1, 7)
 			local text = { size = 8.5, font = "Geist Mono", align = "center", baseline = "middle", color = "" }
 			local function put(ch: string, x: number, y: number, col: string, a: number)
 				text.color = string.format("%s%02x", col, math.clamp(math.floor(a * 255 + 0.5), 0, 255))

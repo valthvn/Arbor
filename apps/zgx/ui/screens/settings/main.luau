@@ -38,7 +38,7 @@ local function part(id: string, about: Message, body: Node): Node
 		w_full = true,
 		pb = ui.raw(32, "between two parts"),
 		ui.text { ui.t(`theme.settings.{id}`), role = "heading", text_size = ui.raw(15, "a part's title"), line_height = 22, weight = "$font.weight.semibold", color = "$text.primary" },
-		ui.text { about, w_full = true, wrap = true, pt = "$zeron.space.hair", pb = ui.raw(14, "a part's words to what it holds"), text_size = "$font.size.md", line_height = 20, color = "$text.secondary" },
+		ui.text { about, w_full = true, wrap = true, pt = "$arbor.space.hair", pb = ui.raw(14, "a part's words to what it holds"), text_size = "$font.size.md", line_height = 20, color = "$text.secondary" },
 		body,
 	}
 end
@@ -225,11 +225,11 @@ local function accounts(): Node
 		overflow = "hidden",
 		rounded = ui.raw(12, "the page's own corner"),
 		border = 1,
-		border_color = "$zeron.page.edge",
+		border_color = "$arbor.page.edge",
 		ui.each(list, function(r: Row, i: number, now: State<Row>): Node
 			return ui.column {
 				w_full = true,
-				if i > 1 then ui.div { w_full = true, h = 1, bg = "$zeron.page.edge" } else nil,
+				if i > 1 then ui.div { w_full = true, h = 1, bg = "$arbor.page.edge" } else nil,
 				account_row(r.id, function(): Row
 					return now:get()
 				end),

@@ -188,13 +188,21 @@ pub(crate) fn mcp_executable() -> Option<PathBuf> {
 }
 
 #[cfg(unix)]
-const UNIX_SHIM_HEADER: &str = "#!/bin/sh\n# zeron-managed-cli-shim\n";
+const UNIX_SHIM_HEADER: &str = "#!/bin/sh\n# arbor-managed-cli-shim\n";
+#[cfg(unix)]
+const LEGACY_UNIX_SHIM_HEADER: &str = "#!/bin/sh\n# zeron-managed-cli-shim\n";
 #[cfg(any(windows, test))]
-const WINDOWS_CMD_HEADER: &str = "@echo off\r\n@rem zeron-managed-cli-shim\r\n";
+const WINDOWS_CMD_HEADER: &str = "@echo off\r\n@rem arbor-managed-cli-shim\r\n";
 #[cfg(any(windows, test))]
-const WINDOWS_EXE_MARKER_HEADER: &str = "zeron-managed-exe-v2\n";
+const LEGACY_WINDOWS_CMD_HEADER: &str = "@echo off\r\n@rem zeron-managed-cli-shim\r\n";
 #[cfg(any(windows, test))]
-const WINDOWS_EXE_MARKER_V1_HEADER: &str = "zeron-managed-exe-v1\n";
+const WINDOWS_EXE_MARKER_HEADER: &str = "arbor-managed-exe-v2\n";
+#[cfg(any(windows, test))]
+const LEGACY_WINDOWS_EXE_MARKER_HEADER: &str = "zeron-managed-exe-v2\n";
+#[cfg(any(windows, test))]
+const WINDOWS_EXE_MARKER_V1_HEADER: &str = "arbor-managed-exe-v1\n";
+#[cfg(any(windows, test))]
+const LEGACY_WINDOWS_EXE_MARKER_V1_HEADER: &str = "zeron-managed-exe-v1\n";
 
 pub(crate) fn ensure_cli_shim(data_dir: &Path) -> Option<PathBuf> {
     let exe = mcp_executable()?;
@@ -270,7 +278,9 @@ fn install_cli_shim_for(data_dir: &Path, exe: &Path) -> Option<PathBuf> {
                         return None;
                     }
                 };
-                if !existing.starts_with(UNIX_SHIM_HEADER) {
+                if !existing.starts_with(UNIX_SHIM_HEADER)
+                    && !existing.starts_with(LEGACY_UNIX_SHIM_HEADER)
+                {
                     tracing::warn!(
                         path = %shim.display(),
                         "refusing to overwrite unrecognized file at Arbor CLI shim path"
@@ -494,7 +504,10 @@ fn inspect_windows_cmd_shim(cmd_shim: &Path) -> ExistingWindowsCmd {
     };
     let mut content = String::new();
     match file.read_to_string(&mut content) {
-        Ok(_) if content.starts_with(WINDOWS_CMD_HEADER) => {
+        Ok(_)
+            if content.starts_with(WINDOWS_CMD_HEADER)
+                || content.starts_with(LEGACY_WINDOWS_CMD_HEADER) =>
+        {
             ExistingWindowsCmd::Managed { file, content }
         }
         _ => ExistingWindowsCmd::Unrecognized,
@@ -841,7 +854,10 @@ fn inspect_windows_exe_marker(marker: &Path) -> Option<WindowsExeMarker> {
         return None;
     }
     let body = std::fs::read_to_string(marker).ok()?;
-    if let Some(rest) = body.strip_prefix(WINDOWS_EXE_MARKER_HEADER) {
+    if let Some(rest) = body
+        .strip_prefix(WINDOWS_EXE_MARKER_HEADER)
+        .or_else(|| body.strip_prefix(LEGACY_WINDOWS_EXE_MARKER_HEADER))
+    {
         let mut sha256: Option<String> = None;
         let mut previous_sha256: Option<String> = None;
         let mut target: Option<String> = None;
@@ -871,7 +887,10 @@ fn inspect_windows_exe_marker(marker: &Path) -> Option<WindowsExeMarker> {
             previous_sha256,
         });
     }
-    if let Some(rest) = body.strip_prefix(WINDOWS_EXE_MARKER_V1_HEADER) {
+    if let Some(rest) = body
+        .strip_prefix(WINDOWS_EXE_MARKER_V1_HEADER)
+        .or_else(|| body.strip_prefix(LEGACY_WINDOWS_EXE_MARKER_V1_HEADER))
+    {
         let target = rest.trim();
         if !target.is_empty() {
             return Some(WindowsExeMarker::V1 {
@@ -1007,7 +1026,7 @@ fn install_windows_cli_shim(bin_dir: &Path, exe: &Path, is_real_zeron_exe: bool)
                     drop(file);
                     if !write_atomic_regular_file(
                         bin_dir,
-                        ".zeron-marker",
+                        ".arbor-marker",
                         &marker,
                         final_marker_body.as_bytes(),
                     ) {
@@ -1023,7 +1042,7 @@ fn install_windows_cli_shim(bin_dir: &Path, exe: &Path, is_real_zeron_exe: bool)
                 ExistingWindowsExe::Missing => {
                     if !write_atomic_regular_file(
                         bin_dir,
-                        ".zeron-marker",
+                        ".arbor-marker",
                         &marker,
                         final_marker_body.as_bytes(),
                     ) {
@@ -1061,7 +1080,7 @@ fn install_windows_cli_shim(bin_dir: &Path, exe: &Path, is_real_zeron_exe: bool)
                     };
                     if !write_atomic_regular_file(
                         bin_dir,
-                        ".zeron-marker",
+                        ".arbor-marker",
                         &marker,
                         staging_marker_body.as_bytes(),
                     ) {
@@ -1075,7 +1094,7 @@ fn install_windows_cli_shim(bin_dir: &Path, exe: &Path, is_real_zeron_exe: bool)
                         if staging_marker_body != final_marker_body {
                             let _ = write_atomic_regular_file(
                                 bin_dir,
-                                ".zeron-marker",
+                                ".arbor-marker",
                                 &marker,
                                 final_marker_body.as_bytes(),
                             );
@@ -1148,13 +1167,13 @@ fn install_windows_cmd_fallback(
         }
         ExistingWindowsCmd::Managed { content: existing, .. } if existing == content => true,
         ExistingWindowsCmd::Missing => {
-            write_atomic_no_replace(bin_dir, ".zeron-shim", cmd_shim, content.as_bytes())
+            write_atomic_no_replace(bin_dir, ".arbor-shim", cmd_shim, content.as_bytes())
         }
         ExistingWindowsCmd::Managed { file: old_cmd, .. } => {
             if !remove_verified_handle(old_cmd, cmd_shim) {
                 return false;
             }
-            write_atomic_no_replace(bin_dir, ".zeron-shim", cmd_shim, content.as_bytes())
+            write_atomic_no_replace(bin_dir, ".arbor-shim", cmd_shim, content.as_bytes())
         }
     }
 }
@@ -1545,7 +1564,7 @@ mod tests {
             std::fs::write(&engine, "").unwrap();
             std::fs::write(
                 bundle.join("Contents/Info.plist"),
-                "<plist><key>ZeronVersion</key><string>1.0.0</string></plist>",
+                "<plist><key>ArborVersion</key><string>1.0.0</string></plist>",
             )
             .unwrap();
             let data = base.join(".arbor");
@@ -1670,7 +1689,7 @@ mod tests {
         install.request_update();
         std::fs::write(
             install.bundle.join("Contents/Info.plist"),
-            "<plist><key>ZeronVersion</key><string>3.0.0</string></plist>",
+            "<plist><key>ArborVersion</key><string>3.0.0</string></plist>",
         )
         .unwrap();
         assert_eq!(install.restart_from(&install.engine), (true, true, false));
@@ -1762,7 +1781,7 @@ mod tests {
         let bin_dir = dir.path().join("cli-shim");
         std::fs::create_dir_all(&bin_dir).unwrap();
         let fake_exe = dir.path().join("arbor-engine.exe");
-        std::fs::write(&fake_exe, b"MZ-zeron-binary").unwrap();
+        std::fs::write(&fake_exe, b"MZ-arbor-binary").unwrap();
 
         let exe_shim = bin_dir.join("arbor.exe");
         let cmd_shim = bin_dir.join("arbor.cmd");
@@ -1839,8 +1858,8 @@ mod tests {
         );
         assert!(!cmd_shim.exists(), "must not write shadowed arbor.cmd");
 
-        let old_exe = dir.path().join("zeron-old.exe");
-        let new_exe = dir.path().join("zeron-new.exe");
+        let old_exe = dir.path().join("arbor-old.exe");
+        let new_exe = dir.path().join("arbor-new.exe");
         std::fs::write(&old_exe, b"MZ-old-zeron-binary").unwrap();
         std::fs::write(&new_exe, b"MZ-new-zeron-binary").unwrap();
         std::fs::remove_file(&exe_shim).unwrap();

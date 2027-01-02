@@ -4,12 +4,12 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
-pub const ZERON: &str = ".arbor";
+pub const ARBOR: &str = ".arbor";
 pub const LIVE: &str = ".live";
 pub const ACTIVE: &str = ".active";
 pub const STATUS: &str = ".status.json";
-pub const BUILTIN: &str = "zeron";
-pub const ZERON_VERSION: &str = env!("ARBOR_VERSION");
+pub const BUILTIN: &str = "arbor";
+pub const ARBOR_VERSION: &str = env!("ARBOR_VERSION");
 
 pub const NEVER_TEMPLATED: &[&str] = &["screens/plugins/", "screens/templates/", "account/", ".luaurc"];
 
@@ -30,7 +30,7 @@ pub fn never_templated(rel: &str) -> bool {
 }
 
 pub fn template_meta(rel: &str) -> bool {
-    matches!(rel, "zeron-template.json" | "preview.png" | "README.md")
+    matches!(rel, "arbor-template.json" | "preview.png" | "README.md")
 }
 
 pub fn hash(bytes: &[u8]) -> String {
@@ -150,11 +150,11 @@ fn in_parallel<T: Sync>(jobs: &[T], work: impl Fn(&T) -> std::io::Result<()> + S
     }
 }
 
-pub fn sync_zeron(ui: &Path, templates: &Path) -> std::io::Result<usize> {
-    let dir = templates.join(ZERON);
+pub fn sync_arbor(ui: &Path, templates: &Path) -> std::io::Result<usize> {
+    let dir = templates.join(ARBOR);
     let want = files(ui, |rel| !not_the_app(rel));
     let hashes = std::sync::Mutex::new(BTreeMap::new());
-    let changed = mirror_reading(&dir, &want, |rel| rel == "zeron-template.json", |rel, bytes| {
+    let changed = mirror_reading(&dir, &want, |rel| rel == "arbor-template.json", |rel, bytes| {
         hashes.lock().unwrap_or_else(|p| p.into_inner()).insert(rel.to_string(), hash(bytes));
     })?;
     let hashes: BTreeMap<String, String> = hashes.into_inner().unwrap_or_else(|p| p.into_inner());
@@ -162,14 +162,14 @@ pub fn sync_zeron(ui: &Path, templates: &Path) -> std::io::Result<usize> {
     put(&dir.join(".hashes.json"), &json(serde_json::json!(hashes)))?;
     put(&dir.join(".catalog.json"), &json(super::templates::catalog(ui)))?;
     put(
-        &dir.join("zeron-template.json"),
+        &dir.join("arbor-template.json"),
         &json(serde_json::json!({
             "id": BUILTIN,
             "name": super::official::DEFAULT_NAME,
             "description": super::official::DEFAULT_DESCRIPTION,
             "author": "Arbor",
-            "version": ZERON_VERSION,
-            "zeron_version": ZERON_VERSION,
+            "version": ARBOR_VERSION,
+            "arbor_version": ARBOR_VERSION,
         })),
     )?;
     super::official::install(ui, templates);
@@ -188,7 +188,8 @@ pub fn chosen(templates: &Path) -> String {
     let id = id.trim();
     let ok = !id.is_empty()
         && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-        && templates.join(id).join("zeron-template.json").is_file();
+        && (templates.join(id).join("arbor-template.json").is_file()
+            || templates.join(id).join("zeron-template.json").is_file());
     if ok { id.to_string() } else { BUILTIN.to_string() }
 }
 
@@ -311,7 +312,7 @@ pub fn plan(templates: &Path, id: &str, failed: &BTreeSet<String>, whole_failed:
 }
 
 pub fn plan_from(templates: &Path, id: &str, source: &Path, failed: &BTreeSet<String>, whole_failed: bool) -> (BTreeMap<String, PathBuf>, Overlay) {
-    let mut want = files(&templates.join(ZERON), |rel| !template_meta(rel));
+    let mut want = files(&templates.join(ARBOR), |rel| !template_meta(rel));
     let mut from_template = BTreeSet::new();
     if id != BUILTIN && !whole_failed {
         let mut spelled: BTreeMap<String, String> = want.keys().map(|rel| (arbor_plugin_guard::path::fold(rel), rel.clone())).collect();
@@ -336,7 +337,7 @@ pub const LAUNCH_STAMP: &str = ".launch-stamp.json";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LaunchStamp {
-    pub zeron: String,
+    pub arbor: String,
     pub ui: String,
     pub id: String,
     pub template: String,
@@ -346,7 +347,7 @@ pub struct LaunchStamp {
 impl LaunchStamp {
     pub fn now(ui: &Path, templates: &Path, id: &str) -> Self {
         Self {
-            zeron: ZERON_VERSION.to_string(),
+            arbor: ARBOR_VERSION.to_string(),
             ui: ui_stamp(ui),
             id: id.to_string(),
             template: if id == BUILTIN { String::new() } else { template_stamp(&templates.join(id)) },
@@ -357,12 +358,12 @@ impl LaunchStamp {
     pub fn read(templates: &Path) -> Option<Self> {
         let v = read_json(&templates.join(LAUNCH_STAMP));
         let field = |k: &str| v[k].as_str().map(str::to_string);
-        Some(Self { zeron: field("zeron")?, ui: field("ui")?, id: field("id")?, template: field("template")?, live: field("live")? })
+        Some(Self { arbor: field("arbor")?, ui: field("ui")?, id: field("id")?, template: field("template")?, live: field("live")? })
     }
 
     pub fn write(&self, templates: &Path) -> std::io::Result<bool> {
         let v = serde_json::json!({
-            "zeron": self.zeron, "ui": self.ui, "id": self.id, "template": self.template, "live": self.live,
+            "arbor": self.arbor, "ui": self.ui, "id": self.id, "template": self.template, "live": self.live,
         });
         put(&templates.join(LAUNCH_STAMP), &serde_json::to_vec_pretty(&v).unwrap_or_default())
     }
@@ -370,7 +371,7 @@ impl LaunchStamp {
     pub fn still_laid(&self, ui: &Path, templates: &Path) -> bool {
         Self::read(templates).as_ref() == Some(self)
             && templates.join(LIVE).join("app.luau").is_file()
-            && templates.join(ZERON).join(".hashes.json").is_file()
+            && templates.join(ARBOR).join(".hashes.json").is_file()
             && !super::official::missing(ui, templates)
     }
 }
@@ -468,8 +469,8 @@ pub struct Survey {
 pub fn survey(ui: &Path, templates: &Path, last_ui_stamp: Option<&str>) -> Survey {
     let ui_stamp = ui_stamp(ui);
     let current =
-        last_ui_stamp == Some(ui_stamp.as_str()) && templates.join(ZERON).join(".hashes.json").is_file() && !super::official::missing(ui, templates);
-    let synced = if current { Ok(0) } else { sync_zeron(ui, templates).map_err(|e| e.to_string()) };
+        last_ui_stamp == Some(ui_stamp.as_str()) && templates.join(ARBOR).join(".hashes.json").is_file() && !super::official::missing(ui, templates);
+    let synced = if current { Ok(0) } else { sync_arbor(ui, templates).map_err(|e| e.to_string()) };
     let id = active(templates);
     let (template_stamp, files_) = if id == BUILTIN {
         (String::new(), Vec::new())
@@ -537,7 +538,7 @@ pub struct Installed {
     pub description: String,
     pub author: String,
     pub version: String,
-    pub zeron_version: String,
+    pub arbor_version: String,
     pub out_of_date: bool,
     pub imported: Option<serde_json::Value>,
     pub official: Option<super::official::Official>,
@@ -554,22 +555,23 @@ fn read_json(path: &Path) -> serde_json::Value {
 }
 
 pub fn installed(templates: &Path) -> Vec<Installed> {
-    let zeron = read_json(&templates.join(ZERON).join("zeron-template.json"));
-    let now = zeron["zeron_version"].as_str().unwrap_or("").to_string();
+    let arbor = read_json(&templates.join(ARBOR).join("arbor-template.json"));
+    let now = arbor["arbor_version"].as_str().or_else(|| arbor["arbor_version"].as_str()).unwrap_or("").to_string();
     let manifest = |dir: &Path, id: &str| -> Option<Installed> {
-        let m = read_json(&dir.join("zeron-template.json"));
+        let m = read_json(&dir.join("arbor-template.json"));
         if !m.is_object() {
             return None;
         }
         let text = |k: &str| m[k].as_str().unwrap_or("").to_string();
-        let out_of_date = id != BUILTIN && version_out_of_date(&text("zeron_version"), &now);
+        let made_for = { let v = text("arbor_version"); if v.is_empty() { text("arbor_version") } else { v } };
+        let out_of_date = id != BUILTIN && version_out_of_date(&made_for, &now);
         Some(Installed {
             id: id.to_string(),
             name: if text("name").is_empty() { id.to_string() } else { text("name") },
             description: text("description"),
             author: text("author"),
             version: text("version"),
-            zeron_version: text("zeron_version"),
+            arbor_version: made_for,
             out_of_date,
             imported: (id != BUILTIN)
                 .then(|| read_json(&dir.join(".imported.json")))
@@ -577,7 +579,7 @@ pub fn installed(templates: &Path) -> Vec<Installed> {
             official: (id != BUILTIN).then(|| super::official::verified(dir)).flatten(),
         })
     };
-    let mut out: Vec<Installed> = manifest(&templates.join(ZERON), BUILTIN).into_iter().collect();
+    let mut out: Vec<Installed> = manifest(&templates.join(ARBOR), BUILTIN).into_iter().collect();
     let mut rest: Vec<Installed> = std::fs::read_dir(templates)
         .into_iter()
         .flatten()
@@ -602,7 +604,7 @@ pub fn pending(templates: &Path) -> Vec<serde_json::Value> {
         .filter_map(|e| {
             let file = e.file_name().to_string_lossy().into_owned();
             let name = file.strip_suffix(".json")?.to_string();
-            if !plain(&name) || !dir.join(format!("{name}.zeron-template")).is_file() {
+            if !plain(&name) || !dir.join(format!("{name}.arbor-template")).is_file() {
                 return None;
             }
             let mut about = read_json(&e.path());
@@ -755,8 +757,8 @@ mod tests {
         let (ui, t) = (root.join("ui"), root.join("templates"));
         write(&ui, "app.luau", "-- app");
         write(&ui, "screens/shell/sidebar.luau", "-- sidebar");
-        sync_zeron(&ui, &t).unwrap();
-        let hashes = read_json(&t.join(ZERON).join(".hashes.json"));
+        sync_arbor(&ui, &t).unwrap();
+        let hashes = read_json(&t.join(ARBOR).join(".hashes.json"));
         assert_eq!(hashes["app.luau"], hash(b"-- app"));
         assert_eq!(hashes["screens/shell/sidebar.luau"], hash(b"-- sidebar"));
         let _ = std::fs::remove_dir_all(&root);
@@ -779,14 +781,14 @@ mod tests {
     fn setup(name: &str) -> PathBuf {
         let root = dir(name);
         let t = root.join("templates");
-        let z = t.join(ZERON);
+        let z = t.join(ARBOR);
         write(&z, "app.luau", "-- zeron app");
         write(&z, "screens/shell/sidebar.luau", "-- zeron sidebar");
         write(&z, "screens/plugins/page.luau", "-- zeron plugins page");
         write(&z, "ds/tokens.luau", "-- zeron tokens");
         write(&z, ".luaurc", "{}");
-        write(&z, "zeron-template.json", "{}");
-        write(&t, "t/zeron-template.json", r#"{"id":"t"}"#);
+        write(&z, "arbor-template.json", "{}");
+        write(&t, "t/arbor-template.json", r#"{"id":"t"}"#);
         write(&t, "t/screens/shell/sidebar.luau", "-- t sidebar");
         write(&t, "t/screens/plugins/page.luau", "-- t's plugins page, never used");
         write(&t, "t/screens/extra.luau", "-- t only");
@@ -805,7 +807,7 @@ mod tests {
         assert_eq!(read(&live, "screens/extra.luau"), "-- t only");
         assert_eq!(read(&live, "screens/plugins/page.luau"), "-- zeron plugins page", "never templated");
         assert_eq!(read(&live, ".luaurc"), "{}", "never templated");
-        assert!(!live.join("zeron-template.json").exists());
+        assert!(!live.join("arbor-template.json").exists());
         assert_eq!(
             overlay.from_template,
             BTreeSet::from(["screens/extra.luau".to_string(), "screens/shell/sidebar.luau".to_string()])
@@ -906,21 +908,21 @@ mod tests {
 
     #[test]
     fn zeron_s_copy_holds_the_app_and_not_the_gallery_or_tests() {
-        let root = dir("zeron");
+        let root = dir("arbor");
         let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("ui");
         let t = root.join("templates");
-        let first = sync_zeron(&ui, &t).unwrap();
+        let first = sync_arbor(&ui, &t).unwrap();
         assert!(first > 10);
-        let z = t.join(ZERON);
+        let z = t.join(ARBOR);
         assert!(z.join("app.luau").is_file() && z.join("screens/shell/sidebar.luau").is_file() && z.join("ds/init.luau").is_file());
         assert!(!z.join("gallery.luau").exists() && !z.join("tests").exists() && !z.join("demos").exists());
         assert!(!z.join("consent.luau").exists());
         assert!(z.join(".hashes.json").is_file() && z.join(".catalog.json").is_file());
-        let manifest: serde_json::Value = serde_json::from_slice(&std::fs::read(z.join("zeron-template.json")).unwrap()).unwrap();
+        let manifest: serde_json::Value = serde_json::from_slice(&std::fs::read(z.join("arbor-template.json")).unwrap()).unwrap();
         let root = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml")).unwrap();
-        assert!(!ZERON_VERSION.is_empty() && root.contains(&format!("version = \"{ZERON_VERSION}\"")));
-        assert_eq!(manifest["zeron_version"], ZERON_VERSION);
-        assert_eq!(sync_zeron(&ui, &t).unwrap(), 0, "nothing new, nothing written");
+        assert!(!ARBOR_VERSION.is_empty() && root.contains(&format!("version = \"{ARBOR_VERSION}\"")));
+        assert_eq!(manifest["arbor_version"], ARBOR_VERSION);
+        assert_eq!(sync_arbor(&ui, &t).unwrap(), 0, "nothing new, nothing written");
     }
 
     #[test]
@@ -943,8 +945,8 @@ mod tests {
         let saved = survey(&ui, &t, Some(&first.ui_stamp));
         assert_ne!(saved.ui_stamp, first.ui_stamp);
         assert_eq!(saved.synced.unwrap(), 1);
-        assert_eq!(read(&t.join(ZERON), "screens/x.luau"), "-- x, saved");
-        write(&t, "mine/zeron-template.json", r#"{"name":"Mine"}"#);
+        assert_eq!(read(&t.join(ARBOR), "screens/x.luau"), "-- x, saved");
+        write(&t, "mine/arbor-template.json", r#"{"name":"Mine"}"#);
         write(&t, "mine/screens/x.luau", "-- mine");
         set_active(&t, "mine").unwrap();
         let used = survey(&ui, &t, Some(&saved.ui_stamp));
@@ -963,7 +965,7 @@ mod tests {
         write(&ui, "screens/x.luau", "-- x");
         let t = root.join("templates");
         let lay = |id: &str| {
-            sync_zeron(&ui, &t).unwrap();
+            sync_arbor(&ui, &t).unwrap();
             compose(&t, id, &Default::default(), false).unwrap();
             LaunchStamp::now(&ui, &t, id).write(&t).unwrap();
         };
@@ -986,7 +988,7 @@ mod tests {
         assert!(!runs_as_is(BUILTIN));
         lay(BUILTIN);
         assert!(runs_as_is(BUILTIN));
-        write(&t, "mine/zeron-template.json", r#"{"name":"Mine"}"#);
+        write(&t, "mine/arbor-template.json", r#"{"name":"Mine"}"#);
         write(&t, "mine/screens/x.luau", "-- mine");
         assert!(!runs_as_is("mine"));
         lay("mine");
@@ -1018,12 +1020,12 @@ mod tests {
     #[test]
     fn templates_are_listed_zeron_first_and_out_of_date_is_told() {
         let t = setup("installed");
-        std::fs::write(t.join(ZERON).join("zeron-template.json"), r#"{"name":"Arbor","author":"Arbor","zeron_version":"0.3.0"}"#).unwrap();
-        std::fs::write(t.join(ZERON).join(".hashes.json"), r#"{"screens/shell/sidebar.luau":"now"}"#).unwrap();
-        write(&t, "t/zeron-template.json", r#"{"name":"Tidy","author":"you","zeron_version":"0.2.9"}"#);
+        std::fs::write(t.join(ARBOR).join("arbor-template.json"), r#"{"name":"Arbor","author":"Arbor","arbor_version":"0.3.0"}"#).unwrap();
+        std::fs::write(t.join(ARBOR).join(".hashes.json"), r#"{"screens/shell/sidebar.luau":"now"}"#).unwrap();
+        write(&t, "t/arbor-template.json", r#"{"name":"Tidy","author":"you","arbor_version":"0.2.9"}"#);
         write(&t, "t/.base.json", r#"{"screens/shell/sidebar.luau":"then"}"#);
-        write(&t, "a/zeron-template.json", r#"{"name":"Airy"}"#);
-        write(&t, "b/zeron-template.json", r#"{"name":"Brisk","zeron_version":"0.3.0"}"#);
+        write(&t, "a/arbor-template.json", r#"{"name":"Airy"}"#);
+        write(&t, "b/arbor-template.json", r#"{"name":"Brisk","arbor_version":"0.3.0"}"#);
         write(&t, "b/.base.json", r#"{"screens/shell/sidebar.luau":"then"}"#);
         write(&t, "notatemplate/file.txt", "x");
         let list = installed(&t);
@@ -1041,7 +1043,7 @@ mod tests {
         assert_eq!(new_id(&t, "  "), "template");
         std::fs::create_dir_all(t.join("airy")).unwrap();
         assert_eq!(new_id(&t, "Airy"), "airy-2");
-        assert_eq!(list[3].zeron_version, "0.2.9");
+        assert_eq!(list[3].arbor_version, "0.2.9");
     }
 
     #[test]

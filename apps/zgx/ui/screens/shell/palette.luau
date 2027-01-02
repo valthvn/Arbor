@@ -199,7 +199,7 @@ local LISTED: { [string]: boolean } = {
 	["shell.reload_interface"] = true,
 	["shell.palette"] = true,
 }
-local DEFAULT_INTERFACE = "zeron.use-zeron-template"
+local DEFAULT_INTERFACE = "arbor.use-arbor-template"
 local function command_items(): { Item }
 	local out: { Item } = {}
 	for _, c in menu_commands:get() do
@@ -426,7 +426,7 @@ local function root(): { Item }
 	end
 	table.insert(out, {
 		id = "a-reload",
-		label = locale.s("shell.palette.reload_zeron"),
+		label = locale.s("shell.palette.reload_arbor"),
 		section = locale.s("shell.palette.app"),
 		icon = "restart",
 		shortcut = key_of("shell.reload"),

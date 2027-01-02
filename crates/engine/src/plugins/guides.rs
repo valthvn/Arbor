@@ -7,8 +7,8 @@ pub const THEMES: &str = include_str!("../../../../apps/zgx/docs/themes.md");
 pub const DIR: &str = "docs";
 pub const README: &str = "README.md";
 
-pub const PLUGINS_SUMMARY: &str = "How to write a Arbor plugin: the manifest and permissions, placing by selector (zeron.place, the stable element names and what each provides), context (zeron.context, need, live; records per grant), actions, tools for agents, commands, services (service.luau run headless on each device, arbor.service(device):call from windows, failure reasons), the loop (create_plugin, edit, plugin_status with snapshot, fix) and three worked examples.";
-pub const TEMPLATES_SUMMARY: &str = "How to write a Arbor template: how it's laid over Arbor's own with per-file fallback, the folder map (app.luau, screens/, ds/ tokens and themes), the rules (tokens, concentric corners, data in place, reloads, keeping element names), what's never templated, the loop (create_template, use_template, edit, template_status) and two worked examples.";
+pub const PLUGINS_SUMMARY: &str = "How to write an Arbor plugin: the manifest and permissions, placing by selector (arbor.place, the stable element names and what each provides), context (arbor.context, need, live; records per grant), actions, tools for agents, commands, services (service.luau run headless on each device, arbor.service(device):call from windows, failure reasons), the loop (create_plugin, edit, plugin_status with snapshot, fix) and three worked examples.";
+pub const TEMPLATES_SUMMARY: &str = "How to write an Arbor template: how it's laid over Arbor's own with per-file fallback, the folder map (app.luau, screens/, ds/ tokens and themes), the rules (tokens, concentric corners, data in place, reloads, keeping element names), what's never templated, the loop (create_template, use_template, edit, template_status) and two worked examples.";
 
 pub fn ensure(data_dir: &Path) -> (PathBuf, PathBuf) {
     let dir = data_dir.join(DIR);
@@ -35,14 +35,14 @@ pub fn themes(data_dir: &Path) -> PathBuf {
 
 pub fn plugin_readme(name: &str, guide: &Path) -> String {
     format!(
-        "# {name}\n\nA Arbor plugin. `init.luau` is its code, `zeron-plugin.json` its manifest (permissions, what it may change, its tools) and `zeron.luau` Arbor's helpers. Arbor re-signs and reloads it each time you save.\n\nHow to write one: {guide}\n\nCheck your work with the `plugin_status` tool (`snapshot: true` for a picture of where it shows), and `describe_elements` for where it can go.\n",
+        "# {name}\n\nAn Arbor plugin. `init.luau` is its code, `arbor-plugin.json` its manifest (permissions, what it may change, its tools) and `arbor.luau` Arbor's helpers. Arbor re-signs and reloads it each time you save.\n\nHow to write one: {guide}\n\nCheck your work with the `plugin_status` tool (`snapshot: true` for a picture of where it shows), and `describe_elements` for where it can go.\n",
         guide = guide.display()
     )
 }
 
 pub fn template_readme(name: &str, guide: &Path) -> String {
     format!(
-        "# {name}\n\nA Arbor template: a whole interface, laid over Arbor's own. Any file here replaces Arbor's; delete one to inherit Arbor's. This README isn't part of the interface.\n\nHow to write one: {guide}\n\nUse it with `use_template`, check it with `template_status`, and see what each screen is with `describe_app`.\n",
+        "# {name}\n\nAn Arbor template: a whole interface, laid over Arbor's own. Any file here replaces Arbor's; delete one to inherit Arbor's. This README isn't part of the interface.\n\nHow to write one: {guide}\n\nUse it with `use_template`, check it with `template_status`, and see what each screen is with `describe_app`.\n",
         guide = guide.display()
     )
 }
@@ -53,12 +53,12 @@ mod tests {
 
     #[test]
     fn plugins_guides_are_written_once_and_linked() {
-        let data = std::env::temp_dir().join(format!("zeron-guides-{}", std::process::id()));
+        let data = std::env::temp_dir().join(format!("arbor-guides-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&data);
         let (plugins, templates) = ensure(&data);
         assert_eq!(std::fs::read_to_string(&plugins).unwrap(), PLUGINS);
         assert_eq!(std::fs::read_to_string(&templates).unwrap(), TEMPLATES);
-        assert!(PLUGINS.contains("zeron.place") && TEMPLATES.contains("template_status"));
+        assert!(PLUGINS.contains("arbor.place") && TEMPLATES.contains("template_status"));
         assert!(plugin_readme("Focus", &plugins).contains(&plugins.display().to_string()));
         assert!(template_readme("Dusk", &templates).contains("isn't part of the interface"));
         let _ = std::fs::remove_dir_all(&data);

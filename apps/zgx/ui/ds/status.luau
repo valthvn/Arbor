@@ -199,7 +199,7 @@ function M.Mark(props: { shape: Shape, size: number?, label: (string | () -> str
 	if props.shape == "full" then
 		box.bg = "$text.primary"
 	else
-		box.border = "$zeron.list.ring"
+		box.border = "$arbor.list.ring"
 		box.border_color = "$text.secondary"
 	end
 	return ui.div(box)
@@ -214,7 +214,7 @@ local function glyph(kind: Kind, size: number): Node?
 	if kind == "working" or kind == "waiting" then
 		return wheel("$text.secondary", size)
 	elseif kind == "connecting" then
-		return wheel("$zeron.status.connecting", size)
+		return wheel("$arbor.status.connecting", size)
 	end
 	return if k.glyph then Icon { name = k.glyph, size = size } else nil
 end
@@ -224,7 +224,7 @@ function M.StatusIcon(props: { kind: Kind | () -> Kind, size: number? }): Node
 	local given = props.kind
 	if type(given) ~= "function" then
 		local kind = given :: Kind
-		return ui.div { shrink = 0, color = `$zeron.status.{hue(kind)}`, glyph(kind, size) }
+		return ui.div { shrink = 0, color = `$arbor.status.{hue(kind)}`, glyph(kind, size) }
 	end
 	local kind = given :: () -> Kind
 	local function drawn(): string
@@ -234,11 +234,11 @@ function M.StatusIcon(props: { kind: Kind | () -> Kind, size: number? }): Node
 	return ui.div {
 		shrink = 0,
 		color = function(): string
-			return `$zeron.status.{hue(kind())}`
+			return `$arbor.status.{hue(kind())}`
 		end,
 		ui.switch(drawn, {
 			working = wheel("$text.secondary", size),
-			connecting = wheel("$zeron.status.connecting", size),
+			connecting = wheel("$arbor.status.connecting", size),
 			glyph = ui.show(function(): boolean
 				return KINDS[kind()].glyph ~= nil
 			end, Icon {
@@ -262,7 +262,7 @@ M.Status = ui.component(function(props: { kind: Kind, label: string?, since: num
 	return ui.row {
 		gap = "$space.1",
 		items = "center",
-		color = `$zeron.status.{hue(props.kind)}`,
+		color = `$arbor.status.{hue(props.kind)}`,
 		text_size = "$font.size.sm",
 		weight = "$font.weight.medium",
 		glyph(props.kind, 16),
@@ -285,7 +285,7 @@ function M.StatusDot(props: { kind: Kind, size: number? }): Node
 		h = size,
 		shrink = 0,
 		rounded = "$radius.full",
-		bg = `$zeron.status.dot.{hue(props.kind)}`,
+		bg = `$arbor.status.dot.{hue(props.kind)}`,
 		tooltip = k.long,
 		label = k.long,
 	}
@@ -310,7 +310,7 @@ function M.StatusTag(props: { kind: Kind }): Node
 	return ui.row {
 		gap = "$space.1",
 		items = "center",
-		color = `$zeron.status.{hue(props.kind)}`,
+		color = `$arbor.status.{hue(props.kind)}`,
 		M.StatusDot { kind = props.kind, size = 6 },
 		ui.text { locale.t(NAMES[props.kind][2]), text_size = "$font.size.xs" },
 	}

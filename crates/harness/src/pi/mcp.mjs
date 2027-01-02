@@ -196,7 +196,7 @@ export function createExtension(config) {
       nextNames.add(fullName);
       nextCatalog.set(fullName, tool.name);
       pi.registerTool({
-        name: fullName, label: `${config.name === "zeron" ? "Arbor" : config.name}: ${tool.name}`,
+        name: fullName, label: `${config.name === "arbor" ? "Arbor" : config.name}: ${tool.name}`,
         description: tool.description, parameters: tool.inputSchema,
         loadMode: "essential",
         async execute(_id, args, signal) {
@@ -285,7 +285,7 @@ export function createExtension(config) {
       if (message.method === "notifications/tools/list_changed" && message.id === undefined) {
         syncRevision++;
         syncTools().catch(err => {
-          console.error(`[zeron-pi-mcp] tools refresh failed: ${err?.message || err}`);
+          console.error(`[arbor-pi-mcp] tools refresh failed: ${err?.message || err}`);
         });
         return;
       }
@@ -295,7 +295,7 @@ export function createExtension(config) {
       else request.resolve(message.result);
     });
     try {
-      await rpc("initialize", {protocolVersion: "2024-11-05", capabilities: {}, clientInfo: {name: "zeron-pi", version: "1"}});
+      await rpc("initialize", {protocolVersion: "2024-11-05", capabilities: {}, clientInfo: {name: "arbor-pi", version: "1"}});
       child.stdin.write(JSON.stringify({jsonrpc: "2.0", method: "notifications/initialized"}) + "\n");
       await syncTools();
     } catch (error) {

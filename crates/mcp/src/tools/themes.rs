@@ -122,7 +122,7 @@ impl Tools {
             DELETE_THEME => methods::DELETE_THEME,
             _ => methods::USE_THEME,
         };
-        let mut reply = self.zeron.call_rpc(method, args).await.map_err(plain)?;
+        let mut reply = self.arbor.call_rpc(method, args).await.map_err(plain)?;
         if method == methods::CREATE_THEME {
             reply["next"] = json!("To wear it, call use_theme with this id.");
         }
@@ -133,7 +133,7 @@ impl Tools {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::zeron::{Origin, Zeron};
+    use crate::arbor::{Origin, Arbor};
     use async_trait::async_trait;
     use std::path::PathBuf;
     use std::sync::Arc;
@@ -174,7 +174,7 @@ mod tests {
 
     fn tools(dir: &std::path::Path) -> Tools {
         let engine = Arc::new(Engine { dir: dir.to_path_buf() });
-        Tools::new(Arc::new(Zeron::with_client(memory_client(engine), Origin::default())))
+        Tools::new(Arc::new(Arbor::with_client(memory_client(engine), Origin::default())))
     }
 
     fn palette(seed: &str) -> Value {
@@ -206,7 +206,7 @@ mod tests {
         assert_eq!(listed["wearing"]["dark"]["variant"], "custom-ink-dark");
         assert_eq!(tools.call(DELETE_THEME, json!({ "id": "custom-ink" })).await.unwrap(), json!({ "deleted": "custom-ink" }));
         let listed = tools.call(LIST_THEMES, json!({})).await.unwrap();
-        assert_eq!(listed["wearing"]["dark"]["variant"], "zeron-dark");
+        assert_eq!(listed["wearing"]["dark"]["variant"], "arbor-dark");
     }
 
     #[tokio::test]

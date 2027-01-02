@@ -228,7 +228,7 @@ fn request(prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -601,7 +601,7 @@ async fn steer_writes_user_message_first_and_unsolicited_interrupted_preserves_s
                     access: Default::default(),
                     plan: false,
                     code_mode: false,
-                    zeron_mcp_only: false,
+                    arbor_mcp_only: false,
                     attachments: vec![],
                     worktree: None,
                     resume: None,
@@ -838,7 +838,7 @@ async fn background_tool_result_after_steer_persists_to_opening_segment_and_idle
                     access: Default::default(),
                     plan: false,
                     code_mode: false,
-                    zeron_mcp_only: false,
+                    arbor_mcp_only: false,
                     attachments: vec![],
                     worktree: None,
                     resume: None,
@@ -1175,7 +1175,7 @@ async fn carried_over_exec_tool_result_publishes_and_persists_output() {
                         text: "OPENING_EXEC".into(),
                     }))
                     .await;
-                // Recognized Zeron CLI invocation -> privacy suppressed.
+                // Recognized Arbor CLI invocation -> privacy suppressed.
                 let _ = tx
                     .send(Ok(AgentEvent::ToolCall {
                         id: "bg-secret-1".into(),

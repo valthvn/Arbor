@@ -116,7 +116,7 @@ impl Tools {
         if args.background {
             params["background"] = json!(true);
         }
-        if let Some(chat) = &self.zeron.origin().chat_id {
+        if let Some(chat) = &self.arbor.origin().chat_id {
             params["chatId"] = json!(chat);
         }
         let send = |cwd: Option<&String>| {
@@ -124,7 +124,7 @@ impl Tools {
             if let Some(cwd) = cwd {
                 params["cwd"] = json!(cwd);
             }
-            self.zeron.call_rpc(methods::RUN_COMMAND, params)
+            self.arbor.call_rpc(methods::RUN_COMMAND, params)
         };
         let reply = match send(asked.as_ref().or(remembered.as_ref())).await {
             Err(RpcError::Failed(message))
@@ -145,16 +145,16 @@ impl Tools {
     }
 
     async fn command_call(&self, method: &str, args: IdArgs) -> anyhow::Result<Value> {
-        self.zeron.call_rpc(method, json!({ "id": args.id })).await.map_err(said)
+        self.arbor.call_rpc(method, json!({ "id": args.id })).await.map_err(said)
     }
 
     async fn list_commands(&self) -> anyhow::Result<Value> {
         let mut params = json!({});
-        if let Some(chat) = &self.zeron.origin().chat_id {
+        if let Some(chat) = &self.arbor.origin().chat_id {
             params["chatId"] = json!(chat);
         }
         let listed = self
-            .zeron
+            .arbor
             .call_rpc(methods::LIST_BACKGROUND_COMMANDS, params)
             .await
             .map_err(said)?;
@@ -167,7 +167,7 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
-    use crate::zeron::{Origin, Zeron};
+    use crate::arbor::{Origin, Arbor};
 
     struct Engine {
         calls: std::sync::Mutex<Vec<(String, Value)>>,
@@ -217,7 +217,7 @@ mod tests {
             chat_id: Some("chat-1".into()),
             ..Default::default()
         };
-        Tools::new(Arc::new(Zeron::with_client(
+        Tools::new(Arc::new(Arbor::with_client(
             arbor_rpc::memory_client(engine),
             origin,
         )))

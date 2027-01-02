@@ -134,7 +134,7 @@ def run(binary, output, damage_check):
         stale = re.findall(r"ZGX_DAMAGE_CHECK frame .*", app_log)
         report = {"platform": platform.platform(), "content_size": [1200, 800],
                   "capture_size": [1280, 900], "fps": 60, "frames": len(counts),
-                  "theme": "zeron-dark", "zoom": "100%", "transparency": "default frosted",
+                  "theme": "arbor-dark", "zoom": "100%", "transparency": "default frosted",
                   "damage_check": damage_check, "minimum_text_pixels": min(counts, default=0),
                   "suspicious_frames": [i for i, count in enumerate(counts) if count <= 50],
                   "damage_mismatches": stale, "idle_cpu_percent": idle,
@@ -160,7 +160,7 @@ def run(binary, output, damage_check):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True,
-                        help="development zeron-zgx build; beta omits the fixture CLI")
+                        help="development arbor-desktop build; beta omits the fixture CLI")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--damage-check", action="store_true")
     args = parser.parse_args()

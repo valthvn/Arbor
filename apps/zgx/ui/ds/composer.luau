@@ -205,11 +205,11 @@ local ATTACH_W = 28 + 6
 local CORNER = 25
 -- The bar of choices in the box.
 local BAR = 32
-local LIFT = "$zeron.space.hair"
+local LIFT = "$arbor.space.hair"
 type Folded = { level: number, access_at: { [string]: number }, where_icon: number?, model_at: { [string]: number }? }
 local FOOTER_SIDES, FOOTER_GAP = 20, 4
 local function head_gap(): number
-	local v = ui.theme.get("zeron.composer.chip.below")
+	local v = ui.theme.get("arbor.composer.chip.below")
 	return if type(v) == "number" then v else 12
 end
 local NARROW = 480
@@ -326,7 +326,7 @@ local function plan_row(plan: State<boolean>): Node
 		ui.column {
 			grow = 1,
 			min_w = 0,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			ui.text {
 				locale.t("ds.composer.plan.mode"),
 				text_size = "$font.size.md",
@@ -617,7 +617,7 @@ local function work_in(
 			end, submenu(corridor, locale.t("ds.composer.checkout.label"), checkout, CHECKOUTS, 2))
 		)
 	end
-	return ui.column { w_full = true, gap = "$zeron.list.gap", table.unpack(rows) }
+	return ui.column { w_full = true, gap = "$arbor.list.gap", table.unpack(rows) }
 end
 
 local function fixed_work_in(corridor: Menu.Corridor, fixed: () -> Fixed?): Node
@@ -649,7 +649,7 @@ local function fixed_work_in(corridor: Menu.Corridor, fixed: () -> Fixed?): Node
 			return CHECKOUTS()[if f().worktree then 2 else 1]
 		end)),
 	}
-	return ui.column { w_full = true, gap = "$zeron.list.gap", table.unpack(rows) }
+	return ui.column { w_full = true, gap = "$arbor.list.gap", table.unpack(rows) }
 end
 
 local function ring(used: number | () -> number, usage: (() -> Usage?)?, side: () -> string): Node
@@ -663,7 +663,7 @@ local function ring(used: number | () -> number, usage: (() -> Usage?)?, side: (
 		return ui.row {
 			id = "composer-context",
 			h = CHIP_H,
-			px = "$zeron.space.tight",
+			px = "$arbor.space.tight",
 			items = "center",
 			rounded = CHIP_RADIUS,
 			hover = { bg = "$hover" },
@@ -879,7 +879,7 @@ return ui.component(function(props: Props): Node
 			return Layout.measurement(if peek then pill_w:peek() else pill_w:get(), if theme_art.on() then 19 else nil).width
 		end,
 		estimate = function(line_height: number): Layout.Sample?
-			local line = ui.theme.get("zeron.composer.line")
+			local line = ui.theme.get("arbor.composer.line")
 			if type(line) == "number" and math.abs(line - line_height) > 0.01 then
 				return nil
 			end
@@ -1445,7 +1445,7 @@ return ui.component(function(props: Props): Node
 				extra = if plan or allowed
 					then ui.column {
 						w_full = true,
-						gap = "$zeron.list.gap",
+						gap = "$arbor.list.gap",
 						if plan then plan_row(plan) else nil,
 						if allowed then allowed_rows(allowed, props.on_withdraw, plan ~= nil) else nil,
 					}
@@ -1540,7 +1540,7 @@ return ui.component(function(props: Props): Node
 		send_control()
 	)
 	local stop_button = theme_art.Switch(function(): Node
-		return compact_action("composer-stop", "primary", ui.div { w = 9, h = 9, rounded = ui.raw(2, "the stop glyph's corner"), bg = "$zeron.primary.text" }, {
+		return compact_action("composer-stop", "primary", ui.div { w = 9, h = 9, rounded = ui.raw(2, "the stop glyph's corner"), bg = "$arbor.primary.text" }, {
 			label = locale.t("ds.composer.stop"),
 			on_click = props.on_stop,
 		})
@@ -1550,7 +1550,7 @@ return ui.component(function(props: Props): Node
 		icon = true,
 		label = locale.t("ds.composer.stop"),
 		on_click = props.on_stop,
-		ui.div { w = 10, h = 10, rounded = ui.raw(3, "the stop glyph's corner"), bg = "$zeron.primary.text" },
+		ui.div { w = 10, h = 10, rounded = ui.raw(3, "the stop glyph's corner"), bg = "$arbor.primary.text" },
 	} end)
 	local function ask_controls(): Node
 		return ui.row {
@@ -1614,7 +1614,7 @@ return ui.component(function(props: Props): Node
 			left = presented(function(g) return g.controls.voice.left end),
 			right = presented(function(g) return g.controls.voice.right end),
 			bottom = presented(function(g) return g.controls.voice.bottom end),
-			h = "$zeron.composer.voice.h",
+			h = "$arbor.composer.voice.h",
 			ref = track_w,
 			overflow = "hidden",
 			rounded = "$radius.full",
@@ -1652,13 +1652,13 @@ return ui.component(function(props: Props): Node
 					gap = "$space.2",
 					items = "center",
 					rounded = "$radius.full",
-					bg = "$zeron.composer.voice.bg",
+					bg = "$arbor.composer.voice.bg",
 					ui.div {
 						w = 8,
 						h = 8,
 						shrink = 0,
 						rounded = "$radius.full",
-						bg = "$zeron.composer.voice.ink",
+						bg = "$arbor.composer.voice.ink",
 						opacity = ui.loop { from = 0.35, to = 1, duration = 900, fps = 30 },
 					},
 					if spoken and spoken.levels and spoken.phase then VoiceWave { levels = spoken.levels, phase = spoken.phase } else ui.div {
@@ -1667,7 +1667,7 @@ return ui.component(function(props: Props): Node
 						min_w = 24,
 						bg_shader = VOICE,
 						shader_clock = true,
-						shader_params = { ui.theme.get("zeron.composer.voice.ink"), { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+						shader_params = { ui.theme.get("arbor.composer.voice.ink"), { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
 					},
 					ui.text {
 						clock,
@@ -1740,7 +1740,7 @@ return ui.component(function(props: Props): Node
 					else nil,
 				source = if group
 					then function(item: cargo.Item): { [string]: any }?
-						local radius = ui.theme.get("zeron.composer.chip.radius")
+						local radius = ui.theme.get("arbor.composer.chip.radius")
 						return Lightbox.source(group, item.id, if type(radius) == "number" then radius else 0)
 					end
 					else nil,
@@ -1900,7 +1900,7 @@ return ui.component(function(props: Props): Node
 		w_full = true,
 		h = presented(function(g) return g.height end),
 		overflow = "hidden",
-		rounded = "$zeron.composer.radius",
+		rounded = "$arbor.composer.radius",
 		border = Layout.BORDER,
 		border_color = "#00000000",
 		on_file_hover = if props.on_files or props.drop_overlay ~= false
@@ -1948,7 +1948,7 @@ return ui.component(function(props: Props): Node
 				value = value,
 				atoms = props.atoms,
 				atom_style = if props.atoms
-					then { bg = "$zeron.chip.bg", color = "$text.primary", padding = { 2, 7, 2.4 }, radius = 5 }
+					then { bg = "$arbor.chip.bg", color = "$text.primary", padding = { 2, 7, 2.4 }, radius = 5 }
 					else nil,
 				on_atom_hover = if props.atoms
 					then function(atom: any)
@@ -2027,14 +2027,14 @@ return ui.component(function(props: Props): Node
 				focus = { border = 0, outline = 0 },
 				wrap = true,
 				text_size = function(): any
-					return if not theme_art.on() then "$zeron.composer.text" elseif props.large and props.large() then ui.raw(17, "the first message, larger") else ui.raw(15, "as the conversation's words")
+					return if not theme_art.on() then "$arbor.composer.text" elseif props.large and props.large() then ui.raw(17, "the first message, larger") else ui.raw(15, "as the conversation's words")
 				end,
 				line_height = function(): any
-					return if not theme_art.on() then "$zeron.composer.line" elseif props.large and props.large() then 26 else 24
+					return if not theme_art.on() then "$arbor.composer.line" elseif props.large and props.large() then 26 else 24
 				end,
 				color = "$text.primary",
-				caret_color = "$zeron.composer.caret",
-				caret_width = ui.theme.get("zeron.composer.caret_width"),
+				caret_color = "$arbor.composer.caret",
+				caret_width = ui.theme.get("arbor.composer.caret_width"),
 				highlight = mentions.highlight,
 				active_descendant = m.descendant,
 				on_caret = function(line, column, anchor, focus)
@@ -2342,8 +2342,8 @@ return ui.component(function(props: Props): Node
 				return ui.button {
 					label = label :: any,
 					h = CHIP_H,
-					px = "$zeron.space.tight",
-					gap = "$zeron.space.tight",
+					px = "$arbor.space.tight",
+					gap = "$arbor.space.tight",
 					items = "center",
 					min_w = 0,
 					rounded = CHIP_RADIUS,
@@ -2504,7 +2504,7 @@ return ui.component(function(props: Props): Node
 				return "$space.2"
 			end :: any,
 			px = function(): any
-				return if inside() then 0 else "$zeron.space.snug"
+				return if inside() then 0 else "$arbor.space.snug"
 			end :: any,
 			items = "center",
 			gap = "$space.1",
@@ -2628,7 +2628,7 @@ return ui.component(function(props: Props): Node
 		w_full = true,
 		relative = true,
 		opacity = function(): number
-			return if disabled() then (ui.theme.get("zeron.disabled") :: number?) or 0.4 else 1
+			return if disabled() then (ui.theme.get("arbor.disabled") :: number?) or 0.4 else 1
 		end,
 
 		ui.column {
@@ -2642,19 +2642,19 @@ return ui.component(function(props: Props): Node
 				top = 0,
 				bottom = 0,
 				pointer_events = "none",
-				rounded = "$zeron.composer.radius",
+				rounded = "$arbor.composer.radius",
 				border = 0,
 				bg = function()
 					if material.see_through() then
-						return "$zeron.composer.tint"
+						return "$arbor.composer.tint"
 					end
-					return if writing:get() and theme_art.on() then "$zeron.composer.focus" else "$zeron.composer.solid"
+					return if writing:get() and theme_art.on() then "$arbor.composer.focus" else "$arbor.composer.solid"
 				end,
 				backdrop_blur = function()
 					return if material.see_through() then 16 else 0
 				end,
 				shadow = function()
-					return if material.see_through() then "$zeron.composer.rest" else "$zeron.composer.shadow"
+					return if material.see_through() then "$arbor.composer.rest" else "$arbor.composer.shadow"
 				end,
 			},
 			theme_art.Switch(function(art): Node

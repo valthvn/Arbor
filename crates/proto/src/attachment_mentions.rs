@@ -1,7 +1,9 @@
 use std::ops::Range;
 
-pub const IMAGE_MENTION_SCHEME: &str = "zeron-image:";
-pub const ATTACHMENT_MENTION_SCHEME: &str = "zeron-attachment:";
+pub const IMAGE_MENTION_SCHEME: &str = "arbor-image:";
+pub const LEGACY_IMAGE_MENTION_SCHEME: &str = "zeron-image:";
+pub const ATTACHMENT_MENTION_SCHEME: &str = "arbor-attachment:";
+pub const LEGACY_ATTACHMENT_MENTION_SCHEME: &str = "zeron-attachment:";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AttachmentMention {
@@ -92,7 +94,7 @@ fn unescape_label(raw: &str) -> Option<String> {
 }
 
 pub fn attachment_mentions(text: &str) -> Vec<AttachmentMention> {
-    if !text.contains(IMAGE_MENTION_SCHEME) && !text.contains(ATTACHMENT_MENTION_SCHEME) {
+    if !text.contains(IMAGE_MENTION_SCHEME) && !text.contains(LEGACY_IMAGE_MENTION_SCHEME) && !text.contains(ATTACHMENT_MENTION_SCHEME) && !text.contains(LEGACY_ATTACHMENT_MENTION_SCHEME) {
         return Vec::new();
     }
     let mut image_depth = 0;

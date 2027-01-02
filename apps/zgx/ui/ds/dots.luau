@@ -106,14 +106,14 @@ function M.Rule(props: { [string]: any }?): Node
 	if not box.absolute then
 		box.relative = true
 	end
-	table.insert(box :: any, filled(LINE, { "$zeron.rule", { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, function(): Node
+	table.insert(box :: any, filled(LINE, { "$arbor.rule", { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, function(): Node
 		return ui.div {
 			absolute = true,
 			left = if standing then 1.5 else 0,
 			top = if standing then 0 else 1.5,
 			w = if standing then 1 else "100%",
 			h = if standing then "100%" else 1,
-			bg = "$zeron.rule",
+			bg = "$arbor.rule",
 			pointer_events = "none",
 		}
 	end))

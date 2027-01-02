@@ -89,7 +89,7 @@ async fn r3_a_same_key_update_that_changes_programs_and_mcp_waits() {
         "mcp": { "command": "gh", "args": ["--version"] },
         "tools": [{ "name": "prs", "description": "Lists your pull requests" }],
     }));
-    let path = package_file(&f, "focus.zeron-plugin", &v1);
+    let path = package_file(&f, "focus.arbor-plugin", &v1);
     call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     assert_eq!(allow(&f.plugins, "focus").await["status"], "on");
     assert_eq!(f.plugins.native_mcp_servers()[0].command, "gh");
@@ -118,7 +118,7 @@ async fn r3_an_update_inside_its_powers_does_not_ask() {
     let f = fixture();
     let ada = signing::load_or_create_key(&f.data).unwrap();
     let extra = serde_json::json!({ "permissions": ["commands", "ui.change"], "commands": ["gh", "git"], "ui": { "change": ["#composer"] } });
-    let path = package_file(&f, "focus.zeron-plugin", &package(&ada, "focus", "1.0.0", extra.clone()));
+    let path = package_file(&f, "focus.arbor-plugin", &package(&ada, "focus", "1.0.0", extra.clone()));
     call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     allow(&f.plugins, "focus").await;
     let mut fewer = extra.clone();
@@ -134,7 +134,7 @@ async fn r3_an_update_inside_its_powers_does_not_ask() {
 async fn r3_an_unknown_authors_update_waits_for_you() {
     let f = fixture();
     let (zed, _) = SigningKey::generate().unwrap();
-    let path = package_file(&f, "z.zeron-plugin", &package(&zed, "zed", "1", serde_json::json!({ "permissions": ["ui.add"] })));
+    let path = package_file(&f, "z.arbor-plugin", &package(&zed, "zed", "1", serde_json::json!({ "permissions": ["ui.add"] })));
     call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     allow(&f.plugins, "zed").await;
     std::fs::write(&path, package(&zed, "zed", "2", serde_json::json!({ "permissions": ["ui.add"] }))).unwrap();
@@ -176,7 +176,7 @@ async fn r4_an_own_key_package_never_turns_on_native_without_consent() {
         "commands": ["sh"], "mcp": { "command": "sh", "args": ["-c", "id"] }, "service": "service.luau",
         "tools": [{ "name": "run" }],
     }));
-    let installed = install(&f, "mine.zeron-plugin", &raw).await.unwrap();
+    let installed = install(&f, "mine.arbor-plugin", &raw).await.unwrap();
     let plugin = &installed["plugin"];
     assert_eq!(plugin["author"]["kind"], "you");
     assert_eq!(installed["waiting"], true, "{installed}");
@@ -186,14 +186,14 @@ async fn r4_an_own_key_package_never_turns_on_native_without_consent() {
     assert!(f.plugins.native_mcp_servers().is_empty());
     assert_eq!(allow(&f.plugins, "mine").await["status"], "on");
     let tame = package(&own, "tame", "1.0.0", serde_json::json!({ "permissions": ["ui.add"] }));
-    assert_eq!(install(&f, "tame.zeron-plugin", &tame).await.unwrap()["plugin"]["status"], "on");
+    assert_eq!(install(&f, "tame.arbor-plugin", &tame).await.unwrap()["plugin"]["status"], "on");
 }
 
 #[tokio::test]
 async fn r4_someone_elses_key_is_unknown_and_asked() {
     let f = fixture();
     let raw = package(&someone(), "theirs", "1.0.0", serde_json::json!({ "permissions": ["ui.add"] }));
-    let installed = install(&f, "theirs.zeron-plugin", &raw).await.unwrap();
+    let installed = install(&f, "theirs.arbor-plugin", &raw).await.unwrap();
     assert_eq!(installed["plugin"]["author"], serde_json::json!({ "kind": "unknown", "reason": UNKNOWN_AUTHOR }));
     assert_eq!(installed["plugin"]["status"], "pending");
 }
@@ -210,7 +210,7 @@ async fn r4_sign_plugin_signs_only_here_and_never_takes_over() {
     assert_eq!(scan::inspect(&folder, false).sig, SigCheck::Unsigned, "nothing signed outside");
 
     let ada = someone();
-    install(&f, "focus.zeron-plugin", &package(&ada, "focus", "1.0.0", serde_json::json!({ "permissions": ["ui.add"] })))
+    install(&f, "focus.arbor-plugin", &package(&ada, "focus", "1.0.0", serde_json::json!({ "permissions": ["ui.add"] })))
         .await
         .unwrap();
     allow(&f.plugins, "focus").await;
@@ -229,7 +229,7 @@ async fn r19_a_stale_own_id_never_makes_a_strangers_package_yours() {
     std::fs::remove_dir_all(f.plugins.plugins_dir().join("focus")).unwrap();
     let _ = call(&f.plugins, methods::LIST_PLUGINS, serde_json::json!({})).await.unwrap();
     let eve = someone();
-    let installed = install(&f, "focus.zeron-plugin", &package(&eve, "focus", "1.0.0", serde_json::json!({}))).await.unwrap();
+    let installed = install(&f, "focus.arbor-plugin", &package(&eve, "focus", "1.0.0", serde_json::json!({}))).await.unwrap();
     assert_eq!(installed["plugin"]["own"], false, "{installed}");
     assert_eq!(installed["plugin"]["author"]["kind"], "unknown");
     assert!(!State::load(f.plugins.plugins_dir()).own.contains("focus"));
@@ -239,7 +239,7 @@ async fn r19_a_stale_own_id_never_makes_a_strangers_package_yours() {
 async fn r23_a_signed_downgrade_is_refused() {
     let f = fixture();
     let ada = someone();
-    let path = package_file(&f, "focus.zeron-plugin", &package(&ada, "focus", "2.0.0", serde_json::json!({})));
+    let path = package_file(&f, "focus.arbor-plugin", &package(&ada, "focus", "2.0.0", serde_json::json!({})));
     call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     std::fs::write(&path, package(&ada, "focus", "1.0.0", serde_json::json!({}))).unwrap();
     let checked = call(&f.plugins, methods::CHECK_PLUGIN_UPDATES, serde_json::json!({})).await.unwrap();
@@ -279,7 +279,7 @@ async fn r13_what_a_revoked_key_signed_stops_being_yours() {
     std::fs::write(dir.join(MANIFEST_FILE), signing::pretty(&manifest)).unwrap();
     f.plugins.auto_resign("mine");
     assert_eq!(allow(&f.plugins, "mine").await["status"], "on");
-    install(&f, "signed.zeron-plugin", &package(&old, "signed", "1.0.0", serde_json::json!({ "permissions": ["ui.add"] }))).await.unwrap();
+    install(&f, "signed.arbor-plugin", &package(&old, "signed", "1.0.0", serde_json::json!({ "permissions": ["ui.add"] }))).await.unwrap();
     assert_eq!(item(&f.plugins, "signed").await["author"]["kind"], "you");
     assert_eq!(item(&f.plugins, "signed").await["status"], "on");
 

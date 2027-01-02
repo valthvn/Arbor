@@ -8,11 +8,11 @@ M.text_size = ui.persist("text_size", 13)
 local SIZED = {
 	"font.size.xs", "font.size.sm", "font.size.md", "font.size.lg", "font.size.xl", "font.size.xxl",
 	"font.line.xs", "font.line.sm", "font.line.md", "font.line.lg", "font.line.xl", "font.line.xxl",
-	"zeron.prose.size", "zeron.prose.line",
-	"zeron.prose.h1.size", "zeron.prose.h1.line",
-	"zeron.prose.h2.size", "zeron.prose.h2.line",
-	"zeron.prose.h3.size", "zeron.prose.h3.line",
-	"zeron.prose.small.size", "zeron.prose.small.line",
+	"arbor.prose.size", "arbor.prose.line",
+	"arbor.prose.h1.size", "arbor.prose.h1.line",
+	"arbor.prose.h2.size", "arbor.prose.h2.line",
+	"arbor.prose.h3.size", "arbor.prose.h3.line",
+	"arbor.prose.small.size", "arbor.prose.small.line",
 }
 
 function M.text_theme(size: number?): { [string]: any }?
@@ -61,19 +61,19 @@ function M.code_family(): string
 	return if type(own) == "string" and own ~= "" then own else "mono"
 end
 
-local ACCENTED_INK = "$zeron.accented.ink"
+local ACCENTED_INK = "$arbor.accented.ink"
 M.accented_ink = ACCENTED_INK
 
 function M.accented_theme(): { [string]: any }
 	return {
-		["zeron.status.working"] = ACCENTED_INK,
-		["zeron.status.dot.working"] = ACCENTED_INK,
-		["zeron.editor.match"] = "$zeron.accented.find",
-		["zeron.editor.match_current"] = "$zeron.accented.find_current",
-		["zeron.composer.token.file"] = ACCENTED_INK,
-		["zeron.prose.marker"] = ACCENTED_INK,
-		["zeron.prose.quote_rail"] = "$zeron.accented.rail",
-		["zeron.prose.code_wash"] = "$zeron.accented.code_wash",
+		["arbor.status.working"] = ACCENTED_INK,
+		["arbor.status.dot.working"] = ACCENTED_INK,
+		["arbor.editor.match"] = "$arbor.accented.find",
+		["arbor.editor.match_current"] = "$arbor.accented.find_current",
+		["arbor.composer.token.file"] = ACCENTED_INK,
+		["arbor.prose.marker"] = ACCENTED_INK,
+		["arbor.prose.quote_rail"] = "$arbor.accented.rail",
+		["arbor.prose.code_wash"] = "$arbor.accented.code_wash",
 	}
 end
 

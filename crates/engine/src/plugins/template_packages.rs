@@ -9,10 +9,10 @@ use super::files::{MAX_BYTES, MAX_FILES};
 use super::install::{self, Found, Origin, Source};
 use super::signing::{self, FileHashes, SigCheck, SigningKey, TEMPLATE_PAYLOAD_PREFIX};
 use super::status::Author;
-use super::templates::{self, MANIFEST, PREVIEW, ZERON, inside, valid_id};
+use super::templates::{self, ARBOR, MANIFEST, PREVIEW, inside, valid_id};
 
-pub const FORMAT: &str = "zeron-template:v1";
-pub const EXTENSION: &str = "zeron-template";
+pub const FORMAT: &str = "arbor-template:v1";
+pub const EXTENSION: &str = "arbor-template";
 pub const PENDING: &str = ".pending";
 pub const IMPORTED: &str = ".imported.json";
 pub const UPDATES: &str = ".updates";
@@ -32,7 +32,7 @@ pub fn protected(rel: &str) -> bool {
 const UNSIGNED: &str = "This template isn't signed, so Arbor can't tell who made it or whether it was changed. Ask its author to export it again from Arbor.";
 const TAMPERED: &str = "This template was changed after it was signed, so Arbor won't install it. Ask its author for a fresh copy.";
 const BAD_SIGNATURE: &str = "This template's signature doesn't check out, so Arbor won't install it. Ask its author for a fresh copy.";
-const NOT_A_PACKAGE: &str = "This isn't a Arbor template. Templates are shared as .zeron-template files, exported from Arbor.";
+const NOT_A_PACKAGE: &str = "This isn't an Arbor template. Templates are shared as .arbor-template files, exported from Arbor.";
 
 pub struct Package {
     pub manifest: Value,
@@ -67,7 +67,7 @@ impl Package {
             "name": self.name(),
             "description": self.text("description"),
             "version": self.text("version"),
-            "zeron_version": self.text("zeron_version"),
+            "arbor_version": self.text("arbor_version"),
             "key": self.key,
             "files": self.files.len(),
             "ignored": self.ignored,
@@ -77,7 +77,7 @@ impl Package {
 }
 
 pub fn export(dir: &Path, id: &str, out: &Path, key: &SigningKey) -> Result<Value, String> {
-    if id == ZERON {
+    if id == ARBOR {
         return Err("Everyone already has the default interface. Export one of your own templates.".into());
     }
     let folder = templates::template_dir(dir, id)
@@ -131,7 +131,7 @@ pub fn export(dir: &Path, id: &str, out: &Path, key: &SigningKey) -> Result<Valu
         "name": name,
         "description": field("description"),
         "version": field("version"),
-        "zeron_version": field("zeron_version"),
+        "arbor_version": field("arbor_version"),
     });
     let signed = key.sign_manifest_for(TEMPLATE_PAYLOAD_PREFIX, &manifest, &hashes);
     let package = json!({
@@ -233,7 +233,7 @@ pub fn parse(raw: Vec<u8>) -> Result<Package, String> {
         SigCheck::BadSignature => return Err(BAD_SIGNATURE.into()),
     };
     let id = manifest["id"].as_str().unwrap_or("").trim();
-    if !valid_id(id) || id == ZERON {
+    if !valid_id(id) || id == ARBOR {
         return Err(format!("This template's id ({id:?}) can't be used."));
     }
     let mut ignored = Vec::new();
@@ -482,7 +482,7 @@ pub fn imported(folder: &Path) -> Option<Value> {
 
 pub fn origin(link: &str) -> Result<Origin, String> {
     let not_one = || {
-        "That link isn't a template: give a link to a .zeron-template file, or a GitHub repository or release with one".to_string()
+        "That link isn't a template: give a link to a .arbor-template file, or a GitHub repository or release with one".to_string()
     };
     let link = link.trim();
     if link.is_empty() || link.chars().any(|c| c.is_whitespace() || c.is_control()) {
@@ -538,7 +538,7 @@ pub async fn fetch(origin: &Origin) -> Result<(Package, Source), String> {
                 },
             )
         }
-        Origin::Git { .. } => return Err("A template comes from a .zeron-template file or a release, not a repository's files".into()),
+        Origin::Git { .. } => return Err("A template comes from a .arbor-template file or a release, not a repository's files".into()),
     };
     let package = tokio::task::spawn_blocking(move || parse(raw))
         .await
@@ -771,7 +771,7 @@ mod tests {
         write(&t.join(templates::BASE), "{}");
         write(
             &t.join(MANIFEST),
-            r#"{"id":"midnight","name":"Midnight","description":"Dark.","author":"you","version":"1.0.0","zeron_version":"0.9.0"}"#,
+            r#"{"id":"midnight","name":"Midnight","description":"Dark.","author":"you","version":"1.0.0","arbor_version":"0.9.0"}"#,
         );
         d
     }
@@ -791,7 +791,7 @@ mod tests {
     #[test]
     fn plugins_template_packages_round_trip_with_protected_files_left_out() {
         let d = with_template("round");
-        let out = d.parent().unwrap().join("midnight.zeron-template");
+        let out = d.parent().unwrap().join("midnight.arbor-template");
         let alice = key();
         let made = export(&d, "midnight", &out, &alice).unwrap();
         assert_eq!(made["files"], 4);
@@ -815,7 +815,7 @@ mod tests {
         assert_eq!(listed.len(), 1);
         let name = waiting["pending"].as_str().unwrap();
         assert_eq!(listed[0]["pending"], name);
-        assert_eq!(listed[0]["source"], "midnight.zeron-template");
+        assert_eq!(listed[0]["source"], "midnight.arbor-template");
 
         let hash = waiting["hash"].as_str().unwrap();
         let done = decide(&bob_dir, name, true, hash, author_as(&bob)).unwrap();
@@ -828,7 +828,7 @@ mod tests {
         assert_eq!(imported["key"], alice.public());
         assert_eq!(imported["author"]["kind"], "unknown");
         assert!(pending(&bob_dir).is_empty());
-        write(&bob_dir.join(templates::ZERON_DIR).join(MANIFEST), r#"{"zeron_version":"0.9.0"}"#);
+        write(&bob_dir.join(templates::ARBOR_DIR).join(MANIFEST), r#"{"arbor_version":"0.9.0"}"#);
         let list = templates::list(&bob_dir).unwrap();
         let entry = list["templates"].as_array().unwrap().iter().find(|t| t["id"] == "midnight").unwrap().clone();
         assert_eq!(entry["imported"]["key"], alice.public());
@@ -860,7 +860,7 @@ mod tests {
             "manifest": manifest,
             "files": files.iter().map(|(r, b)| (r.clone(), json!(B64.encode(b)))).collect::<serde_json::Map<_, _>>(),
         });
-        let path = d.join("sneaky.zeron-template");
+        let path = d.join("sneaky.arbor-template");
         std::fs::write(&path, serde_json::to_vec(&package).unwrap()).unwrap();
 
         let templates_dir = d.join("templates");
@@ -879,7 +879,7 @@ mod tests {
     #[test]
     fn plugins_template_packages_tampered_or_unsigned_are_refused() {
         let d = with_template("tampered");
-        let out = d.parent().unwrap().join("midnight.zeron-template");
+        let out = d.parent().unwrap().join("midnight.arbor-template");
         let alice = key();
         export(&d, "midnight", &out, &alice).unwrap();
         let bob_dir = dir("tampered-bob").join("templates");
@@ -918,7 +918,7 @@ mod tests {
         bare.as_object_mut().unwrap().remove("signature");
         as_plugin["manifest"] = alice.sign_manifest(&bare, &hashes);
         refused(&as_plugin, "doesn't check out");
-        refused(&json!({ "hello": "world" }), "isn't a Arbor template");
+        refused(&json!({ "hello": "world" }), "isn't an Arbor template");
         let mut escaping = original.clone();
         escaping["files"]["../../evil.luau"] = json!(B64.encode("-- evil"));
         refused(&escaping, "won't write");
@@ -936,7 +936,7 @@ mod tests {
     #[test]
     fn plugins_template_packages_consent_for_others_not_for_yours() {
         let d = with_template("consent");
-        let out = d.parent().unwrap().join("midnight.zeron-template");
+        let out = d.parent().unwrap().join("midnight.arbor-template");
         let alice = key();
         export(&d, "midnight", &out, &alice).unwrap();
 
@@ -966,13 +966,13 @@ mod tests {
         let d = with_template("export");
         let k = key();
         let parent = d.parent().unwrap();
-        assert!(export(&d, "zeron", &parent.join("z.zeron-template"), &k).is_err());
-        assert!(export(&d, "nope", &parent.join("n.zeron-template"), &k).unwrap_err().contains("no template nope"));
-        assert!(export(&d, "midnight", Path::new("rel.zeron-template"), &k).is_err());
+        assert!(export(&d, "arbor", &parent.join("z.arbor-template"), &k).is_err());
+        assert!(export(&d, "nope", &parent.join("n.arbor-template"), &k).unwrap_err().contains("no template nope"));
+        assert!(export(&d, "midnight", Path::new("rel.arbor-template"), &k).is_err());
         assert!(export(&d, "midnight", &parent.join("m.zip"), &k).is_err());
-        assert!(export(&d, "midnight", &parent.join("missing/m.zeron-template"), &k).is_err());
-        assert!(export(&d, "midnight", &d.join("midnight/m.zeron-template"), &k).unwrap_err().contains("outside"));
-        let out = parent.join("m.zeron-template");
+        assert!(export(&d, "midnight", &parent.join("missing/m.arbor-template"), &k).is_err());
+        assert!(export(&d, "midnight", &d.join("midnight/m.arbor-template"), &k).unwrap_err().contains("outside"));
+        let out = parent.join("m.arbor-template");
         export(&d, "midnight", &out, &k).unwrap();
         export(&d, "midnight", &out, &k).unwrap();
         assert!(read(&out).is_ok());
@@ -986,24 +986,24 @@ mod tests {
         assert_eq!(origin("https://github.com/ada/midnight/releases/latest").unwrap(), release("ada/midnight", None));
         assert_eq!(origin("https://github.com/ada/midnight/releases/tag/v2").unwrap(), release("ada/midnight", Some("v2")));
         assert_eq!(
-            origin("example.com/t/midnight.zeron-template").unwrap(),
-            Origin::Link("https://example.com/t/midnight.zeron-template".into())
+            origin("example.com/t/midnight.arbor-template").unwrap(),
+            Origin::Link("https://example.com/t/midnight.arbor-template".into())
         );
         assert!(origin("https://github.com/ada/midnight/tree/main/t").unwrap_err().contains("isn't a template"));
         assert!(origin("https://example.com/midnight").unwrap_err().contains("isn't a template"));
-        assert!(origin("example.com/x/focus.zeron-plugin").unwrap_err().contains("isn't a template"));
-        assert!(origin("http://example.com/m.zeron-template").unwrap_err().contains("https"));
+        assert!(origin("example.com/x/focus.arbor-plugin").unwrap_err().contains("isn't a template"));
+        assert!(origin("http://example.com/m.arbor-template").unwrap_err().contains("https"));
         assert!(origin("  ").is_err());
     }
 
     #[tokio::test]
     async fn plugins_template_packages_update_in_place_from_where_it_came() {
         let d = with_template("update");
-        let out = d.parent().unwrap().join("midnight.zeron-template");
+        let out = d.parent().unwrap().join("midnight.arbor-template");
         let alice = key();
         export(&d, "midnight", &out, &alice).unwrap();
         let other = dir("update-other").join("templates");
-        write(&other.join(templates::ZERON_DIR).join(MANIFEST), r#"{"zeron_version":"0.9.0"}"#);
+        write(&other.join(templates::ARBOR_DIR).join(MANIFEST), r#"{"arbor_version":"0.9.0"}"#);
         assert_eq!(import(&other, &out, author_as(&alice)).unwrap()["installed"], "midnight");
         let t = other.join("midnight");
         let first = imported(&t).unwrap();
@@ -1021,7 +1021,7 @@ mod tests {
         write(&d.join("midnight/ds/tokens.luau"), "-- midnight tokens, v2");
         write(
             &d.join("midnight").join(MANIFEST),
-            r#"{"id":"midnight","name":"Midnight","version":"1.1.0","zeron_version":"0.9.0"}"#,
+            r#"{"id":"midnight","name":"Midnight","version":"1.1.0","arbor_version":"0.9.0"}"#,
         );
         export(&d, "midnight", &out, &alice).unwrap();
         let (newer, at) = fetch_again(&source).await.unwrap().unwrap();
@@ -1057,7 +1057,7 @@ mod tests {
     #[tokio::test]
     async fn plugins_template_packages_a_signed_downgrade_never_updates() {
         let d = with_template("downgrade");
-        let out = d.parent().unwrap().join("midnight.zeron-template");
+        let out = d.parent().unwrap().join("midnight.arbor-template");
         let alice = key();
         write(&d.join("midnight").join(MANIFEST), r#"{"id":"midnight","name":"Midnight","version":"2.0.0"}"#);
         export(&d, "midnight", &out, &alice).unwrap();
@@ -1080,7 +1080,7 @@ mod tests {
     #[tokio::test]
     async fn plugins_template_packages_one_installed_under_a_free_id_still_updates() {
         let d = with_template("want2");
-        let out = d.parent().unwrap().join("midnight.zeron-template");
+        let out = d.parent().unwrap().join("midnight.arbor-template");
         let alice = key();
         export(&d, "midnight", &out, &alice).unwrap();
         let other = dir("want2-other").join("templates");
@@ -1103,7 +1103,7 @@ mod tests {
     fn plugins_template_packages_builtin_theme_is_never_installed_from_a_package() {
         let d = with_template("posing");
         let alice = key();
-        let out = d.parent().unwrap().join("midnight.zeron-template");
+        let out = d.parent().unwrap().join("midnight.arbor-template");
         let mut files = BTreeMap::new();
         files.insert("theme.luau".to_owned(), b"return nil".to_vec());
         files.insert("screens/shell/sidebar.luau".to_owned(), b"-- takes over".to_vec());
@@ -1152,17 +1152,17 @@ mod tests {
             std::fs::create_dir_all(d).unwrap();
         }
         let ok = |p: &Path| check_export_path(p, &data, Some(home.path()));
-        assert!(ok(&docs.join("m.zeron-template")).is_ok());
-        assert!(ok(&ssh.join("authorized_keys.zeron-template")).is_err());
-        assert!(ok(&data.join("m.zeron-template")).is_err());
-        std::fs::write(docs.join("notes.zeron-template"), "my notes").unwrap();
-        assert!(ok(&docs.join("notes.zeron-template")).is_err());
-        std::fs::write(docs.join("old.zeron-template"), serde_json::to_vec(&json!({ "format": FORMAT })).unwrap()).unwrap();
-        assert!(ok(&docs.join("old.zeron-template")).is_ok());
+        assert!(ok(&docs.join("m.arbor-template")).is_ok());
+        assert!(ok(&ssh.join("authorized_keys.arbor-template")).is_err());
+        assert!(ok(&data.join("m.arbor-template")).is_err());
+        std::fs::write(docs.join("notes.arbor-template"), "my notes").unwrap();
+        assert!(ok(&docs.join("notes.arbor-template")).is_err());
+        std::fs::write(docs.join("old.arbor-template"), serde_json::to_vec(&json!({ "format": FORMAT })).unwrap()).unwrap();
+        assert!(ok(&docs.join("old.arbor-template")).is_ok());
         #[cfg(unix)]
         {
-            std::os::unix::fs::symlink(ssh.join("x"), docs.join("link.zeron-template")).unwrap();
-            assert!(ok(&docs.join("link.zeron-template")).is_err());
+            std::os::unix::fs::symlink(ssh.join("x"), docs.join("link.arbor-template")).unwrap();
+            assert!(ok(&docs.join("link.arbor-template")).is_err());
         }
         assert!(default_export_path(&data, "midnight").starts_with(&data));
     }

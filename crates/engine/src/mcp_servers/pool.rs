@@ -3728,7 +3728,7 @@ fn init_request_payload(id: u64) -> Value {
             "protocolVersion": POOL_PROTOCOL_VERSION,
             "capabilities": {},
             "clientInfo": {
-                "name": "zeron",
+                "name": "arbor",
                 "version": env!("CARGO_PKG_VERSION"),
             },
         },

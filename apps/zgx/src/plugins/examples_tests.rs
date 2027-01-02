@@ -15,7 +15,7 @@ pub(super) fn builtin(id: &str) -> Item {
 }
 
 fn from(dir: PathBuf, id: &str) -> Item {
-    let manifest: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("zeron-plugin.json")).unwrap()).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join("arbor-plugin.json")).unwrap()).unwrap();
     Item {
         json: json!({
             "id": id, "name": manifest["name"], "status": "on", "entry": manifest["entry"],
@@ -258,7 +258,7 @@ pub(super) fn shell_with(items: Vec<Item>, github: World) -> (TestApp, Heard) {
         offline(&host);
         {
             let heard = heard.clone();
-            host.action("zeron.open", move |v: zgx_script::Value| heard.borrow_mut().push(("zeron.open".into(), v.to_json())));
+            host.action("arbor.open", move |v: zgx_script::Value| heard.borrow_mut().push(("arbor.open".into(), v.to_json())));
         }
         host.action("close", |_| {});
         serve_surface(&host);
@@ -392,7 +392,7 @@ fn github_shows_each_session_s_pull_request_beside_its_title() {
     app.frames(5);
     {
         let heard = heard.borrow();
-        assert!(heard.iter().any(|(k, v)| k == "zeron.open" && v.contains("\"a1\"")), "{heard:?}");
+        assert!(heard.iter().any(|(k, v)| k == "arbor.open" && v.contains("\"a1\"")), "{heard:?}");
         let (_, tab) = heard.iter().find(|(k, _)| k == "plugin.github.open_tab").expect("a tab asked for");
         let tab: serde_json::Value = serde_json::from_str(tab).unwrap();
         assert_eq!((tab["session"].as_str(), tab["kind"].as_str(), tab["data"]["number"].as_f64()), (Some("a1"), Some("github-pr"), Some(1264.)));
@@ -679,7 +679,7 @@ fn counting_watch() -> Item {
         }
     }
     let dir = At(dir);
-    for f in ["pulls.luau", "gh.luau", "zeron-plugin.json"] {
+    for f in ["pulls.luau", "gh.luau", "arbor-plugin.json"] {
         std::fs::copy(src.join(f), dir.path().join(f)).unwrap();
     }
     std::fs::create_dir_all(dir.path().join("locales")).unwrap();
@@ -689,21 +689,21 @@ fn counting_watch() -> Item {
     let before = std::env::var("GITHUB_ISOLATION_FROM").ok();
     let watch = before.as_ref().map(PathBuf::from).unwrap_or_else(|| src.join("watch.luau"));
     std::fs::copy(watch, dir.path().join("watch.luau")).unwrap();
-    let mut sdk = std::fs::read_to_string(src.join("zeron.luau")).unwrap();
+    let mut sdk = std::fs::read_to_string(src.join("arbor.luau")).unwrap();
     if before.is_some() {
         sdk = sdk.replace("\t\tlocal mine = ui.computed(function(): any\n\t\t\tlocal pr = (github_heard:get() or {})[session]\n\t\t\treturn if pr == false then nil else pr\n\t\tend)\n\t\treturn function(): any\n\t\t\treturn mine:get()\n\t\tend", "\t\treturn function(): any\n\t\t\tlocal pr = (github_heard:get() or {})[session]\n\t\t\treturn if pr == false then nil else pr\n\t\tend");
     }
-    std::fs::write(dir.path().join("zeron.luau"), sdk).unwrap();
+    std::fs::write(dir.path().join("arbor.luau"), sdk).unwrap();
     std::fs::write(
         dir.path().join("init.luau"),
-        r#"local zeron = require("./zeron")("github")
+        r#"local zeron = require("./arbor")("github")
 local pulls = require("./pulls")(zeron)
 local watch = require("./watch")(zeron, pulls)
 local reads: { [string]: number } = {}
-zeron.place {
+arbor.place {
 	at = ".session-title",
 	after = function(): Node
-		local id = zeron.need("session").id
+		local id = arbor.need("session").id
 		local pr = watch.pr(id)
 		return ui.text {
 			class = "pr-reads",
@@ -1687,7 +1687,7 @@ fn wallpaper_gpu_memory() {
     let items = vec![builtin("parallax-scenes")];
     let mut app = shell(items.clone());
     assert_eq!(app.error(), None);
-    let manifest: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(Path::new(items[0].json["snapshot"].as_str().unwrap()).join("zeron-plugin.json")).unwrap()).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(Path::new(items[0].json["snapshot"].as_str().unwrap()).join("arbor-plugin.json")).unwrap()).unwrap();
     app.host.shared("plugins", zgx_script::Value::Nil).set(json_value(&json!({
         "state": "ready",
         "list": [{ "id": "parallax-scenes", "name": manifest["name"], "status": "on", "ui": manifest["ui"], "permissions": manifest["permissions"], "allowed": manifest["permissions"], "ask": [] }],
@@ -1801,7 +1801,7 @@ fn parallax_scenes_draws_a_new_chat_s_background_as_its_settings_say() {
     let items = vec![builtin("parallax-scenes")];
     let mut app = shell(items.clone());
     assert_eq!(app.error(), None, "the shell with Parallax scenes failed");
-    let manifest: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(Path::new(items[0].json["snapshot"].as_str().unwrap()).join("zeron-plugin.json")).unwrap()).unwrap();
+    let manifest: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(Path::new(items[0].json["snapshot"].as_str().unwrap()).join("arbor-plugin.json")).unwrap()).unwrap();
     let declared = super::settings::declared("parallax-scenes", &manifest, true);
     assert_eq!(declared.iter().map(|s| s.id.clone()).collect::<Vec<_>>(), ["wallpaper", "scene", "parallax"]);
     app.host.shared("plugins", zgx_script::Value::Nil).set(json_value(&json!({
@@ -1881,7 +1881,7 @@ fn a_plugin_s_icon_is_the_svg_in_its_folder_and_nothing_outside_it() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("icon.png"), "png").unwrap();
     for icon in ["../secret.svg", "/etc/x.svg", "icon.png", ""] {
-        std::fs::write(dir.join("zeron-plugin.json"), json!({ "id": "p", "icon": icon }).to_string()).unwrap();
+        std::fs::write(dir.join("arbor-plugin.json"), json!({ "id": "p", "icon": icon }).to_string()).unwrap();
         assert!(super::icon_svg(&json!({ "snapshot": dir })).is_none(), "{icon} isn't an icon");
     }
     let _ = std::fs::remove_dir_all(&dir);
@@ -2150,7 +2150,7 @@ fn the_design_system_lent_to_a_plugin_has_zeron_s_words_from_the_first_load() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
-        dir.join("zeron-plugin.json"),
+        dir.join("arbor-plugin.json"),
         r#"{ "id": "lent-words", "name": "Lent words", "entry": "init.luau", "permissions": ["ui.add"] }"#,
     )
     .unwrap();
@@ -2341,7 +2341,7 @@ fn git_world() -> serde_json::Value {
             "branch": "feature/graph", "oid": "a".repeat(40), "upstream": "origin/feature/graph",
             "ahead": 2, "behind": 0, "pushed": false, "base": "origin/main", "base_ahead": 3, "base_behind": 0,
             "conflicts": 0, "changes": 4, "tree": "t1", "index": "i1", "device": "devbox", "remote": "origin",
-            "remote_url": "git@github.com:zeronsh/zeron.git", "who": "Ada Lovelace",
+            "remote_url": "git@github.com:zeronsh/arbor.git", "who": "Ada Lovelace",
         },
         "changes": {
             "working": { "scope": "working", "a": "a".repeat(40), "b": "t1", "files": [
@@ -3062,7 +3062,7 @@ fn github_puts_faces_pull_requests_and_its_menu_items_in_git_s_history() {
     app.host
         .set_state(
             "git_fixture.menu_ask",
-            json_value(&json!({ "plugin": "github", "id": "github-view-commit", "kind": "git.commit", "context": { "sha": "1".repeat(40), "remote_url": "git@github.com:zeronsh/zeron.git" } })),
+            json_value(&json!({ "plugin": "github", "id": "github-view-commit", "kind": "git.commit", "context": { "sha": "1".repeat(40), "remote_url": "git@github.com:zeronsh/arbor.git" } })),
         )
         .unwrap();
     assert!(app.host.run_command("fixture.menu_run"));
@@ -3365,7 +3365,7 @@ fn every_list_row_hovers_by_the_design_system_s_one_recipe() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let read = |p: &str| std::fs::read_to_string(dir.join(p)).unwrap_or_else(|e| panic!("{p}: {e}"));
     let recipe = read("ui/ds/list_row.luau");
-    for must in ["require(\"@self/surface\")", "depth = \"flat\"", "rounded = 0", "border = 0", "M.HOVER, M.PRESSED, M.SELECTED = \"$hover\", \"$pressed\", \"$zeron.selected.flat.bg\""] {
+    for must in ["require(\"@self/surface\")", "depth = \"flat\"", "rounded = 0", "border = 0", "M.HOVER, M.PRESSED, M.SELECTED = \"$hover\", \"$pressed\", \"$arbor.selected.flat.bg\""] {
         assert!(recipe.contains(must), "ds/list_row lacks {must}");
     }
     for never in ["shadow", "inset_shadow", "border_color"] {
@@ -3374,7 +3374,7 @@ fn every_list_row_hovers_by_the_design_system_s_one_recipe() {
     let surface = read("ui/ds/surface.luau");
     assert!(surface.contains("hover = { bg = \"$hover\" }, active = { bg = \"$pressed\" }"), "Surface's hover isn't the theme's wash");
     let flat = surface.split("depth = \"flat\",").nth(1).unwrap_or_default().split("},").next().unwrap_or_default();
-    assert!(flat.contains("$zeron.selected.flat.bg") && !flat.contains("shadow") && !flat.contains("ring"), "flat selection: {flat}");
+    assert!(flat.contains("$arbor.selected.flat.bg") && !flat.contains("shadow") && !flat.contains("ring"), "flat selection: {flat}");
     for (file, uses) in [
         ("ui/ds/git.luau", "require(\"@self/list_row\")"),
         ("plugins-builtin/git/history.luau", "require(\"@ds/list_row\")"),
@@ -3433,7 +3433,7 @@ fn shell_with_agents(items: Vec<Item>, answer: serde_json::Value) -> (TestApp, H
         let host = super::lend_design_system(ScriptHost::new(runtime, path.clone()), &path);
         host.shared("zgx.window.size", zgx_script::window_size_value(1200., 800.));
         offline(&host);
-        host.action("zeron.open", |_| {});
+        host.action("arbor.open", |_| {});
         host.action("close", |_| {});
         serve_surface(&host);
         let mut plugins = Vec::new();
@@ -3488,9 +3488,9 @@ fn own_plugin(id: &str, permissions: &[&str], init: &str) -> (tempfile::TempDir,
     let root = dir.path().join(id);
     std::fs::create_dir_all(&root).unwrap();
     std::fs::write(root.join("init.luau"), init).unwrap();
-    std::fs::write(root.join("zeron.luau"), include_str!("../../plugins-sdk/zeron.luau")).unwrap();
+    std::fs::write(root.join("arbor.luau"), include_str!("../../plugins-sdk/arbor.luau")).unwrap();
     std::fs::write(
-        root.join("zeron-plugin.json"),
+        root.join("arbor-plugin.json"),
         json!({ "id": id, "name": "Watcher", "version": "1.0.0", "entry": "init.luau", "permissions": permissions }).to_string(),
     )
     .unwrap();
@@ -3516,17 +3516,17 @@ fn account_rotate_says_what_its_service_did() {
 #[test]
 fn a_window_listens_through_the_engine_and_hears_only_its_own_listeners() {
     let init = r#"
-local zeron = require("./zeron")("watcher")
-zeron.on("usage.threshold", function(e, event)
-	zeron.toast(`{event} {e.remaining}`)
+local zeron = require("./arbor")("watcher")
+arbor.on("usage.threshold", function(e, event)
+	arbor.toast(`{event} {e.remaining}`)
 end, { below = 10, provider = "claude-code" })
-local stop = zeron.on("turn.finished", function(e) zeron.toast("never") end)
+local stop = arbor.on("turn.finished", function(e) arbor.toast("never") end)
 stop()
 zeron.usage({ provider = "claude-code" }):after(function(rows)
-	zeron.toast(`usage {#rows} {rows[1].windows[1].remaining}`)
+	arbor.toast(`usage {#rows} {rows[1].windows[1].remaining}`)
 end)
-zeron.switch_account({ provider = "claude-code", account = "a2" }):after(nil, function(err)
-	zeron.toast(`switch {zeron.reason(err)}`)
+arbor.switch_account({ provider = "claude-code", account = "a2" }):after(nil, function(err)
+	arbor.toast(`switch {arbor.reason(err)}`)
 end)
 "#;
     let (_dir, item) = own_plugin("watcher", &["usage.read"], init);
@@ -3589,15 +3589,15 @@ fn keep_going_says_what_its_service_sent() {
 #[test]
 fn a_window_sends_starts_and_answers_through_the_engine() {
     let init = r#"
-local zeron = require("./zeron")("sender")
-zeron.send_message({ chat = "c1", text = "hello", mode = "steer" }):after(function(r)
-	zeron.toast(`sent {r.delivery}`)
+local zeron = require("./arbor")("sender")
+arbor.send_message({ chat = "c1", text = "hello", mode = "steer" }):after(function(r)
+	arbor.toast(`sent {r.delivery}`)
 end)
 zeron.new_chat({ prompt = "Fix the build", harness = "claude-code", effort = "high" }):after(function(r)
-	zeron.toast(`started {r.chat}`)
+	arbor.toast(`started {r.chat}`)
 end)
 zeron.answer({ chat = "c1", answers = { q1 = "Yes" } }):after(nil, function(err)
-	zeron.toast(`answer {zeron.reason(err)}`)
+	arbor.toast(`answer {arbor.reason(err)}`)
 end)
 "#;
     let (_dir, item) = own_plugin("sender", &["messages.send"], init);
@@ -3625,12 +3625,12 @@ end)
 #[test]
 fn sdk_copies_match_canonical() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let canonical = std::fs::read(root.join("plugins-sdk/zeron.luau")).unwrap();
+    let canonical = std::fs::read(root.join("plugins-sdk/arbor.luau")).unwrap();
     let mut seen = 0;
     let mut stale = Vec::new();
     for group in ["plugins-builtin", "plugins-dev"] {
         for entry in std::fs::read_dir(root.join(group)).unwrap().flatten() {
-            let copy = entry.path().join("zeron.luau");
+            let copy = entry.path().join("arbor.luau");
             let Ok(bytes) = std::fs::read(&copy) else { continue };
             seen += 1;
             if bytes != canonical {
@@ -3639,5 +3639,5 @@ fn sdk_copies_match_canonical() {
         }
     }
     assert!(seen >= 14, "expected the SDK in every builtin and example, found {seen}");
-    assert!(stale.is_empty(), "stale SDK copies (re-copy plugins-sdk/zeron.luau): {stale:?}");
+    assert!(stale.is_empty(), "stale SDK copies (re-copy plugins-sdk/arbor.luau): {stale:?}");
 }

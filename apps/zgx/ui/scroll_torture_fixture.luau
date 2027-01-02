@@ -1,5 +1,5 @@
 -- Scroll & 100-tool torture + soak fixture for repeatable 120 Hz scroll benchmarking.
--- Mounts the real Zeron shell (frosted glass, sidebar, transcript, activity groups,
+-- Mounts the real Arbor shell (frosted glass, sidebar, transcript, activity groups,
 -- expanded/collapsed ToolDetail cards, markdown/code/tables, composer) with deterministic
 -- chats and commands driven over `--inspect`.
 
@@ -8,7 +8,7 @@ ui.theme.strict("warn")
 local ds = require("@ds")
 ds.setup()
 ui.theme.follow_system(false)
-ui.theme.current:set("zeron-dark")
+ui.theme.current:set("arbor-dark")
 ds.PrivateText.hidden:set(false)
 
 local material = require("@ds/material")
@@ -443,7 +443,7 @@ local FIXTURE_SESSIONS = {
 
 sessions.now:set(FIXTURE_SESSIONS)
 -- Keep fixture sessions deterministic even if the background engine watcher
--- reports offline when no local zeron-engine process is running.
+-- reports offline when no local arbor-engine process is running.
 ui.effect(function()
 	local cur = sessions.now:get()
 	if cur.state ~= "ready" or #(cur.chats or {}) == 0 then
@@ -493,7 +493,7 @@ local function apply_chat(id: string)
 end
 
 -- Keep fixture session & messages deterministic even if the Rust chat watcher
--- publishes nil/offline when no local zeron-engine process is running.
+-- publishes nil/offline when no local arbor-engine process is running.
 ui.effect(function()
 	local s = store.session:get()
 	local want = active_chat:peek()
@@ -602,7 +602,7 @@ ui.command {
 	title = "Torture: dark theme",
 	run = function()
 		ui.theme.follow_system(false)
-		ui.theme.current:set("zeron-dark")
+		ui.theme.current:set("arbor-dark")
 	end,
 }
 
@@ -611,7 +611,7 @@ ui.command {
 	title = "Torture: light theme",
 	run = function()
 		ui.theme.follow_system(false)
-		ui.theme.current:set("zeron-light")
+		ui.theme.current:set("arbor-light")
 	end,
 }
 

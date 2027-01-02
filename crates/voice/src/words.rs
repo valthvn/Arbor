@@ -84,7 +84,7 @@ fn split(text: &str) -> Vec<String> {
     plain(text).split_whitespace().map(str::to_owned).collect()
 }
 
-/// Close to how it sounds, in French or English: the same for "zéron", "zeron" and "zerron".
+/// Close to how it sounds, in French or English: the same for "zéron", "arbor" and "zerron".
 fn sound(joined: &str) -> String {
     let mut text = joined.to_owned();
     for (from, to) in [
@@ -130,7 +130,7 @@ fn sound(joined: &str) -> String {
     out
 }
 
-/// One word on each line, with what it is heard as after an equals sign if need be: `Zeron = zéro rond, zeronne`.
+/// One word on each line, with what it is heard as after an equals sign if need be: `Arbor = zéro rond, zeronne`.
 fn added(lines: &str) -> Vec<Vec<String>> {
     lines
         .lines()
@@ -258,7 +258,7 @@ mod tests {
     fn right(text: &str) -> String {
         correct(
             text,
-            &added("Zeron = zéro rond\nBoulangerie Martin\nKubernetes"),
+            &added("Arbor = zéro rond\nBoulangerie Martin\nKubernetes"),
         )
     }
 
@@ -303,10 +303,10 @@ mod tests {
 
     #[test]
     fn the_persons_own_words_are_found_by_what_they_are_heard_as_and_by_their_sound() {
-        assert_eq!(right("Où en est zéro rond ?"), "Où en est Zeron ?");
+        assert_eq!(right("Où en est zéro rond ?"), "Où en est Arbor ?");
         assert_eq!(
             right("Lance zerron sur cubernetes."),
-            "Lance Zeron sur Kubernetes."
+            "Lance Arbor sur Kubernetes."
         );
         assert_eq!(
             right("le site de la boulangeri martin"),

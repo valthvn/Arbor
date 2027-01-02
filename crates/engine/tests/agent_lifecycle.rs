@@ -291,7 +291,7 @@ fn request(prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -552,7 +552,7 @@ async fn post_uds(socket: &str, url: &str, token: &str, body: &str) -> (u16, Str
 }
 
 #[tokio::test]
-async fn a_run_s_zeron_tools_come_from_the_engine_on_a_token_that_dies_with_it() {
+async fn a_run_s_arbor_tools_come_from_the_engine_on_a_token_that_dies_with_it() {
     let rig = rig(true);
     rig.core
         .sessions

@@ -52,7 +52,7 @@ const LAUNCH_SETTLES: Duration = Duration::from_secs(20);
 const INBOX: usize = 256;
 const REQUESTS: usize = 32;
 const LABEL: usize = 60;
-const RESERVED: &[&str] = &["templates", "zeron", "app"];
+const RESERVED: &[&str] = &["templates", "arbor", "app"];
 
 const SIDEBAR: &[&str] = &["#sidebar", "#shell-sidebar", ".session-row", "hook:sidebar.sessions"];
 
@@ -1543,7 +1543,7 @@ fn live_ready(live_dir: &Path, ui: &Path) -> bool {
     if !std::fs::symlink_metadata(live_dir.join("app.luau")).is_ok_and(|m| m.is_file()) {
         return false;
     }
-    for theme in ["ds/themes/zeron-dark.json", "ds/themes/zeron-light.json"] {
+    for theme in ["ds/themes/arbor-dark.json", "ds/themes/arbor-light.json"] {
         if ui.join(theme).is_file()
             && !std::fs::symlink_metadata(live_dir.join(theme)).is_ok_and(|m| m.is_file())
         {
@@ -1594,7 +1594,7 @@ fn prepare_live_in(ui: &Path, root: &Path, data: Option<&Path>) -> PreparedLive 
     let _ = std::fs::remove_dir_all(root.join(".loaded"));
     live::clear_snapshots(root);
     preview::read_at_launch();
-    if ZERON_TEMPLATE.swap(false, std::sync::atomic::Ordering::Relaxed) {
+    if ARBOR_TEMPLATE.swap(false, std::sync::atomic::Ordering::Relaxed) {
         preview::enter_safe();
     }
     if let Some(data) = data {
@@ -1622,7 +1622,7 @@ fn prepare_live_in(ui: &Path, root: &Path, data: Option<&Path>) -> PreparedLive 
         LIVE_LAID.with(|l| *l.borrow_mut() = laid);
         return PreparedLive { entry: live_dir.join("app.luau"), uses_live: true };
     }
-    if let Err(error) = live::sync_zeron(ui, root) {
+    if let Err(error) = live::sync_arbor(ui, root) {
         reset_live_fallback();
         eprintln!("arbor-desktop: Arbor's own interface wasn't copied ({error}); running it from ui/");
         return fallback();
@@ -1687,8 +1687,8 @@ fn prepare_live_in(ui: &Path, root: &Path, data: Option<&Path>) -> PreparedLive 
     }
 }
 
-pub const USE_ZERON_TEMPLATE: &str = "zeron.use-zeron-template";
-pub const KEEP_TEMPLATE: &str = "zeron.keep-template";
+pub const USE_ARBOR_TEMPLATE: &str = "arbor.use-arbor-template";
+pub const KEEP_TEMPLATE: &str = "arbor.keep-template";
 
 pub fn host_command(id: &str) {
     #[cfg(test)]
@@ -1698,7 +1698,7 @@ pub fn host_command(id: &str) {
     }
     #[allow(unreachable_code)]
     match id {
-        USE_ZERON_TEMPLATE => use_zeron_template(),
+        USE_ARBOR_TEMPLATE => use_arbor_template(),
         KEEP_TEMPLATE => {
             if let (Some(p), Some(b)) = (preview::current(), BRIDGE.with(|b| b.borrow().upgrade())) {
                 template_consent::keep(&b, &p.id);
@@ -1719,10 +1719,10 @@ pub(crate) fn spawn_on_bridge(work: impl std::future::Future<Output = ()> + 'sta
     }
 }
 
-static ZERON_TEMPLATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static ARBOR_TEMPLATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-pub fn ask_zeron_template() {
-    ZERON_TEMPLATE.store(true, std::sync::atomic::Ordering::Relaxed);
+pub fn ask_arbor_template() {
+    ARBOR_TEMPLATE.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
 thread_local! {
@@ -1760,7 +1760,7 @@ pub(crate) fn shortcut_notice(lost: &[crate::menu_bar::Dropped], name_of: impl F
     let first = &lost[0];
     let key = shortcut_words(&first.key);
     let mut words = match &first.why {
-        Why::Zerons(title) => format!("Its {key} for “{}” is already Arbor's ({title}), so it's in the menu bar without one.", first.title),
+        Why::Arbors(title) => format!("Its {key} for “{}” is already Arbor's ({title}), so it's in the menu bar without one.", first.title),
         Why::Plugins(other) => format!("Its {key} for “{}” is already {}'s, so it's in the menu bar without one.", first.title, name_of(other)),
         Why::NoKey => format!("Its {key} for “{}” isn't a key a menu can show, so it's in the menu bar without one.", first.title),
         Why::NoModifier => format!("Its {key} for “{}” has no ⌘, ⌃ or ⌥, so it would take that key from everything you type in. It's in the menu bar without one.", first.title),
@@ -1810,8 +1810,8 @@ pub fn dev_plugins(host: &ScriptHost) {
     serve_surface(host);
     let mut plugins = Vec::new();
     for dir in std::env::split_paths(&dirs) {
-        let Ok(text) = std::fs::read_to_string(dir.join("zeron-plugin.json")) else {
-            eprintln!("arbor-desktop: dev plugin {}: no zeron-plugin.json", dir.display());
+        let Ok(text) = std::fs::read_to_string(dir.join("arbor-plugin.json")) else {
+            eprintln!("arbor-desktop: dev plugin {}: no arbor-plugin.json", dir.display());
             continue;
         };
         let Ok(manifest) = serde_json::from_str::<Json>(&text) else { continue };
@@ -1936,7 +1936,7 @@ pub(crate) fn prune_missing_entries() {
     }
 }
 
-pub fn use_zeron_template() {
+pub fn use_arbor_template() {
     preview::enter_safe();
     if let Some(root) = templates_root()
         && let Err(error) = live::set_active(&root, live::BUILTIN)
@@ -2671,7 +2671,7 @@ impl Bridge {
                 ("description", Value::from(t.description.as_str())),
                 ("author", Value::from(t.author.as_str())),
                 ("version", Value::from(t.version.as_str())),
-                ("zeron_version", Value::from(t.zeron_version.as_str())),
+                ("arbor_version", Value::from(t.arbor_version.as_str())),
                 ("builtin", Value::from(t.id == live::BUILTIN || t.official.is_some())),
                 ("active", Value::from(t.id == active)),
                 ("status", Value::from(state)),
@@ -3358,7 +3358,7 @@ impl Bridge {
                 if let Some(b) = me.upgrade()
                     && b.item(&plugin).is_some_and(|i| i.may("compose"))
                 {
-                    let shown = text(&b.host.shared("zeron.page_session", Value::Nil).signal().with_untracked(Value::clone));
+                    let shown = text(&b.host.shared("arbor.page_session", Value::Nil).signal().with_untracked(Value::clone));
                     match comment(&asked, &shown) {
                         Some(asked) => b.request("compose_comment", &plugin, asked),
                         None => eprintln!("arbor-desktop: plugin {plugin}: a comment for a chat not shown, refused"),
@@ -4054,8 +4054,8 @@ impl Bridge {
             allowed?;
             let id = arg.field("id").map(text).unwrap_or_default();
             let mut path = arg.field("path").map(text).unwrap_or_default();
-            if !path.is_empty() && !path.ends_with(".zeron-template") {
-                path.push_str(".zeron-template");
+            if !path.is_empty() && !path.ends_with(".arbor-template") {
+                path.push_str(".arbor-template");
             }
             template_call("ExportTemplate", json!({ "id": id, "path": path })).await.map(|v| json_value(&v))
         } });
@@ -4134,7 +4134,7 @@ impl Bridge {
                     }
                     return;
                 }
-                let dir = if id == live::BUILTIN { root.join(live::ZERON) } else { root.join(&id) };
+                let dir = if id == live::BUILTIN { root.join(live::ARBOR) } else { root.join(&id) };
                 if live::plain(&id) && dir.is_dir() {
                     reveal(&dir);
                 }
@@ -4154,7 +4154,7 @@ impl Bridge {
                 }
             }
         });
-        host.action("zeron.open", {
+        host.action("arbor.open", {
             let me = me.clone();
             move |to| {
                 if let Some(b) = me.upgrade() {
@@ -4162,7 +4162,7 @@ impl Bridge {
                 }
             }
         });
-        host.action("zeron.compose.insert", {
+        host.action("arbor.compose.insert", {
             let me = me.clone();
             move |asked| {
                 if let Some(b) = me.upgrade() {
@@ -5489,7 +5489,7 @@ mod tests {
         std::fs::create_dir_all(ui.join("ds/themes")).unwrap();
         std::fs::create_dir_all(&templates).unwrap();
 
-        // Missing app.luau in ui/ -> sync_zeron copies nothing -> must fall back to ui/app.luau
+        // Missing app.luau in ui/ -> sync_arbor copies nothing -> must fall back to ui/app.luau
         // with uses_live = false and LIVE_OVERLAY set to builtin.
         let prepared = prepare_live_in(&ui, &templates, None);
         assert_eq!(
@@ -5500,15 +5500,15 @@ mod tests {
         assert!(!templates.join(live::LIVE).join("app.luau").exists());
 
         // Fallback host refuses to silently mark a third-party template switch complete,
-        // while allowing selecting Zeron's builtin or any template when uses_live is true.
+        // while allowing selecting Arbor's builtin or any template when uses_live is true.
         assert!(fallback_use_template_error(false, "custom-template").is_some());
         assert_eq!(fallback_use_template_error(false, live::BUILTIN), None);
         assert_eq!(fallback_use_template_error(true, "custom-template"), None);
 
         // Populate valid ui/ including theme files -> prepare_live_in returns .live/app.luau with uses_live = true.
         std::fs::write(ui.join("app.luau"), "return ui.column {}").unwrap();
-        std::fs::write(ui.join("ds/themes/zeron-dark.json"), "{}").unwrap();
-        std::fs::write(ui.join("ds/themes/zeron-light.json"), "{}").unwrap();
+        std::fs::write(ui.join("ds/themes/arbor-dark.json"), "{}").unwrap();
+        std::fs::write(ui.join("ds/themes/arbor-light.json"), "{}").unwrap();
         let prepared = prepare_live_in(&ui, &templates, None);
         assert_eq!(
             prepared,
@@ -5517,14 +5517,14 @@ mod tests {
         assert!(live_ready(&templates.join(live::LIVE), &ui));
 
         // Removing a bundled theme file from .live/ fails live_ready until re-synced.
-        std::fs::remove_file(templates.join(live::LIVE).join("ds/themes/zeron-light.json")).unwrap();
+        std::fs::remove_file(templates.join(live::LIVE).join("ds/themes/arbor-light.json")).unwrap();
         assert!(!live_ready(&templates.join(live::LIVE), &ui));
         let prepared = prepare_live_in(&ui, &templates, None);
         assert_eq!(
             prepared,
             PreparedLive { entry: templates.join(live::LIVE).join("app.luau"), uses_live: true }
         );
-        assert!(templates.join(live::LIVE).join("ds/themes/zeron-light.json").is_file());
+        assert!(templates.join(live::LIVE).join("ds/themes/arbor-light.json").is_file());
 
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -5542,11 +5542,11 @@ mod markdown_tests;
 #[cfg(test)]
 mod menu_tests {
     #[test]
-    fn the_host_s_menu_always_has_a_way_back_to_zeron_s_template() {
+    fn the_host_s_menu_always_has_a_way_back_to_arbor_s_template() {
         let menus = format!("{:?}", crate::menu_bar::Bar::of(&[], &[], &[], None).menus);
         assert!(menus.contains("View"), "{menus}");
         assert!(menus.contains("Use Arbor v3"), "{menus}");
-        assert!(menus.contains(super::USE_ZERON_TEMPLATE), "{menus}");
+        assert!(menus.contains(super::USE_ARBOR_TEMPLATE), "{menus}");
     }
 
     fn command(id: &str, title: &str, menu: &str) -> zgx_script::Command {
@@ -5554,18 +5554,18 @@ mod menu_tests {
     }
 
     #[test]
-    fn a_template_registering_use_zeron_template_keeps_the_menu_bar() {
+    fn a_template_registering_use_arbor_template_keeps_the_menu_bar() {
         let commands = vec![
-            command(super::USE_ZERON_TEMPLATE, "Stay Here", "View"),
+            command(super::USE_ARBOR_TEMPLATE, "Stay Here", "View"),
             command(super::KEEP_TEMPLATE, "Keep Me", "View"),
-            command("zeron.anything", "Mine", "File"),
+            command("arbor.anything", "Mine", "File"),
             command("new-chat", "New Task", "File"),
         ];
         let bar = crate::menu_bar::Bar::of(&commands, &[], &[], None).menus;
         let shown = format!("{bar:?}");
         assert!(zgx_desktop::app_menu_bar(bar, |_| {}).is_ok(), "the platform takes the bar: {shown}");
-        assert_eq!(shown.matches(super::USE_ZERON_TEMPLATE).count(), 1, "{shown}");
+        assert_eq!(shown.matches(super::USE_ARBOR_TEMPLATE).count(), 1, "{shown}");
         assert!(shown.contains("Use Arbor v3") && !shown.contains("Stay Here") && !shown.contains("Keep Me"), "{shown}");
-        assert!(!shown.contains("zeron.anything") && shown.contains("New Task"), "{shown}");
+        assert!(!shown.contains("arbor.anything") && shown.contains("New Task"), "{shown}");
     }
 }

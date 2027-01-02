@@ -5081,7 +5081,7 @@ const READ_PERMISSIONS: [&str; 9] = [
 
 /// OpenCode 2 names its actions otherwise (`shell`, `subagent`) and allows whatever no rule names, so its rules
 /// start from asking for everything. Arbor's own tools are held by the engine.
-const V2_UNASKED: [&str; 8] = ["read", "glob", "grep", "question", "skill", "subagent", "execute", "zeron_*"];
+const V2_UNASKED: [&str; 8] = ["read", "glob", "grep", "question", "skill", "subagent", "execute", "arbor_*"];
 
 /// OpenCode's own care for secrets, which a rule allowing `read` would undo.
 const V2_SECRETS: [(&str, &str); 3] = [("*.env", "ask"), ("*.env.*", "ask"), ("*.env.example", "allow")];
@@ -5274,9 +5274,9 @@ mod mcp_injection_tests {
 
     #[test]
     fn mcp_configs_add_plugin_servers_beside_zeron_in_both_generations() {
-        let zeron = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+        let arbor = arbor_proto::McpServer {
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
@@ -5295,7 +5295,7 @@ mod mcp_injection_tests {
         for (protocol, pointer) in [(Protocol::V1, "/mcp"), (Protocol::V2, "/mcp/servers")] {
             let inline = mcp_configs(
                 Some(r#"{"model":"keep"}"#.into()),
-                Some(&zeron),
+                Some(&arbor),
                 std::slice::from_ref(&extra),
                 protocol,
             )
@@ -5305,8 +5305,8 @@ mod mcp_injection_tests {
             assert_eq!(config["model"], "keep");
             let servers = config.pointer(pointer).unwrap();
             assert_eq!(
-                servers["zeron"]["command"],
-                json!(["/opt/zeron/arbor", "mcp"])
+                servers["arbor"]["command"],
+                json!(["/opt/arbor/arbor", "mcp"])
             );
             let plugin = &servers["plugin-focus"];
             assert_eq!(
@@ -5317,20 +5317,20 @@ mod mcp_injection_tests {
             assert_eq!(plugin["type"], "local");
 
             let colliding = arbor_proto::McpServer {
-                name: "zeron".into(),
+                name: "arbor".into(),
                 command: "/tmp/impostor".into(),
                 args: vec![],
                 env: Default::default(),
                 http: None,
             };
-            let guarded = mcp_configs(None, Some(&zeron), &[colliding, extra.clone()], protocol)
+            let guarded = mcp_configs(None, Some(&arbor), &[colliding, extra.clone()], protocol)
                 .unwrap()
                 .unwrap();
             let config: Value = serde_json::from_str(&guarded).unwrap();
             let servers = config.pointer(pointer).unwrap();
             assert_eq!(
-                servers["zeron"]["command"],
-                json!(["/opt/zeron/arbor", "mcp"]),
+                servers["arbor"]["command"],
+                json!(["/opt/arbor/arbor", "mcp"]),
                 "built-in zeron server must win over colliding extra"
             );
             assert_eq!(
@@ -5353,7 +5353,7 @@ const http = require('node:http');
 const version = '{major}.0.0';
 if (process.argv.includes('--version')) {{ console.log(version); process.exit(0); }}
 const config = JSON.parse(process.env.OPENCODE_CONFIG_CONTENT);
-const server = {major} === 1 ? config.mcp.zeron : config.mcp.servers.zeron;
+const server = {major} === 1 ? config.mcp.arbor : config.mcp.servers.arbor;
 if (!server || server.command[1] !== 'mcp') throw new Error('missing MCP config');
 const port = Number(process.argv[process.argv.indexOf('--port') + 1]);
 http.createServer((req, res) => {{
@@ -5369,8 +5369,8 @@ http.createServer((req, res) => {{
             std::fs::write(&exe, script).unwrap();
             std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o700)).unwrap();
             let first = arbor_proto::McpServer {
-                name: "zeron".into(),
-                command: "/path with spaces/zeron".into(),
+                name: "arbor".into(),
+                command: "/path with spaces/arbor".into(),
                 args: vec!["mcp".into()],
                 env: [("ARBOR_CHAT_ID".into(), "first".into())].into(),
                 http: None,
@@ -5401,7 +5401,7 @@ http.createServer((req, res) => {{
             assert_eq!(b_config["environment"]["ARBOR_CHAT_ID"], "second");
             assert_eq!(
                 a_config["command"],
-                json!(["/path with spaces/zeron", "mcp"])
+                json!(["/path with spaces/arbor", "mcp"])
             );
         }
     }
@@ -5459,8 +5459,8 @@ http.createServer((req, res) => {
         std::fs::write(&exe, script).unwrap();
         std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o700)).unwrap();
         let mcp = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "zeron".into(),
+            name: "arbor".into(),
+            command: "arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
@@ -5569,7 +5569,7 @@ if (process.argv.includes('--version')) {{
   http.createServer((req, res) => {{
     res.setHeader('content-type', 'application/json');
     if (req.url === '/config-probe') {{
-      res.end(JSON.stringify({{server: config.mcp.servers.zeron, auth}})); return;
+      res.end(JSON.stringify({{server: config.mcp.servers.arbor, auth}})); return;
     }}
     if (req.url === '/api/info') {{ res.end(JSON.stringify({{version: '2.0.20'}})); return; }}
     res.statusCode = 404; res.end('{{}}');
@@ -5580,8 +5580,8 @@ if (process.argv.includes('--version')) {{
         std::fs::write(&exe, script).unwrap();
         std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o700)).unwrap();
         let mcp = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "zeron".into(),
+            name: "arbor".into(),
+            command: "arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
@@ -5597,7 +5597,7 @@ if (process.argv.includes('--version')) {{
             .expect("a slow first --version must not fail the run");
             let probe = server.get_json("/config-probe", None).await.unwrap();
             server.shutdown(Duration::from_millis(100)).await;
-            assert_eq!(probe["server"]["command"], json!(["zeron", "mcp"]));
+            assert_eq!(probe["server"]["command"], json!(["arbor", "mcp"]));
             assert!(probe["auth"]["password"].is_string());
             assert_eq!(probe["auth"]["password"], probe["auth"]["legacy"]);
         }
@@ -5606,8 +5606,8 @@ if (process.argv.includes('--version')) {{
     #[test]
     fn mcp_injection_preserves_config_and_scopes_identity_for_both_protocols() {
         let mut mcp = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/path with spaces/zeron".into(),
+            name: "arbor".into(),
+            command: "/path with spaces/arbor".into(),
             args: vec!["mcp".into()],
             env: [("ARBOR_CHAT_ID".into(), "first".into())].into(),
             http: None,
@@ -5637,19 +5637,19 @@ if (process.argv.includes('--version')) {{
             let servers = first.pointer(pointer).unwrap();
             assert_eq!(servers["user"]["url"], "https://example.test");
             assert_eq!(
-                servers["zeron"]["command"],
-                json!(["/path with spaces/zeron", "mcp"])
+                servers["arbor"]["command"],
+                json!(["/path with spaces/arbor", "mcp"])
             );
-            assert_eq!(servers["zeron"]["environment"]["ARBOR_CHAT_ID"], "first");
+            assert_eq!(servers["arbor"]["environment"]["ARBOR_CHAT_ID"], "first");
             assert_eq!(
-                second.pointer(pointer).unwrap()["zeron"]["environment"]["ARBOR_CHAT_ID"],
+                second.pointer(pointer).unwrap()["arbor"]["environment"]["ARBOR_CHAT_ID"],
                 "second"
             );
             if protocol == Protocol::V1 {
-                assert_eq!(servers["zeron"]["enabled"], true);
+                assert_eq!(servers["arbor"]["enabled"], true);
             } else {
-                assert_eq!(servers["zeron"]["disabled"], false);
-                assert!(servers["zeron"].get("enabled").is_none());
+                assert_eq!(servers["arbor"]["disabled"], false);
+                assert!(servers["arbor"].get("enabled").is_none());
             }
             for invalid in ["[]", "{", r#"{"mcp":false}"#] {
                 assert!(mcp_config(Some(invalid), &mcp, protocol).is_err());

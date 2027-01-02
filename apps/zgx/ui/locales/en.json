@@ -1347,7 +1347,7 @@
         "terms": "folder directory path checkout branches",
         "env": "Set by ARBOR_WORKTREES_DIR: {path}",
         "in": "New worktrees go in {path}.",
-        "in_zeron": "New worktrees go in Arbor's folder.",
+        "in_arbor": "New worktrees go in Arbor's folder.",
         "folder": "Folder",
         "folder_hint": "Press Enter to use it.",
         "folder_name": "Worktree folder"
@@ -1836,7 +1836,7 @@
         "remove_row_description": "Tasks that used it stay."
       },
       "couldnt_switch": "Couldn't switch accounts",
-      "zeron_mcp_only": {
+      "arbor_mcp_only": {
         "label": "Only Arbor's MCP servers",
         "description": "Hide {name}'s own MCP servers and connectors, so it uses the ones in Settings → MCP without duplicates or extra tokens.",
         "unavailable": "{name} can't hide its own MCP servers, so it keeps them beside Arbor's.",
@@ -2239,7 +2239,7 @@
         "title": "Your words",
         "description": "Names Lead and dictation should write your way: a project, a tool, a person. The usual technical words, such as GitHub, are known already.",
         "label": "Words, one per line",
-        "placeholder": "Arbor\nZeron = zero rond",
+        "placeholder": "Arbor\n",
         "hint": "After an equals sign, what is written instead when it’s misheard."
       },
       "description_away": "Speak into the composer. {name} listens, on its own computers: what you say leaves this one.",
@@ -2514,7 +2514,7 @@
         "new_section": "New section",
         "path": "Path",
         "no_folder": "It has no folder yet",
-        "zeron_link": "Arbor task link",
+        "arbor_link": "Arbor task link",
         "link_not_ready": "Task link is not ready yet",
         "codex_link": "Codex task link",
         "harness_session_id": "Agent's own ID",
@@ -2711,7 +2711,7 @@
       "frosted_glass": "Frosted glass",
       "search": "Search tasks, commands and files…",
       "app": "App",
-      "reload_zeron": "Reload Arbor",
+      "reload_arbor": "Reload Arbor",
       "reload_interface": "Reload interface",
       "commands": "Commands",
       "run": "Run",
@@ -2990,7 +2990,7 @@
       "side_chat": "Side task",
       "couldnt_create": "Couldn't create the side task."
     },
-    "zeron_commands": {
+    "arbor_commands": {
       "model": "Arbor: choose agent, model and effort; add a few letters to search",
       "new": "Arbor: start a new task",
       "resume": "Arbor: search and open tasks",
@@ -3546,8 +3546,8 @@
         "page_area": "the page area",
         "chat_page": "the task page",
         "new_chat_page": "the new task page",
-        "zeron": "part of Arbor",
-        "zeron_parts": "parts of Arbor"
+        "arbor": "part of Arbor",
+        "arbor_parts": "parts of Arbor"
       },
       "list": "{rest} and {last}",
       "list_sep": ", ",
@@ -3683,7 +3683,7 @@
         }
       },
       "author": {
-        "zeron": "by Arbor",
+        "arbor": "by Arbor",
         "you": "by you",
         "unknown": "Unknown author"
       },
@@ -3764,7 +3764,7 @@
       "name": "Name",
       "name_placeholder": "My plugin",
       "install_dialog_title": "Install a plugin",
-      "install_dialog_body": "Paste a link to a .zeron-plugin file, a GitHub release or a repository, or choose a file. Arbor checks who signed it, and you allow what it asks before it runs.",
+      "install_dialog_body": "Paste a link to a .arbor-plugin file, a GitHub release or a repository, or choose a file. Arbor checks who signed it, and you allow what it asks before it runs.",
       "install": "Install",
       "link": "Link",
       "choose_file": "Choose File",
@@ -3858,11 +3858,11 @@
       "bad_signature": "Its signature doesn't check out. Get it again from its author.",
       "too_big": "It's too big for a plugin.",
       "bad_file": "It has a file Arbor won't write.",
-      "git_missing": "Installing from a repository needs git, and it isn't installed here. Install git, then try again, or install from a .zeron-plugin file or a GitHub release.",
+      "git_missing": "Installing from a repository needs git, and it isn't installed here. Install git, then try again, or install from a .arbor-plugin file or a GitHub release.",
       "git_timeout": "The repository took too long to answer. Try again in a moment.",
       "repo_unreadable": "Couldn't read that repository. Check that it's public and that the branch is right.",
       "ref_not_found": "That branch or tag can't be found.",
-      "no_manifest": "There's no zeron-plugin.json there.",
+      "no_manifest": "There's no arbor-plugin.json there.",
       "rate_limited": "GitHub is turning away requests from this device for now. Try again later, or sign in with GitHub's command-line tool (gh auth login) so Arbor asks as you.",
       "github_unreachable": "Couldn't reach GitHub. Check your connection and try again.",
       "release_not_found": "That release can't be found.",
@@ -3888,7 +3888,7 @@
       "installed": "Installed",
       "yours": "Yours",
       "author": {
-        "zeron": "by Arbor",
+        "arbor": "by Arbor",
         "you": "by you",
         "unknown": "by an unknown author",
         "named": "by {name}"
@@ -3934,7 +3934,7 @@
       "install_more": "Install",
       "install_title": "Install Template",
       "install_dialog_title": "Install a template",
-      "install_dialog_body": "Paste a link to a .zeron-template file, a GitHub release or a repository, or choose a file. Arbor checks who signed it, and you allow it before it's used.",
+      "install_dialog_body": "Paste a link to a .arbor-template file, a GitHub release or a repository, or choose a file. Arbor checks who signed it, and you allow it before it's used.",
       "link": "Link",
       "install": "Install",
       "choose_file": "Choose File",

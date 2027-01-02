@@ -19,7 +19,7 @@ M.SIDES = function(): any
 end
 
 function M.head(): number
-	return (ui.theme.get("zeron.files.head") :: number?) or 40
+	return (ui.theme.get("arbor.files.head") :: number?) or 40
 end
 
 -- How far a docked box stands from the page's foot: more where the page is a card.

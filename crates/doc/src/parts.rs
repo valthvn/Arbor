@@ -711,14 +711,14 @@ pub fn sidecar_payload(event: &AgentEvent) -> Option<SidecarPayload> {
     })
 }
 
-fn is_private_zeron_tool(tool: &str) -> bool {
+fn is_private_arbor_tool(tool: &str) -> bool {
     arbor_proto::delegation::is_delegation_tool_name(tool)
         || arbor_proto::delegation::is_display_tool_name(tool)
 }
 
 pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
     if let Some((server, tool, _)) = arbor_proto::delegation::unwrap_compact_bridge(call) {
-        let input = if server == "zeron" {
+        let input = if matches!(server.as_str(), "arbor" | "zeron") {
             arbor_proto::delegation::badge(call)
         } else {
             None
@@ -731,20 +731,20 @@ pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
     }
 
     match call {
-        ToolCall::Exec { command } => match arbor_proto::delegation::parse_zeron_cli_command(command)
+        ToolCall::Exec { command } => match arbor_proto::delegation::parse_arbor_cli_command(command)
         {
-            Some(arbor_proto::delegation::ZeronCliCommand::Direct(
-                arbor_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. },
-            )) if is_private_zeron_tool(tool.as_str()) => ToolCall::Mcp {
-                server: "zeron".into(),
+            Some(arbor_proto::delegation::ArborCliCommand::Direct(
+                arbor_proto::delegation::ArborCliInvocation::ToolCall { tool, .. },
+            )) if is_private_arbor_tool(tool.as_str()) => ToolCall::Mcp {
+                server: "arbor".into(),
                 tool: cap_utf8_bytes(&tool, TOOL_CALL_FIELD_MAX_BYTES),
                 input: arbor_proto::delegation::badge(call),
             },
-            Some(arbor_proto::delegation::ZeronCliCommand::Embedded(invs))
+            Some(arbor_proto::delegation::ArborCliCommand::Embedded(invs))
                 if invs.iter().any(|inv| {
                     matches!(
                         inv,
-                        arbor_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. }
+                        arbor_proto::delegation::ArborCliInvocation::ToolCall { tool, .. }
                             if arbor_proto::delegation::is_delegation_tool_name(tool.as_str())
                     )
                 }) =>
@@ -752,7 +752,7 @@ pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
                 let tool = invs
                     .iter()
                     .find_map(|inv| match inv {
-                        arbor_proto::delegation::ZeronCliInvocation::ToolCall { tool, .. }
+                        arbor_proto::delegation::ArborCliInvocation::ToolCall { tool, .. }
                             if arbor_proto::delegation::is_delegation_tool_name(tool.as_str()) =>
                         {
                             Some(tool.as_str())
@@ -761,7 +761,7 @@ pub fn sanitize_tool_call(call: &ToolCall) -> ToolCall {
                     })
                     .unwrap_or("create_chat");
                 ToolCall::Mcp {
-                    server: "zeron".into(),
+                    server: "arbor".into(),
                     tool: cap_utf8_bytes(tool, TOOL_CALL_FIELD_MAX_BYTES),
                     input: None,
                 }
@@ -1995,7 +1995,7 @@ mod tests {
     #[test]
     fn a_delegating_call_keeps_who_and_never_what() {
         let call = ToolCall::Mcp {
-            server: "zeron".into(),
+            server: "arbor".into(),
             tool: "create_chats".into(),
             input: Some(serde_json::json!({ "requests": [
                 { "title": "Audit", "harness": "codex", "prompt": "the secret plan", "cwd": "/home/me" },
@@ -2008,7 +2008,7 @@ mod tests {
         assert!(json.contains("Audit") && json.contains("codex"), "{json}");
         assert!(!json.contains("secret") && !json.contains("only words") && !json.contains("/home/me"), "{json}");
         let sent = sanitize_tool_call(&ToolCall::Mcp {
-            server: "zeron".into(),
+            server: "arbor".into(),
             tool: "send_message".into(),
             input: Some(serde_json::json!({ "chat": "Audit", "text": "the secret plan" })),
         });
@@ -2043,7 +2043,7 @@ mod tests {
     #[test]
     fn handed_chats_land_on_their_requests() {
         let call = |tool: &str, input| ToolCall::Mcp {
-            server: "zeron".into(),
+            server: "arbor".into(),
             tool: tool.into(),
             input: Some(input),
         };
@@ -2093,7 +2093,7 @@ mod tests {
         assert_eq!(
             sanitize_tool_call(&cli_show),
             ToolCall::Mcp {
-                server: "zeron".into(),
+                server: "arbor".into(),
                 tool: "show_visual".into(),
                 input: None,
             }
@@ -2140,10 +2140,10 @@ mod tests {
         assert_eq!(chats, &["child-99"]);
 
         let bridge = ToolCall::Mcp {
-            server: "zeron".into(),
-            tool: "zeron_call".into(),
+            server: "arbor".into(),
+            tool: "arbor_call".into(),
             input: Some(serde_json::json!({
-                "kind": "zeron",
+                "kind": "arbor",
                 "tool": "create_chat",
                 "arguments": {
                     "title": "Fix PR",

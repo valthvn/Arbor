@@ -57,7 +57,7 @@ return function(props: Props): Node
 		shrink = 0,
 		relative = true,
 		rounded = "$radius.full",
-		bg = ui.tween(value, { from = "$zeron.switch.track", to = if drawn then "$text.primary" else "$zeron.switch.on", duration = 180 }),
+		bg = ui.tween(value, { from = "$arbor.switch.track", to = if drawn then "$text.primary" else "$arbor.switch.on", duration = 180 }),
 		ui.div {
 			id = "switch-knob",
 			absolute = true,
@@ -67,8 +67,8 @@ return function(props: Props): Node
 			h = KNOB,
 			rounded = "$radius.full",
 			-- On, in the ink meant for the accent: a white knob is lost on a white track.
-			bg = ui.tween(value, { from = "$zeron.switch.knob", to = "$accent.text", duration = 180 }),
-			shadow = if drawn then nil else "$zeron.switch.knob_lift",
+			bg = ui.tween(value, { from = "$arbor.switch.knob", to = "$accent.text", duration = 180 }),
+			shadow = if drawn then nil else "$arbor.switch.knob_lift",
 			x = motion.spring(value, { from = 0, to = W - KNOB - INSET * 2, stiffness = 420, damping = 30 }),
 		},
 	}

@@ -42,7 +42,7 @@ LC_ALL=C grep -aq "Run your coding agents from one place" "$ENGINE_BIN" ||
   die "the $ENGINE_VERSION engine predates the shared command line"
 ENGINE_BUILTINS_DIGEST=""
 if LC_ALL=C grep -aq -- "--builtin-plugins-digest" "$ENGINE_BIN" ||
-   LC_ALL=C grep -aq "zeron-builtins-v1" "$ENGINE_BIN"; then
+   LC_ALL=C grep -aq "arbor-builtins-v1" "$ENGINE_BIN"; then
   ENGINE_BUILTINS_DIGEST="$("$ENGINE_BIN" --builtin-plugins-digest | tr -d '\r\n')"
   [[ "$ENGINE_BUILTINS_DIGEST" =~ ^[0-9a-f]{64}$ ]] ||
     die "$ENGINE_BIN didn't report a valid --builtin-plugins-digest (got '$ENGINE_BUILTINS_DIGEST'); rebuild arbor-engine from this checkout"
@@ -82,8 +82,8 @@ fi
 PLIST="$APP/Contents/Info.plist"
 sed "s/__VERSION__/$CORE/" "$ROOT/dist/macos/Info.plist" >"$PLIST"
 plutil -replace CFBundleVersion -string "$CORE.${NUMBER:-$STABLE_BUILD}" "$PLIST"
-plutil -replace ZeronEngineVersion -string "$ENGINE_VERSION" "$PLIST"
-plutil -replace ZeronVersion -string "$VERSION" "$PLIST"
+plutil -replace ArborEngineVersion -string "$ENGINE_VERSION" "$PLIST"
+plutil -replace ArborVersion -string "$VERSION" "$PLIST"
 plutil -replace LSMinimumSystemVersion -string "13.0" "$PLIST"
 plutil -convert xml1 "$PLIST"
 plutil -lint "$PLIST" >/dev/null
@@ -95,7 +95,7 @@ rsync -a --exclude '.zgx/' --exclude '/tests/' --exclude '.lock' --exclude '.DS_
 rsync -a --exclude '.*' \
   "$ROOT/apps/zgx/plugins-builtin/" "$APP/Contents/Resources/plugins-builtin/"
 for dir in "$APP/Contents/Resources/plugins-builtin/"*/; do
-  cp "$ROOT/apps/zgx/plugins-sdk/zeron.luau" "$dir/zeron.luau"
+  cp "$ROOT/apps/zgx/plugins-sdk/arbor.luau" "$dir/arbor.luau"
 done
 json_files_array() {
   local base="$1"
@@ -161,7 +161,7 @@ with open(sys.argv[1], "r", encoding="utf-8") as fh:
     manifest = json.load(fh)
 builtins_sha = manifest.get("builtins_sha256") or {}
 h = hashlib.sha256()
-h.update(b"zeron-builtins-v1\n")
+h.update(b"arbor-builtins-v1\n")
 for plugin_id in sorted(builtins_sha.keys(), key=lambda s: s.encode("utf-8")):
     files = builtins_sha[plugin_id]
     pid_b = plugin_id.encode("utf-8")

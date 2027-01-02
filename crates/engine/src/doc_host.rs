@@ -2594,7 +2594,7 @@ impl DocHost {
                 request.system_instructions = None;
                 request.disable_native_subagents = false;
                 request.code_mode = false;
-                request.zeron_mcp_only = false;
+                request.arbor_mcp_only = false;
                 self.resolve_request_attachments(&mut request);
                 let worktree_spec = request.worktree.take();
                 let fresh_worktree = match &worktree_spec {
@@ -3172,7 +3172,7 @@ impl DocHost {
             access: config.as_ref().map(|c| c.access).unwrap_or_default(),
             plan: config.as_ref().is_some_and(|c| c.plan),
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: Vec::new(),
             resume: None,
             worktree: None,

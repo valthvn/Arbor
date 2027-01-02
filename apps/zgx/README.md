@@ -3,7 +3,7 @@
 Arbor's desktop app, built on [zgx](https://zgx.zeron.sh). The interface is
 Luau (`ui/`): it hot-reloads as it is saved, keeping its state, so most work
 never rebuilds Rust. The Rust host (`src/main.rs`) makes windows, registers
-fonts, answers the scripts' actions, and speaks to a Arbor engine
+fonts, answers the scripts' actions, and speaks to an Arbor engine
 (`src/engine/`), which owns this machine's agents and plugins.
 
 Subsystem guides: [Composer](docs/composer.md) · [Plugins](docs/plugins.md) ·
@@ -110,11 +110,11 @@ ui/
   consent.luau       isolated plugin permission consent window
   template_consent.luau  isolated consent window for keeping/installing templates
   locales/           ICU MessageFormat catalogs (en.json, zh-Hans.json)
-  templates/         built-in template overlays (zeron-v2/)
+  templates/         built-in template overlays (arbor-v2/)
   ds/                the design system: the only place values live
     init.luau        what screens import: Text, Button, Surface, Mark, Steps, setup…
     tokens.luau      app tokens (zeron.*), declared in standard tokens; loads themes
-    themes/          zeron-dark.json, zeron-light.json (restyle in place as saved)
+    themes/          arbor-dark.json, arbor-light.json (restyle in place as saved)
     palettes.luau    applies chosen light/dark themes over any active template
     text.luau        type styles × tones (ui.variants)
     button.luau      primary / secondary / ghost / accent × sm / md / lg
@@ -166,8 +166,8 @@ zgx's design guide has three layers, and this follows them:
    the script.
 3. **Spacing is a scale.** Every padding, margin and gap is a step of
    `space.1`–`space.8` (4, 8, 12, 16, 24, 32, 48, 64), written out in both
-   theme files, or one of two half-steps for controls: `zeron.space.hair` (2)
-   and `zeron.space.snug` (10). Fixed geometry, like a title bar's height or
+   theme files, or one of two half-steps for controls: `arbor.space.hair` (2)
+   and `arbor.space.snug` (10). Fixed geometry, like a title bar's height or
    where a control sits beside the traffic lights, is a named constant, not a
    spacing token.
 4. **The lint keeps screens honest.** Entries call `ui.theme.strict("warn")`
@@ -261,7 +261,7 @@ audit; each line names the mistake it keeps out):
 
 ## Plugins and templates
 
-**A plugin is a folder in the engine's data dir:** `<data>/plugins/<id>/`, with its `zeron-plugin.json`, `init.luau` and files. Dropping one in installs it.
+**A plugin is a folder in the engine's data dir:** `<data>/plugins/<id>/`, with its `arbor-plugin.json`, `init.luau` and files. Dropping one in installs it.
 
 **The engine decides what loads** (`crates/engine/src/plugins`):
 - It checks each plugin's signature against the account that owns the key. Every device has its own ed25519 key, registered to the account on the edge.
@@ -275,10 +275,10 @@ audit; each line names the mistake it keeps out):
 - An edit never runs before the engine has checked it again. Your own plugins are re-signed as they're saved, so they reload at once.
 - Allowing happens in a window of its own with no plugins (`ui/consent.luau`).
 
-**Templates are whole interfaces**, like WordPress themes. Each is a folder, `<data>/templates/<id>/`, holding `zeron-template.json` and any part of Arbor's UI (`app.luau`, `screens/`, `ds/`, `assets/`…). A file it leaves out is Arbor's own.
-- One template is in use at a time. The default, "Arbor v3" (id `zeron`), is always there. "Arbor v2" (id `zeron-v2`), the single-page layout from before v3, is Arbor's too: its files are `ui/templates/zeron-v2/`, installed into `<data>/templates/zeron-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`zeron_v2_is_in_step_with_the_default`).
+**Templates are whole interfaces**, like WordPress themes. Each is a folder, `<data>/templates/<id>/`, holding `arbor-template.json` and any part of Arbor's UI (`app.luau`, `screens/`, `ds/`, `assets/`…). A file it leaves out is Arbor's own.
+- One template is in use at a time. The default, "Arbor v3" (id `zeron`), is always there. "Arbor v2" (id `arbor-v2`), the single-page layout from before v3, is Arbor's too: its files are `ui/templates/arbor-v2/`, installed into `<data>/templates/arbor-v2/` and kept current with each version, built in and trusted only while exactly as this build wrote it (`src/plugins/official.rs`). A test fails when a default file v2 replaces changes, until v2's copy is brought in step (`arbor_v2_is_in_step_with_the_default`).
 - Settings → Templates lists them as Plugins lists plugins: Installed (the default and Arbor v2, built in, first) and Yours, a row each with Use and a ⋯ menu (its folder, Duplicate, Delete), and New template (a copy of Arbor's own).
-- One is out of date when it was made for another version of Arbor: its manifest's `zeron_version` against this build's (the root workspace's version, which `build.rs` hands zgx as `ARBOR_VERSION`). A save to Arbor's own while developing never makes one out of date; `template_status` still names the files whose Arbor original changed.
+- One is out of date when it was made for another version of Arbor: its manifest's `arbor_version` against this build's (the root workspace's version, which `build.rs` hands zgx as `ARBOR_VERSION`). A save to Arbor's own while developing never makes one out of date; `template_status` still names the files whose Arbor original changed.
 - Agents make and change them through Arbor's MCP server: `list_templates`, `create_template`, `use_template`, `template_status`, `delete_template` and `describe_app`.
 
 **Themes are colours, apart from templates** (`src/themes.rs`, `ui/screens/themes/`, `ui/ds/palettes.luau`).
@@ -298,7 +298,7 @@ audit; each line names the mistake it keeps out):
 - A file that fails (at load, at build or later) falls back to Arbor's own for that module alone, with one notice.
 - If its `app.luau` fails, the whole window goes back to Arbor's own and the template shows as broken.
 - Saving the file again retries it.
-- **The way back from any template:** View → **Use Arbor v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Arbor v3" in the command palette, and Revert in a preview's toast), `arbor template use zeron`, or launching with `--zeron-template`.
+- **The way back from any template:** View → **Use Arbor v3** (the host's own menu item, which no template can remove; on Windows and Linux, which have no menu bar, it's "Use Arbor v3" in the command palette, and Revert in a preview's toast), `arbor template use zeron`, or launching with `--arbor-template`.
 
 **Plugins layer on whatever template is in use.** One that aims at an element the template dropped (its id or class) says "Not shown in this template" on the Plugins page. That check is static: only literal selectors are seen. A placed node that needs what its place doesn't give draws nothing, and its row says why.
 

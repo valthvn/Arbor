@@ -26,7 +26,7 @@ export type Slots = { dark: Palette?, light: Palette? }
 
 export type Fix = { role: string, from: string, to: string, min: number }
 
-local OWN = { ["zeron-dark"] = true, ["zeron-light"] = true }
+local OWN = { ["arbor-dark"] = true, ["arbor-light"] = true }
 
 -- Arbor's own colours: their way on is the accent, not the text's ink.
 local BOLD = { midnight = true, coral = true }
@@ -42,6 +42,13 @@ end
 function M.find(id: string?): Palette?
 	if type(id) ~= "string" then
 		return nil
+	end
+	if id == "zeron-dark" then
+		id = "arbor-dark"
+	elseif id == "zeron-light" then
+		id = "arbor-light"
+	elseif id == "zeron" then
+		id = "arbor"
 	end
 	for _, p in (M.library():get().list or {}) :: { Palette } do
 		if p.id == id then
@@ -225,7 +232,7 @@ function M.tokens(p: Palette): ({ [string]: any }?, { Fix })
 
 	local tint = a(bg, pick(0.8, 0.72))
 	local out: { [string]: any } = {
-		["zeron.window"] = bg,
+		["arbor.window"] = bg,
 		background = tint,
 		["glass.tint"] = tint,
 		["popover.bg"] = pick(M.mix(raised, card, 0.25), card),
@@ -243,116 +250,116 @@ function M.tokens(p: Palette): ({ [string]: any }?, { Fix })
 		hover = a(text, 0.05),
 		pressed = a(text, pick(0.09, 0.08)),
 		["selection.item"] = a(text, pick(0.1, 0.07)),
-		["zeron.edge"] = a(text, pick(0.05, 0.18)),
-		["zeron.well.edge"] = a(text, pick(0.09, 0.07)),
+		["arbor.edge"] = a(text, pick(0.05, 0.18)),
+		["arbor.well.edge"] = a(text, pick(0.09, 0.07)),
 		accent = fill.accent,
 		["accent.hover"] = M.mix(fill.accent, pick(WHITE, BLACK), pick(0.12, 0.1)),
 		["accent.text"] = M.on(fill.accent),
-		["zeron.accent.active"] = M.mix(fill.accent, BLACK, 0.15),
+		["arbor.accent.active"] = M.mix(fill.accent, BLACK, 0.15),
 		selection = pick("alpha({accent}, 0.35)", "alpha({accent}, 0.24)"),
 		["focus.ring"] = "alpha({accent}, 0.6)",
 		danger = fill.danger,
 		warning = fill.warning,
 		success = fill.success,
 		info = fill.info,
-		["zeron.selected.bg"] = pick(a(text, 0.11), a(card, 0.92)),
-		["zeron.selected.ring"] = a(text, pick(0.08, 0.2)),
-		["zeron.selected.flat.bg"] = a(text, pick(0.14, 0.07)),
-		["zeron.segmented.thumb"] = pick(a(text, 0.14), a(card, 0.55)),
-		["zeron.menu.tint"] = a(shell, pick(0.65, 0.45)),
-		["zeron.menu.solid"] = menu,
-		["zeron.menu.selected"] = a(text, pick(0.09, 0.06)),
-		["zeron.composer.tint"] = pick(a(shell, 0.9), a(card, 0.88)),
-		["zeron.composer.solid"] = pick(M.mix(card, raised, 0.18), card),
-		["zeron.composer.edge"] = a(text, 0.3),
-		["zeron.island.tint"] = a(menu, pick(0.75, 0.45)),
-		["zeron.panel.tint"] = a(bg, 0.4),
-		["zeron.field.glass"] = pick(a(text, 0.02), a(card, 0.35)),
-		["zeron.field.glass_hover"] = pick(a(text, 0.1), a(card, 0.8)),
-		["zeron.sidebar.tint"] = a(text, 0.05),
-		["zeron.tab.selected"] = a(text, 0.1),
-		["zeron.tab.hover"] = a(text, 0.06),
-		["zeron.settings.tint"] = a(text, 0.045),
-		["zeron.settings.note"] = a(text, 0.035),
-		["zeron.settings.comment"] = a(text, 0.05),
-		["zeron.bar.ink"] = muted,
-		["zeron.bar.hover"] = a(text, pick(0.11, 0.06)),
-		["zeron.bar.pressed"] = a(text, pick(0.16, 0.1)),
+		["arbor.selected.bg"] = pick(a(text, 0.11), a(card, 0.92)),
+		["arbor.selected.ring"] = a(text, pick(0.08, 0.2)),
+		["arbor.selected.flat.bg"] = a(text, pick(0.14, 0.07)),
+		["arbor.segmented.thumb"] = pick(a(text, 0.14), a(card, 0.55)),
+		["arbor.menu.tint"] = a(shell, pick(0.65, 0.45)),
+		["arbor.menu.solid"] = menu,
+		["arbor.menu.selected"] = a(text, pick(0.09, 0.06)),
+		["arbor.composer.tint"] = pick(a(shell, 0.9), a(card, 0.88)),
+		["arbor.composer.solid"] = pick(M.mix(card, raised, 0.18), card),
+		["arbor.composer.edge"] = a(text, 0.3),
+		["arbor.island.tint"] = a(menu, pick(0.75, 0.45)),
+		["arbor.panel.tint"] = a(bg, 0.4),
+		["arbor.field.glass"] = pick(a(text, 0.02), a(card, 0.35)),
+		["arbor.field.glass_hover"] = pick(a(text, 0.1), a(card, 0.8)),
+		["arbor.sidebar.tint"] = a(text, 0.05),
+		["arbor.tab.selected"] = a(text, 0.1),
+		["arbor.tab.hover"] = a(text, 0.06),
+		["arbor.settings.tint"] = a(text, 0.045),
+		["arbor.settings.note"] = a(text, 0.035),
+		["arbor.settings.comment"] = a(text, 0.05),
+		["arbor.bar.ink"] = muted,
+		["arbor.bar.hover"] = a(text, pick(0.11, 0.06)),
+		["arbor.bar.pressed"] = a(text, pick(0.16, 0.1)),
 		["caption.pressed"] = a(text, pick(0.08, 0.04)),
-		["zeron.primary.bg"] = text,
-		["zeron.primary.hover"] = M.mix(text, pick(WHITE, BLACK), 0.15),
-		["zeron.primary.active"] = M.mix(text, pick(BLACK, WHITE), 0.12),
-		["zeron.primary.text"] = bg,
-		["zeron.secondary.bg"] = a(text, pick(0.08, 0.05)),
-		["zeron.secondary.hover"] = a(text, pick(0.12, 0.08)),
-		["zeron.secondary.active"] = a(text, pick(0.16, 0.11)),
-		["zeron.destructive.bg"] = fill.danger,
-		["zeron.destructive.hover"] = M.mix(fill.danger, pick(WHITE, BLACK), 0.1),
-		["zeron.destructive.active"] = M.mix(fill.danger, BLACK, 0.15),
-		["zeron.destructive.text"] = M.on(fill.danger),
-		["zeron.switch.track"] = a(text, pick(0.14, 0.09)),
-		["zeron.field.edge"] = a(text, 0.24),
-		["zeron.field.edge_hover"] = a(text, 0.4),
-		["zeron.check.edge"] = a(text, 0.22),
-		["zeron.lightbox.scrim"] = pick(a(M.mix(shell, BLACK, 0.4), 0.88), a(bg, 0.92)),
-		["zeron.diff.added"] = ink.success,
-		["zeron.diff.removed"] = ink.danger,
-		["zeron.git.modified"] = ink.warning,
-		["zeron.git.added"] = ink.success,
-		["zeron.git.untracked"] = ink.success,
-		["zeron.git.renamed"] = ink.accent,
-		["zeron.git.deleted"] = ink.danger,
-		["zeron.git.conflict"] = ink.danger,
-		["zeron.pr.open"] = ink.success,
-		["zeron.pr.merged"] = ink.accent,
-		["zeron.pr.closed"] = ink.danger,
-		["zeron.pr.draft"] = faint,
-		["zeron.review.approved"] = ink.success,
-		["zeron.review.changes"] = ink.danger,
-		["zeron.review.pending"] = ink.warning,
-		["zeron.checks.passing"] = ink.success,
-		["zeron.checks.failing"] = ink.danger,
-		["zeron.checks.running"] = ink.warning,
-		["zeron.syntax.text"] = text,
-		["zeron.syntax.quote"] = muted,
-		["zeron.syntax.meta"] = muted,
-		["zeron.syntax.inserted"] = ink.success,
-		["zeron.syntax.deleted"] = ink.danger,
+		["arbor.primary.bg"] = text,
+		["arbor.primary.hover"] = M.mix(text, pick(WHITE, BLACK), 0.15),
+		["arbor.primary.active"] = M.mix(text, pick(BLACK, WHITE), 0.12),
+		["arbor.primary.text"] = bg,
+		["arbor.secondary.bg"] = a(text, pick(0.08, 0.05)),
+		["arbor.secondary.hover"] = a(text, pick(0.12, 0.08)),
+		["arbor.secondary.active"] = a(text, pick(0.16, 0.11)),
+		["arbor.destructive.bg"] = fill.danger,
+		["arbor.destructive.hover"] = M.mix(fill.danger, pick(WHITE, BLACK), 0.1),
+		["arbor.destructive.active"] = M.mix(fill.danger, BLACK, 0.15),
+		["arbor.destructive.text"] = M.on(fill.danger),
+		["arbor.switch.track"] = a(text, pick(0.14, 0.09)),
+		["arbor.field.edge"] = a(text, 0.24),
+		["arbor.field.edge_hover"] = a(text, 0.4),
+		["arbor.check.edge"] = a(text, 0.22),
+		["arbor.lightbox.scrim"] = pick(a(M.mix(shell, BLACK, 0.4), 0.88), a(bg, 0.92)),
+		["arbor.diff.added"] = ink.success,
+		["arbor.diff.removed"] = ink.danger,
+		["arbor.git.modified"] = ink.warning,
+		["arbor.git.added"] = ink.success,
+		["arbor.git.untracked"] = ink.success,
+		["arbor.git.renamed"] = ink.accent,
+		["arbor.git.deleted"] = ink.danger,
+		["arbor.git.conflict"] = ink.danger,
+		["arbor.pr.open"] = ink.success,
+		["arbor.pr.merged"] = ink.accent,
+		["arbor.pr.closed"] = ink.danger,
+		["arbor.pr.draft"] = faint,
+		["arbor.review.approved"] = ink.success,
+		["arbor.review.changes"] = ink.danger,
+		["arbor.review.pending"] = ink.warning,
+		["arbor.checks.passing"] = ink.success,
+		["arbor.checks.failing"] = ink.danger,
+		["arbor.checks.running"] = ink.warning,
+		["arbor.syntax.text"] = text,
+		["arbor.syntax.quote"] = muted,
+		["arbor.syntax.meta"] = muted,
+		["arbor.syntax.inserted"] = ink.success,
+		["arbor.syntax.deleted"] = ink.danger,
 	}
 	if BOLD[p.id] then
-		out["zeron.primary.bg"] = fill.accent
-		out["zeron.primary.hover"] = M.mix(fill.accent, WHITE, 0.2)
-		out["zeron.primary.active"] = M.mix(fill.accent, BLACK, 0.15)
-		out["zeron.primary.text"] = M.on(fill.accent)
+		out["arbor.primary.bg"] = fill.accent
+		out["arbor.primary.hover"] = M.mix(fill.accent, WHITE, 0.2)
+		out["arbor.primary.active"] = M.mix(fill.accent, BLACK, 0.15)
+		out["arbor.primary.text"] = M.on(fill.accent)
 	end
 	if not dark then
-		out["zeron.field.bg"] = a(card, 0.6)
-		out["zeron.field.hover"] = a(card, 0.8)
-		out["zeron.check.bg"] = a(card, 0.8)
+		out["arbor.field.bg"] = a(card, 0.6)
+		out["arbor.field.hover"] = a(card, 0.8)
+		out["arbor.check.bg"] = a(card, 0.8)
 	end
 	for tone, c in fill do
-		out[`zeron.tone.{tone}.ink`] = ink[tone]
-		out[`zeron.tone.{tone}.wash`] = a(c, pick(0.14, 0.1))
-		out[`zeron.tone.{tone}.edge`] = a(c, pick(0.3, 0.26))
+		out[`arbor.tone.{tone}.ink`] = ink[tone]
+		out[`arbor.tone.{tone}.wash`] = a(c, pick(0.14, 0.1))
+		out[`arbor.tone.{tone}.edge`] = a(c, pick(0.3, 0.26))
 	end
 	for state, tone in STATUS do
-		out[`zeron.status.{state}`] = ink[tone]
-		out[`zeron.status.dot.{state}`] = ink[tone]
+		out[`arbor.status.{state}`] = ink[tone]
+		out[`arbor.status.dot.{state}`] = ink[tone]
 	end
 	for i, names in SYNTAX do
 		local color = p.syntax[i]
 		if color and #names > 0 then
 			local min = if QUIET[i] then 3 else 4.5
-			local legible = ensure(`zeron.syntax.{names[1]}`, color, code, min)
+			local legible = ensure(`arbor.syntax.{names[1]}`, color, code, min)
 			for _, name in names do
-				out[`zeron.syntax.{name}`] = legible
+				out[`arbor.syntax.{name}`] = legible
 			end
 		end
 	end
 	for name, i in SERIES do
 		local color = ansi[if dark then i + 8 else i]
 		if color then
-			out[`zeron.visual.series.{name}`] = ensure(`zeron.visual.series.{name}`, color, { bg }, 3)
+			out[`arbor.visual.series.{name}`] = ensure(`arbor.visual.series.{name}`, color, { bg }, 3)
 		end
 	end
 	terminal(out, p, dark, surfaces, card, text, fill.accent, ensure)
@@ -453,7 +460,7 @@ function M.wear(slots: Slots?, own: { [string]: any }?, drawn: { [string]: any }
 		end
 		local p = if slots then (slots :: any)[kind] :: Palette? else nil
 		if slots and p == nil then
-			p = M.find(`zeron-{kind}`)
+			p = M.find(`arbor-{kind}`)
 		end
 		local said = `{signature(p)}|{signature(extra)}`
 		if worn[kind] ~= said then
@@ -467,7 +474,7 @@ function M.wear(slots: Slots?, own: { [string]: any }?, drawn: { [string]: any }
 			local spec = {
 				name = (M.scheme :: any)[kind],
 				type = kind,
-				extends = `zeron-{kind}`,
+				extends = `arbor-{kind}`,
 				tokens = tokens,
 			}
 			if extra then

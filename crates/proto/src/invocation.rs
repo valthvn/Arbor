@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
 
-pub const INVOCATION_SCHEME: &str = "zeron-invoke:";
+pub const INVOCATION_SCHEME: &str = "arbor-invoke:";
+pub const LEGACY_INVOCATION_SCHEME: &str = "zeron-invoke:";
 
 fn escape_label(label: &str) -> String {
     label
@@ -110,7 +111,7 @@ impl Invocation {
 }
 
 pub fn invocation_links(text: &str) -> Vec<(Range<usize>, Invocation)> {
-    if !text.contains(INVOCATION_SCHEME) {
+    if !text.contains(INVOCATION_SCHEME) && !text.contains(LEGACY_INVOCATION_SCHEME) {
         return Vec::new();
     }
     let mut links = Vec::new();
@@ -131,7 +132,7 @@ pub fn invocation_links(text: &str) -> Vec<(Range<usize>, Invocation)> {
         let pulldown_cmark::Event::Start(pulldown_cmark::Tag::Link { dest_url, .. }) = event else {
             continue;
         };
-        let Some(hex) = dest_url.strip_prefix(INVOCATION_SCHEME) else {
+        let Some(hex) = dest_url.strip_prefix(INVOCATION_SCHEME).or_else(|| dest_url.strip_prefix(LEGACY_INVOCATION_SCHEME)) else {
             continue;
         };
         let (start, end) = (range.start, range.end);

@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
-pub const MANIFEST_FILE: &str = "zeron-plugin.json";
+pub const MANIFEST_FILE: &str = "arbor-plugin.json";
 
 pub const KNOWN_PERMISSIONS: &[&str] = &[
     "ui.add",
@@ -42,7 +42,7 @@ pub const KNOWN_PERMISSIONS: &[&str] = &[
     "messages.send",
 ];
 
-pub const RESERVED_IDS: &[&str] = &["templates", "zeron", "app"];
+pub const RESERVED_IDS: &[&str] = &["templates", "arbor", "app"];
 
 pub const RESERVED_ID_ERROR: &str = "Arbor already uses that name";
 
@@ -217,13 +217,13 @@ fn parse_signature(value: &serde_json::Value) -> Result<SignatureSpec, ()> {
 impl Manifest {
     pub fn parse(bytes: &[u8]) -> Result<Self, String> {
         let raw: serde_json::Value = serde_json::from_slice(bytes)
-            .map_err(|_| "Its zeron-plugin.json isn't valid JSON".to_string())?;
+            .map_err(|_| "Its arbor-plugin.json isn't valid JSON".to_string())?;
         Self::from_value(raw)
     }
 
     pub fn from_value(raw: serde_json::Value) -> Result<Self, String> {
         let Some(object) = raw.as_object() else {
-            return Err("Its zeron-plugin.json isn't a JSON object".into());
+            return Err("Its arbor-plugin.json isn't a JSON object".into());
         };
         let mut problems: Vec<String> = Vec::new();
         let text = |key: &str, problems: &mut Vec<String>, required: bool| -> String {
@@ -615,7 +615,7 @@ mod tests {
         assert!(check_id("-a").is_err());
         assert!(check_id("Focus").is_err());
         assert!(check_id(&"a".repeat(41)).is_err());
-        assert_eq!(check_id("zeron").unwrap_err(), RESERVED_ID_ERROR);
+        assert_eq!(check_id("arbor").unwrap_err(), RESERVED_ID_ERROR);
         assert_eq!(check_id("app").unwrap_err(), RESERVED_ID_ERROR);
         assert_eq!(check_id("templates").unwrap_err(), RESERVED_ID_ERROR);
         assert!(valid_tool_name("count_words"));

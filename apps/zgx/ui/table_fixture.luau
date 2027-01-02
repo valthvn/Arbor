@@ -97,11 +97,11 @@ for _, w in { 280, 360, 400, 480, 560, 620, 680, 760, 860 } do
 end
 ui.command { id = "theme_light", title = "Light", run = function()
 	ui.theme.follow_system(false)
-	ui.theme.current:set("zeron-light")
+	ui.theme.current:set("arbor-light")
 end }
 ui.command { id = "theme_dark", title = "Dark", run = function()
 	ui.theme.follow_system(false)
-	ui.theme.current:set("zeron-dark")
+	ui.theme.current:set("arbor-dark")
 end }
 ui.command { id = "opaque", title = "Opaque", run = function()
 	material.frosted:set(false)
@@ -126,7 +126,7 @@ return ui.column {
 	w_full = true,
 	h_full = true,
 	bg = function(): string
-		return if material.frosted:get() then "$background" else "$zeron.window"
+		return if material.frosted:get() then "$background" else "$arbor.window"
 	end,
 	ui.scroll {
 		id = "page",

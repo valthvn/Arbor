@@ -16,18 +16,18 @@ for prod in "$HOME/.arbor" "$HOME/.comet-native"; do
 done
 if [ $# -eq 0 ]; then
   for dir in "$here"/*/; do
-    if [ -f "$dir/zeron-plugin.json" ]; then set -- "$@" "$(basename "$dir")"; fi
+    if [ -f "$dir/arbor-plugin.json" ]; then set -- "$@" "$(basename "$dir")"; fi
   done
 fi
-zeron=${ARBOR_BIN:-$root/target/debug/arbor}
+arbor=${ARBOR_BIN:-$root/target/debug/arbor}
 mkdir -p "$data/plugins"
 for id in "$@"; do
   rm -rf "$data/plugins/$id"
   cp -R "$here/$id" "$data/plugins/$id"
-  cp "$root/apps/zgx/plugins-sdk/zeron.luau" "$data/plugins/$id/zeron.luau"
+  cp "$root/apps/zgx/plugins-sdk/arbor.luau" "$data/plugins/$id/arbor.luau"
 done
 sleep 1
 for id in "$@"; do
-  env -u ARBOR_IPC_TOKEN ARBOR_IPC_PORT="$port" ARBOR_DATA_DIR="$data" ARBOR_IPC_TOKEN_FILE="$data/ipc-token" "$zeron" plugin sign "$id"
+  env -u ARBOR_IPC_TOKEN ARBOR_IPC_PORT="$port" ARBOR_DATA_DIR="$data" ARBOR_IPC_TOKEN_FILE="$data/ipc-token" "$arbor" plugin sign "$id"
 done
-env -u ARBOR_IPC_TOKEN ARBOR_IPC_PORT="$port" ARBOR_DATA_DIR="$data" ARBOR_IPC_TOKEN_FILE="$data/ipc-token" "$zeron" plugin list
+env -u ARBOR_IPC_TOKEN ARBOR_IPC_PORT="$port" ARBOR_DATA_DIR="$data" ARBOR_IPC_TOKEN_FILE="$data/ipc-token" "$arbor" plugin list

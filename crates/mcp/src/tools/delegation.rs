@@ -4,7 +4,7 @@ use arbor_proto::{AccessMode, Chat, ChildKind, DelegatedStatus, DelegatedTask, D
 use arbor_rpc::methods;
 
 use super::{Delivered, ToolDef, Tools};
-use crate::zeron::{Delegation, short};
+use crate::arbor::{Delegation, short};
 
 pub(super) const TASK_STATUS: &str = "task_status";
 pub(super) const CANCEL_TASK: &str = "cancel_task";
@@ -130,7 +130,7 @@ pub(super) fn adapt(tools: &mut Vec<ToolDef>, delegation: Delegation) {
 
 impl Tools {
     fn origin_chat(&self) -> Option<&str> {
-        self.zeron.origin().chat_id.as_deref()
+        self.arbor.origin().chat_id.as_deref()
     }
 
     pub(super) fn is_delegate(&self, chat: &Chat) -> bool {
@@ -153,7 +153,7 @@ impl Tools {
         }
         if self.delegation() == Delegation::Child
             && self
-                .zeron
+                .arbor
                 .resolve_chat(origin)
                 .await
                 .ok()
@@ -182,7 +182,7 @@ impl Tools {
             return Ok(None);
         }
         let task: DelegatedTask = serde_json::from_value(
-            self.zeron
+            self.arbor
                 .call(
                     methods::REGISTER_DELEGATED_TASK,
                     json!({
@@ -202,7 +202,7 @@ impl Tools {
     pub(super) async fn note_handed(&self, index: usize, chat: &str, title: Option<&str>, message: bool) {
         let Some(origin) = self.origin_chat() else { return };
         if let Err(error) = self
-            .zeron
+            .arbor
             .call(
                 methods::NOTE_HANDED,
                 json!({
@@ -218,7 +218,7 @@ impl Tools {
 
     async fn update_task(&self, task_id: &str, action: &str, status: Option<DelegatedStatus>) -> anyhow::Result<bool> {
         let reply = self
-            .zeron
+            .arbor
             .call(
                 methods::UPDATE_DELEGATED_TASK,
                 json!({ "chatId": self.origin_chat(), "taskId": task_id, "action": action, "status": status }),
@@ -271,7 +271,7 @@ impl Tools {
 
     async fn delegated(&self) -> anyhow::Result<Vec<DelegatedTaskView>> {
         Ok(serde_json::from_value(
-            self.zeron
+            self.arbor
                 .call(methods::LIST_DELEGATED_TASKS, json!({ "chatId": self.origin_chat() }))
                 .await?,
         )?)

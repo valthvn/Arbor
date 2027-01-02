@@ -285,7 +285,7 @@ def used_keys():
             for i, line in enumerate(f, 1):
                 line = re.sub(r"--.*$", "", line) if "--" in line and re.search(r"(ui\.t|locale\.[ts]|zeron\.[ts])\(", line.split("--", 1)[1]) else line
                 for m in T_CALL.finditer(line):
-                    if SCRIPTS != UI and not m.group(0).startswith("zeron."):
+                    if SCRIPTS != UI and not m.group(0).startswith("arbor."):
                         continue
                     keys.setdefault(m.group(2), f"{os.path.relpath(path, ROOT)}:{i}")
     return keys

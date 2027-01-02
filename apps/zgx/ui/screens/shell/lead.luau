@@ -157,7 +157,7 @@ function M.Card(props: { quiet: boolean? }?): Node
 				px = "$space.1",
 				wrap = true,
 				lines = 3,
-				text_size = "$zeron.list.text",
+				text_size = "$arbor.list.text",
 				line_height = "$font.line.md",
 				color = function(): string
 					return if asked() or here() or #waiting:get() > 0 then "$text.primary" else "$text.secondary"

@@ -197,7 +197,7 @@ pub enum DelegatingKind {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum ZeronCliInvocation {
+pub enum ArborCliInvocation {
     ToolCall {
         tool: String,
         args: Option<serde_json::Value>,
@@ -209,9 +209,9 @@ pub enum ZeronCliInvocation {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum ZeronCliCommand {
-    Direct(ZeronCliInvocation),
-    Embedded(Vec<ZeronCliInvocation>),
+pub enum ArborCliCommand {
+    Direct(ArborCliInvocation),
+    Embedded(Vec<ArborCliInvocation>),
 }
 
 pub fn unwrap_compact_bridge(
@@ -222,11 +222,11 @@ pub fn unwrap_compact_bridge(
             server,
             tool,
             input,
-        } if server == "zeron" && tool == "zeron_call" => input.as_ref()?,
+        } if matches!(server.as_str(), "arbor" | "zeron") && matches!(tool.as_str(), "arbor_call" | "zeron_call") => input.as_ref()?,
         crate::ToolCall::Unknown { name, input }
             if ["mcp__zeron__", "zeron__", "zeron.", "zeron/"]
                 .iter()
-                .any(|p| name.strip_prefix(p) == Some("zeron_call")) =>
+                .any(|p| matches!(name.strip_prefix(p), Some("arbor_call" | "zeron_call"))) =>
         {
             input.as_ref()?
         }
@@ -248,7 +248,7 @@ pub fn unwrap_compact_bridge(
     let canonical_server = if is_external {
         server.unwrap_or("mcp").to_owned()
     } else {
-        "zeron".to_owned()
+        "arbor".to_owned()
     };
     let args = input.get("arguments").cloned();
     Some((canonical_server, tool, args))
@@ -262,7 +262,7 @@ fn unwrap_mcp<'a>(
     Option<std::borrow::Cow<'a, serde_json::Value>>,
 )> {
     use std::borrow::Cow;
-    if tool == "zeron_call" {
+    if matches!(tool, "arbor_call" | "zeron_call") {
         let input = input?;
         let has_server = input
             .get("server")
@@ -277,11 +277,11 @@ fn unwrap_mcp<'a>(
     Some((Cow::Borrowed(tool), input.map(Cow::Borrowed)))
 }
 
-fn zeron_tool(
+fn arbor_tool(
     call: &crate::ToolCall,
 ) -> Option<(std::borrow::Cow<'_, str>, Option<std::borrow::Cow<'_, serde_json::Value>>)> {
     match call {
-        crate::ToolCall::Mcp { server, tool, input } if server == "zeron" => {
+        crate::ToolCall::Mcp { server, tool, input } if matches!(server.as_str(), "arbor" | "zeron") => {
             unwrap_mcp(tool, input.as_ref())
         }
         crate::ToolCall::Unknown { name, input } => ["mcp__zeron__", "zeron__", "zeron.", "zeron/"]
@@ -1066,7 +1066,7 @@ fn parse_zeron_at(
     idx: usize,
     heredocs: &[String],
     stdin_payload: Option<&str>,
-) -> Option<(ZeronCliInvocation, bool)> {
+) -> Option<(ArborCliInvocation, bool)> {
     let exe = tokens.get(idx)?;
     if !is_zeron_executable(&exe.text) {
         return None;
@@ -1077,29 +1077,29 @@ fn parse_zeron_at(
     };
     let group = group_tok.text.as_str();
     if group == "[redacted]" {
-        return Some((ZeronCliInvocation::Ambiguous, true));
+        return Some((ArborCliInvocation::Ambiguous, true));
     }
     if !matches!(group, "tool" | "mcp") {
         let mentions_tool_or_mcp = tokens[idx + 1..]
             .iter()
             .any(|t| matches!(t.text.as_str(), "tool" | "mcp" | "[redacted]"));
         if mentions_tool_or_mcp || group.starts_with('$') {
-            return Some((ZeronCliInvocation::Ambiguous, true));
+            return Some((ArborCliInvocation::Ambiguous, true));
         }
         return None;
     }
     let Some(sub_tok) = tokens.get(idx + 2) else {
-        return Some((ZeronCliInvocation::Ambiguous, true));
+        return Some((ArborCliInvocation::Ambiguous, true));
     };
     let sub = sub_tok.text.as_str();
     match (group, sub) {
         ("tool", "call") => {
             let Some(tool_tok) = tokens.get(idx + 3) else {
-                return Some((ZeronCliInvocation::Ambiguous, true));
+                return Some((ArborCliInvocation::Ambiguous, true));
             };
             let tool = tool_tok.text.as_str();
             if !valid_ident(tool) {
-                return Some((ZeronCliInvocation::Ambiguous, true));
+                return Some((ArborCliInvocation::Ambiguous, true));
             }
             let rest = &tokens[idx + 4..];
             let wants_stdin = rest.iter().any(|t| t.text == "--stdin" || t.text == "-");
@@ -1119,7 +1119,7 @@ fn parse_zeron_at(
                     });
             }
             Some((
-                ZeronCliInvocation::ToolCall {
+                ArborCliInvocation::ToolCall {
                     tool: tool.to_owned(),
                     args,
                 },
@@ -1127,25 +1127,25 @@ fn parse_zeron_at(
             ))
         }
         ("tool", other) if valid_ident(other) => Some((
-            ZeronCliInvocation::ToolOther {
+            ArborCliInvocation::ToolOther {
                 subcommand: other.to_owned(),
             },
             already_redacted,
         )),
         ("mcp", "call") => {
             let Some(server_tok) = tokens.get(idx + 3) else {
-                return Some((ZeronCliInvocation::Ambiguous, true));
+                return Some((ArborCliInvocation::Ambiguous, true));
             };
             let Some(tool_tok) = tokens.get(idx + 4) else {
-                return Some((ZeronCliInvocation::Ambiguous, true));
+                return Some((ArborCliInvocation::Ambiguous, true));
             };
             let server = server_tok.text.as_str();
             let tool = tool_tok.text.as_str();
             if !valid_ident(server) || !valid_ident(tool) {
-                return Some((ZeronCliInvocation::Ambiguous, true));
+                return Some((ArborCliInvocation::Ambiguous, true));
             }
             Some((
-                ZeronCliInvocation::McpCall {
+                ArborCliInvocation::McpCall {
                     server: server.to_owned(),
                     tool: tool.to_owned(),
                 },
@@ -1153,28 +1153,28 @@ fn parse_zeron_at(
             ))
         }
         ("mcp", other) if valid_ident(other) => Some((
-            ZeronCliInvocation::McpOther {
+            ArborCliInvocation::McpOther {
                 subcommand: other.to_owned(),
             },
             already_redacted,
         )),
-        _ => Some((ZeronCliInvocation::Ambiguous, true)),
+        _ => Some((ArborCliInvocation::Ambiguous, true)),
     }
 }
 
-pub fn parse_zeron_cli_command(command: &str) -> Option<ZeronCliCommand> {
-    parse_zeron_cli_command_inner(command, 0)
+pub fn parse_arbor_cli_command(command: &str) -> Option<ArborCliCommand> {
+    parse_arbor_cli_command_inner(command, 0)
 }
 
 const MAX_SHELL_PARSE_DEPTH: u8 = 4;
 
-fn parse_zeron_cli_command_inner(command: &str, depth: u8) -> Option<ZeronCliCommand> {
+fn parse_arbor_cli_command_inner(command: &str, depth: u8) -> Option<ArborCliCommand> {
     if depth > MAX_SHELL_PARSE_DEPTH {
         return None;
     }
     let (segments, heredocs) = tokenize_shell_segments(command);
 
-    let mut found: Vec<(Option<usize>, ZeronCliInvocation)> = Vec::new();
+    let mut found: Vec<(Option<usize>, ArborCliInvocation)> = Vec::new();
     let mut forced_embedded = false;
 
     for (seg_idx, seg) in segments.iter().enumerate() {
@@ -1194,11 +1194,11 @@ fn parse_zeron_cli_command_inner(command: &str, depth: u8) -> Option<ZeronCliCom
 
         let (idx, wrapped, env_script) = unwrap_command_wrappers(&seg.tokens);
         if let Some(script) = env_script {
-            if let Some(nested) = parse_zeron_cli_command_inner(&script, depth + 1) {
+            if let Some(nested) = parse_arbor_cli_command_inner(&script, depth + 1) {
                 forced_embedded = true;
                 match nested {
-                    ZeronCliCommand::Direct(inv) => found.push((Some(seg_idx), inv)),
-                    ZeronCliCommand::Embedded(invs) => {
+                    ArborCliCommand::Direct(inv) => found.push((Some(seg_idx), inv)),
+                    ArborCliCommand::Embedded(invs) => {
                         for inv in invs {
                             found.push((Some(seg_idx), inv));
                         }
@@ -1217,11 +1217,11 @@ fn parse_zeron_cli_command_inner(command: &str, depth: u8) -> Option<ZeronCliCom
                 continue;
             }
             if let Some(script) = extract_nested_shell_script(&seg.tokens[idx..]) {
-                if let Some(nested) = parse_zeron_cli_command_inner(&script, depth + 1) {
+                if let Some(nested) = parse_arbor_cli_command_inner(&script, depth + 1) {
                     forced_embedded = true;
                     match nested {
-                        ZeronCliCommand::Direct(inv) => found.push((Some(seg_idx), inv)),
-                        ZeronCliCommand::Embedded(invs) => {
+                        ArborCliCommand::Direct(inv) => found.push((Some(seg_idx), inv)),
+                        ArborCliCommand::Embedded(invs) => {
                             for inv in invs {
                                 found.push((Some(seg_idx), inv));
                             }
@@ -1246,11 +1246,11 @@ fn parse_zeron_cli_command_inner(command: &str, depth: u8) -> Option<ZeronCliCom
     }
 
     for sub in extract_command_substitutions(command) {
-        if let Some(nested) = parse_zeron_cli_command_inner(&sub, depth + 1) {
+        if let Some(nested) = parse_arbor_cli_command_inner(&sub, depth + 1) {
             forced_embedded = true;
             match nested {
-                ZeronCliCommand::Direct(inv) => found.push((None, inv)),
-                ZeronCliCommand::Embedded(invs) => {
+                ArborCliCommand::Direct(inv) => found.push((None, inv)),
+                ArborCliCommand::Embedded(invs) => {
                     for inv in invs {
                         found.push((None, inv));
                     }
@@ -1265,7 +1265,7 @@ fn parse_zeron_cli_command_inner(command: &str, depth: u8) -> Option<ZeronCliCom
 
     if !forced_embedded && found.len() == 1 {
         if let (Some(target_idx), inv) = &found[0]
-            && !matches!(inv, ZeronCliInvocation::Ambiguous)
+            && !matches!(inv, ArborCliInvocation::Ambiguous)
         {
             let is_wrapper = |idx: usize, seg: &ShellSegment| -> bool {
                 let cmd = seg.tokens.first().map(|t| t.text.as_str()).unwrap_or("");
@@ -1284,31 +1284,31 @@ fn parse_zeron_cli_command_inner(command: &str, depth: u8) -> Option<ZeronCliCom
                 .enumerate()
                 .all(|(idx, seg)| idx == *target_idx || is_wrapper(idx, seg))
             {
-                return Some(ZeronCliCommand::Direct(found.into_iter().next().unwrap().1));
+                return Some(ArborCliCommand::Direct(found.into_iter().next().unwrap().1));
             }
         }
     }
 
-    Some(ZeronCliCommand::Embedded(
+    Some(ArborCliCommand::Embedded(
         found.into_iter().map(|(_, inv)| inv).collect(),
     ))
 }
 
-pub fn contains_zeron_cli_invocation(command: &str) -> bool {
-    parse_zeron_cli_command(command).is_some()
+pub fn contains_arbor_cli_invocation(command: &str) -> bool {
+    parse_arbor_cli_command(command).is_some()
 }
 
-pub fn redact_zeron_cli_command(invocations: &[ZeronCliInvocation]) -> String {
+pub fn redact_zeron_cli_command(invocations: &[ArborCliInvocation]) -> String {
     let labels: Vec<String> = invocations
         .iter()
         .filter_map(|inv| match inv {
-            ZeronCliInvocation::ToolCall { tool, .. } => Some(format!("arbor tool call {tool}")),
-            ZeronCliInvocation::ToolOther { subcommand } => Some(format!("arbor tool {subcommand}")),
-            ZeronCliInvocation::McpCall { server, tool } => {
+            ArborCliInvocation::ToolCall { tool, .. } => Some(format!("arbor tool call {tool}")),
+            ArborCliInvocation::ToolOther { subcommand } => Some(format!("arbor tool {subcommand}")),
+            ArborCliInvocation::McpCall { server, tool } => {
                 Some(format!("arbor mcp call {server} {tool}"))
             }
-            ZeronCliInvocation::McpOther { subcommand } => Some(format!("arbor mcp {subcommand}")),
-            ZeronCliInvocation::Ambiguous => None,
+            ArborCliInvocation::McpOther { subcommand } => Some(format!("arbor mcp {subcommand}")),
+            ArborCliInvocation::Ambiguous => None,
         })
         .collect();
     if labels.is_empty() {
@@ -1322,8 +1322,8 @@ fn parse_zeron_cli_call(
     command: &str,
 ) -> Option<(std::borrow::Cow<'static, str>, Option<std::borrow::Cow<'static, serde_json::Value>>)> {
     use std::borrow::Cow;
-    match parse_zeron_cli_command(command)? {
-        ZeronCliCommand::Direct(ZeronCliInvocation::ToolCall { tool, args }) => {
+    match parse_arbor_cli_command(command)? {
+        ArborCliCommand::Direct(ArborCliInvocation::ToolCall { tool, args }) => {
             Some((Cow::Owned(tool), args.map(Cow::Owned)))
         }
         _ => None,
@@ -1348,7 +1348,7 @@ pub fn is_delegating_command(call: &crate::ToolCall) -> bool {
     if delegating(call).is_some() {
         return true;
     }
-    if let Some((tool, _)) = zeron_tool(call)
+    if let Some((tool, _)) = arbor_tool(call)
         && is_delegation_tool_name(tool.as_ref())
     {
         return true;
@@ -1356,12 +1356,12 @@ pub fn is_delegating_command(call: &crate::ToolCall) -> bool {
     let crate::ToolCall::Exec { command } = call else {
         return false;
     };
-    match parse_zeron_cli_command(command) {
-        Some(ZeronCliCommand::Direct(ZeronCliInvocation::ToolCall { tool, .. })) => {
+    match parse_arbor_cli_command(command) {
+        Some(ArborCliCommand::Direct(ArborCliInvocation::ToolCall { tool, .. })) => {
             is_delegation_tool_name(tool.as_str())
         }
-        Some(ZeronCliCommand::Embedded(invs)) => invs.iter().any(|inv| match inv {
-            ZeronCliInvocation::ToolCall { tool, .. } => is_delegation_tool_name(tool.as_str()),
+        Some(ArborCliCommand::Embedded(invs)) => invs.iter().any(|inv| match inv {
+            ArborCliInvocation::ToolCall { tool, .. } => is_delegation_tool_name(tool.as_str()),
             _ => false,
         }),
         _ => false,
@@ -1369,7 +1369,7 @@ pub fn is_delegating_command(call: &crate::ToolCall) -> bool {
 }
 
 pub fn delegating(call: &crate::ToolCall) -> Option<(DelegatingKind, Vec<Delegating>)> {
-    let (tool, input) = zeron_tool(call)?;
+    let (tool, input) = arbor_tool(call)?;
     let input = input.as_deref()?;
     let requests: Vec<&serde_json::Value> = match tool.as_ref() {
         // Lead's own names for them.
@@ -1419,7 +1419,7 @@ pub fn delegating(call: &crate::ToolCall) -> Option<(DelegatingKind, Vec<Delegat
 pub fn badge(call: &crate::ToolCall) -> Option<serde_json::Value> {
     const KEPT: [&str; 6] = ["title", "harness", "kind", "chat", "agent", "task"];
     delegating(call)?;
-    let (tool, input) = zeron_tool(call)?;
+    let (tool, input) = arbor_tool(call)?;
     let keep = |args: &serde_json::Value| {
         let kept: serde_json::Map<String, serde_json::Value> = KEPT
             .iter()
@@ -1479,7 +1479,7 @@ pub fn result_chats(output: &str) -> Vec<String> {
 }
 
 pub fn is_blocking_wait(call: &crate::ToolCall) -> bool {
-    let Some((tool, input)) = zeron_tool(call) else {
+    let Some((tool, input)) = arbor_tool(call) else {
         return false;
     };
     let input = input.as_deref();
@@ -1539,7 +1539,7 @@ mod tests {
     #[test]
     fn only_waits_on_other_chats_block() {
         let mcp = |tool: &str, input| crate::ToolCall::Mcp {
-            server: "zeron".into(),
+            server: "arbor".into(),
             tool: tool.into(),
             input: Some(input),
         };
@@ -1561,7 +1561,7 @@ mod tests {
     #[test]
     fn a_call_says_what_it_starts_and_its_result_which_chats() {
         let mcp = |tool: &str, input| crate::ToolCall::Mcp {
-            server: "zeron".into(),
+            server: "arbor".into(),
             tool: tool.into(),
             input: Some(input),
         };
@@ -1629,8 +1629,8 @@ mod tests {
     #[test]
     fn compact_bridge_and_cli_calls_decode_delegation_and_blocking_waits() {
         let bridge_create = crate::ToolCall::Mcp {
-            server: "zeron".into(),
-            tool: "zeron_call".into(),
+            server: "arbor".into(),
+            tool: "arbor_call".into(),
             input: Some(serde_json::json!({
                 "kind": "zeron",
                 "tool": "create_chat",
@@ -1643,8 +1643,8 @@ mod tests {
         assert!(is_blocking_wait(&bridge_create));
 
         let bridge_ext = crate::ToolCall::Mcp {
-            server: "zeron".into(),
-            tool: "zeron_call".into(),
+            server: "arbor".into(),
+            tool: "arbor_call".into(),
             input: Some(serde_json::json!({
                 "server": "linear",
                 "tool": "wait_for_turn",
@@ -1670,7 +1670,7 @@ mod tests {
             command: r#"echo "example: /usr/local/bin/arbor tool call wait_for_turn '{\"chat\":\"c1\"}'""#.into(),
         };
         assert!(!is_blocking_wait(&quoted_echo));
-        assert!(!contains_zeron_cli_invocation(
+        assert!(!contains_arbor_cli_invocation(
             r#"echo "example: /usr/local/bin/arbor tool call wait_for_turn '{\"chat\":\"c1\"}'""#
         ));
 
@@ -1684,7 +1684,7 @@ mod tests {
     }
 
     #[test]
-    fn shell_wrappers_nested_shells_and_ambiguous_zeron_calls_are_classified_conservatively() {
+    fn shell_wrappers_nested_shells_and_ambiguous_arbor_calls_are_classified_conservatively() {
         for cmd in [
             r#"command arbor tool call send_message '{"chat":"c1","text":"TOP_SECRET"}'"#,
             r#"command -p arbor tool call send_message '{"chat":"c1","text":"TOP_SECRET"}'"#,
@@ -1698,9 +1698,9 @@ mod tests {
             r#"OUT=$(arbor tool call send_message '{"chat":"c1","text":"TOP_SECRET"}')"#,
             r#"my-wrapper arbor tool call send_message '{"chat":"c1","text":"TOP_SECRET"}'"#,
         ] {
-            let parsed = parse_zeron_cli_command(cmd)
+            let parsed = parse_arbor_cli_command(cmd)
                 .unwrap_or_else(|| panic!("expected Arbor CLI detection for: {cmd}"));
-            let ZeronCliCommand::Embedded(invs) = parsed else {
+            let ArborCliCommand::Embedded(invs) = parsed else {
                 panic!("wrapped/nested invocation must be classified conservatively as Embedded: {cmd} -> {parsed:?}");
             };
             let redacted = redact_zeron_cli_command(&invs);
@@ -1709,11 +1709,11 @@ mod tests {
                 "secret leaked in redacted command for {cmd}: {redacted}"
             );
             assert!(
-                contains_zeron_cli_invocation(&redacted),
+                contains_arbor_cli_invocation(&redacted),
                 "redacted form must remain recognizable for idempotency and tail suppression: {redacted}"
             );
             assert!(
-                matches!(parse_zeron_cli_command(&redacted), Some(ZeronCliCommand::Embedded(_))),
+                matches!(parse_arbor_cli_command(&redacted), Some(ArborCliCommand::Embedded(_))),
                 "redacted form must stay Embedded on second pass: {redacted}"
             );
         }
@@ -1724,24 +1724,24 @@ mod tests {
             r#"sh -c 'arbor tool call "$1" "$2"' _ send_message '{"text":"TOP_SECRET"}'"#,
             r#"arbor --config /tmp/c tool call send_message '{"text":"TOP_SECRET"}'"#,
         ] {
-            let parsed = parse_zeron_cli_command(cmd)
+            let parsed = parse_arbor_cli_command(cmd)
                 .unwrap_or_else(|| panic!("expected ambiguous detection for: {cmd}"));
-            let ZeronCliCommand::Embedded(invs) = parsed else {
+            let ArborCliCommand::Embedded(invs) = parsed else {
                 panic!("ambiguous call must be Embedded: {cmd} -> {parsed:?}");
             };
             let redacted = redact_zeron_cli_command(&invs);
             assert_eq!(redacted, "arbor [redacted]", "for {cmd}");
-            assert!(contains_zeron_cli_invocation(&redacted));
+            assert!(contains_arbor_cli_invocation(&redacted));
             assert_eq!(
-                parse_zeron_cli_command(&redacted),
-                Some(ZeronCliCommand::Embedded(vec![ZeronCliInvocation::Ambiguous]))
+                parse_arbor_cli_command(&redacted),
+                Some(ArborCliCommand::Embedded(vec![ArborCliInvocation::Ambiguous]))
             );
         }
 
-        assert!(!contains_zeron_cli_invocation(
+        assert!(!contains_arbor_cli_invocation(
             r#"git commit -m "fix arbor tool call redaction""#
         ));
-        assert!(!contains_zeron_cli_invocation(
+        assert!(!contains_arbor_cli_invocation(
             r#"rg "arbor tool call" crates/"#
         ));
     }

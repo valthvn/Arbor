@@ -4,7 +4,7 @@ local M = {}
 
 -- The name the browser keeps its cookies and history under.
 function M.profile(): string?
-	return "zeron-local"
+	return "arbor-local"
 end
 
 export type Visit = { url: string, title: string?, at: number, count: number?, icon: string? }

@@ -383,8 +383,8 @@ local function strip(m: Message, row: State<Message>, hovered: () -> boolean): N
 						rounded = "$radius.md",
 						bg = "#00000000",
 						color = "$text.secondary",
-						hover = { bg = "$zeron.secondary.bg" },
-						active = { bg = "$zeron.secondary.hover" },
+						hover = { bg = "$arbor.secondary.bg" },
+						active = { bg = "$arbor.secondary.hover" },
 						focus = control.ring,
 						cursor = "pointer",
 						on_click = copy,
@@ -566,7 +566,7 @@ local function sender_line(m: Message, props: Props): Node
 					local live = now()
 					props.open_sender(from.chat, if live then live.title else from.title)
 				elseif props.open_link then
-					props.open_link(`zeron-chat:{from.chat}`)
+					props.open_link(`arbor-chat:{from.chat}`)
 				end
 			end
 			return ui.row { w_full = true, justify = "end", ui.button(line) }
@@ -611,7 +611,7 @@ end
 
 -- Under a person's newest prompt while its reply hasn't begun, in that
 -- reply's place: "Sending…" while it is on its way, then the turn's working
--- word and clock, as Zeron's working trailer (transcript.rs); not
+-- word and clock, as Arbor's working trailer (transcript.rs); not
 -- delivered, a line to send it again. The reply's own row takes over once
 -- it comes.
 local function waiting_line(row: State<Message>, on_retry: ((id: string) -> ())?, turn_state: ((m: Message, sending: boolean) -> TurnLine?)?): Node
@@ -2007,7 +2007,7 @@ local function Transcript(props: Props): Node
 		elseif type(given) == "number" then
 			return given
 		end
-		return ui.theme.get("zeron.prose.measure") :: number
+		return ui.theme.get("arbor.prose.measure") :: number
 	end
 	local function remember()
 		if waiting then
@@ -2278,7 +2278,7 @@ local function Transcript(props: Props): Node
 			return ui.button {
 				label = label,
 				h = WORD,
-				px = "$zeron.space.snug",
+				px = "$arbor.space.snug",
 				rounded = "$radius.full",
 				bg = "#00000000",
 				color = "$text.primary",
@@ -2316,14 +2316,14 @@ local function Transcript(props: Props): Node
 				local x = if at.left then at.left else at.right - w
 				return math.clamp(x, MARGIN, math.max(MARGIN, (list.width or 0) - w - MARGIN))
 			end,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			items = "center",
 			shadow = "$shadow.md",
 			selectable = false,
 			word(locale.t("ds.transcript.mention"), locale.t("ds.transcript.mention_hint"), props.on_mention),
 			word(locale.t("ds.transcript.attach"), locale.t("ds.transcript.attach_hint"), props.on_attach),
 		}
-		control.contain(glass.style(bar, "menu"), { radius = "$radius.full", inset = "$zeron.space.hair", border = 1 })
+		control.contain(glass.style(bar, "menu"), { radius = "$radius.full", inset = "$arbor.space.hair", border = 1 })
 		return ui.row(bar)
 	end)
 	local pending: (() -> ())? = nil
@@ -2477,7 +2477,7 @@ local function Transcript(props: Props): Node
 							line_height = 20,
 							color = "$text.secondary",
 						},
-						ui.div { grow = 1, h = 1, bg = "$zeron.page.edge" },
+						ui.div { grow = 1, h = 1, bg = "$arbor.page.edge" },
 					}
 				end, function(): Node return ui.text {
 					words,
@@ -2848,13 +2848,13 @@ local function Transcript(props: Props): Node
 					px = "$space.3",
 					gap = "$space.2",
 					items = "center",
-					rounded = "$zeron.prose.bubble.radius",
+					rounded = "$arbor.prose.bubble.radius",
 					cursor = "pointer",
 					color = "$text.primary",
 					text_size = "$font.size.sm",
 					weight = "$font.weight.medium",
-					hover = { bg = "$zeron.menu.solid" },
-					active = { bg = "$zeron.menu.solid" },
+					hover = { bg = "$arbor.menu.solid" },
+					active = { bg = "$arbor.menu.solid" },
 				}, "menu")
 				pill.shadow = "$shadow.md"
 				local pill_ref = ui.ref()

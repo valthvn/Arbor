@@ -93,16 +93,16 @@ pub fn inspect(dir: &Path, under_plugins: bool) -> Inspected {
         }
         Ok(meta) if meta.is_file() => {}
         Err(e) if arbor_update::is_transient_io_error(&e) => {
-            return fail_transient(inspected, "Its zeron-plugin.json can't be read".into());
+            return fail_transient(inspected, "Its arbor-plugin.json can't be read".into());
         }
-        _ => return fail(inspected, "It has no zeron-plugin.json".into()),
+        _ => return fail(inspected, "It has no arbor-plugin.json".into()),
     }
     let bytes = match std::fs::read(&manifest_path) {
         Ok(bytes) => bytes,
         Err(e) if arbor_update::is_transient_io_error(&e) => {
-            return fail_transient(inspected, "Its zeron-plugin.json can't be read".into());
+            return fail_transient(inspected, "Its arbor-plugin.json can't be read".into());
         }
-        Err(_) => return fail(inspected, "Its zeron-plugin.json can't be read".into()),
+        Err(_) => return fail(inspected, "Its arbor-plugin.json can't be read".into()),
     };
     inspected.manifest_bytes = bytes;
     let manifest = match Manifest::parse(&inspected.manifest_bytes) {
@@ -183,13 +183,13 @@ pub fn inspect_pinned(
             return fail(inspected, super::files::LINK_ERROR.into());
         }
         Err(super::snapshot::ManifestReadError::Missing) => {
-            return fail(inspected, "It has no zeron-plugin.json".into());
+            return fail(inspected, "It has no arbor-plugin.json".into());
         }
         Err(super::snapshot::ManifestReadError::Transient) => {
-            return fail_transient(inspected, "Its zeron-plugin.json can't be read".into());
+            return fail_transient(inspected, "Its arbor-plugin.json can't be read".into());
         }
         Err(super::snapshot::ManifestReadError::Invalid) => {
-            return fail(inspected, "Its zeron-plugin.json can't be read".into());
+            return fail(inspected, "Its arbor-plugin.json can't be read".into());
         }
     };
     inspected.manifest_bytes = bytes;
@@ -408,7 +408,7 @@ pub fn entry(inspected: Inspected, author: Author, state: &State) -> Entry {
 }
 
 pub fn builtin_entry(inspected: Inspected, off: bool) -> Entry {
-    let mut entry = entry(inspected, Author::Zeron, &State::default());
+    let mut entry = entry(inspected, Author::Arbor, &State::default());
     entry.item.builtin = true;
     entry.item.own = false;
     if entry.item.status != Status::Broken {
@@ -468,7 +468,7 @@ mod tests {
         let mismatch = inspect(&write_plugin(root.path(), "other", manifest("focus")), true);
         assert!(mismatch.error.unwrap().contains("doesn't match"));
 
-        let reserved = inspect(&write_plugin(root.path(), "zeron", manifest("zeron")), true);
+        let reserved = inspect(&write_plugin(root.path(), "arbor", manifest("arbor")), true);
         assert_eq!(reserved.error.as_deref(), Some("Arbor already uses that name"));
 
         let mut no_entry = manifest("noentry");
@@ -485,7 +485,7 @@ mod tests {
             .iter()
             .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
             .collect();
-        assert_eq!(names, vec!["empty", "focus", "noentry", "other", "zeron"]);
+        assert_eq!(names, vec!["empty", "focus", "noentry", "other", "arbor"]);
     }
 
     #[test]

@@ -183,7 +183,7 @@ fn private_mcp_config(config: &str) -> std::io::Result<(crate::scratch::ScratchD
 struct McpConfigArgs {
     args: Vec<std::ffi::OsString>,
     dir: Option<crate::scratch::ScratchDir>,
-    zeron_left_out: bool,
+    arbor_left_out: bool,
 }
 
 fn mcp_config_args(
@@ -194,7 +194,7 @@ fn mcp_config_args(
     let mut out = McpConfigArgs {
         args: Vec::new(),
         dir: None,
-        zeron_left_out: false,
+        arbor_left_out: false,
     };
     let Some((config, secret)) = mcp_servers_config(mcp, extras) else {
         return out;
@@ -215,11 +215,11 @@ fn mcp_config_args(
                 .filter(|server| !carries_secret(server))
                 .cloned()
                 .collect();
-            out.zeron_left_out = mcp.is_some() && mcp_kept.is_none();
+            out.arbor_left_out = mcp.is_some() && mcp_kept.is_none();
             tracing::warn!(
                 target: "arbor_harness::claude",
                 error = %err,
-                left_out = extras.len() - extras_kept.len() + usize::from(out.zeron_left_out),
+                left_out = extras.len() - extras_kept.len() + usize::from(out.arbor_left_out),
                 "no private MCP config file: starting without the MCP servers that carry a token"
             );
             if let Some((config, secret)) = mcp_servers_config(mcp_kept, &extras_kept) {
@@ -552,7 +552,7 @@ impl ClaudeHarness {
                 .filter(|s| !s.is_empty())
             {
                 cmd.args(["--append-system-prompt", instr]);
-            } else if !config.zeron_left_out
+            } else if !config.arbor_left_out
                 && request
                     .mcp
                     .as_ref()
@@ -731,7 +731,7 @@ impl ClaudeHarness {
             child.shutdown(self.kill_grace).await;
             return Err(HarnessError::Protocol("claude child has no stdio".into()));
         };
-        const PROBE_ID: &str = "zeron-command-probe";
+        const PROBE_ID: &str = "arbor-command-probe";
         let discovery = async {
             let request = serde_json::json!({
                 "type": "control_request",
@@ -1061,7 +1061,7 @@ impl Harness for ClaudeHarness {
         crate::process::warm_in_background(runtime.child.id());
         runtime
             .stdin
-            .line(wire::initialize_request_line("zeron_initialize"));
+            .line(wire::initialize_request_line("arbor_initialize"));
         tracing::debug!(target: "first_word", key, pid = runtime.child.id(), "claude warm start");
         let warm = Warm {
             request,
@@ -1166,7 +1166,7 @@ fn launches_alike(warm: &RunRequest, request: &RunRequest) -> bool {
             == request.mcp.as_ref().is_some_and(|m| m.side_chats_only())
         && warm.system_instructions == request.system_instructions
         && warm.disable_native_subagents == request.disable_native_subagents
-        && warm.zeron_mcp_only == request.zeron_mcp_only
+        && warm.arbor_mcp_only == request.arbor_mcp_only
 }
 
 async fn retire(warm: Warm, kill_grace: Duration) {
@@ -1235,7 +1235,7 @@ impl ClaudeHarness {
 
         let lock_dir = refresh_lock::config_dir_for(&request.env);
         if !title_only && !warmed {
-            stdin.line(wire::initialize_request_line("zeron_initialize"));
+            stdin.line(wire::initialize_request_line("arbor_initialize"));
         }
 
         let images = load_image_blocks(&request.attachments).await;
@@ -1825,14 +1825,14 @@ async fn run_session(session: Session) {
                         let deadline = tokio::time::Instant::now() + CONTROL_TIMEOUT;
                         switch_mode |= resend || permission_mode(&next) != permission_mode(&config);
                         if resend || model_arg(&next) != model_arg(&config) {
-                            let id = format!("zeron_model_{reconfigures}");
+                            let id = format!("arbor_model_{reconfigures}");
                             let model = model_arg(&next);
                             let line = wire::set_model_request_line(&id, model.as_deref());
                             pending_controls.insert(id, ("model", Value::from(model), deadline));
                             if !stdin.line(line) { break 'main; }
                         }
                         if resend || flag_settings(&next) != flag_settings(&config) {
-                            let id = format!("zeron_settings_{reconfigures}");
+                            let id = format!("arbor_settings_{reconfigures}");
                             let settings = flag_settings(&next);
                             let line = wire::apply_flag_settings_line(&id, settings.clone());
                             pending_controls.insert(id, ("settings", settings, deadline));
@@ -1842,7 +1842,7 @@ async fn run_session(session: Session) {
                     }
                     if switch_mode {
                         mode_switches += 1;
-                        let id = format!("zeron_mode_{mode_switches}");
+                        let id = format!("arbor_mode_{mode_switches}");
                         let mode = permission_mode(&config);
                         let deadline = tokio::time::Instant::now() + CONTROL_TIMEOUT;
                         let line = wire::set_permission_mode_line(&id, mode);
@@ -1870,7 +1870,7 @@ async fn run_session(session: Session) {
 
             _ = turn.stop_requested(), if !interrupted => {
                 stops_sent += 1;
-                let id = format!("zeron_stop_{stops_sent}");
+                let id = format!("arbor_stop_{stops_sent}");
                 pending_steers.clear();
                 commands.cancel_waiting();
                 stopping = Some(id.clone());
@@ -1889,7 +1889,7 @@ async fn run_session(session: Session) {
 
             task = turn.background_stop_requested(), if !interrupted => {
                 task_stops_sent += 1;
-                let id = format!("zeron_stop_task_{task_stops_sent}");
+                let id = format!("arbor_stop_task_{task_stops_sent}");
                 if !stdin.line(wire::stop_task_request_line(&id, &task)) {
                     break 'main;
                 }
@@ -2333,7 +2333,7 @@ mod tests {
             access: Default::default(),
             plan: false,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: Vec::new(),
             worktree: None,
             resume: None,
@@ -2359,7 +2359,7 @@ mod tests {
     }
 
     #[test]
-    fn zeron_mcp_only_launches_strict_without_connectors() {
+    fn arbor_mcp_only_launches_strict_without_connectors() {
         let request = |only: bool| RunRequest {
             mcp: None,
             prompt: "hi".into(),
@@ -2371,7 +2371,7 @@ mod tests {
             access: Default::default(),
             plan: false,
             code_mode: false,
-            zeron_mcp_only: only,
+            arbor_mcp_only: only,
             attachments: Vec::new(),
             worktree: None,
             resume: None,
@@ -2439,7 +2439,7 @@ mod tests {
             access: Default::default(),
             plan: false,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: Vec::new(),
             worktree: None,
             resume: None,
@@ -2471,7 +2471,7 @@ mod tests {
                 access: Default::default(),
                 plan: false,
                 code_mode: false,
-                zeron_mcp_only: false,
+                arbor_mcp_only: false,
                 attachments: Vec::new(),
                 worktree: None,
                 resume: None,
@@ -2491,7 +2491,7 @@ mod tests {
                 .map(|i| args[i + 1].clone())
         };
         let server = |env: &[(&str, &str)]| McpServer {
-            name: "zeron".into(),
+            name: "arbor".into(),
             command: "arbor-engine".into(),
             args: vec!["mcp".into()],
             env: env.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(),
@@ -2513,7 +2513,7 @@ mod tests {
             access: AccessMode::FullAccess,
             plan: false,
             code_mode: false,
-            zeron_mcp_only: true,
+            arbor_mcp_only: true,
             attachments: Vec::new(),
             worktree: None,
             resume: None,
@@ -2560,7 +2560,7 @@ mod access_tests {
             access,
             plan,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: Vec::new(),
             worktree: None,
             resume: None,
@@ -2833,8 +2833,8 @@ mod mcp_injection_tests {
 
     fn engine_served() -> arbor_proto::McpServer {
         arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor-engine".into(),
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor-engine".into(),
             args: vec!["mcp-proxy".into()],
             env: [
                 (McpServer::CHAT_ID_ENV.to_owned(), "chat-1".to_owned()),
@@ -2856,13 +2856,13 @@ mod mcp_injection_tests {
         let (config, secret) = mcp_servers_config(Some(&engine_served()), &[]).unwrap();
         assert!(secret);
         let parsed: Value = serde_json::from_str(&config).unwrap();
-        assert_eq!(parsed["mcpServers"]["zeron"]["type"], "http");
-        assert_eq!(parsed["mcpServers"]["zeron"]["url"], "http://127.0.0.1:4321/mcp");
+        assert_eq!(parsed["mcpServers"]["arbor"]["type"], "http");
+        assert_eq!(parsed["mcpServers"]["arbor"]["url"], "http://127.0.0.1:4321/mcp");
         assert_eq!(
-            parsed["mcpServers"]["zeron"]["headers"]["Authorization"],
+            parsed["mcpServers"]["arbor"]["headers"]["Authorization"],
             "Bearer secret-token"
         );
-        assert!(parsed["mcpServers"]["zeron"].get("command").is_none());
+        assert!(parsed["mcpServers"]["arbor"].get("command").is_none());
 
         let mut request = access_tests_request();
         request.mcp = Some(engine_served());
@@ -2912,7 +2912,7 @@ mod mcp_injection_tests {
             Err(std::io::Error::other("no space left on device"))
         });
         assert!(config.dir.is_none());
-        assert!(config.zeron_left_out);
+        assert!(config.arbor_left_out);
         let args: Vec<String> = config
             .args
             .iter()
@@ -2932,7 +2932,7 @@ mod mcp_injection_tests {
             Err(std::io::Error::other("no space left on device"))
         });
         assert!(config.args.is_empty());
-        assert!(config.zeron_left_out);
+        assert!(config.arbor_left_out);
     }
 
     fn access_tests_request() -> RunRequest {
@@ -2947,7 +2947,7 @@ mod mcp_injection_tests {
             access: AccessMode::FullAccess,
             plan: false,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: Vec::new(),
             worktree: None,
             resume: None,
@@ -2961,8 +2961,8 @@ mod mcp_injection_tests {
     #[test]
     fn mcp_config_arg_spells_the_server_the_way_the_cli_reads_it() {
         let mcp = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp".into()],
             env: [("ARBOR_CHAT_ID".to_owned(), "chat-1".to_owned())]
                 .into_iter()
@@ -2970,21 +2970,21 @@ mod mcp_injection_tests {
             http: None,
         };
         let parsed: Value = serde_json::from_str(&mcp_config_arg(&mcp)).unwrap();
-        assert_eq!(parsed["mcpServers"]["zeron"]["command"], "/opt/zeron/arbor");
+        assert_eq!(parsed["mcpServers"]["arbor"]["command"], "/opt/arbor/arbor");
         assert_eq!(
-            parsed["mcpServers"]["zeron"]["args"],
+            parsed["mcpServers"]["arbor"]["args"],
             serde_json::json!(["mcp"])
         );
         assert_eq!(
-            parsed["mcpServers"]["zeron"]["env"]["ARBOR_CHAT_ID"],
+            parsed["mcpServers"]["arbor"]["env"]["ARBOR_CHAT_ID"],
             "chat-1"
         );
     }
     #[test]
     fn mcp_servers_config_arg_adds_plugin_servers_beside_zeron() {
-        let zeron = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+        let arbor = arbor_proto::McpServer {
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
@@ -2998,10 +2998,10 @@ mod mcp_injection_tests {
         };
         assert_eq!(mcp_servers_config_arg(None, &[]), None);
         let both: Value = serde_json::from_str(
-            &mcp_servers_config_arg(Some(&zeron), std::slice::from_ref(&extra)).unwrap(),
+            &mcp_servers_config_arg(Some(&arbor), std::slice::from_ref(&extra)).unwrap(),
         )
         .unwrap();
-        assert_eq!(both["mcpServers"]["zeron"]["command"], "/opt/zeron/arbor");
+        assert_eq!(both["mcpServers"]["arbor"]["command"], "/opt/arbor/arbor");
         let plugin = &both["mcpServers"]["plugin-focus"];
         assert_eq!(
             plugin["command"],
@@ -3011,7 +3011,7 @@ mod mcp_injection_tests {
         assert_eq!(plugin["env"]["FOCUS"], "1");
         let only: Value =
             serde_json::from_str(&mcp_servers_config_arg(None, &[extra]).unwrap()).unwrap();
-        assert!(only["mcpServers"].get("zeron").is_none());
+        assert!(only["mcpServers"].get("arbor").is_none());
         assert!(only["mcpServers"].get("plugin-focus").is_some());
     }
 
@@ -3024,7 +3024,7 @@ mod mcp_injection_tests {
         let count_file = dir.path().join("calls.txt");
         let script = dir.path().join("fake-claude");
         let body = format!(
-            "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then\n  echo \"2.1.0\"\n  exit 0\nfi\necho 1 >> '{}'\nread -r _line\nprintf '%s\\n' '{{\"type\":\"control_response\",\"response\":{{\"request_id\":\"zeron-command-probe\",\"subtype\":\"success\",\"response\":{{\"models\":[{{\"value\":\"claude-opus-5-5\",\"displayName\":\"Opus 5.5\"}}]}}}}}}'\n",
+            "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then\n  echo \"2.1.0\"\n  exit 0\nfi\necho 1 >> '{}'\nread -r _line\nprintf '%s\\n' '{{\"type\":\"control_response\",\"response\":{{\"request_id\":\"arbor-command-probe\",\"subtype\":\"success\",\"response\":{{\"models\":[{{\"value\":\"claude-opus-5-5\",\"displayName\":\"Opus 5.5\"}}]}}}}}}'\n",
             count_file.display()
         );
         std::fs::write(&script, body).unwrap();

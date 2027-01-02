@@ -11,7 +11,7 @@ use super::package::{self, MAX_PACKAGE_BYTES, Words};
 use super::scan;
 use super::signing::{self, SigCheck};
 
-pub const FORMAT: &str = "zeron-plugin:v1";
+pub const FORMAT: &str = "arbor-plugin:v1";
 pub const EXTENSION: &str = "zeron-plugin";
 pub const SOURCE_FILE: &str = ".source.json";
 pub const INCOMING_DIR: &str = ".incoming";
@@ -58,7 +58,7 @@ pub fn reason_of(error: &str) -> Option<&str> {
 }
 
 pub const WORDS: Words = Words {
-    not_a_package: "not_a_package: That isn't a Arbor plugin",
+    not_a_package: "not_a_package: That isn't an Arbor plugin",
     unsigned: "unsigned: It isn't signed, so there's no telling who made it",
     tampered: "tampered: Its files don't match its signature: it was changed after it was signed",
     bad_signature: "bad_signature: Its signature doesn't check out",
@@ -728,7 +728,7 @@ async fn git(args: &[&str], cwd: Option<&Path>) -> Result<String, String> {
         .map_err(|_| {
             failure(
                 reason::GIT_MISSING,
-                "git isn't available on this device: install git, or install the plugin from a .zeron-plugin file or a GitHub release instead",
+                "git isn't available on this device: install git, or install the plugin from a .arbor-plugin file or a GitHub release instead",
             )
         })?;
     if !output.status.success() {
@@ -773,8 +773,8 @@ pub async fn from_git(url: &str, git_ref: Option<&str>, path: Option<&str>, scra
 
 fn plugin_folder(clone: &Path, path: Option<&str>) -> Result<PathBuf, String> {
     let missing = || match path {
-        Some(path) => failure(reason::NO_MANIFEST, format!("There's no zeron-plugin.json in {path}")),
-        None => failure(reason::NO_MANIFEST, "There's no zeron-plugin.json at the top of that repository"),
+        Some(path) => failure(reason::NO_MANIFEST, format!("There's no arbor-plugin.json in {path}")),
+        None => failure(reason::NO_MANIFEST, "There's no arbor-plugin.json at the top of that repository"),
     };
     let root = std::fs::canonicalize(clone).map_err(|_| "Couldn't read that repository".to_string())?;
     let folder = match path {
@@ -1052,7 +1052,7 @@ pub(crate) mod tests {
         let raw = signed_package(&key, "focus", "1.0.0", &["ui.add"], "return 1");
         let package = parse(raw.clone()).unwrap();
         assert_eq!((package.id(), package.key.as_str()), ("focus", key.public().as_str()));
-        let source = Source { kind: "file".into(), url: None, path: Some("/x.zeron-plugin".into()), git_ref: None, commit: None, version: "1.0.0".into(), installed_at: 1 };
+        let source = Source { kind: "file".into(), url: None, path: Some("/x.arbor-plugin".into()), git_ref: None, commit: None, version: "1.0.0".into(), installed_at: 1 };
         assert!(install(dir.path(), &package, &source).unwrap().is_none());
         let installed = scan::inspect(&dir.path().join("focus"), true);
         assert_eq!(installed.sig, SigCheck::Valid(key.public()));
@@ -1076,7 +1076,7 @@ pub(crate) mod tests {
         files.insert(MANIFEST_FILE.to_string(), b"{}".to_vec());
         let manifest = key.sign_manifest(&json!({ "id": "sneaky", "name": "S", "version": "1", "entry": "init.luau" }), &package::hashes(&files));
         assert!(parse(package::pack(FORMAT, &manifest, &files).unwrap()).unwrap_err().starts_with("bad_file: It has a file Arbor won't write"));
-        assert!(parse(signed_package(&key, "zeron", "1", &[], "return 1")).is_err());
+        assert!(parse(signed_package(&key, "arbor", "1", &[], "return 1")).is_err());
     }
 
     #[test]
@@ -1086,8 +1086,8 @@ pub(crate) mod tests {
         assert_eq!(origin("https://github.com/ada/focus", Some("v2"), None).unwrap(), git("https://github.com/ada/focus.git", Some("v2"), None));
         assert_eq!(origin("github.com/ada/focus", None, None).unwrap(), git("https://github.com/ada/focus.git", None, None));
         assert_eq!(
-            origin("example.com/x/focus.zeron-plugin", None, None).unwrap(),
-            Origin::Link("https://example.com/x/focus.zeron-plugin".into())
+            origin("example.com/x/focus.arbor-plugin", None, None).unwrap(),
+            Origin::Link("https://example.com/x/focus.arbor-plugin".into())
         );
         assert_eq!(
             origin("https://github.com/ada/tools/tree/main/plugins/focus", None, None).unwrap(),
@@ -1099,11 +1099,11 @@ pub(crate) mod tests {
             Origin::Release { repo: "ada/focus".into(), tag: Some("v1.2".into()) }
         );
         assert_eq!(
-            origin("https://example.com/focus.zeron-plugin", None, None).unwrap(),
-            Origin::Link("https://example.com/focus.zeron-plugin".into())
+            origin("https://example.com/focus.arbor-plugin", None, None).unwrap(),
+            Origin::Link("https://example.com/focus.arbor-plugin".into())
         );
         assert_eq!(origin("https://git.example.com/focus.git", None, None).unwrap(), git("https://git.example.com/focus.git", None, None));
-        for bad in ["http://example.com/x.zeron-plugin", "ssh://git@github.com/a/b", "ext::sh -c x", "", "/etc/passwd", "a b/c", "git@github.com:a/b"] {
+        for bad in ["http://example.com/x.arbor-plugin", "ssh://git@github.com/a/b", "ext::sh -c x", "", "/etc/passwd", "a b/c", "git@github.com:a/b"] {
             assert!(origin(bad, None, None).is_err(), "{bad}");
         }
         assert!(origin("ada/focus", Some("--upload-pack=x"), None).is_err());
@@ -1115,7 +1115,7 @@ pub(crate) mod tests {
         let (key, _) = SigningKey::generate().unwrap();
         let (eve, _) = SigningKey::generate().unwrap();
         let installed = parse(signed_package(&key, "focus", "1.0.0", &["ui.add"], "return 1")).unwrap();
-        let source = Source { kind: "link".into(), url: Some("https://e/x.zeron-plugin".into()), path: None, git_ref: None, commit: None, version: "1.0.0".into(), installed_at: 0 };
+        let source = Source { kind: "link".into(), url: Some("https://e/x.arbor-plugin".into()), path: None, git_ref: None, commit: None, version: "1.0.0".into(), installed_at: 0 };
         let perms = installed.manifest.permissions.clone();
         let record = crate::plugins::capability::record(&installed.manifest);
         let key_public = key.public();
@@ -1144,8 +1144,8 @@ pub(crate) mod tests {
         let inside = plugin_folder(clone.path(), Some("plugins/focus")).unwrap();
         assert!(inside.ends_with("plugins/focus"));
         assert!(plugin_folder(clone.path(), Some("plugins/out")).unwrap_err().contains("isn't inside"));
-        assert!(plugin_folder(clone.path(), Some("plugins/linked")).unwrap_err().contains("There's no zeron-plugin.json"));
-        assert!(plugin_folder(clone.path(), Some("plugins/none")).unwrap_err().contains("There's no zeron-plugin.json"));
+        assert!(plugin_folder(clone.path(), Some("plugins/linked")).unwrap_err().contains("There's no arbor-plugin.json"));
+        assert!(plugin_folder(clone.path(), Some("plugins/none")).unwrap_err().contains("There's no arbor-plugin.json"));
         assert!(plugin_folder(clone.path(), None).unwrap_err().contains("at the top"));
     }
 
@@ -1155,7 +1155,7 @@ pub(crate) mod tests {
         assert_eq!(reason_of(&not_newer("1", "2")), Some(reason::NOT_NEWER));
         assert_eq!(reason_of("Its files don't match: x"), None, "English with a colon isn't a reason");
         assert_eq!(reason_of(&origin("ftp://x", None, None).unwrap_err()), Some(reason::HTTPS_ONLY));
-        assert!(github_host("https://github.com/a/b/releases/download/v1/x.zeron-plugin"));
+        assert!(github_host("https://github.com/a/b/releases/download/v1/x.arbor-plugin"));
         assert!(github_host("https://objects.githubusercontent.com/x"));
         assert!(!github_host("https://github.com.evil.example/x") && !github_host("https://example.com/github.com"));
 
@@ -1171,7 +1171,7 @@ pub(crate) mod tests {
                     let _ = socket.write_all(reply.as_bytes()).await;
                 }
             });
-            format!("http://{at}/x.zeron-plugin")
+            format!("http://{at}/x.arbor-plugin")
         }
         let limited = download(&answering(429).await).await.unwrap_err();
         assert_eq!(reason_of(&limited), Some(reason::RATE_LIMITED), "{limited}");

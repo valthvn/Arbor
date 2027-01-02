@@ -97,7 +97,7 @@ test("a command picked lands as its token and is sent as its reference; one type
 	settle(app)
 	expect(app:wait('~"the branch"', { timeout_ms = 2000 })).to_be(true)
 	local calls = app:state("calls")
-	expect(calls).to_contain("send:s2:[/review](zeron-invoke:7b226b696e64223a22636f6d6d616e64222c226e616d65223a22726576696577227d) the branch, then /compact by hand")
+	expect(calls).to_contain("send:s2:[/review](arbor-invoke:7b226b696e64223a22636f6d6d616e64222c226e616d65223a22726576696577227d) the branch, then /compact by hand")
 end)
 
 test("narrowing the list lights the row now at its top, and the arrows move the light", function()
@@ -184,7 +184,7 @@ test("Arbor's own commands end the `/` list, named clear of the agent's, and onl
 	expect(app:has('role:option "/stop"')).to_be(true)
 	expect(app:has('~"Arbor: open settings"')).to_be(true)
 	expect(app:has('role:option "/new"')).to_be(true)
-	expect(app:has('role:option "/zeron:new"')).to_be(true)
+	expect(app:has('role:option "/arbor:new"')).to_be(true)
 	app:key("Escape")
 	app:fill("role:textbox", "")
 	app:command("go_home")

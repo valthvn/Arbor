@@ -25,7 +25,7 @@ async fn fixture() -> Fixture {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../apps/zgx/plugins-builtin/git");
     let to = plugins.plugins_dir().join("git");
     std::fs::create_dir_all(to.join("locales")).unwrap();
-    for file in ["zeron-plugin.json", "init.luau", "service.luau", "icon.svg"] {
+    for file in ["arbor-plugin.json", "init.luau", "service.luau", "icon.svg"] {
         if src.join(file).exists() {
             std::fs::copy(src.join(file), to.join(file)).unwrap();
         }
@@ -33,7 +33,7 @@ async fn fixture() -> Fixture {
     if !to.join("init.luau").exists() {
         std::fs::write(to.join("init.luau"), "return nil").unwrap();
     }
-    std::fs::write(to.join("zeron.luau"), scaffold::SDK).unwrap();
+    std::fs::write(to.join("arbor.luau"), scaffold::SDK).unwrap();
     let signed = call(&plugins, methods::SIGN_PLUGIN, json!({ "id": "git" })).await;
     assert!(signed.get("rpc_error").is_none(), "{signed}");
     let decided = call(&plugins, methods::DECIDE_PLUGIN, json!({ "id": "git", "allow": true, "hash": signed["hash"] })).await;

@@ -606,9 +606,9 @@ fn composer_resize_theme_transparency_and_zoom_reflow_preserve_the_draft() {
         });
         c.watch(40);
         for (width, height, zoom, theme, frosted) in [
-            (1200., 800., 1., "zeron-dark", true),
-            (950., 800., 1.25, "zeron-light", false),
-            (1400., 900., 0.9, "zeron-dark", true),
+            (1200., 800., 1., "arbor-dark", true),
+            (950., 800., 1.25, "arbor-light", false),
+            (1400., 900., 0.9, "arbor-dark", true),
         ] {
             c.trace.clear();
             c.act(|app| {

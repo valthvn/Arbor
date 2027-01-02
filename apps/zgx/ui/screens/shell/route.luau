@@ -24,7 +24,7 @@ function M.is_lead(id: string?): boolean
 	local prefix = string.sub(id, 1, 5)
 	return prefix == "lead-" or prefix == "nemo-"
 end
--- A Bot's conversation (zeron_proto::bots::BOT_CHAT_PREFIX): a Bot, not a task or Lead.
+-- A Bot's conversation (arbor_proto::bots::BOT_CHAT_PREFIX): a Bot, not a task or Lead.
 function M.is_bot(id: string?): boolean
 	return id ~= nil and string.sub(id, 1, 4) == "bot-"
 end
@@ -98,7 +98,7 @@ function M.make()
 	router = ui.router {
 		routes = ROUTES,
 		initial = entries[1],
-		scheme = "zeron",
+		scheme = "arbor",
 		history = math.huge,
 	}
 	replaying = true

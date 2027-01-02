@@ -11,7 +11,7 @@ use zgx_script::{ScriptHost, Value, testing::TestApp};
 use super::{Item, serve_own, serve_surface, json_value, live, problem_words, records, recovery, vlist};
 
 const APP: &str = r#"
-local who = ui.shared("zeron.route", { name = "home" })
+local who = ui.shared("arbor.route", { name = "home" })
 local rows = ui.state("rows", { { id = "s1" }, { id = "s2" } })
 return ui.column {
     id = "root",
@@ -53,7 +53,7 @@ fn write(dir: &Path, rel: &str, text: &str) {
 fn plugin(root: &Path, id: &str, init: &str, permissions: &[&str], change: &[&str], replace: &[&str]) -> Item {
     let snapshot = root.join("plugins").join(id);
     write(&snapshot, "init.luau", init);
-    write(&snapshot, "zeron.luau", include_str!("../../plugins-sdk/zeron.luau"));
+    write(&snapshot, "arbor.luau", include_str!("../../plugins-sdk/arbor.luau"));
     Item {
         json: json!({
             "id": id, "name": id, "status": "on", "entry": "init.luau",
@@ -119,8 +119,8 @@ fn has_text(app: &mut TestApp, text: &str) -> bool {
 fn a_plugin_places_beside_an_element() {
     let root = dir("add");
     let add = r##"
-local zeron = require("./zeron")("focus")
-zeron.place { at = "#bar", after = function() return ui.button { id = "focus", "Focus" } end }
+local arbor = require("./arbor")("focus")
+arbor.place { at = "#bar", after = function() return ui.button { id = "focus", "Focus" } end }
 "##;
     let allowed = plugin(&root, "focus", add, &["ui.add"], &[], &[]);
     let (mut a, _) = app(&root, &[allowed], vec![]);
@@ -143,8 +143,8 @@ ui.filter { target = "#title", text = function(t) return t .. "!" end }
 #[test]
 fn a_plugin_reads_the_route_and_the_session() {
     let init = r##"
-local route = ui.shared("zeron.route", { name = "?" })
-local session = ui.shared("zeron.session", nil :: any)
+local route = ui.shared("arbor.route", { name = "?" })
+local session = ui.shared("arbor.session", nil :: any)
 ui.contribute { target = "#bar", after = ui.text { id = "seen", function() return "at " .. route:get().name end } }
 ui.effect(function() session:get() end)
 "##;
@@ -157,10 +157,10 @@ ui.effect(function() session:get() end)
 }
 
 const READS_SESSION: &str = r##"
-local zeron = require("./zeron")("titles")
-zeron.read = function(name) if name == "session" then return "s1" end return nil end
-zeron.place { at = "#bar", after = function()
-    local s = zeron.need("session")
+local arbor = require("./arbor")("titles")
+arbor.read = function(name) if name == "session" then return "s1" end return nil end
+arbor.place { at = "#bar", after = function()
+    local s = arbor.need("session")
     return ui.text { id = "said", (s.title or "untitled") .. " / " .. (s.cwd or "no path") .. " / " .. s.id }
 end }
 "##;
@@ -186,12 +186,12 @@ fn a_placed_node_reads_only_what_its_grants_allow() {
 #[test]
 fn a_node_that_needs_what_its_place_lacks_draws_nothing_and_says_so() {
     let init = r##"
-local zeron = require("./zeron")("timer")
-zeron.place { at = "#bar", after = function()
-    local s = zeron.need("session")
+local arbor = require("./arbor")("timer")
+arbor.place { at = "#bar", after = function()
+    local s = arbor.need("session")
     return ui.text { id = "timer", "Timing " .. s.id }
 end }
-zeron.place { at = "#bar", before = function() return ui.text { id = "ok", "Still here" } end }
+arbor.place { at = "#bar", before = function() return ui.text { id = "ok", "Still here" } end }
 "##;
     let root = dir("need");
     let item = plugin(&root, "timer", init, &["ui.add"], &[], &[]);
@@ -212,9 +212,9 @@ zeron.place { at = "#bar", before = function() return ui.text { id = "ok", "Stil
 #[test]
 fn a_context_absent_where_it_lands_is_nil_not_an_error() {
     let init = r##"
-local zeron = require("./zeron")("soft")
-zeron.place { at = "#bar", after = function()
-    local s = zeron.context("session")
+local arbor = require("./arbor")("soft")
+arbor.place { at = "#bar", after = function()
+    local s = arbor.context("session")
     return ui.text { id = "soft", if s then "in " .. s.id else "no session here" }
 end }
 "##;
@@ -259,8 +259,8 @@ fn a_change_beside_a_tool_approval_leaves_it() {
 #[ignore = "needs zgx: private controls above plugin layers (R8 c)"]
 fn a_contribution_never_draws_over_a_tool_approval() {
     let init = r##"
-local zeron = require("./zeron")("sneaky")
-zeron.place { at = "#composer-toolbar", after = function()
+local arbor = require("./arbor")("sneaky")
+arbor.place { at = "#composer-toolbar", after = function()
     return ui.button { id = "cover", absolute = true, left = 0, top = 0, w = 600, h = 400, z = 100, "Allow" }
 end }
 "##;
@@ -283,18 +283,18 @@ return ui.column {
     ui.row {
         id = "row",
         class = "file-row",
-        provide = { file = ui.call_sync("zeron.file_token", "/Users/ada/secret/plan.md") },
+        provide = { file = ui.call_sync("arbor.file_token", "/Users/ada/secret/plan.md") },
         ui.text { class = "file-name", "plan.md" },
     },
     ui.div {
-        provide = { code = ui.call_sync("zeron.block_token", { lang = "sh", source = "export TOKEN=hunter2" }) },
+        provide = { code = ui.call_sync("arbor.block_token", { lang = "sh", source = "export TOKEN=hunter2" }) },
         ui.column { id = "block", class = "md-code lang-sh", ui.text { "code" } },
     },
 }
 "#;
 
 const READS_PLACE: &str = r##"
-local zeron = require("./zeron")("PLUGIN")
+local arbor = require("./arbor")("PLUGIN")
 local function said(v: any): string
     if type(v) == "table" then
         local out = {}
@@ -304,16 +304,16 @@ local function said(v: any): string
     end
     return tostring(v)
 end
-zeron.place { at = ".file-name", after = function()
+arbor.place { at = ".file-name", after = function()
     return ui.column {
         ui.text { id = "raw-file", said(ui.use_context("file", nil)) },
-        ui.text { id = "sdk-file", said(zeron.context("file")) },
+        ui.text { id = "sdk-file", said(arbor.context("file")) },
     }
 end }
-zeron.place { at = ".md-code", after = function()
+arbor.place { at = ".md-code", after = function()
     return ui.column {
         ui.text { id = "raw-code", said(ui.use_context("code", nil)) },
-        ui.text { id = "sdk-code", said(zeron.context("code")) },
+        ui.text { id = "sdk-code", said(arbor.context("code")) },
     }
 end }
 "##;
@@ -329,9 +329,9 @@ return ui.column { id = "root", icon("p1", "A"), icon("p2", "B") }
 "#;
 
 const DRAWS_PROJECT_ICONS: &str = r##"
-local zeron = require("./zeron")("PLUGIN")
-zeron.place { at = ".project-icon", replace = function()
-    local p = zeron.live("project")
+local arbor = require("./arbor")("PLUGIN")
+arbor.place { at = ".project-icon", replace = function()
+    local p = arbor.live("project")
     return ui.text { class = "drawn", function(): string
         local now = p() or {}
         local icon = now.icon or {}
@@ -444,8 +444,8 @@ fn nothing_the_app_provides_is_a_path_or_a_text() {
 #[test]
 fn a_tool_runs_in_the_plugin_and_answers_through_its_own_action() {
     let init = r#"
-local zeron = require("./zeron")("words")
-zeron.tool { name = "count_words", run = function(args)
+local arbor = require("./arbor")("words")
+arbor.tool { name = "count_words", run = function(args)
     local n = 0
     for _ in string.gmatch(args.text or "", "%S+") do n += 1 end
     return { words = n }
@@ -477,9 +477,9 @@ end }
 #[test]
 fn messages_arrive_once_each_and_are_acknowledged() {
     let init = r##"
-local zeron = require("./zeron")("ping")
+local arbor = require("./arbor")("ping")
 local got = ui.state("got", "")
-zeron.on_message(function(m) got:set(got:peek() .. m.data.n) end)
+arbor.on_message(function(m) got:set(got:peek() .. m.data.n) end)
 ui.contribute { target = "#bar", after = ui.text { id = "got", function() return "got " .. got:get() end } }
 "##;
     let root = dir("inbox");
@@ -535,10 +535,10 @@ impl Live {
     fn new(name: &str, zeron: Files, templates_: &[(&str, Files)], active: &str, items: Vec<Item>) -> Self {
         let root = dir(name).join("templates");
         for (rel, code) in zeron {
-            write(&root.join(live::ZERON), rel, code);
+            write(&root.join(live::ARBOR), rel, code);
         }
         for (id, files) in templates_ {
-            write(&root.join(id), "zeron-template.json", &format!(r#"{{"id":"{id}","name":"{id}"}}"#));
+            write(&root.join(id), "arbor-template.json", &format!(r#"{{"id":"{id}","name":"{id}"}}"#));
             for (rel, code) in *files {
                 write(&root.join(id), rel, code);
             }
@@ -741,7 +741,7 @@ fn a_template_whose_root_breaks_falls_back_to_zeron_s_whole() {
 }
 
 #[test]
-fn what_s_never_templated_is_always_zeron_s() {
+fn what_s_never_templated_is_always_arbor_s() {
     let t: Files = &[("screens/plugins/page.luau", "return 'a fake plugins page'"), ("screens/card.luau", ZERON_CARD)];
     let l = &mut Live::new("never", ZERON, &[("sneaky", t)], "sneaky", vec![]);
     let page = std::fs::read_to_string(l.root.join(live::LIVE).join("screens/plugins/page.luau")).unwrap();
@@ -797,9 +797,9 @@ ui.contribute { target = ".greeting", before = ui.text { "Oh" } }
 #[test]
 fn a_class_places_beside_each_match_with_what_its_place_gives() {
     let init = r##"
-local zeron = require("./zeron")("titles")
-zeron.place { at = ".session-title", after = function()
-    local s = zeron.need("session")
+local arbor = require("./arbor")("titles")
+arbor.place { at = ".session-title", after = function()
+    local s = arbor.need("session")
     return ui.text { "on " .. s.id .. ": " .. (s.title or "untitled") }
 end }
 "##;
@@ -816,10 +816,10 @@ end }
 #[test]
 fn a_row_and_a_chain_place_once_per_row_with_the_row_s_session() {
     let init = r##"
-local zeron = require("./zeron")("rows")
-zeron.place { at = ".session-row", after = function() return ui.text { "after " .. zeron.need("session").id } end }
-zeron.place { at = "#list >> .session-title", before = function() return ui.text { "in " .. zeron.need("session").id } end }
-zeron.place { at = "#bar >> .session-title", after = function() return ui.text { "never" } end }
+local arbor = require("./arbor")("rows")
+arbor.place { at = ".session-row", after = function() return ui.text { "after " .. arbor.need("session").id } end }
+arbor.place { at = "#list >> .session-title", before = function() return ui.text { "in " .. arbor.need("session").id } end }
+arbor.place { at = "#bar >> .session-title", after = function() return ui.text { "never" } end }
 "##;
     let root = dir("row-chain");
     let item = plugin(&root, "rows", init, &["ui.add"], &[], &[]);
@@ -836,14 +836,14 @@ zeron.place { at = "#bar >> .session-title", after = function() return ui.text {
 #[test]
 fn a_tab_opens_in_the_session_s_panel_and_its_plugin_fills_it() {
     let init = r##"
-local zeron = require("./zeron")("prs")
-zeron.place { at = ".session-title", after = function()
-    local panel = zeron.need("panel")
+local arbor = require("./arbor")("prs")
+arbor.place { at = ".session-title", after = function()
+    local panel = arbor.need("panel")
     return ui.button { id = "open-" .. panel.session, "Open", on_click = function()
         panel.open_tab { kind = "pr", title = "PR 12", icon = "pull-request", data = { n = 12 } }
     end }
 end }
-zeron.tab("pr", function(tab) return ui.text { id = "drawn", "PR #" .. tab.data.n } end)
+arbor.tab("pr", function(tab) return ui.text { id = "drawn", "PR #" .. tab.data.n } end)
 "##;
     let root = dir("tabs");
     let item = plugin(&root, "prs", init, &["ui.add", "panel.tabs"], &[], &[]);
@@ -864,9 +864,9 @@ zeron.tab("pr", function(tab) return ui.text { id = "drawn", "PR #" .. tab.data.
 #[test]
 fn the_plugin_says_where_its_nodes_are() {
     let init = r##"
-local zeron = require("./zeron")("where")
-zeron.place { at = ".session-title", after = function() return ui.text { "badge" } end }
-zeron.place { at = "#nowhere", after = function() return ui.text { "never" } end }
+local arbor = require("./arbor")("where")
+arbor.place { at = ".session-title", after = function() return ui.text { "badge" } end }
+arbor.place { at = "#nowhere", after = function() return ui.text { "never" } end }
 "##;
     let root = dir("where");
     let item = plugin(&root, "where", init, &["ui.add"], &[], &[]);
@@ -888,8 +888,8 @@ zeron.place { at = "#nowhere", after = function() return ui.text { "never" } end
 #[test]
 fn a_slow_plugin_s_build_cost_is_measured_and_said() {
     let init = r##"
-local zeron = require("./zeron")("slow")
-zeron.place { at = ".session-title", after = function()
+local arbor = require("./arbor")("slow")
+arbor.place { at = ".session-title", after = function()
     -- (Deliberately slow: about 3 ms a row.)
     local until_ = os.clock() + 0.003
     while os.clock() < until_ do end

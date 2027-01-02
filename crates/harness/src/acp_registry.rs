@@ -22,7 +22,7 @@ const MAX_EXTRACTED_BYTES: u64 = 3 * 1024 * 1024 * 1024;
 const MAX_ARCHIVE_ENTRIES: usize = 20_000;
 const STALL_TIMEOUT: Duration = Duration::from_secs(60);
 const UV_TIMEOUT: Duration = Duration::from_secs(600);
-const MARKER: &str = ".zeron-install-ok";
+const MARKER: &str = ".arbor-install-ok";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Entry {

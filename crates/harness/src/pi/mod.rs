@@ -441,7 +441,7 @@ impl Harness for PiHarness {
             request.resume = None;
         }
         let mut args = args;
-        if request.zeron_mcp_only {
+        if request.arbor_mcp_only {
             let version = self
                 .resolve_executable()
                 .ok()
@@ -1283,7 +1283,7 @@ mod tests {
 }
 
 #[cfg(test)]
-mod zeron_mcp_only_tests {
+mod arbor_mcp_only_tests {
     use super::no_mcp_arg;
 
     #[test]

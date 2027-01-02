@@ -73,7 +73,7 @@ local function marked(text: () -> string, words: () -> { string }, style: { size
 			weight = style.weight,
 			color = style.ink,
 			ui.span { string.sub(whole, 1, at - 1), literal = true },
-			ui.span { string.sub(whole, at, last), literal = true, color = "$zeron.hot.bg" },
+			ui.span { string.sub(whole, at, last), literal = true, color = "$arbor.hot.bg" },
 			ui.span { string.sub(whole, last + 1), literal = true },
 		}
 	end, { w_full = true })
@@ -392,7 +392,7 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 				rounded = ui.raw(9, "a result's corner"),
 				cursor = "pointer",
 				bg = function(): string
-					return if on() then "$zeron.selected.flat.bg" else "#00000000"
+					return if on() then "$arbor.selected.flat.bg" else "#00000000"
 				end,
 				on_pointer_move = function()
 					if at:peek() ~= i() then
@@ -457,10 +457,10 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 		w_full = true,
 		overflow = "hidden",
 		rounded = ui.raw(16, "the search box's corner"),
-		bg = "$zeron.composer.solid",
+		bg = "$arbor.composer.solid",
 		border = 1,
 		border_color = "$border.strong",
-		shadow = "$zeron.menu.shadow",
+		shadow = "$arbor.menu.shadow",
 		on_mount = function(el)
 			anime.animate(el, motion.params({ opacity = { 0, 1 }, y = { -6, 0 }, duration = 160, ease = "out(3)" }) :: any)
 		end,
@@ -506,7 +506,7 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 				end,
 			}),
 		},
-		ui.div { w_full = true, h = 1, shrink = 0, bg = "$zeron.page.edge" },
+		ui.div { w_full = true, h = 1, shrink = 0, bg = "$arbor.page.edge" },
 		ui.scroll {
 			ref = list,
 			offset = offset,
@@ -523,7 +523,7 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 				px = "$space.2",
 				pt = ui.raw(6, "over the first group"),
 				pb = "$space.2",
-				gap = "$zeron.space.hair",
+				gap = "$arbor.space.hair",
 				ui.show(function(): boolean
 					return #words() > 0 and #results:get() == 1
 				end, ui.text { ui.t("theme.search.none"), px = "$space.3", py = "$space.3", text_size = "$font.size.md", color = "$text.secondary" }),
@@ -546,7 +546,7 @@ local Body = ui.component(function(props: { open: State<boolean>, source: Source
 				}),
 			},
 		},
-		ui.div { w_full = true, h = 1, shrink = 0, bg = "$zeron.page.edge" },
+		ui.div { w_full = true, h = 1, shrink = 0, bg = "$arbor.page.edge" },
 		ui.row {
 			w_full = true,
 			h = 38,

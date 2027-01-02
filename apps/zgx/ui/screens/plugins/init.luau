@@ -43,14 +43,14 @@ require("@app/screens/plugins/settings")
 require("@app/screens/plugins/waiting")
 
 local out = {
-	route = ui.shared("zeron.route", { name = "home" } :: any),
-	session = ui.shared("zeron.session", nil :: any),
-	project = ui.shared("zeron.project", nil :: any),
-	device = ui.shared("zeron.device", nil :: any),
-	devices = ui.shared("zeron.devices", {} :: { any }),
-	appearance = ui.shared("zeron.appearance", "dark"),
-	page_session = ui.shared("zeron.page_session", nil :: string?),
-	profile_id = ui.shared("zeron.profile_id", nil :: string?),
+	route = ui.shared("arbor.route", { name = "home" } :: any),
+	session = ui.shared("arbor.session", nil :: any),
+	project = ui.shared("arbor.project", nil :: any),
+	device = ui.shared("arbor.device", nil :: any),
+	devices = ui.shared("arbor.devices", {} :: { any }),
+	appearance = ui.shared("arbor.appearance", "dark"),
+	page_session = ui.shared("arbor.page_session", nil :: string?),
+	profile_id = ui.shared("arbor.profile_id", nil :: string?),
 	profile = ui.shared("plugins.profile", {} :: any),
 	hide_emails = ui.shared("plugins.hide_emails", true),
 }
@@ -109,7 +109,7 @@ local function attachments_of(cargo: { any }): { any }
 	return list
 end
 
-local draft_out = ui.shared("zeron.draft", nil :: any)
+local draft_out = ui.shared("arbor.draft", nil :: any)
 local draft_read = ui.computed(function(): boolean
 	for _, it in state.now:get().list or {} do
 		if it.status == "on" and table.find(it.permissions or {}, "draft") then

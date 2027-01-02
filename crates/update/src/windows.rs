@@ -13,14 +13,14 @@ use windows_sys::Win32::System::Threading::{
 const CONFIG: &str = "arbor-update.json";
 const BACKUP: &str = "arbor.exe.old";
 /// Prefix for the exclusively-locked temporary copy created inside the
-/// installation directory and atomically renamed into `zeron.exe` by open
+/// installation directory and atomically renamed into `arbor.exe` by open
 /// handle (unique per attempt so no pre-existing file or external handle can
 /// collide with it).
-const INCOMING_PREFIX: &str = ".zeron-incoming-";
+const INCOMING_PREFIX: &str = ".arbor-incoming-";
 /// The installed version, written by each update: the app's background
-/// engine (`zeron.exe engine`) compares it with its own to restart into the
+/// engine (`arbor.exe engine`) compares it with its own to restart into the
 /// new image once idle.
-const VERSION_FILE: &str = "zeron-version";
+const VERSION_FILE: &str = "arbor-version";
 /// Must hold the `AppId` of `dist/windows/arbor.iss`.
 const UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{63A23AEC-6CE9-4640-93D1-7D572B556E85}_is1";
 const BETA: &str = "beta";
@@ -67,7 +67,7 @@ const SWAP_TARGET_EXE_FILE: &str = "version-files-swap";
 const COMMITTED_VERSION_FILES: &str = "version-files-committed";
 /// Held while one process completes an install ([`complete_install`]), so a
 /// relaunched app and a restarting engine don't both unpack at once.
-const COMPLETING: &str = ".zeron-completing.lock";
+const COMPLETING: &str = ".arbor-completing.lock";
 
 static PACKAGED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
@@ -1626,7 +1626,7 @@ mod win_nofollow_rename {
         }
     }
 
-    /// Verify `sha256` + `zeron.exe` strictly relative to the already-open
+    /// Verify `sha256` + `arbor.exe` strictly relative to the already-open
     /// `stage_h` handle with normal sharing (used by startup cleanup).
     pub(super) fn verify_staged_exe_in_handle(
         stage_h: BorrowedHandle<'_>,
@@ -1637,9 +1637,9 @@ mod win_nofollow_rename {
         )
     }
 
-    /// Verify `sha256` + `zeron.exe` strictly relative to `stage_h` while
-    /// holding `zeron.exe` open with `FILE_SHARE_READ` ONLY (denying ALL write
-    /// and delete/rename access to `zeron.exe` and preventing renames of
+    /// Verify `sha256` + `arbor.exe` strictly relative to `stage_h` while
+    /// holding `arbor.exe` open with `FILE_SHARE_READ` ONLY (denying ALL write
+    /// and delete/rename access to `arbor.exe` and preventing renames of
     /// `stage_h` and its ancestors while the handle remains open across
     /// version probing, recovery, validation, and binary swap).
     pub(super) fn verify_staged_exe_in_handle_read_locked(
@@ -2268,8 +2268,8 @@ fn recover_moved_staged_version_files(
 /// resource installation or executable swap:
 ///
 /// - Any sibling stage whose transaction is currently proven committed (e.g.
-///   via [`SWAP_TARGET_EXE_FILE`] matching live `zeron.exe` before this stage
-///   replaces `zeron.exe`) has its obsolete backup swept and its pending
+///   via [`SWAP_TARGET_EXE_FILE`] matching live `arbor.exe` before this stage
+///   replaces `arbor.exe`) has its obsolete backup swept and its pending
 ///   markers cleared; if a marker is locked, [`COMMITTED_VERSION_FILES`] is
 ///   crystallized and this call fails closed so no overlapping install starts.
 /// - Any sibling stage with an uncommitted pending move/backup targeting the
@@ -3355,7 +3355,7 @@ fn verify_staged_exe_in_handle_read_locked_strict(
 
 /// Verified stage ready for [`install_version_files_and_swap_verified`],
 /// keeping both the pinned installation `directory_h` handle AND the
-/// SHA-256-verified `zeron.exe` file handle open with `FILE_SHARE_READ` ONLY
+/// SHA-256-verified `arbor.exe` file handle open with `FILE_SHARE_READ` ONLY
 /// so neither the executable nor its parent staging directory can be modified,
 /// deleted, or swapped before the handle-based copy and rename complete.
 struct VerifiedStageApply {
@@ -3367,8 +3367,8 @@ struct VerifiedStageApply {
 }
 
 /// Open `(directory_h, stage_h)` ONCE up front, open and SHA-256-verify
-/// `zeron.exe` strictly through `stage_h` with `FILE_SHARE_READ` ONLY (denying
-/// write and delete/rename access to `zeron.exe` and preventing renames of
+/// `arbor.exe` strictly through `stage_h` with `FILE_SHARE_READ` ONLY (denying
+/// write and delete/rename access to `arbor.exe` and preventing renames of
 /// `stage_dir`, `directory`, and their ancestors), verify path identities
 /// before `probe`, complete any pending `MOVED_VERSION_FILES` recovery through
 /// the EXACT SAME handle pair, validate the stage, and return the live
@@ -3473,10 +3473,10 @@ fn apply_locked(staged: &Path, directory: &Path, relaunch: bool) -> anyhow::Resu
     recover_from_backup(&installed)?;
     let packaged_update = verified.stage_kind == super::WindowsStageKind::Packaged;
     let version = verified.version.clone();
-    // Settle any outstanding sibling stage BEFORE replacing `zeron.exe` (even
+    // Settle any outstanding sibling stage BEFORE replacing `arbor.exe` (even
     // for non-packaged single-exe swaps that skip `install_version_files`) so
     // an older committed stage's `SWAP_TARGET_EXE_FILE` is settled while the
-    // current `zeron.exe` still matches it.
+    // current `arbor.exe` still matches it.
     settle_other_pending_stages_before_install(
         directory,
         staged.parent(),
@@ -4086,20 +4086,20 @@ mod tests {
         for plugin in super::super::REQUIRED_BUILTIN_PLUGINS {
             let plugin_dir = dir.join("plugins-builtin").join(plugin);
             std::fs::create_dir_all(&plugin_dir).unwrap();
-            let manifest_path = plugin_dir.join("zeron-plugin.json");
+            let manifest_path = plugin_dir.join("arbor-plugin.json");
             let init_path = plugin_dir.join("init.luau");
             std::fs::write(&manifest_path, format!(r#"{{"id":"{plugin}","entry":"init.luau"}}"#))
                 .unwrap();
             std::fs::write(&init_path, "return {}").unwrap();
             builtins.insert(
                 (*plugin).to_owned(),
-                serde_json::json!(["init.luau", "zeron-plugin.json"]),
+                serde_json::json!(["init.luau", "arbor-plugin.json"]),
             );
             builtins_sha256.insert(
                 (*plugin).to_owned(),
                 serde_json::json!({
                     "init.luau": digest(&init_path).unwrap(),
-                    "zeron-plugin.json": digest(&manifest_path).unwrap(),
+                    "arbor-plugin.json": digest(&manifest_path).unwrap(),
                 }),
             );
         }
@@ -4178,7 +4178,7 @@ mod tests {
         // Having only `git` (missing `github` and `parallax-scenes`) is still incomplete.
         std::fs::create_dir_all(files.join("plugins-builtin").join("git")).unwrap();
         std::fs::write(
-            files.join("plugins-builtin").join("git").join("zeron-plugin.json"),
+            files.join("plugins-builtin").join("git").join("arbor-plugin.json"),
             r#"{"id":"git","entry":"init.luau"}"#,
         )
         .unwrap();
@@ -4211,7 +4211,7 @@ mod tests {
         assert!(damaged.join("ui").join("consent.luau").is_file());
         assert!(damaged.join("plugins-builtin").join("git").join("init.luau").is_file());
 
-        // An existing target folder with a zero-byte OR mismatched `engine\zeron.exe`
+        // An existing target folder with a zero-byte OR mismatched `engine\arbor.exe`
         // (even with a valid `package-manifest.json` and matching UI/built-ins)
         // MUST be replaced by the incoming package rather than returning `KeptExisting`!
         let bad_engine_target = version_files(install.path(), "0.3.25");
@@ -4659,16 +4659,16 @@ mod tests {
             let pdir = pkg.join("plugins-builtin").join(id);
             std::fs::create_dir_all(&pdir).unwrap();
             let manifest = format!(r#"{{"id":"{id}","entry":"init.luau"}}"#);
-            std::fs::write(pdir.join("zeron-plugin.json"), &manifest).unwrap();
+            std::fs::write(pdir.join("arbor-plugin.json"), &manifest).unwrap();
             std::fs::write(pdir.join("init.luau"), b"return {}").unwrap();
             builtins.insert(
                 id.to_string(),
-                serde_json::json!(["zeron-plugin.json", "init.luau"]),
+                serde_json::json!(["arbor-plugin.json", "init.luau"]),
             );
             builtins_sha256.insert(
                 id.to_string(),
                 serde_json::json!({
-                    "zeron-plugin.json": format!("{:x}", Sha256::digest(manifest.as_bytes())),
+                    "arbor-plugin.json": format!("{:x}", Sha256::digest(manifest.as_bytes())),
                     "init.luau": format!("{:x}", Sha256::digest(b"return {}")),
                 }),
             );
@@ -4705,7 +4705,7 @@ mod tests {
         )
         .unwrap();
 
-        // Force `swap_into_place_from_handle` to fail when moving `zeron.exe`
+        // Force `swap_into_place_from_handle` to fail when moving `arbor.exe`
         // aside by holding a non-delete-sharing handle on `installed`.
         let lock = NoDeleteHandle::open(&installed);
 
@@ -4934,7 +4934,7 @@ mod tests {
         );
 
         // Verify read-locked apply-retry (`verify_probe_and_recover_stage`)
-        // prevents modifying, deleting, or renaming `zeron.exe` OR its parent
+        // prevents modifying, deleting, or renaming `arbor.exe` OR its parent
         // staging directory during `probe` AND carries the verified handle and
         // digest directly into `install_version_files_and_swap_verified`.
         let swap_install = tempfile::tempdir().unwrap();
@@ -5300,7 +5300,7 @@ mod tests {
         let staged_exe2 = stage2.join("arbor.exe");
         let incoming2 = stage2.join(PACKAGE).join(BETA).join(app_ver);
         // Incomplete incoming package (missing required files -> `files_complete` fails!),
-        // with a valid `zeron.exe` + `sha256` + `version` like `stage_package` produces.
+        // with a valid `arbor.exe` + `sha256` + `version` like `stage_package` produces.
         std::fs::create_dir_all(incoming2.join("ui")).unwrap();
         std::fs::write(incoming2.join("ui/app.luau"), "return { broken = true }").unwrap();
         std::fs::write(&staged_exe2, b"repair-exe").unwrap();
@@ -5548,7 +5548,7 @@ mod tests {
         assert!(!stage1.exists());
 
         // 2. Finding #7 (same-version post-swap / pre-commit-marker crash):
-        //    Test BOTH distinct bytes AND identical bytes for `zeron.exe`, and
+        //    Test BOTH distinct bytes AND identical bytes for `arbor.exe`, and
         //    BOTH startup cleanup AND `apply` retry recovery paths!
         for (idx, (old_exe_bytes, new_exe_bytes, via_apply_retry)) in [
             (&b"old-exe-v1"[..], &b"new-exe-v2"[..], false),
@@ -5716,12 +5716,12 @@ mod tests {
         let app_ver = super::super::app_version();
 
         // 1. Finding #1 (P1): Stage A performs a same-version replacement and
-        //    swaps `zeron.exe`, then its `COMMITTED_VERSION_FILES` write fails
+        //    swaps `arbor.exe`, then its `COMMITTED_VERSION_FILES` write fails
         //    (leaving A's `MOVED_VERSION_FILES`, `REPLACED_VERSION_FILES_BACKUP`,
         //    and `SWAP_TARGET_EXE_FILE` on disk). Stage B then installs a NEWER
         //    build of the SAME version with DIFFERENT resources and runs
         //    post-apply `cleanup_installation_directory`.
-        //    Stage B MUST settle Stage A while live `zeron.exe` still matches
+        //    Stage B MUST settle Stage A while live `arbor.exe` still matches
         //    Stage A's `WinFileId`, so Stage B's post-apply cleanup NEVER moves
         //    Stage B's live resources into Stage A or restores Stage A's old
         //    backup under Stage B's executable!

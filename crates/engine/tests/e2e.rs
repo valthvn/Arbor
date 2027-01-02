@@ -33,7 +33,7 @@ fn run_request(prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -761,7 +761,7 @@ async fn interrupt_stamps_streaming_entry_aborted() {
         "interrupted activity projection",
     )
     .await;
-    let tools = arbor_mcp::Tools::new(Arc::new(arbor_mcp::Zeron::with_client(
+    let tools = arbor_mcp::Tools::new(Arc::new(arbor_mcp::Arbor::with_client(
         arbor_rpc::memory_client(core.rpc_service()),
         arbor_mcp::Origin::default(),
     )));
@@ -2524,7 +2524,7 @@ async fn real_claude_sees_uploaded_image_inline() {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: vec![path],
         resume: None,
         worktree: None,

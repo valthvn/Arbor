@@ -171,9 +171,9 @@ pub fn describe(ids: &BTreeSet<String>, classes: &BTreeSet<String>, tree: serde_
         "everywhere": ["appearance", "route"],
         "window": tree,
         "stable": "Elements marked stable keep their names across Arbor's updates, and every template keeps them: place by these where you can. Others may move.",
-        "how": "Place a node by selector: zeron.place { at = \".session-row\", after = function() return ui.text { … } end }. \
+        "how": "Place a node by selector: arbor.place { at = \".session-row\", after = function() return ui.text { … } end }. \
                 Selectors: #id, .class, `#a >> .b` (inside), role:button \"Send\". What's built at a place reads what it gives \
-                with zeron.context(name) (nil where absent) or zeron.need(name) (draws nothing there, and Settings says why). \
+                with arbor.context(name) (nil where absent) or arbor.need(name) (draws nothing there, and Settings says why). \
                 Records carry only what the plugin was allowed: sessions.read, messages.read, profile.read, account.email, files.read.",
     })
 }

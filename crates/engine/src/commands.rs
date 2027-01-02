@@ -502,7 +502,7 @@ impl ShellKind {
     fn script(self, command: &str, says_folder: bool) -> String {
         match (self, says_folder) {
             (Self::Posix, true) => format!(
-                "trap '__zeron_status=$?; pwd -P >| \"${FOLDER_FILE_ENV}\" 2>/dev/null; exit $__zeron_status' EXIT\n{command}\n"
+                "trap '__arbor_status=$?; pwd -P >| \"${FOLDER_FILE_ENV}\" 2>/dev/null; exit $__arbor_status' EXIT\n{command}\n"
             ),
             (Self::PowerShell, says_folder) => {
                 let say_folder = if says_folder {
@@ -517,10 +517,10 @@ impl ShellKind {
                      try {{ [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 }} catch {{}}\n\
                      $OutputEncoding = [System.Text.Encoding]::UTF8\n\
                      {command}\n\
-                     $__zeronOk = $?\n\
-                     $__zeronCode = $global:LASTEXITCODE\n\
+                     $__arborOk = $?\n\
+                     $__arborCode = $global:LASTEXITCODE\n\
                      {say_folder}\
-                     if (-not $__zeronOk) {{ if ($__zeronCode) {{ exit $__zeronCode }}; exit 1 }}\n\
+                     if (-not $__arborOk) {{ if ($__arborCode) {{ exit $__arborCode }}; exit 1 }}\n\
                      exit 0\n"
                 )
             }
@@ -1103,12 +1103,12 @@ mod tests {
                 .is_err()
         );
         let script = ShellKind::PowerShell.script("git status", true);
-        assert!(script.contains("\ngit status\n$__zeronOk = $?"), "{script}");
+        assert!(script.contains("\ngit status\n$__arborOk = $?"), "{script}");
         assert!(
             script.contains("WriteAllText($env:ARBOR_COMMAND_FOLDER_FILE,"),
             "{script}"
         );
-        assert!(script.contains("exit $__zeronCode"), "{script}");
+        assert!(script.contains("exit $__arborCode"), "{script}");
         let posix = ShellKind::Posix.script("ls", true);
         assert!(
             posix.contains("pwd -P >| \"$ARBOR_COMMAND_FOLDER_FILE\""),

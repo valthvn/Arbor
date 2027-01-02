@@ -24,7 +24,7 @@ pub fn tab(asked: &Json) -> Result<Json, String> {
         _ => None,
     };
     if session.is_none() && page.is_none() {
-        return Err("open_tab needs the panel's session or page (zeron.need(\"panel\"))".into());
+        return Err("open_tab needs the panel's session or page (arbor.need(\"panel\"))".into());
     }
     let kind = name(&asked["kind"], 40).ok_or("open_tab needs a `kind`: letters, digits, - and _")?;
     let title = title(&asked["title"], 80).ok_or("open_tab needs a `title`")?;

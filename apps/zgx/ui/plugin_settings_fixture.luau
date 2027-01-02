@@ -100,7 +100,7 @@ local function publish()
 					name = "Parallax scenes",
 					version = "1.0.0",
 					description = "Arbor's member-card scenes behind a new chat, each layer moving with the pointer.",
-					author = { kind = "zeron" },
+					author = { kind = "arbor" },
 					status = "on",
 					permissions = { "ui.change" },
 					allowed = { "ui.change" },

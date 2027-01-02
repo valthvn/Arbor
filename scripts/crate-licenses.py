@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROGRAMS = [(ROOT / "Cargo.toml", "zeron"), (ROOT / "apps/zgx/Cargo.toml", "arbor-desktop")]
+PROGRAMS = [(ROOT / "Cargo.toml", "arbor"), (ROOT / "apps/zgx/Cargo.toml", "arbor-desktop")]
 LICENCE_FILE = re.compile(r"^(licen[cs]e|copying|copyright|notice|unlicense)", re.IGNORECASE)
 
 

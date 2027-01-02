@@ -153,7 +153,7 @@ test("external links bypass an internal opener, including pull requests", functi
 	pick(app, "Open in browser panel")
 	expect(app:state("calls")).to_contain(`panel:{url}`)
 
-	app:set_state("test_open_links", "zeron")
+	app:set_state("test_open_links", "arbor")
 	app:frames(5)
 	app:click(target)
 	app:frames(5)

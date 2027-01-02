@@ -26,7 +26,7 @@ local FILES: { Mentions.Item } = {
 	{ value = "apps/zgx/ui/ds/composer.luau", label = "composer.luau", detail = "apps/zgx/ui/ds", file = true },
 	{ value = "apps/zgx/ui/ds/composer_dock.luau", label = "composer_dock.luau", detail = "apps/zgx/ui/ds", file = true },
 	{ value = "apps/zgx/ui/gallery.luau", label = "gallery.luau", detail = "apps/zgx/ui", file = true },
-	{ value = "apps/zgx/ui/ds/themes/zeron-dark.json", label = "zeron-dark.json", detail = "apps/zgx/ui/ds/themes", file = true },
+	{ value = "apps/zgx/ui/ds/themes/arbor-dark.json", label = "arbor-dark.json", detail = "apps/zgx/ui/ds/themes", file = true },
 	{ value = "apps/zgx/README.md", label = "README.md", detail = "apps/zgx", file = true },
 	{ value = "Cargo.toml", label = "Cargo.toml", detail = "", file = true },
 }
@@ -65,7 +65,7 @@ local IMAGE_ART: Cargo = { id = "c-art", kind = "image", name = "plate-1-night.j
 local IMAGE_FOREST: Cargo = { id = "c-forest", kind = "image", name = "forest-back.jpg", src = "assets/cards/forest/back.webp", meta = "JPEG · 640 KB" }
 local FILE_DOCK: Cargo = { id = "c-dock", kind = "file", name = "composer_dock.rs", meta = "Rust · 48 KB" }
 local FILE_QUEUE: Cargo = { id = "c-queue", kind = "file", name = "message_queue.rs", meta = "Rust · 12 KB" }
-local FILE_THEME: Cargo = { id = "c-theme", kind = "file", name = "zeron-dark.json", meta = "JSON · 9 KB" }
+local FILE_THEME: Cargo = { id = "c-theme", kind = "file", name = "arbor-dark.json", meta = "JSON · 9 KB" }
 local FILE_LOG: Cargo = { id = "c-log", kind = "file", name = "crash-2026-10-29.log", meta = "Log · 3 KB" }
 local PASTED: Cargo = { id = "c-paste", kind = "text", name = "Pasted text", meta = "412 lines · 18 KB" }
 local PASTED_SHORT: Cargo = { id = "c-paste-2", kind = "text", name = "Pasted text", meta = "36 lines · 2 KB" }
@@ -143,7 +143,7 @@ end
 
 function M.tasks(): { Dock.Task }
 	return {
-		{ id = "k1", kind = "terminal", name = "cargo test -p zeron-ui", detail = "composer::queue", since = ago(134) },
+		{ id = "k1", kind = "terminal", name = "cargo test -p arbor-desktop", detail = "composer::queue", since = ago(134) },
 		{ id = "k2", kind = "process", name = "vite dev", detail = ":5173", since = ago(1812) },
 		{ id = "k3", kind = "agent", name = "Reviewing the diff", detail = "14 files read", since = ago(41) },
 		{

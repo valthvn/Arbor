@@ -42,7 +42,7 @@ return ui.component(function(props: Props): Node
 	local fixed = props.segment
 	local sunk = props.sunk == true
 	local boxed = props.boxed == true and theme_art.on()
-	local PAD = if boxed then 4 elseif sunk then 3 else ui.theme.get("zeron.space.hair") :: number
+	local PAD = if boxed then 4 elseif sunk then 3 else ui.theme.get("arbor.space.hair") :: number
 	local H = if sunk then (props.part_h or 26) + 6 elseif boxed then 40 else H
 	local TRACK_RADIUS: any = if sunk or boxed then 10 else TRACK_RADIUS
 	local index = ui.computed(function(): number
@@ -172,7 +172,7 @@ return ui.component(function(props: Props): Node
 				return sum
 			end,
 		relative = true,
-		bg = if sunk then "#00000042" elseif boxed then "$zeron.composer.solid" else "$zeron.secondary.bg",
+		bg = if sunk then "#00000042" elseif boxed then "$arbor.composer.solid" else "$arbor.secondary.bg",
 		ui.show(
 			measured,
 			ui.div {
@@ -182,7 +182,7 @@ return ui.component(function(props: Props): Node
 				top = PAD,
 				h = H - PAD * 2,
 				rounded = ui.raw(if sunk or boxed then 7 else control.nest(TRACK_RADIUS, PAD), "the track's corner less the thumb's inset: concentric"),
-				bg = if sunk or boxed then "$zeron.selected.flat.bg" else "$zeron.segmented.thumb",
+				bg = if sunk or boxed then "$arbor.selected.flat.bg" else "$arbor.segmented.thumb",
 				w = function(): number
 					return between(width)
 				end,
@@ -193,7 +193,7 @@ return ui.component(function(props: Props): Node
 		),
 		table.unpack(segments),
 	}
-	control.contain(track, { radius = TRACK_RADIUS, inset = if sunk then 3 else "$zeron.space.hair" })
+	control.contain(track, { radius = TRACK_RADIUS, inset = if sunk then 3 else "$arbor.space.hair" })
 	if sunk then
 		track.rounded, track.p = ui.raw(10, "the box's corner less this one's inset"), ui.raw(3, "the track's edge to the chosen one")
 	end

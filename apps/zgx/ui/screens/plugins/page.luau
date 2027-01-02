@@ -20,7 +20,7 @@ local updating = ui.state("plugins_updating", nil :: string?)
 local checked_at = ui.state("plugins_checked_at", 0)
 
 local function package_filter(): { any }
-	return { { ui.t("plugins.page.package_filter"):get(), { "zeron-plugin" } } }
+	return { { ui.t("plugins.page.package_filter"):get(), { "arbor-plugin" } } }
 end
 
 local function failed(title: string | Message): (err: any) -> ()
@@ -174,7 +174,7 @@ local Control = ui.component(function(props: { now: State<any> }): Node
 		items = "center",
 		ui.div {
 			w = function(): number
-				return (ui.theme.get("zeron.icon_button.sm") :: number?) or 22
+				return (ui.theme.get("arbor.icon_button.sm") :: number?) or 22
 			end,
 			shrink = 0,
 			ui.show(function(): boolean

@@ -1069,9 +1069,9 @@ mod session_mcp_tests {
 
     #[test]
     fn session_mcp_config_adds_plugin_servers_beside_zeron() {
-        let zeron = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+        let arbor = arbor_proto::McpServer {
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
@@ -1085,11 +1085,11 @@ mod session_mcp_tests {
         };
         assert_eq!(session_mcp_config(None, &[], true), None);
         assert_eq!(
-            session_mcp_config(Some(&zeron), std::slice::from_ref(&extra), false),
+            session_mcp_config(Some(&arbor), std::slice::from_ref(&extra), false),
             None
         );
-        let config = session_mcp_config(Some(&zeron), std::slice::from_ref(&extra), true).unwrap();
-        assert_eq!(config["mcpServers"]["zeron"]["command"], "/opt/zeron/arbor");
+        let config = session_mcp_config(Some(&arbor), std::slice::from_ref(&extra), true).unwrap();
+        assert_eq!(config["mcpServers"]["arbor"]["command"], "/opt/arbor/arbor");
         assert_eq!(
             config["mcpServers"]["plugin-focus"],
             json!({

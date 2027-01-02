@@ -51,7 +51,7 @@ pub(super) struct WarmStart {
 }
 
 pub(super) struct Parked {
-    pub(super) tools_mode: super::ZeronToolsMode,
+    pub(super) tools_mode: super::ArborToolsMode,
     pub(super) mcp: Option<arbor_proto::McpServer>,
     pub(super) grant: Option<arbor_mcp::http::Grant>,
     pub(super) extra_mcp: Vec<arbor_proto::McpServer>,
@@ -63,7 +63,7 @@ pub(super) struct Parked {
     pub(super) binary: Option<String>,
     pub(super) side_chats_only: bool,
     pub(super) code_mode: bool,
-    pub(super) zeron_mcp_only: bool,
+    pub(super) arbor_mcp_only: bool,
     pub(super) delegation: arbor_mcp::Delegation,
     pub(super) extra_mcp_key: [u8; 32],
     pub(super) run_file: Option<std::path::PathBuf>,
@@ -92,7 +92,7 @@ fn same_ask(a: &RunRequest, b: &RunRequest) -> bool {
         && a.access == b.access
         && a.plan == b.plan
         && a.code_mode == b.code_mode
-        && a.zeron_mcp_only == b.zeron_mcp_only
+        && a.arbor_mcp_only == b.arbor_mcp_only
 }
 
 fn next_generation() -> u64 {
@@ -139,7 +139,7 @@ impl SessionsEngine {
         }
         request.harness = Some(harness_id);
         request.code_mode = self.inner.registry.code_mode(harness_id);
-        request.zeron_mcp_only = self.inner.zeron_mcp_only(chat_id, harness_id);
+        request.arbor_mcp_only = self.inner.arbor_mcp_only(chat_id, harness_id);
         request.prompt.clear();
         request.attachments.clear();
         request.mcp = None;
@@ -257,7 +257,7 @@ impl SessionsEngine {
             }
             let side_chats_only = self.inner.side_chats_only(chat_id, harness_id);
             let delegation = self.inner.delegation(chat_id);
-            let setup = self.inner.build_zeron_tools(
+            let setup = self.inner.build_arbor_tools(
                 chat_id,
                 harness_id,
                 &request,
@@ -338,7 +338,7 @@ impl SessionsEngine {
                 return Ok(None);
             }
             let code_mode = request.code_mode;
-            let zeron_mcp_only = request.zeron_mcp_only;
+            let arbor_mcp_only = request.arbor_mcp_only;
             harness
                 .prewarm(key, request)
                 .await
@@ -356,7 +356,7 @@ impl SessionsEngine {
                 binary,
                 side_chats_only,
                 code_mode,
-                zeron_mcp_only,
+                arbor_mcp_only,
                 delegation,
                 extra_mcp_key,
                 run_file,

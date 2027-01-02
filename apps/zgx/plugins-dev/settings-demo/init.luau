@@ -1,29 +1,29 @@
-local zeron = require("./zeron")("settings-demo")
+local arbor = require("./arbor")("settings-demo")
 
-local show = zeron.setting("show")
-local words = zeron.setting("words")
-local tone = zeron.setting("tone")
+local show = arbor.setting("show")
+local words = arbor.setting("words")
+local tone = arbor.setting("tone")
 
-zeron.on_setting(function(id: string, value: any, _was: any)
-	zeron.toast(`Greeter: {id} is now {tostring(value)}`)
+arbor.on_setting(function(id: string, value: any, _was: any)
+	arbor.toast(`Greeter: {id} is now {tostring(value)}`)
 end)
 
 local function check_words()
 	local said = words:peek() or ""
 	if string.match(said, "^%s*$") then
-		zeron.set_status("words", { badge = "Empty", tone = "warning", text = "Say something, or it greets with nothing." })
+		arbor.set_status("words", { badge = "Empty", tone = "warning", text = "Say something, or it greets with nothing." })
 	else
-		zeron.set_status("words", nil)
+		arbor.set_status("words", nil)
 	end
 end
 check_words()
-zeron.on_setting(function(id: string)
+arbor.on_setting(function(id: string)
 	if id == "words" then
 		check_words()
 	end
 end)
 
-zeron.place {
+arbor.place {
 	at = "#titlebar-actions",
 	after = function(): Node
 		return ui.text {

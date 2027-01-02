@@ -55,12 +55,12 @@ local function editor(id: string, value: State<string>): Node
 		highlight = Syntax.highlighter(id),
 		line_numbers = true,
 		font = "$font.mono",
-		text_size = "$zeron.prose.code.size",
+		text_size = "$arbor.prose.code.size",
 		tab = "    ",
 		current_line = "$hover",
 		py = 0,
 		pr = 0,
-		line_height = "$zeron.editor.line",
+		line_height = "$arbor.editor.line",
 		w_full = true,
 		h = EDITOR_H,
 		bg = "$surface.sunken",
@@ -73,8 +73,8 @@ local function reading(id: string): Node
 	for _, line in Syntax.lines(samples[id] or "", id) do
 		local rich: RichProps = {
 			font = "$font.mono",
-			text_size = "$zeron.prose.code.size",
-			line_height = "$zeron.prose.code.line",
+			text_size = "$arbor.prose.code.size",
+			line_height = "$arbor.prose.code.line",
 			literal = true,
 		}
 		for _, run in line do

@@ -190,7 +190,7 @@ pub(super) fn write_v1_auth(file: &std::path::Path, logins: &[Handoff]) -> Resul
     }
     let bytes = serde_json::to_vec_pretty(&Value::Object(map))
         .map_err(|e| HarnessError::Protocol(e.to_string()))?;
-    let tmp = file.with_extension("json.zeron-tmp");
+    let tmp = file.with_extension("json.arbor-tmp");
     {
         let mut options = std::fs::OpenOptions::new();
         options.create(true).truncate(true).write(true);

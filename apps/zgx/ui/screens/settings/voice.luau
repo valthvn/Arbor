@@ -297,9 +297,9 @@ local function marks(list: { string }, size: number): Node
 			overflow = "hidden",
 			items = "center",
 			justify = "center",
-			bg = if whole then nil else "$zeron.mark.bg",
+			bg = if whole then nil else "$arbor.mark.bg",
 			border = if whole then nil else 1,
-			border_color = if whole then nil else "$zeron.mark.border",
+			border_color = if whole then nil else "$arbor.mark.border",
 			ds.Mark { name = name, size = if whole then size else size * 0.62, bare = true },
 		}
 		if i < #list then
@@ -556,7 +556,7 @@ local function lead_voice(): Node
 					end,
 					control = ui.div {
 						opacity = function()
-							return if told() then 1 else "$zeron.disabled"
+							return if told() then 1 else "$arbor.disabled"
 						end,
 						disabled = function(): boolean
 							return not told()
@@ -612,7 +612,7 @@ function M.view(): Node
 						w_full = true,
 						-- Lead listens with it too, dictation on or off.
 						opacity = function()
-							return if on:get() or usable:get() then 1 else "$zeron.disabled"
+							return if on:get() or usable:get() then 1 else "$arbor.disabled"
 						end,
 						disabled = function()
 							return not (on:get() or usable:get())

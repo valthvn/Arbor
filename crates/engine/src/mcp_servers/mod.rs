@@ -27,7 +27,7 @@ use self::gateway::McpGateway;
 use self::local_store::{LocalMcpServer, LocalOAuthState, LocalStore};
 use self::oauth::{OAuthCompletedTokens, OAuthFlowManager, StartFlowOptions};
 const HTTP_TIMEOUT: Duration = Duration::from_secs(30);
-const RESERVED_SERVER_ID: &str = "zeron";
+const RESERVED_SERVER_ID: &str = "arbor";
 const MAX_SERVER_ID_LEN: usize = 64;
 const MAX_ACCOUNT_LABEL_LEN: usize = 40;
 const MAX_AGENT_NAME_LEN: usize = 32;
@@ -935,7 +935,7 @@ fn validate_server_id(id: &str) -> Result<(), String> {
         ));
     }
     if id == RESERVED_SERVER_ID {
-        return Err("MCP server id 'zeron' is reserved".into());
+        return Err("MCP server id 'arbor' is reserved".into());
     }
     let bytes = id.as_bytes();
     if !(bytes[0].is_ascii_lowercase() || bytes[0].is_ascii_digit()) {
@@ -1182,7 +1182,7 @@ mod tests {
             .handle_rpc(
                 methods::UPSERT_MCP_SERVER,
                 serde_json::json!({
-                    "id": "zeron",
+                    "id": "arbor",
                     "name": "Arbor",
                     "transport": "http",
                     "url": "https://example.com/mcp",
@@ -1246,7 +1246,7 @@ mod tests {
         let factory: ToolsFactory = Arc::new(|origin| {
             let client = arbor_rpc::memory_client(Arc::new(NoopRpc));
             Arc::new(arbor_mcp::Tools::new(Arc::new(
-                arbor_mcp::Zeron::with_client(client, origin.clone()),
+                arbor_mcp::Arbor::with_client(client, origin.clone()),
             )))
         });
         let ep = McpHttpServer::bind_with_external(factory, Some(mgr.gateway()))
@@ -1548,7 +1548,7 @@ mod tests {
         let factory: ToolsFactory = Arc::new(|origin| {
             let client = arbor_rpc::memory_client(Arc::new(NoopRpc));
             Arc::new(arbor_mcp::Tools::new(Arc::new(
-                arbor_mcp::Zeron::with_client(client, origin.clone()),
+                arbor_mcp::Arbor::with_client(client, origin.clone()),
             )))
         });
         let ep = McpHttpServer::bind_with_external(factory, Some(mgr.gateway()))
@@ -1660,13 +1660,13 @@ mod tests {
     #[test]
     fn agent_names_are_never_zeron_alike_or_long() {
         let mut servers = [
-            view("zeron-1", "Zeron", None, None),
+            view("zeron-1", "Arbor", None, None),
             view("a", "Sentry", Some("sentry"), Some("Work")),
             view("b", "Sentry", Some("sentry"), Some("work")),
             view("c", "Sentry", Some("sentry"), Some("an account name far longer than any tool name allows")),
         ];
         let names = named(&mut servers);
-        assert_eq!(names[0].1, "zeron_mcp");
+        assert_eq!(names[0].1, "arbor_mcp");
         assert_eq!(names[1].1, "sentry_work");
         assert_eq!(names[2].1, "sentry_work_2");
         assert!(names[3].1.starts_with("sentry_an_account"));
@@ -1718,7 +1718,7 @@ mod tests {
         let factory: ToolsFactory = Arc::new(|origin| {
             let client = arbor_rpc::memory_client(Arc::new(NoopRpc));
             Arc::new(arbor_mcp::Tools::new(Arc::new(
-                arbor_mcp::Zeron::with_client(client, origin.clone()),
+                arbor_mcp::Arbor::with_client(client, origin.clone()),
             )))
         });
         let ep = McpHttpServer::bind_with_external(factory, Some(mgr.gateway())).await.unwrap();

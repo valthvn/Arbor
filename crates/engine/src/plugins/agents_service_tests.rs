@@ -8,29 +8,29 @@ use super::agents::tests::{Host, account, chat};
 use super::*;
 
 const ROTATE: &str = r#"
-local zeron = require("./zeron")("svc")
+local zeron = require("./arbor")("svc")
 
 -- Below 10% left on the active Claude Code account: the next saved one.
-zeron.on("usage.threshold", function(e)
-	local accounts = zeron.accounts({ provider = e.provider }):await()
+arbor.on("usage.threshold", function(e)
+	local accounts = arbor.accounts({ provider = e.provider }):await()
 	for _, a in accounts do
 		if not a.active and a.switchable then
-			local done = zeron.switch_account({ provider = e.provider, account = a.account, when_idle = true }):await()
-			zeron.emit("switched", { to = a.account, status = done.status })
+			local done = arbor.switch_account({ provider = e.provider, account = a.account, when_idle = true }):await()
+			arbor.emit("switched", { to = a.account, status = done.status })
 			return
 		end
 	end
 end, { below = 10, provider = "claude-code" })
 
-zeron.serve("usage", function()
+arbor.serve("usage", function()
 	return zeron.usage({ provider = "claude-code" }):await()
 end, { safe = true })
 
-zeron.serve("switch", function(args)
-	return zeron.switch_account({ provider = "claude-code", account = args.account }):await()
+arbor.serve("switch", function(args)
+	return arbor.switch_account({ provider = "claude-code", account = args.account }):await()
 end)
 
-zeron.serve("models", function()
+arbor.serve("models", function()
 	return zeron.models("claude-code"):await()
 end, { safe = true })
 "#;
@@ -68,7 +68,7 @@ async fn write(plugins: &Plugins, permissions: &[&str], service: Option<&str>) {
     let dir = plugins.plugins_dir().join("svc");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("init.luau"), "return nil").unwrap();
-    std::fs::write(dir.join("zeron.luau"), scaffold::SDK).unwrap();
+    std::fs::write(dir.join("arbor.luau"), scaffold::SDK).unwrap();
     let mut manifest = json!({ "id": "svc", "name": "Svc", "version": "1.0.0", "entry": "init.luau", "permissions": permissions });
     if let Some(service) = service {
         std::fs::write(dir.join("service.luau"), service).unwrap();
@@ -245,10 +245,10 @@ async fn agents_the_account_rotate_example_switches_once_a_running_chat_finishes
     let dir = f.plugins.plugins_dir().join("account-rotate");
     std::fs::create_dir_all(&dir).unwrap();
     let example = "../../apps/zgx/plugins-dev/account-rotate";
-    for file in ["zeron-plugin.json", "init.luau", "service.luau"] {
+    for file in ["arbor-plugin.json", "init.luau", "service.luau"] {
         std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join(example).join(file), dir.join(file)).unwrap();
     }
-    std::fs::write(dir.join("zeron.luau"), scaffold::SDK).unwrap();
+    std::fs::write(dir.join("arbor.luau"), scaffold::SDK).unwrap();
     {
         let mut s = lock(&f.host.snapshot);
         let mut spent = account("a0", false, 0.97);
@@ -294,10 +294,10 @@ async fn agents_the_account_pin_example_spreads_new_chats_across_saved_accounts(
     let dir = f.plugins.plugins_dir().join("account-pin");
     std::fs::create_dir_all(&dir).unwrap();
     let example = "../../apps/zgx/plugins-dev/account-pin";
-    for file in ["zeron-plugin.json", "init.luau", "service.luau"] {
+    for file in ["arbor-plugin.json", "init.luau", "service.luau"] {
         std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join(example).join(file), dir.join(file)).unwrap();
     }
-    std::fs::write(dir.join("zeron.luau"), scaffold::SDK).unwrap();
+    std::fs::write(dir.join("arbor.luau"), scaffold::SDK).unwrap();
     {
         let mut s = lock(&f.host.snapshot);
         let mut out = account("a0", false, 0.1);
@@ -354,17 +354,17 @@ fn agents_permissions_are_known_and_controls_stay_outside_the_sandbox() {
 }
 
 const SENDER: &str = r#"
-local zeron = require("./zeron")("svc")
+local zeron = require("./arbor")("svc")
 
-zeron.serve("send", function(args)
-	return zeron.send_message({ chat = args.chat, text = args.text, mode = args.mode }):await()
+arbor.serve("send", function(args)
+	return arbor.send_message({ chat = args.chat, text = args.text, mode = args.mode }):await()
 end)
 
-zeron.serve("start", function(args)
+arbor.serve("start", function(args)
 	return zeron.new_chat({ prompt = args.prompt, harness = "claude-code" }):await()
 end)
 
-zeron.serve("answer", function(args)
+arbor.serve("answer", function(args)
 	return zeron.answer({ chat = args.chat, answers = { q1 = "Yes" } }):await()
 end)
 "#;
@@ -438,10 +438,10 @@ async fn messages_the_keep_going_example_continues_a_turn_that_asks() {
     let dir = f.plugins.plugins_dir().join("keep-going");
     std::fs::create_dir_all(&dir).unwrap();
     let example = "../../apps/zgx/plugins-dev/keep-going";
-    for file in ["zeron-plugin.json", "init.luau", "service.luau"] {
+    for file in ["arbor-plugin.json", "init.luau", "service.luau"] {
         std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join(example).join(file), dir.join(file)).unwrap();
     }
-    std::fs::write(dir.join("zeron.luau"), scaffold::SDK).unwrap();
+    std::fs::write(dir.join("arbor.luau"), scaffold::SDK).unwrap();
     let signed = call(&f.plugins, methods::SIGN_PLUGIN, json!({ "id": "keep-going" })).await;
     assert!(signed.get("rpc_error").is_none(), "{signed}");
     let item = call(&f.plugins, methods::LIST_PLUGINS, json!({})).await["plugins"][0].clone();

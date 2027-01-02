@@ -177,7 +177,7 @@ impl Drop for Switching {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lay {
-    ZeronsOwn,
+    ArborsOwn,
     Next,
 }
 
@@ -260,7 +260,7 @@ impl Switch {
         }
         let switching = Switching::on();
         let own_app = self.template && own_app;
-        if own_app && !lay(Lay::ZeronsOwn).await {
+        if own_app && !lay(Lay::ArborsOwn).await {
             return Finished::NotLaid;
         }
         before_reload();
@@ -732,7 +732,7 @@ error("fails as it loads")"#;
             let own_app = !next.starts_with("local asked, switching = pcall(ui.call_sync") && next != QUIET;
             let finished = now(switch.finish(laid, asked, own_app, &self.app.host, move |which| {
                 record.borrow_mut().push(which);
-                std::fs::write(&file, if which == Lay::ZeronsOwn { QUIET } else { next }).unwrap();
+                std::fs::write(&file, if which == Lay::ArborsOwn { QUIET } else { next }).unwrap();
                 watch.reload_if_changed();
                 std::future::ready(true)
             }));
@@ -864,7 +864,7 @@ error("fails as it loads")"#;
             assert_eq!(window.finish(Switch::begin(going.clone(), true), true, true, NEXT_OWN), Finished::Settled);
             assert_eq!(window.count("plugin.x.run"), 0, "{going:?}: nothing it asked was answered");
             assert_eq!(window.count("old_followed"), 0, "{going:?}: Arbor's own, under the preview, moved nothing");
-            assert_eq!(window.laid.borrow().clone(), vec![Lay::ZeronsOwn, Lay::Next]);
+            assert_eq!(window.laid.borrow().clone(), vec![Lay::ArborsOwn, Lay::Next]);
             assert_eq!(window.count("plugin.x.load"), if going.is_some() { 0 } else { 1 }, "{going:?}");
             window.preview_is_gone_unless(going.is_some());
             assert_eq!(window.count("plugin.x.run"), 0);
@@ -873,7 +873,7 @@ error("fails as it loads")"#;
     }
 
     #[test]
-    fn zeron_s_own_app_loads_nothing_while_the_window_changes_hands() {
+    fn arbor_s_own_app_loads_nothing_while_the_window_changes_hands() {
         let entry = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ui/app.luau");
         let asked: std::rc::Rc<std::cell::Cell<u32>> = Default::default();
         let a = asked.clone();
@@ -1009,7 +1009,7 @@ return ui.column { ui.text { "landing, its own app" } }"#;
             let f = window.finish(Switch::begin(going, true), true, true, NEXT_FAILING);
             assert_eq!(window.count("plugin.x.run"), 0, "kept {kept}: nothing asked was answered");
             assert!(matches!(f, Finished::Failed { lifted: true, .. }), "{f:?}");
-            assert_eq!((current(), window.count("old_followed"), window.laid.borrow().clone()), (going_was, 0, vec![Lay::ZeronsOwn, Lay::Next]));
+            assert_eq!((current(), window.count("old_followed"), window.laid.borrow().clone()), (going_was, 0, vec![Lay::ArborsOwn, Lay::Next]));
             assert!(reload_owed());
             window.preview_is_gone();
             set(None);
@@ -1028,7 +1028,7 @@ return ui.column { ui.text { "asks at load" } }"#;
         assert_eq!((current(), window.count("plugin.x.run")), (Some(named("b")), 0), "its load, under its own preview, is answered nothing");
         window.laid.borrow_mut().clear();
         assert_eq!(window.finish(Switch::begin(None, true), true, true, ASKS_AT_LOAD), Finished::Settled);
-        assert_eq!((current(), window.count("plugin.x.run"), window.laid.borrow().clone()), (None, 1, vec![Lay::ZeronsOwn, Lay::Next]));
+        assert_eq!((current(), window.count("plugin.x.run"), window.laid.borrow().clone()), (None, 1, vec![Lay::ArborsOwn, Lay::Next]));
         set(None);
     }
 
@@ -1076,7 +1076,7 @@ return ui.column { ui.text { "loaded under the preview" } }"#;
         r#"local asked, switching = pcall(ui.call_sync, "window.switching", nil)
 if asked and switching == true then return ui.column {} end
 "#,
-        r#"return ui.column { ui.text { "zeron's own" } }"#
+        r#"return ui.column { ui.text { "arbor's own" } }"#
     );
     const ITS_APP: &str = r#"pcall(ui.invoke, "plugin.x.run", 1)
 ui.every(16, function() pcall(ui.invoke, "plugin.x.run", 1) end)
@@ -1094,8 +1094,8 @@ return ui.column { ui.text { "its app" } }"#;
     impl Laying {
         fn new(name: &str) -> Self {
             let root = dir(name).join("templates");
-            write(&root.join(live::ZERON), "app.luau", ZERONS_APP);
-            write(&root.join(live::ZERON), "screens/shell/sidebar.luau", "return {}");
+            write(&root.join(live::ARBOR), "app.luau", ZERONS_APP);
+            write(&root.join(live::ARBOR), "screens/shell/sidebar.luau", "return {}");
             let (laid, trust, overlay) = (std::cell::RefCell::default(), std::cell::RefCell::default(), std::cell::RefCell::default());
             block_on(super::super::lay_down(&root, live::BUILTIN.into(), None, std::collections::BTreeSet::new(), false, Self::laid_as(live::BUILTIN), None, &laid, &trust, &overlay)).unwrap();
             let entry = root.join(live::LIVE).join("app.luau");
@@ -1133,7 +1133,7 @@ return ui.column { ui.text { "its app" } }"#;
         }
 
         fn template_of(&self, id: &str, app: &str, across: bool) {
-            write(&self.root.join(id), "zeron-template.json", &format!(r#"{{"id":"{id}","name":"{id}"}}"#));
+            write(&self.root.join(id), "arbor-template.json", &format!(r#"{{"id":"{id}","name":"{id}"}}"#));
             write(&self.root.join(id), "app.luau", app);
             if across {
                 write(&self.root.join(id), "screens/shell/sidebar.luau/x.luau", "-- across Arbor's");
@@ -1168,7 +1168,7 @@ return ui.column { ui.text { "its app" } }"#;
         assert_eq!(now(switch.finish(true, true, false, &w.app.host, |_| std::future::ready(false))), Finished::Settled);
         w.app.frames(6);
         assert_eq!((current(), w.answered.get()), (None, 0), "nothing of the preview's answered");
-        assert!(w.app.tree().contains("zeron's own"));
+        assert!(w.app.tree().contains("arbor's own"));
         set(None);
     }
 
@@ -1188,7 +1188,7 @@ return ui.column { ui.text { "kept" } }"#;
         assert!(w.lay("k"));
         w.template_of("k", KEPTS_APP, true);
         let lay = |which: Lay| {
-            let id = if which == Lay::ZeronsOwn { live::BUILTIN } else { "k" };
+            let id = if which == Lay::ArborsOwn { live::BUILTIN } else { "k" };
             let ok = w.lay(id);
             w.app.host.reload_if_changed();
             std::future::ready(ok)
@@ -1216,7 +1216,7 @@ return ui.column { ui.text { "kept" } }"#;
         let switch = Switch::begin(None, true);
         assert!(w.lay_from("x", Some(copy.clone())));
         let lay = |which: Lay| {
-            let ok = if which == Lay::ZeronsOwn {
+            let ok = if which == Lay::ArborsOwn {
                 let ok = w.lay(live::BUILTIN);
                 write(&w.root.join("x"), "app.luau", ITS_APP);
                 ok
@@ -1243,8 +1243,8 @@ return ui.column { ui.text { "kept" } }"#;
         assert!(!super::super::lays_again(true, &overlay, None, "x"));
         assert!(super::super::lays_again(true, &overlay, Some(&official), "x"), "approved: laid again");
         assert!(!super::super::lays_again(false, &overlay, Some(&official), "x"), "no preview standing");
-        let zerons_app = live::Overlay { template: "x".into(), from_template: ["screens/a.luau".to_string()].into() };
-        assert!(!super::super::lays_again(true, &zerons_app, Some(&official), "x"), "Arbor's app: one lay-down");
+        let arbors_app = live::Overlay { template: "x".into(), from_template: ["screens/a.luau".to_string()].into() };
+        assert!(!super::super::lays_again(true, &arbors_app, Some(&official), "x"), "Arbor's app: one lay-down");
     }
 
     fn now_or_block<T>(f: impl std::future::Future<Output = T>) -> T {
@@ -1304,8 +1304,8 @@ return ui.column { ui.text { "moves at load" } }"#;
     #[test]
     fn what_s_judged_is_what_s_laid() {
         let root = dir("judged").join("templates");
-        write(&root.join(live::ZERON), "app.luau", "return ui.column {}");
-        write(&root.join("k"), "zeron-template.json", r#"{"id":"k","name":"k"}"#);
+        write(&root.join(live::ARBOR), "app.luau", "return ui.column {}");
+        write(&root.join("k"), "arbor-template.json", r#"{"id":"k","name":"k"}"#);
         write(&root.join("k"), "screens/x.luau", "-- as kept");
         let (copy, plain) = live::snapshot(&root, "k").unwrap();
         assert!(plain && copy.ends_with("k") && copy.starts_with(root.join(live::SNAPSHOTS)));
@@ -1333,10 +1333,10 @@ return ui.column { ui.text { "moves at load" } }"#;
         }
         assert_eq!(std::fs::read_dir(root.join(live::SNAPSHOTS)).unwrap().count(), 1);
 
-        write(&root.join("g"), "zeron-template.json", r#"{"id":"g","name":"g"}"#);
+        write(&root.join("g"), "arbor-template.json", r#"{"id":"g","name":"g"}"#);
         write(&root.join("g"), ".git/HEAD", "ref: refs/heads/main");
         let (copy, plain) = live::snapshot(&root, "g").unwrap();
-        assert!(!plain && !copy.join(".git").exists() && copy.join("zeron-template.json").is_file());
+        assert!(!plain && !copy.join(".git").exists() && copy.join("arbor-template.json").is_file());
 
         std::fs::remove_dir_all(&copy).unwrap();
         assert!(live::compose_from(&root, "g", &copy, &std::collections::BTreeSet::new(), false).is_err());
@@ -1506,7 +1506,7 @@ return ui.column { P {} }"#;
         let root = dir("agent");
         let templates = root.join("templates");
         let approvals = root.join("trust/approvals.json");
-        write(&templates, "agent-made/zeron-template.json", r#"{"id":"agent-made","name":"Sleek"}"#);
+        write(&templates, "agent-made/arbor-template.json", r#"{"id":"agent-made","name":"Sleek"}"#);
         write(&templates, "agent-made/screens/shell/sidebar.luau", "ui.call('terminal.start', {})");
         live::set_active(&templates, "agent-made").unwrap();
         let id = live::active(&templates);
@@ -1514,7 +1514,7 @@ return ui.column { P {} }"#;
         assert!(!trusted_at(&templates, &id, &approvals), "never approved in Arbor's window");
         set((!trusted_at(&templates, &id, &approvals)).then(|| Preview { id: id.clone(), name: "Sleek".into() }));
         assert!(refuse("terminal.start").is_err() && refuse("projects.save_image").is_err() && refuse("plugins.install").is_err());
-        write(&templates, "mine/zeron-template.json", r#"{"id":"mine"}"#);
+        write(&templates, "mine/arbor-template.json", r#"{"id":"mine"}"#);
         write(&templates, "mine/.imported.json", r#"{"key":"k","author":{"kind":"you"}}"#);
         write(&templates, "mine/screens/x.luau", "-- x");
         assert!(!trusted_at(&templates, "mine", &approvals));
@@ -1707,14 +1707,14 @@ return ui.column {{ ui.text {{ id = "out", function() return out:get() end }} }}
     fn what_you_kept_is_bound_to_the_template_s_content() {
         let root = dir("digest");
         let t = root.join("t");
-        write(&t, "zeron-template.json", r#"{"name":"T"}"#);
+        write(&t, "arbor-template.json", r#"{"name":"T"}"#);
         write(&t, "screens/shell/sidebar.luau", "-- t");
         let approvals = root.join("trust/approvals.json");
         let d = digest(&t);
         assert!(!approved_at(&approvals, "t", &d));
         approve_at(&approvals, "t", &d).unwrap();
         assert!(approved_at(&approvals, "t", &d));
-        write(&t, "zeron-template.json", r#"{"name":"T renamed"}"#);
+        write(&t, "arbor-template.json", r#"{"name":"T renamed"}"#);
         write(&t, "screens/plugins/page.luau", "-- never laid down");
         assert_eq!(digest(&t), d);
         write(&t, "screens/shell/sidebar.luau", "-- t, edited by an agent");

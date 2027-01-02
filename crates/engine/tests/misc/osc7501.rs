@@ -65,11 +65,11 @@ async fn pty_states_match_sidebar_mcp_and_synced_registry_without_a_viewport() {
         .unwrap();
     core.terminals.associate_chat(&terminal.id, "chat").unwrap();
     let mut rows = core.sessions.watch_sessions();
-    let zeron = Arc::new(Zeron::with_client(
+    let arbor = Arc::new(Arbor::with_client(
         memory_client(core.rpc_service()),
         Origin::default(),
     ));
-    let tools = Tools::new(zeron.clone());
+    let tools = Tools::new(arbor.clone());
 
     emit(&core, &terminal.id, "state=working:app=demo");
     let working = state(&mut rows, ChatIndicator::Working, &core).await;

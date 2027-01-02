@@ -143,7 +143,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
     vec![
         ToolDef {
             name: CREATE_PLUGIN,
-            description: "Create a Arbor plugin on this computer: a folder with a manifest (zeron-plugin.json), init.luau to edit, and zeron.luau, the SDK. Arbor signs it as yours and loads it, and re-signs and reloads it as you save; the person allows once, in Arbor, any permissions it asks for. `id` is lowercase letters, digits and dashes (2-40). `permissions` are what the plugin may do (ui.add, ui.change, ui.replace, profile.read, sessions.read, messages.read, account.email, files.read, panel.tabs, pages.add, github, github.write, navigate, compose, draft, network, clipboard, files, web, windows, tools, devices, native, commands: with a manifest `commands` list of programs it runs, as you). The reply links the authoring guide (`guide`): read it before writing.",
+            description: "Create an Arbor plugin on this computer: a folder with a manifest (arbor-plugin.json), init.luau to edit, and arbor.luau, the SDK. Arbor signs it as yours and loads it, and re-signs and reloads it as you save; the person allows once, in Arbor, any permissions it asks for. `id` is lowercase letters, digits and dashes (2-40). `permissions` are what the plugin may do (ui.add, ui.change, ui.replace, profile.read, sessions.read, messages.read, account.email, files.read, panel.tabs, pages.add, github, github.write, navigate, compose, draft, network, clipboard, files, web, windows, tools, devices, native, commands: with a manifest `commands` list of programs it runs, as you). The reply links the authoring guide (`guide`): read it before writing.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -162,7 +162,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: PLUGIN_STATUS,
-            description: "Where a Arbor plugin's UI landed, to check your work without a person: its status (on, off, pending review, tampered, broken, and why), what it was allowed, and, from Arbor's window on this computer, each zeron.place it made (its selector, how, how many elements it matched and their boxes in the window), what its row in Settings says (a node that needs what its place doesn't give, places this template doesn't have, an error that stopped it) and its pages. With snapshot: true, also a PNG of the window cut to around its nodes (the whole window when none shows): read the file at `snapshot` to look. Edit the plugin, save, and ask again.",
+            description: "Where an Arbor plugin's UI landed, to check your work without a person: its status (on, off, pending review, tampered, broken, and why), what it was allowed, and, from Arbor's window on this computer, each arbor.place it made (its selector, how, how many elements it matched and their boxes in the window), what its row in Settings says (a node that needs what its place doesn't give, places this template doesn't have, an error that stopped it) and its pages. With snapshot: true, also a PNG of the window cut to around its nodes (the whole window when none shows): read the file at `snapshot` to look. Edit the plugin, save, and ask again.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -174,11 +174,11 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: INSTALL_PLUGIN,
-            description: "Install someone's Arbor plugin from a .zeron-plugin file (`path`) or a link (`url`): a link to a .zeron-plugin file, a GitHub release (…/releases/latest or …/releases/tag/<tag>, its .zeron-plugin asset), or a git repository (owner/repo, its GitHub page, …/tree/<branch>/<folder>, or any https git URL; `ref` a branch or tag, `folder` where the plugin is in it). Arbor checks the signature over every file first: an unsigned or changed plugin is refused. Whatever you install waits for the person to allow it in Arbor's window, which shows who signed it and what it asks: you can't allow it for them (`waiting` says so). Installing over a plugin already installed is an update, and only when the same key signed both.",
+            description: "Install someone's Arbor plugin from a .arbor-plugin file (`path`) or a link (`url`): a link to a .arbor-plugin file, a GitHub release (…/releases/latest or …/releases/tag/<tag>, its .arbor-plugin asset), or a git repository (owner/repo, its GitHub page, …/tree/<branch>/<folder>, or any https git URL; `ref` a branch or tag, `folder` where the plugin is in it). Arbor checks the signature over every file first: an unsigned or changed plugin is refused. Whatever you install waits for the person to allow it in Arbor's window, which shows who signed it and what it asks: you can't allow it for them (`waiting` says so). Installing over a plugin already installed is an update, and only when the same key signed both.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
-                    "path": { "type": "string", "description": "A .zeron-plugin file's full path." },
+                    "path": { "type": "string", "description": "A .arbor-plugin file's full path." },
                     "url": { "type": "string", "description": "A package link, a GitHub release, or a git repository (https)." },
                     "ref": { "type": "string", "description": "With a git repository: the branch or tag (default its default branch)." },
                     "folder": { "type": "string", "description": "With a git repository: the plugin's folder in it (default the top)." }
@@ -198,7 +198,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: EXPORT_PLUGIN,
-            description: "Share a Arbor plugin: save it as one signed .zeron-plugin file that anyone can install (install_plugin, or Settings → Plugins), e.g. to attach to a GitHub release. Your own plugin is signed again first, so the file matches its folder as it is now; someone else's keeps their signature. It's saved in Arbor's plugin-exports folder as <id>-<version>.zeron-plugin (an earlier export of that version there is replaced). Returns the file's `path` and its size in `bytes`. To save it somewhere else, the person runs `arbor plugin export <id> --to <path>`.",
+            description: "Share an Arbor plugin: save it as one signed .arbor-plugin file that anyone can install (install_plugin, or Settings → Plugins), e.g. to attach to a GitHub release. Your own plugin is signed again first, so the file matches its folder as it is now; someone else's keeps their signature. It's saved in Arbor's plugin-exports folder as <id>-<version>.arbor-plugin (an earlier export of that version there is replaced). Returns the file's `path` and its size in `bytes`. To save it somewhere else, the person runs `arbor plugin export <id> --to <path>`.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -209,7 +209,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: DESCRIBE_ELEMENTS,
-            description: "Where a Arbor plugin can place its nodes: Arbor's named elements, each with its selector (#id or .class), where it is in words, what it is, what it provides to what's placed in it (session, message, file, project, panel; everything has profile, appearance and route), whether the window running now has it (a template may rename or leave out elements), and whether it's stable (kept across Arbor's updates and by every template: place by those where you can). Place with zeron.place { at = \"<selector>\", before | after | replace = function() return <node> end }; selectors also take `#a >> .b` (inside) and role:button \"Name\". In the built node read what's provided with zeron.context(name) (nil where absent) or zeron.need(name) (it draws nothing there, and Settings says why). Records hold only what the plugin was allowed: sessions.read, messages.read, profile.read, account.email, files.read (without it a file is an id of the plugin's own, never its path). The reply links the plugin authoring guide (`guide`).",
+            description: "Where an Arbor plugin can place its nodes: Arbor's named elements, each with its selector (#id or .class), where it is in words, what it is, what it provides to what's placed in it (session, message, file, project, panel; everything has profile, appearance and route), whether the window running now has it (a template may rename or leave out elements), and whether it's stable (kept across Arbor's updates and by every template: place by those where you can). Place with arbor.place { at = \"<selector>\", before | after | replace = function() return <node> end }; selectors also take `#a >> .b` (inside) and role:button \"Name\". In the built node read what's provided with arbor.context(name) (nil where absent) or arbor.need(name) (it draws nothing there, and Settings says why). Records hold only what the plugin was allowed: sessions.read, messages.read, profile.read, account.email, files.read (without it a file is an id of the plugin's own, never its path). The reply links the plugin authoring guide (`guide`).",
             input_schema: json!({ "type": "object", "properties": {} }),
         },
         ToolDef {
@@ -225,18 +225,18 @@ pub(super) fn catalog() -> Vec<ToolDef> {
                 "properties": {
                     "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,39}$", "description": "The template's id and folder name, e.g. midnight." },
                     "name": { "type": "string", "description": "Its display name, e.g. Midnight." },
-                    "from": { "type": "string", "description": "A template to start from, from list_templates (default zeron, Arbor's own)." }
+                    "from": { "type": "string", "description": "A template to start from, from list_templates (default arbor, Arbor's own)." }
                 },
                 "required": ["id", "name"]
             }),
         },
         ToolDef {
             name: USE_TEMPLATE,
-            description: "Run Arbor's window with a template: it switches live while Arbor is open. `zeron` is Arbor's own interface. Only templates installed on this computer can be used. Unless the person has kept this template in Arbor, it runs as a preview (`preview`): Arbor shows them a bar to Keep or Revert it, and holds back what only a kept template may do until they keep it. You can't keep it for them; ask them to look.",
+            description: "Run Arbor's window with a template: it switches live while Arbor is open. `arbor` is Arbor's own interface. Only templates installed on this computer can be used. Unless the person has kept this template in Arbor, it runs as a preview (`preview`): Arbor shows them a bar to Keep or Revert it, and holds back what only a kept template may do until they keep it. You can't keep it for them; ask them to look.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
-                    "id": { "type": "string", "description": "A template's id, from list_templates, or zeron." }
+                    "id": { "type": "string", "description": "A template's id, from list_templates, or arbor." }
                 },
                 "required": ["id"]
             }),
@@ -270,7 +270,7 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: EXPORT_TEMPLATE,
-            description: "Share a template: save it as one signed .zeron-template file, signed with this computer's key. It holds the template's own files and its preview; the files no template may replace (screens/plugins, screens/templates, account/, .luaurc) are left out. Arbor's own can't be exported. It's saved in Arbor's exports folder (an earlier export of it there is replaced). Returns the file's path, how many files it holds and the key that signed it.",
+            description: "Share a template: save it as one signed .arbor-template file, signed with this computer's key. It holds the template's own files and its preview; the files no template may replace (screens/plugins, screens/templates, account/, .luaurc) are left out. Arbor's own can't be exported. It's saved in Arbor's exports folder (an earlier export of it there is replaced). Returns the file's path, how many files it holds and the key that signed it.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
@@ -281,12 +281,12 @@ pub(super) fn catalog() -> Vec<ToolDef> {
         },
         ToolDef {
             name: IMPORT_TEMPLATE,
-            description: "Install a template from a .zeron-template file (`path`) or a link (`url`: to a .zeron-template file, or a GitHub repository or release with one; a template from a link is checked there for updates). Arbor checks its signature over every file first: an unsigned or changed package is refused. One signed on this computer installs at once (using it still runs as a preview until the person keeps it). Anyone else's waits for the person: a template runs as Arbor's own code with all its powers, so they must allow it in Arbor's window (Templates shows it waiting, with who signed it); you can't allow it for them. The reply says which: `installed` (its id), or `pending` with `needs_consent`. Files no template may replace are never installed (`ignored` names them). list_templates shows it once installed.",
+            description: "Install a template from a .arbor-template file (`path`) or a link (`url`: to a .arbor-template file, or a GitHub repository or release with one; a template from a link is checked there for updates). Arbor checks its signature over every file first: an unsigned or changed package is refused. One signed on this computer installs at once (using it still runs as a preview until the person keeps it). Anyone else's waits for the person: a template runs as Arbor's own code with all its powers, so they must allow it in Arbor's window (Templates shows it waiting, with who signed it); you can't allow it for them. The reply says which: `installed` (its id), or `pending` with `needs_consent`. Files no template may replace are never installed (`ignored` names them). list_templates shows it once installed.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
-                    "path": { "type": "string", "description": "The .zeron-template file's full path." },
-                    "url": { "type": "string", "description": "Or a link: a .zeron-template file's, or a GitHub repository or release (e.g. owner/repo) with one." }
+                    "path": { "type": "string", "description": "The .arbor-template file's full path." },
+                    "url": { "type": "string", "description": "Or a link: a .arbor-template file's, or a GitHub repository or release (e.g. owner/repo) with one." }
                 }
             }),
         },
@@ -338,7 +338,7 @@ impl Tools {
         }
         let reply = tokio::time::timeout(
             LIST_TIMEOUT,
-            self.zeron.call_rpc(methods::LIST_PLUGIN_TOOLS, json!({})),
+            self.arbor.call_rpc(methods::LIST_PLUGIN_TOOLS, json!({})),
         )
         .await;
         match reply {
@@ -368,7 +368,7 @@ impl Tools {
         let mut retry = FIRST_RETRY;
         loop {
             match self
-                .zeron
+                .arbor
                 .subscribe_checked(methods::WATCH_PLUGIN_TOOLS, json!({}))
                 .await
             {
@@ -400,11 +400,11 @@ impl Tools {
 
     pub(super) async fn call_plugin_tool(&self, name: &str, args: Value) -> Result<Value, String> {
         let mut params = json!({ "mcp_name": name, "args": args });
-        if let Some(chat) = &self.zeron.origin().chat_id {
+        if let Some(chat) = &self.arbor.origin().chat_id {
             params["chatId"] = json!(chat);
         }
         let reply = self
-            .zeron
+            .arbor
             .call_rpc(methods::CALL_PLUGIN_TOOL, params)
             .await
             .map_err(plain)?;
@@ -428,7 +428,7 @@ impl Tools {
             params["permissions"] = json!(permissions);
         }
         let item = self
-            .zeron
+            .arbor
             .call_rpc(methods::NEW_PLUGIN, params)
             .await
             .map_err(plain)?;
@@ -440,7 +440,7 @@ impl Tools {
             "files": scaffold_files(dir).await,
             "status": item.get("status"),
             "hint": format!(
-                "Edit {dir}/init.luau; Arbor re-signs and reloads it as you save. Use {dir}/zeron.luau's helpers."
+                "Edit {dir}/init.luau; Arbor re-signs and reloads it as you save. Use {dir}/arbor.luau's helpers."
             ),
         });
         if let Some(guide) = item.get("guide").and_then(Value::as_str) {
@@ -479,7 +479,7 @@ impl Tools {
                 params["from"] = json!(from);
             }
         }
-        let mut reply = self.zeron.call_rpc(method, params).await.map_err(plain)?;
+        let mut reply = self.arbor.call_rpc(method, params).await.map_err(plain)?;
         if method == methods::USE_TEMPLATE && reply["preview"] == json!(true) {
             reply["next"] = json!(
                 "Unless the person has kept this template, Arbor runs it as a preview with a bar to Keep or Revert it. Ask them to look; you can't keep it for them."
@@ -500,10 +500,10 @@ impl Tools {
             match (path, args.url.filter(|u| !u.trim().is_empty())) {
                 (Some(path), None) => (methods::IMPORT_TEMPLATE, json!({ "path": path })),
                 (None, Some(url)) => (methods::IMPORT_TEMPLATE, json!({ "url": url })),
-                _ => return Err("Say what to import: `path`, a .zeron-template file, or `url`, a link to one.".into()),
+                _ => return Err("Say what to import: `path`, a .arbor-template file, or `url`, a link to one.".into()),
             }
         };
-        let mut reply = self.zeron.call_rpc(method, params).await.map_err(plain)?;
+        let mut reply = self.arbor.call_rpc(method, params).await.map_err(plain)?;
         if reply["needs_consent"] == json!(true) {
             reply["next"] = json!(
                 "It's waiting for the person to allow it in Arbor (Templates shows it, with who signed it). Ask them to look; you can't allow it for them."
@@ -514,7 +514,7 @@ impl Tools {
 
     pub(super) async fn list_plugins(&self) -> Result<Value, String> {
         let reply = self
-            .zeron
+            .arbor
             .call_rpc(methods::LIST_PLUGINS, json!({}))
             .await
             .map_err(plain)?;
@@ -551,7 +551,7 @@ impl Tools {
             snapshot: bool,
         }
         let args: Args = parse(args)?;
-        self.zeron
+        self.arbor
             .call_rpc(methods::PLUGIN_STATUS, json!({ "id": args.id, "snapshot": args.snapshot }))
             .await
             .map_err(plain)
@@ -571,9 +571,9 @@ impl Tools {
         let params = match (given(args.path), given(args.url)) {
             (Some(path), None) => json!({ "path": path }),
             (None, Some(url)) => json!({ "url": url, "ref": given(args.git_ref), "folder": given(args.folder) }),
-            _ => return Err("Give one of `path` (a .zeron-plugin file) or `url` (a link or repository).".into()),
+            _ => return Err("Give one of `path` (a .arbor-plugin file) or `url` (a link or repository).".into()),
         };
-        let reply = self.zeron.call_rpc(methods::INSTALL_PLUGIN, params).await.map_err(plain)?;
+        let reply = self.arbor.call_rpc(methods::INSTALL_PLUGIN, params).await.map_err(plain)?;
         Ok(installed(reply))
     }
 
@@ -588,7 +588,7 @@ impl Tools {
         let _ = args.check;
         let id = args.id.filter(|id| !id.trim().is_empty());
         let mut reply = self
-            .zeron
+            .arbor
             .call_rpc(methods::CHECK_PLUGIN_UPDATES, json!({ "id": id }))
             .await
             .map_err(plain)?;
@@ -610,7 +610,7 @@ impl Tools {
             return Err("Say which plugin: `id`, from list_plugins.".into());
         };
         let mut reply = self
-            .zeron
+            .arbor
             .call_rpc(methods::EXPORT_PLUGIN, json!({ "id": id.trim() }))
             .await
             .map_err(plain)?;
@@ -623,7 +623,7 @@ impl Tools {
     }
 
     pub(super) async fn describe_elements(&self) -> Result<Value, String> {
-        self.zeron
+        self.arbor
             .call_rpc(methods::DESCRIBE_ELEMENTS, json!({}))
             .await
             .map_err(plain)
@@ -668,7 +668,7 @@ async fn scaffold_files(dir: &str) -> Vec<String> {
         }
     }
     if files.is_empty() {
-        files = ["init.luau", "zeron-plugin.json", "zeron.luau"]
+        files = ["init.luau", "arbor-plugin.json", "arbor.luau"]
             .map(str::to_owned)
             .to_vec();
     }
@@ -679,7 +679,7 @@ async fn scaffold_files(dir: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::zeron::{Origin, Zeron};
+    use crate::arbor::{Origin, Arbor};
     use async_trait::async_trait;
     use futures::StreamExt;
     use std::sync::{Arc, Mutex};
@@ -731,7 +731,7 @@ mod tests {
                 methods::NEW_PLUGIN => RpcReply::Value(json!({
                     "id": params["id"], "name": params["name"], "dir": "/nowhere/plugins/focus",
                     "status": "on", "own": true,
-                    "guide": "/nowhere/docs/plugins.md", "guide_summary": "How to write a Arbor plugin.",
+                    "guide": "/nowhere/docs/plugins.md", "guide_summary": "How to write an Arbor plugin.",
                 })),
                 methods::LIST_PLUGINS => RpcReply::Value(json!({
                     "dirs": { "plugins": "/d/plugins", "templates": "/d/templates" },
@@ -742,9 +742,9 @@ mod tests {
                     }],
                 })),
                 methods::LIST_TEMPLATES => RpcReply::Value(json!({
-                    "dir": "/d/templates", "active": "zeron",
+                    "dir": "/d/templates", "active": "arbor",
                     "templates": [
-                        { "id": "zeron", "name": "Arbor", "builtin": true, "active": true, "status": "ok", "dir": "/d/templates/.arbor" },
+                        { "id": "arbor", "name": "Arbor", "builtin": true, "active": true, "status": "ok", "dir": "/d/templates/.arbor" },
                         { "id": "midnight", "name": "Midnight", "builtin": false, "active": false, "status": "errors",
                           "error": "ds/tokens.luau: boom", "dir": "/d/templates/midnight" },
                     ],
@@ -758,23 +758,23 @@ mod tests {
                             "There's no template nope. list_templates names them.".into(),
                         ));
                     }
-                    _ => RpcReply::Value(json!({ "active": params["id"], "preview": params["id"] != "zeron" })),
+                    _ => RpcReply::Value(json!({ "active": params["id"], "preview": params["id"] != "arbor" })),
                 },
                 methods::TEMPLATE_STATUS => RpcReply::Value(json!({
                     "id": params["id"], "active": false, "file_errors": { "ds/tokens.luau": "boom" },
                     "out_of_date": [], "files": 40, "inherits": 2,
                 })),
                 methods::DELETE_TEMPLATE => {
-                    RpcReply::Value(json!({ "deleted": params["id"], "active": "zeron" }))
+                    RpcReply::Value(json!({ "deleted": params["id"], "active": "arbor" }))
                 }
                 methods::EXPORT_TEMPLATE => RpcReply::Value(json!({
                     "id": params["id"], "path": params["path"], "files": 12, "key": "k1",
                 })),
                 methods::IMPORT_TEMPLATE => match params["path"].as_str() {
-                    Some("/x/mine.zeron-template") => RpcReply::Value(json!({
+                    Some("/x/mine.arbor-template") => RpcReply::Value(json!({
                         "installed": "midnight", "name": "Midnight", "author": { "kind": "you" }, "ignored": [],
                     })),
-                    Some("/x/bad.zeron-template") => {
+                    Some("/x/bad.arbor-template") => {
                         return Err(RpcError::Failed(
                             "This template was changed after it was signed, so Arbor won't install it.".into(),
                         ));
@@ -801,7 +801,7 @@ mod tests {
                 methods::EXPORT_PLUGIN => match params["id"].as_str() {
                     Some("nope") => return Err(RpcError::Failed("There's no plugin nope".into())),
                     id => RpcReply::Value(json!({
-                        "path": format!("/d/plugin-exports/{}-1.0.0.zeron-plugin", id.unwrap_or_default()), "bytes": 2048,
+                        "path": format!("/d/plugin-exports/{}-1.0.0.arbor-plugin", id.unwrap_or_default()), "bytes": 2048,
                     })),
                 },
                 methods::PLUGIN_STATUS => RpcReply::Value(json!({
@@ -894,7 +894,7 @@ mod tests {
             .call(DELETE_TEMPLATE, json!({ "id": "midnight" }))
             .await
             .unwrap();
-        assert_eq!(deleted, json!({ "deleted": "midnight", "active": "zeron" }));
+        assert_eq!(deleted, json!({ "deleted": "midnight", "active": "arbor" }));
         assert_eq!(
             last_call(&engine),
             (
@@ -917,38 +917,38 @@ mod tests {
         let tools = tools_for(engine.clone(), None);
 
         let exported = tools
-            .call(EXPORT_TEMPLATE, json!({ "id": "midnight", "path": "/Users/x/.ssh/x.zeron-template" }))
+            .call(EXPORT_TEMPLATE, json!({ "id": "midnight", "path": "/Users/x/.ssh/x.arbor-template" }))
             .await
             .unwrap();
         assert_eq!(exported["files"], 12);
         assert_eq!(last_call(&engine), (methods::EXPORT_TEMPLATE.to_owned(), json!({ "id": "midnight" })));
 
         let mine = tools
-            .call(IMPORT_TEMPLATE, json!({ "path": "/x/mine.zeron-template" }))
+            .call(IMPORT_TEMPLATE, json!({ "path": "/x/mine.arbor-template" }))
             .await
             .unwrap();
         assert_eq!(mine["installed"], "midnight");
         assert!(mine.get("next").is_none());
         assert_eq!(
             last_call(&engine),
-            (methods::IMPORT_TEMPLATE.to_owned(), json!({ "path": "/x/mine.zeron-template" }))
+            (methods::IMPORT_TEMPLATE.to_owned(), json!({ "path": "/x/mine.arbor-template" }))
         );
         let theirs = tools
-            .call(IMPORT_TEMPLATE, json!({ "path": "/x/theirs.zeron-template" }))
+            .call(IMPORT_TEMPLATE, json!({ "path": "/x/theirs.arbor-template" }))
             .await
             .unwrap();
         assert_eq!(theirs["needs_consent"], true);
         assert!(theirs["next"].as_str().unwrap().contains("can't allow it for them"));
         assert!(
             tools
-                .call(IMPORT_TEMPLATE, json!({ "path": "/x/bad.zeron-template" }))
+                .call(IMPORT_TEMPLATE, json!({ "path": "/x/bad.arbor-template" }))
                 .await
                 .unwrap_err()
                 .contains("changed after it was signed")
         );
 
         let before = engine.calls.lock().unwrap().len();
-        assert!(tools.call(EXPORT_TEMPLATE, json!({ "path": "/x/a.zeron-template" })).await.unwrap_err().contains("`id`"));
+        assert!(tools.call(EXPORT_TEMPLATE, json!({ "path": "/x/a.arbor-template" })).await.unwrap_err().contains("`id`"));
         assert!(tools.call(IMPORT_TEMPLATE, json!({ "path": " " })).await.unwrap_err().contains("`path`"));
         assert_eq!(engine.calls.lock().unwrap().len(), before);
 
@@ -960,7 +960,7 @@ mod tests {
         for field in ["path", "url"] {
             assert!(import.input_schema["properties"].get(field).is_some(), "{field}");
         }
-        assert!(tools.call(IMPORT_TEMPLATE, json!({ "path": "/x/a.zeron-template", "url": "ada/midnight" })).await.is_err());
+        assert!(tools.call(IMPORT_TEMPLATE, json!({ "path": "/x/a.arbor-template", "url": "ada/midnight" })).await.is_err());
         let before = engine.calls.lock().unwrap().len();
         let _ = tools.call(IMPORT_TEMPLATE, json!({ "url": "ada/midnight" })).await;
         let calls = engine.calls.lock().unwrap();
@@ -1025,7 +1025,7 @@ mod tests {
             chat_id: chat.map(str::to_owned),
             ..Origin::default()
         };
-        Tools::new(Arc::new(Zeron::with_client(memory_client(engine), origin)))
+        Tools::new(Arc::new(Arbor::with_client(memory_client(engine), origin)))
     }
 
     #[test]
@@ -1135,7 +1135,7 @@ mod tests {
         assert_eq!(created["dir"], "/nowhere/plugins/focus");
         assert_eq!(
             created["files"],
-            json!(["init.luau", "zeron-plugin.json", "zeron.luau"])
+            json!(["arbor-plugin.json", "arbor.luau", "init.luau"])
         );
         assert_eq!(
             created["hint"],
@@ -1191,8 +1191,8 @@ mod tests {
         );
         assert_eq!((installed["status"].as_str(), installed["waiting"].as_bool()), (Some("pending"), Some(true)));
         assert!(installed["next"].as_str().unwrap().contains("can't allow it for them"));
-        tools.call(INSTALL_PLUGIN, json!({ "path": "/x/focus.zeron-plugin" })).await.unwrap();
-        assert_eq!(last_call(&engine), (methods::INSTALL_PLUGIN.to_owned(), json!({ "path": "/x/focus.zeron-plugin" })));
+        tools.call(INSTALL_PLUGIN, json!({ "path": "/x/focus.arbor-plugin" })).await.unwrap();
+        assert_eq!(last_call(&engine), (methods::INSTALL_PLUGIN.to_owned(), json!({ "path": "/x/focus.arbor-plugin" })));
         assert!(tools.call(INSTALL_PLUGIN, json!({})).await.unwrap_err().contains("`path`"));
         assert!(tools.call(INSTALL_PLUGIN, json!({ "path": "/a", "url": "b/c" })).await.unwrap_err().contains("one of"));
 
@@ -1215,10 +1215,10 @@ mod tests {
         let engine = Arc::new(Engine::default());
         let tools = tools_for(engine.clone(), None);
         let exported = tools
-            .call(EXPORT_PLUGIN, json!({ "id": "focus", "to": "/Users/x/.ssh/x.zeron-plugin" }))
+            .call(EXPORT_PLUGIN, json!({ "id": "focus", "to": "/Users/x/.ssh/x.arbor-plugin" }))
             .await
             .unwrap();
-        assert_eq!(exported["path"], "/d/plugin-exports/focus-1.0.0.zeron-plugin");
+        assert_eq!(exported["path"], "/d/plugin-exports/focus-1.0.0.arbor-plugin");
         assert_eq!(exported["bytes"], 2048);
         assert!(exported["next"].as_str().unwrap().contains("install_plugin"));
         assert_eq!(last_call(&engine), (methods::EXPORT_PLUGIN.to_owned(), json!({ "id": "focus" })));
@@ -1235,19 +1235,19 @@ mod tests {
         let def = catalog.iter().find(|d| d.name == EXPORT_PLUGIN).unwrap();
         assert_eq!(def.input_schema["required"], json!(["id"]));
         assert!(def.input_schema["properties"].get("to").is_none());
-        assert!(def.description.contains(".zeron-plugin"));
+        assert!(def.description.contains(".arbor-plugin"));
     }
 
     #[tokio::test]
     async fn create_plugin_lists_the_folder_it_made() {
         let dir = tempfile::tempdir().unwrap();
-        for file in ["zeron-plugin.json", "init.luau", "zeron.luau", ".hidden"] {
+        for file in ["arbor-plugin.json", "init.luau", "arbor.luau", ".hidden"] {
             std::fs::write(dir.path().join(file), "").unwrap();
         }
         std::fs::create_dir(dir.path().join("lib")).unwrap();
         assert_eq!(
             scaffold_files(dir.path().to_str().unwrap()).await,
-            vec!["init.luau", "zeron-plugin.json", "zeron.luau"]
+            vec!["arbor-plugin.json", "arbor.luau", "init.luau"]
         );
     }
 

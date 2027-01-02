@@ -22,8 +22,8 @@ const HEARD: f32 = 0.3;
 
 #[cfg(target_os = "macos")]
 unsafe extern "C" {
-    fn zeron_microphone_permission() -> i32;
-    fn zeron_request_microphone_then(
+    fn arbor_microphone_permission() -> i32;
+    fn arbor_request_microphone_then(
         done: extern "C" fn(*mut std::ffi::c_void, i32),
         context: *mut std::ffi::c_void,
     );
@@ -40,7 +40,7 @@ pub(crate) const REFUSED: &str =
 
 pub(crate) fn access() -> Access {
     #[cfg(target_os = "macos")]
-    match unsafe { zeron_microphone_permission() } {
+    match unsafe { arbor_microphone_permission() } {
         1 => (),
         0 => {
             extern "C" fn answered(context: *mut std::ffi::c_void, granted: i32) {
@@ -49,7 +49,7 @@ pub(crate) fn access() -> Access {
             }
             let (tell, answer) = mpsc::channel();
             let context = Box::into_raw(Box::new(tell)).cast();
-            unsafe { zeron_request_microphone_then(answered, context) };
+            unsafe { arbor_request_microphone_then(answered, context) };
             return Access::Asked(answer);
         }
         -2 => return Access::Refused("Microphone access requires a packaged Arbor app.".into()),

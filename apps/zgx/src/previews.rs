@@ -203,13 +203,13 @@ mod tests {
     fn a_snapshot_names_each_service_through_the_proxy() {
         let item = json!({
             "proxyPort": 27800,
-            "services": [{ "id": "a", "name": "web", "port": 3000, "hostname": "web.zeron.localhost", "projectName": "site", "deviceName": "mac", "cwd": "/w" }],
+            "services": [{ "id": "a", "name": "web", "port": 3000, "hostname": "web.arbor.localhost", "projectName": "site", "deviceName": "mac", "cwd": "/w" }],
             "remote": false
         });
         let v = snapshot("c1", &item);
         let Value::List(list) = v.field("services").unwrap() else { panic!("services") };
         assert_eq!(list.len(), 1);
-        assert_eq!(crate::auth::text(&list[0].field("url").unwrap()), "http://web.zeron.localhost:27800");
+        assert_eq!(crate::auth::text(&list[0].field("url").unwrap()), "http://web.arbor.localhost:27800");
         assert!(v.field("ready").unwrap().truthy());
         assert_eq!(crate::auth::text(&list[0].field("process").unwrap()), "");
     }

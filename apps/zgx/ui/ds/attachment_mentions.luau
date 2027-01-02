@@ -1,7 +1,9 @@
 local M = {}
 
-M.IMAGE = "zeron-image:"
-M.FILE = "zeron-attachment:"
+M.IMAGE = "arbor-image:"
+M.LEGACY_IMAGE = "zeron-image:"
+M.FILE = "arbor-attachment:"
+M.LEGACY_FILE = "zeron-attachment:"
 
 export type Mention = {
 	from: number,
@@ -121,7 +123,7 @@ end
 
 function M.mentions(text: string): { Mention }
 	local out: { Mention } = {}
-	if not string.find(text, M.IMAGE, 1, true) and not string.find(text, M.FILE, 1, true) then
+	if not string.find(text, M.IMAGE, 1, true) and not string.find(text, M.LEGACY_IMAGE, 1, true) and not string.find(text, M.FILE, 1, true) and not string.find(text, M.LEGACY_FILE, 1, true) then
 		return out
 	end
 	local code: { { number } } = {}
@@ -174,12 +176,14 @@ function M.mentions(text: string): { Mention }
 		end
 		local scheme_at = close + 2
 		local is_image = string.sub(text, close + 1, close + 1 + #M.IMAGE) == "(" .. M.IMAGE
+		local is_legacy_image = string.sub(text, close + 1, close + 1 + #M.LEGACY_IMAGE) == "(" .. M.LEGACY_IMAGE
 		local is_file = string.sub(text, close + 1, close + 1 + #M.FILE) == "(" .. M.FILE
-		if not (is_image or is_file) or (open > 1 and string.sub(text, open - 1, open - 1) == "!") or in_code(open) then
+		local is_legacy_file = string.sub(text, close + 1, close + 1 + #M.LEGACY_FILE) == "(" .. M.LEGACY_FILE
+		if not (is_image or is_legacy_image or is_file or is_legacy_file) or (open > 1 and string.sub(text, open - 1, open - 1) == "!") or in_code(open) then
 			at = open + 1
 			continue
 		end
-		local digits_at = scheme_at + (if is_image then #M.IMAGE else #M.FILE)
+		local digits_at = scheme_at + (if is_image then #M.IMAGE elseif is_legacy_image then #M.LEGACY_IMAGE elseif is_file then #M.FILE else #M.LEGACY_FILE)
 		local digits = string.match(text, "^(%d+)%)", digits_at)
 		local index = if digits then tonumber(digits) else nil
 		if not digits or not index or index < 1 or string.sub(digits, 1, 1) == "0" then
@@ -189,13 +193,13 @@ function M.mentions(text: string): { Mention }
 		local to = digits_at + #digits
 		local raw = string.sub(text, open + 1, close - 1)
 		local label: string? = nil
-		if is_image then
+		if is_image or is_legacy_image then
 			label = if raw == M.image_label(index) then raw else nil
 		else
 			label = unescape(raw)
 		end
 		if label then
-			table.insert(out, { from = open, to = to, index = index, label = label, image = is_image })
+			table.insert(out, { from = open, to = to, index = index, label = label, image = is_image or is_legacy_image })
 			at = to + 1
 		else
 			at = open + 1

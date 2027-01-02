@@ -98,7 +98,7 @@ struct ReadPageArgs {
 
 impl Tools {
     pub(crate) fn is_bot(&self) -> bool {
-        self.zeron
+        self.arbor
             .origin()
             .chat_id
             .as_deref()
@@ -109,14 +109,14 @@ impl Tools {
         match name {
             REMEMBER => {
                 let args: MemoryArgs = parse(args)?;
-                self.zeron
+                self.arbor
                     .call(methods::BOT_REMEMBER, json!({ "text": args.text }))
                     .await
                     .map_err(|error| format!("{error:#}"))
             }
             FORGET => {
                 let args: MemoryArgs = parse(args)?;
-                self.zeron
+                self.arbor
                     .call(methods::BOT_FORGET, json!({ "text": args.text }))
                     .await
                     .map_err(|error| format!("{error:#}"))
@@ -139,7 +139,7 @@ impl Tools {
                 .map_err(|error| format!("{error:#}")),
             READ_PAGE => {
                 let args: ReadPageArgs = parse(args)?;
-                self.zeron
+                self.arbor
                     .call(
                         methods::BOT_READ_PAGE,
                         json!({ "url": args.url, "offset": args.offset }),

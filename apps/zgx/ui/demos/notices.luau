@@ -32,7 +32,7 @@ return {
 					banner.Callout {
 						tone = "warning",
 						title = "Merge conflicts in 2 files",
-						body = "ds/tokens.luau and ds/themes/zeron-dark.json changed on main too.",
+						body = "ds/tokens.luau and ds/themes/arbor-dark.json changed on main too.",
 						actions = { { label = "Resolve with agent", primary = true }, { label = "Open in editor" } },
 					},
 					banner.Callout { tone = "success", title = "Signed in as ada@example.net", action = { label = "Switch" } },

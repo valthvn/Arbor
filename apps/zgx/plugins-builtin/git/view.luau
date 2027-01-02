@@ -15,9 +15,9 @@ local SCOPE_ICON: { [string]: string } = { working = "pen", branch = "git-branch
 
 local WIDE = 760
 
-return function(zeron: any, Repo: any, words: any)
-	local ChangesView = require("./changes")(zeron, Repo, words)
-	local HistoryView, CommitView = require("./history")(zeron, Repo, words)
+return function(arbor: any, Repo: any, words: any)
+	local ChangesView = require("./changes")(arbor, Repo, words)
+	local HistoryView, CommitView = require("./history")(arbor, Repo, words)
 
 	local function branch_switcher(m: any): Node
 		local value = ui.use_state(nil :: string?)
@@ -45,7 +45,7 @@ return function(zeron: any, Repo: any, words: any)
 				local value_of = if b.remote then b.local_name or b.name else b.name
 				local tag: string? = nil
 				if b.current then
-					tag = zeron.s("branches.current")
+					tag = arbor.s("branches.current")
 				elseif b.remote then
 					tag = string.match(b.name, "^([^/]+)/") or "origin"
 				else
@@ -87,9 +87,9 @@ return function(zeron: any, Repo: any, words: any)
 				items = items,
 				tone = "chip",
 				icon = "git-branch",
-				placeholder = zeron.t("branches.none"),
-				search = zeron.t("branches.search"),
-				label = zeron.s("branches.label"),
+				placeholder = arbor.t("branches.none"),
+				search = arbor.t("branches.search"),
+				label = arbor.s("branches.label"),
 				width = 300,
 				placement = { side = "bottom", align = "end", offset = 4 },
 				on_open = function()
@@ -106,7 +106,7 @@ return function(zeron: any, Repo: any, words: any)
 				end,
 				actions = {
 					{
-						label = zeron.t("branches.new"),
+						label = arbor.t("branches.new"),
 						icon = "plus",
 						on_click = function()
 							naming:set(true)
@@ -114,21 +114,21 @@ return function(zeron: any, Repo: any, words: any)
 					},
 				},
 				empty = function(query: string): any
-					return { title = zeron.s("branches.no_match", { query = query }) }
+					return { title = arbor.s("branches.no_match", { query = query }) }
 				end,
 			},
 			Dialog {
 				open = naming,
-				title = zeron.t("branches.new_title"),
+				title = arbor.t("branches.new_title"),
 				body = function(): string
 					local s = m.status:get()
-					return zeron.s("branches.new_body", { from = (s and s.branch) or "HEAD" })
+					return arbor.s("branches.new_body", { from = (s and s.branch) or "HEAD" })
 				end,
-				confirm = { label = zeron.s("branches.create"), on_click = create },
+				confirm = { label = arbor.s("branches.create"), on_click = create },
 				TextField {
 					value = name,
-					name = zeron.s("branches.name"),
-					placeholder = zeron.t("branches.name_placeholder"),
+					name = arbor.s("branches.name"),
+					placeholder = arbor.t("branches.name_placeholder"),
 					autofocus = true,
 					on_commit = function()
 						create()
@@ -150,7 +150,7 @@ return function(zeron: any, Repo: any, words: any)
 		end)
 		local items: { any } = {}
 		for _, s in SCOPES do
-			table.insert(items, { value = s, label = zeron.s(`scope.{s}`), icon = SCOPE_ICON[s], description = zeron.s(`scope.{s}_about`) })
+			table.insert(items, { value = s, label = arbor.s(`scope.{s}`), icon = SCOPE_ICON[s], description = arbor.s(`scope.{s}_about`) })
 		end
 		return ui.row {
 			id = "git-scope",
@@ -163,7 +163,7 @@ return function(zeron: any, Repo: any, words: any)
 				icon = function(): any
 					return SCOPE_ICON[m.scope:get()] or "pen"
 				end,
-				label = zeron.s("scope.label"),
+				label = arbor.s("scope.label"),
 				width = 280,
 				placement = { side = "bottom", align = "start", offset = 4 },
 				on_choose = function(chosen: string)
@@ -210,16 +210,16 @@ return function(zeron: any, Repo: any, words: any)
 				if not wrapped:get() then
 					return 0
 				end
-				local tight = (ui.theme.get("zeron.space.tight") :: number?) or 6
+				local tight = (ui.theme.get("arbor.space.tight") :: number?) or 6
 				return ui.raw(tight * 2 + 12, "where a chip's words start: its padding, glyph and gap")
 			end,
 			items = "center",
 			gap = "$space.1",
 			ui.text {
-				zeron.t("scope.against"),
+				arbor.t("scope.against"),
 				class = "git-against",
 				shrink = 0,
-				mb = "$zeron.space.hair",
+				mb = "$arbor.space.hair",
 				text_size = "$font.size.sm",
 				color = "$text.secondary",
 			},
@@ -228,9 +228,9 @@ return function(zeron: any, Repo: any, words: any)
 				items = items,
 				tone = "chip",
 				icon = "git-branch",
-				placeholder = zeron.t("scope.base_choose"),
-				search = zeron.t("branches.search"),
-				label = zeron.s("scope.base_label"),
+				placeholder = arbor.t("scope.base_choose"),
+				search = arbor.t("branches.search"),
+				label = arbor.s("scope.base_label"),
 				width = 280,
 				placement = { side = "bottom", align = "start", offset = 4 },
 				on_open = function()
@@ -248,7 +248,7 @@ return function(zeron: any, Repo: any, words: any)
 		local trigger = IconButton {
 			id = "git-more",
 			icon = "more-horizontal",
-			label = zeron.s("more.label"),
+			label = arbor.s("more.label"),
 			tone = "quiet",
 			tooltip_side = "bottom",
 			lit = open,
@@ -259,9 +259,9 @@ return function(zeron: any, Repo: any, words: any)
 		return ui.popover(Glass.style({
 			open = open,
 			anchor = trigger,
-			label = zeron.s("more.label"),
+			label = arbor.s("more.label"),
 			placement = { side = "bottom", align = "end", offset = 4 },
-			w = ui.theme.get("zeron.menu.width") :: number?,
+			w = ui.theme.get("arbor.menu.width") :: number?,
 			p = 0,
 			gap = 0,
 			rounded = "$radius.lg",
@@ -282,13 +282,13 @@ return function(zeron: any, Repo: any, words: any)
 					}
 				end
 				return Menu.Group {
-					row("refresh", zeron.s("more.fetch"), function()
+					row("refresh", arbor.s("more.fetch"), function()
 						m.act("fetch", "fetch")
 					end),
-					row("arrow-down", zeron.s("more.pull"), function()
+					row("arrow-down", arbor.s("more.pull"), function()
 						m.act("pull", "pull")
 					end, false, not (s and s.upstream)),
-					row("trash-bin-minimalistic", zeron.s("more.discard_all"), function()
+					row("trash-bin-minimalistic", arbor.s("more.discard_all"), function()
 						m.set_scope("working", nil)
 						m.discard_ask:set(os.clock())
 					end, true, not s or (s.changes or 0) == 0),
@@ -299,10 +299,10 @@ return function(zeron: any, Repo: any, words: any)
 
 	return ui.component(function(props: { tab: any, view: string, panel: any? }): Node
 		local data = props.tab.data or {}
-		local here = zeron.context("session")
+		local here = arbor.context("session")
 		local id = data.session or (here and here.id)
 		if type(id) ~= "string" or id == "" then
-			return EmptyState { icon = "git-branch", title = zeron.s("tab.no_session_title"), body = zeron.s("tab.no_session_body"), fill = true }
+			return EmptyState { icon = "git-branch", title = arbor.s("tab.no_session_title"), body = arbor.s("tab.no_session_body"), fill = true }
 		end
 		local m = Repo.get(id)
 		local shows = ui.use_state(false)
@@ -376,8 +376,8 @@ return function(zeron: any, Repo: any, words: any)
 					items = "center",
 					justify = "center",
 					gap = "$space.3",
-					progress.ProgressRing { size = 20, tone = "neutral", label = zeron.s("loading") },
-					ui.text { zeron.t("tab.asking"), text_size = "$font.size.sm", color = "$text.tertiary" },
+					progress.ProgressRing { size = 20, tone = "neutral", label = arbor.s("loading") },
+					ui.text { arbor.t("tab.asking"), text_size = "$font.size.sm", color = "$text.tertiary" },
 				}
 			end
 			local problem = string.match(key, "^problem:")
@@ -393,7 +393,7 @@ return function(zeron: any, Repo: any, words: any)
 					body = said.body,
 					action = if said.retry
 						then {
-							label = zeron.s("try_again"),
+							label = arbor.s("try_again"),
 							on_click = function()
 								m.refresh(true)
 							end,
@@ -409,7 +409,7 @@ return function(zeron: any, Repo: any, words: any)
 			elseif which == "commit" then
 				local c = data.commit
 				if type(c) ~= "table" or type(c.sha) ~= "string" then
-					return EmptyState { icon = "git-commit", title = zeron.s("history.pick_title"), body = zeron.s("history.pick_body"), size = "sm", fill = true }
+					return EmptyState { icon = "git-commit", title = arbor.s("history.pick_title"), body = arbor.s("history.pick_body"), size = "sm", fill = true }
 				end
 				return CommitView { model = m, c = c, wide = wide, panel = props.panel }
 			end

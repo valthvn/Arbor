@@ -320,7 +320,7 @@ return function(props: Props): Node
 				h = function(): any
 					return if lead_room:get().left > 0 then "100%" else 1
 				end,
-				bg = "$zeron.page.edge",
+				bg = "$arbor.page.edge",
 				pointer_events = "none",
 			},
 		}
@@ -433,11 +433,11 @@ return function(props: Props): Node
 		bottom = 0,
 		w = conversation_right,
 		bg = function(): string
-			return if theme_art.on() then "$zeron.page.bg" else "$zeron.panel.tint"
+			return if theme_art.on() then "$arbor.page.bg" else "$arbor.panel.tint"
 		end,
 		pointer_events = "auto",
 		theme_art.Switch(function(): Node
-			return ui.div { w = 1, h_full = true, bg = "$zeron.page.edge" }
+			return ui.div { w = 1, h_full = true, bg = "$arbor.page.edge" }
 		end, function(): Node
 			return dots.Rule { standing = true, h_full = true }
 		end, { absolute = true, left = 0, top = 0, bottom = 0 }),
@@ -520,7 +520,7 @@ return function(props: Props): Node
 			color = "$text.secondary",
 			rounded = "$radius.md",
 			bg = function(): string
-				return if ds.material.see_through() then "$zeron.composer.tint" else "$zeron.composer.solid"
+				return if ds.material.see_through() then "$arbor.composer.tint" else "$arbor.composer.solid"
 			end,
 			backdrop_blur = function(): number
 				return if ds.material.see_through() then 16 else 0
@@ -550,7 +550,7 @@ return function(props: Props): Node
 				held:set(false)
 				splits.dragging:set(false)
 			end,
-			ds.Icon { name = "grip-horizontal", size = (ui.theme.get("zeron.menu.glyph.size") :: number?) or 16 },
+			ds.Icon { name = "grip-horizontal", size = (ui.theme.get("arbor.menu.glyph.size") :: number?) or 16 },
 		}
 		return ui.row {
 			absolute = true,
@@ -1256,7 +1256,7 @@ return function(props: Props): Node
 			end,
 			overflow = "hidden",
 			bg = function(): string
-				return if focused() then "#00000000" else "$zeron.inset.inactive"
+				return if focused() then "#00000000" else "$arbor.inset.inactive"
 			end,
 			on_hover = function(inside: boolean)
 				hovered:set(inside)
@@ -1363,7 +1363,7 @@ return function(props: Props): Node
 					if focused() then
 						return "#00000000"
 					end
-					return if hovered:get() then "$zeron.inset.dim_hover" else "$zeron.inset.dim"
+					return if hovered:get() then "$arbor.inset.dim_hover" else "$arbor.inset.dim"
 				end,
 			},
 			DropOverlay {
@@ -1418,9 +1418,9 @@ return function(props: Props): Node
 				return (HALF[held()] or HALF.left).bottom
 			end,
 			pointer_events = "none",
-			bg = "$zeron.inset.drop",
+			bg = "$arbor.inset.drop",
 			border = 2,
-			border_color = "$zeron.inset.drop_edge",
+			border_color = "$arbor.inset.drop_edge",
 		})
 		local item: { [any]: any } = {
 			pointer_events = "none",
@@ -1765,7 +1765,7 @@ return function(props: Props): Node
 				bottom = CARD_IN,
 				rounded = "$radius.xl",
 				border = 0,
-				bg = "$zeron.page.bg",
+				bg = "$arbor.page.bg",
 				pointer_events = "none",
 			}
 		end),
@@ -1812,7 +1812,7 @@ return function(props: Props): Node
 				return ui.raw(open_w:get() + (if theme_art.on() then CARD_IN + 1 else -2), "between the page and the panel")
 			end,
 			theme_art.Switch(function(): Node
-				return ui.div { w = 1, h_full = true, bg = "$zeron.page.edge" }
+				return ui.div { w = 1, h_full = true, bg = "$arbor.page.edge" }
 			end, function(): Node
 				return dots.Rule { standing = true, h_full = true }
 			end, { h_full = true }),

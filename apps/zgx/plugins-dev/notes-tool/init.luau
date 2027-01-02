@@ -1,6 +1,6 @@
-local zeron = require("./zeron")("notes-tool")
+local arbor = require("./arbor")("notes-tool")
 
-zeron.tool {
+arbor.tool {
 	name = "count_words",
 	run = function(args: any): any
 		local text = if type(args.text) == "string" then args.text else ""
@@ -15,10 +15,10 @@ zeron.tool {
 	end,
 }
 
-zeron.tool {
+arbor.tool {
 	name = "open_chat",
 	run = function(): any
-		local session = zeron.context("session")
+		local session = arbor.context("session")
 		if not session then
 			return { open = false }
 		end

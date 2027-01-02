@@ -27,7 +27,8 @@ pub struct PreviewService {
     pub pid: u32,
     pub cwd: String,
     pub started_at: u64,
-    pub zeron_owned: bool,
+    #[serde(alias = "zeronOwned")]
+    pub arbor_owned: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chat_id: Option<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]

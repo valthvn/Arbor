@@ -8,7 +8,7 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
-fn zeron_in(dir: &Path) -> PathBuf {
+fn arbor_in(dir: &Path) -> PathBuf {
     let link = dir.join("arbor");
     std::fs::hard_link(env!("CARGO_BIN_EXE_arbor-desktop"), &link)
         .or_else(|_| std::fs::copy(env!("CARGO_BIN_EXE_arbor-desktop"), &link).map(|_| ()))
@@ -19,10 +19,10 @@ fn zeron_in(dir: &Path) -> PathBuf {
 #[test]
 fn every_subcommand_s_help_is_the_shared_command_line_s() {
     let dir = scratch("help");
-    let zeron = zeron_in(&dir);
+    let arbor = arbor_in(&dir);
     let version = env!("ARBOR_APP_VERSION");
     for path in arbor_cli::subcommand_paths(version) {
-        let out = Command::new(&zeron)
+        let out = Command::new(&arbor)
             .args(&path)
             .arg("--help")
             .env("ARBOR_DATA_DIR", &dir)
@@ -54,16 +54,16 @@ fn version_is_zeron_and_this_build_s() {
 fn the_engine_s_subcommands_run_in_the_helper_beside_the_app() {
     use std::os::unix::fs::PermissionsExt as _;
     let dir = scratch("helper");
-    let zeron = zeron_in(&dir);
+    let arbor = arbor_in(&dir);
     let heard = dir.join("heard");
     let helper = dir.join(arbor_launch::ENGINE_EXECUTABLES[0]);
     std::fs::write(&helper, format!("#!/bin/sh\necho \"$@\" > '{}'\nexit 7\n", heard.display())).unwrap();
     std::fs::set_permissions(&helper, std::fs::Permissions::from_mode(0o755)).unwrap();
-    let status = Command::new(&zeron).args(["plugin", "list"]).env("ARBOR_DATA_DIR", &dir).status().unwrap();
+    let status = Command::new(&arbor).args(["plugin", "list"]).env("ARBOR_DATA_DIR", &dir).status().unwrap();
     assert_eq!(status.code(), Some(7));
     assert_eq!(std::fs::read_to_string(&heard).unwrap().trim(), "plugin list");
     std::fs::remove_file(&helper).unwrap();
-    let out = Command::new(&zeron).arg("status").env("ARBOR_DATA_DIR", &dir).output().unwrap();
+    let out = Command::new(&arbor).arg("status").env("ARBOR_DATA_DIR", &dir).output().unwrap();
     assert_eq!(out.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&out.stderr).contains("couldn't start the engine"), "{out:?}");
     let _ = std::fs::remove_dir_all(&dir);

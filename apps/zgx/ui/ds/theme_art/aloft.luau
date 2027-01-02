@@ -18,42 +18,42 @@ local function line(a: number): string
 end
 
 M.tokens = {
-	["zeron.drawn"] = 1,
+	["arbor.drawn"] = 1,
 	["backdrop"] = "#0a0c109e",
 	["font.sans"] = '"Schibsted Grotesk"',
 	["font.mono"] = '"Geist Mono"',
-	["zeron.hot.bg"] = "#ff5f45",
-	["zeron.hot.ink"] = "#1a0703",
-	["zeron.hot.hover"] = "#e35741",
-	["zeron.hot.active"] = "#cc503d",
-	["zeron.page.bg"] = "#0f1217",
-	["zeron.page.edge"] = line(0.085),
-	["zeron.edge.strong"] = line(0.17),
-	["zeron.composer.solid"] = "#161a21",
-	["zeron.composer.tint"] = "#161a21",
-	["zeron.composer.focus"] = "#181c24",
-	["zeron.composer.edge"] = line(0.085),
-	["zeron.composer.radius"] = 16,
+	["arbor.hot.bg"] = "#ff5f45",
+	["arbor.hot.ink"] = "#1a0703",
+	["arbor.hot.hover"] = "#e35741",
+	["arbor.hot.active"] = "#cc503d",
+	["arbor.page.bg"] = "#0f1217",
+	["arbor.page.edge"] = line(0.085),
+	["arbor.edge.strong"] = line(0.17),
+	["arbor.composer.solid"] = "#161a21",
+	["arbor.composer.tint"] = "#161a21",
+	["arbor.composer.focus"] = "#181c24",
+	["arbor.composer.edge"] = line(0.085),
+	["arbor.composer.radius"] = 16,
 	["popover.bg"] = "#161a21",
-	["zeron.menu.solid"] = "#161a21",
-	["zeron.switch.track"] = line(0.17),
-	["zeron.switch.knob"] = "#98a0ac",
-	["zeron.secondary.bg"] = line(0.1),
-	["zeron.secondary.hover"] = line(0.14),
-	["zeron.secondary.active"] = line(0.18),
-	["zeron.prose.bubble.bg"] = line(0.1),
-	["zeron.prose.bubble.radius"] = 12,
-	["zeron.prose.code.inline"] = 12,
-	["zeron.prose.code_wash"] = line(0.1),
-	["zeron.selected.flat.bg"] = line(0.1),
-	["zeron.rule"] = line(0.085),
-	["zeron.status.input"] = "#ff5f45",
-	["zeron.status.dot.input"] = "#ff5f45",
+	["arbor.menu.solid"] = "#161a21",
+	["arbor.switch.track"] = line(0.17),
+	["arbor.switch.knob"] = "#98a0ac",
+	["arbor.secondary.bg"] = line(0.1),
+	["arbor.secondary.hover"] = line(0.14),
+	["arbor.secondary.active"] = line(0.18),
+	["arbor.prose.bubble.bg"] = line(0.1),
+	["arbor.prose.bubble.radius"] = 12,
+	["arbor.prose.code.inline"] = 12,
+	["arbor.prose.code_wash"] = line(0.1),
+	["arbor.selected.flat.bg"] = line(0.1),
+	["arbor.rule"] = line(0.085),
+	["arbor.status.input"] = "#ff5f45",
+	["arbor.status.dot.input"] = "#ff5f45",
 	["hover"] = line(0.06),
-	["zeron.composer.shadow"] = "0 24 60 -28 #000000",
-	["zeron.composer.rest"] = "0 24 60 -28 #000000",
-	["zeron.tone.success.wash"] = "#50be781c",
-	["zeron.tone.danger.wash"] = "#eb645a1f",
+	["arbor.composer.shadow"] = "0 24 60 -28 #000000",
+	["arbor.composer.rest"] = "0 24 60 -28 #000000",
+	["arbor.tone.success.wash"] = "#50be781c",
+	["arbor.tone.danger.wash"] = "#eb645a1f",
 }
 
 local LOGO = {
@@ -330,7 +330,7 @@ local Flight = ui.component(function(props: FlightProps): Node
 			local s = size:get()
 			local x, y, r = props.place(s.w, s.h)
 			local _, fast = props.beats()
-			local hr, hg, hb = rgb_of((props.hot or ui.theme.get("zeron.hot.bg")) :: string)
+			local hr, hg, hb = rgb_of((props.hot or ui.theme.get("arbor.hot.bg")) :: string)
 			local ptr = last_ptr:get()
 			local ta = talk_amp:get()
 			local r_or_talk = if ta > 0.001 then -ta else reach:get() * 92
@@ -419,7 +419,7 @@ function M.Home(props: any): Node
 						w_full = true,
 						max_w = 720,
 						h = 240,
-						params = { "$text.primary", "$zeron.hot.bg", parts.ZERO, parts.ZERO },
+						params = { "$text.primary", "$arbor.hot.bg", parts.ZERO, parts.ZERO },
 					},
 				}
 			end, function(): Node
@@ -467,7 +467,7 @@ function M.Working(): Node
 			w_full = true,
 			max_w = 480,
 			h = 124,
-			params = { "$text.primary", "$zeron.hot.bg", parts.ZERO, parts.ZERO },
+			params = { "$text.primary", "$arbor.hot.bg", parts.ZERO, parts.ZERO },
 		},
 	}
 end
@@ -597,7 +597,7 @@ M.Fleet = ui.component(function(props: { tasks: () -> { any } }): Node
 				local span = x1 - x0
 				local sp0 = if h < 250 then 6 elseif h < 300 then 10 else 14
 				local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
-				local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+				local hot = string.sub(ui.theme.get("arbor.hot.bg") :: string, 1, 7)
 				local pi = math.pi
 				local sin = math.sin
 				local min = math.min
@@ -781,7 +781,7 @@ M.Ask = ui.component(function(props: { answer: (() -> string?)?, pointer: (() ->
 		shrink = 0,
 		params = function(): { any }
 			local ptr = last_ptr:get()
-			return { "$text.primary", "$zeron.hot.bg", { done:get(), gone:get(), 0, 0 }, { ptr.x, ptr.y, reach:get() * 68, 0 } }
+			return { "$text.primary", "$arbor.hot.bg", { done:get(), gone:get(), 0, 0 }, { ptr.x, ptr.y, reach:get() * 68, 0 } }
 		end,
 	}
 end)
@@ -976,7 +976,7 @@ M.Wire = ui.component(function(props: { state: () -> "rest" | "work" | "ask" | "
 			end
 			local x0 = (w - (n - 1) * 7) * 0.5
 			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
-			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("arbor.hot.bg") :: string, 1, 7)
 			local sin = math.sin
 			local abs = math.abs
 			local max = math.max
@@ -1057,7 +1057,7 @@ function M.Voice(loud: () -> number, h: number, w: number?): Node
 			return loud() > 0.001
 		end,
 		params = function(): { any }
-			return { "$text.primary", "$zeron.hot.bg", { 3, math.clamp(loud(), 0, 1), 0.5, 0 }, parts.ZERO }
+			return { "$text.primary", "$arbor.hot.bg", { 3, math.clamp(loud(), 0, 1), 0.5, 0 }, parts.ZERO }
 		end,
 	}
 end
@@ -1087,7 +1087,7 @@ M.Day = ui.component(function(props: { hours: () -> { string? }, rows: (() -> { 
 			local rows = matrix()
 			local n_rows = math.max(1, #rows)
 			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
-			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("arbor.hot.bg") :: string, 1, 7)
 			local muted = string.sub(ui.theme.get("text.secondary") :: string, 1, 7)
 			local faint = line(0.17)
 			local function col_x(i: number): number
@@ -1246,7 +1246,7 @@ M.Effort = ui.component(function(props: { count: () -> number, active: () -> num
 			local n = math.max(1, props.count())
 			local active = props.active()
 			local ink = string.sub(ui.theme.get("text.primary") :: string, 1, 7)
-			local hot = string.sub(ui.theme.get("zeron.hot.bg") :: string, 1, 7)
+			local hot = string.sub(ui.theme.get("arbor.hot.bg") :: string, 1, 7)
 			local y = h * 0.52
 			for i = 0, n - 1 do
 				local frac = if n > 1 then i / (n - 1) else 0.5

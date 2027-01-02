@@ -1,7 +1,8 @@
 local M = {}
 
 local BACKTICK, TILDE, DOLLAR, SLASH, NEWLINE, SPACE, TAB, BRACKET = 96, 126, 36, 92, 10, 32, 9, 91
-local ZERON_LINK = "^%[[^%]\n]*%]%(zeron%-[%a]+:[^%)%s]*%)"
+local ARBOR_LINK = "^%[[^%]\n]*%]%(arbor%-[%a]+:[^%)%s]*%)"
+local LEGACY_ZERON_LINK = "^%[[^%]\n]*%]%(zeron%-[%a]+:[^%)%s]*%)"
 local SPECIAL = "[\n\\%[`%$]"
 local DEFINITION = "^[ \t>%-%+%*%d%.%)]*%[[^%]\n]+%]:"
 local HTML = "^[ \t>%-%+%*%d%.%)]*<[%a!%?/]"
@@ -190,8 +191,8 @@ local function read(st: Scan)
 		if b == SLASH then
 			reach = math.max(reach, i)
 			i += 2
-		elseif b == BRACKET and string.match(src, ZERON_LINK, i) then
-			i += #(string.match(src, ZERON_LINK, i) :: string)
+		elseif b == BRACKET and (string.match(src, ARBOR_LINK, i) or string.match(src, LEGACY_ZERON_LINK, i)) then
+			i += #((string.match(src, ARBOR_LINK, i) or string.match(src, LEGACY_ZERON_LINK, i)) :: string)
 			reach = math.max(reach, i - 1)
 		elseif b == BRACKET then
 			local close = string.find(src, "[%]\n]", i + 1)

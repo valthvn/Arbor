@@ -291,7 +291,7 @@ end
 local invocations_stub = require("@app/screens/chat/invocations") :: any
 invocations_stub.read = function(harness: string, target: any): any
 	note(`invocations:{harness}:{target.chat or target.space or "?"}`)
-	return settled(true, { rows = { { kind = "command", name = "review", label = "/review", detail = "Review the diff", link = "[/review](zeron-invoke:review)" } } })
+	return settled(true, { rows = { { kind = "command", name = "review", label = "/review", detail = "Review the diff", link = "[/review](arbor-invoke:review)" } } })
 end
 stub_store.queue = function(id: string, op: any)
 	note(`queue:{id}:{op.op}:{op.item}`)

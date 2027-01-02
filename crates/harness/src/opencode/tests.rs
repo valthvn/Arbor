@@ -2193,7 +2193,7 @@ fn access_config_asks_through_opencode_permission_rules() {
             rule("skill", "*", "allow"),
             rule("subagent", "*", "allow"),
             rule("execute", "*", "allow"),
-            rule("zeron_*", "*", "allow"),
+            rule("arbor_*", "*", "allow"),
             rule("read", "*.env", "ask"),
             rule("read", "*.env.*", "ask"),
             rule("read", "*.env.example", "allow"),

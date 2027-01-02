@@ -52,7 +52,7 @@ ui.div {
 	w = 6,
 	h = 6,
 	rounded = 3,
-	bg = "$zeron.status.dot.working",
+	bg = "$arbor.status.dot.working",
 	opacity = ui.loop { from = 0.4, to = 1, duration = 1200 },
 }
 ```
@@ -209,10 +209,10 @@ local TOOLS: { { { any } } } = {
 		{ "read", "Read", "crates/ui/src/transcript.rs" },
 		{ "agent", "Asked a subagent to", "reproduce the panic on a second chat switch" },
 		{ "edit", "Edited", "crates/ui/src/transcript.rs", 23, 9 },
-		{ "exec", "Ran", "cargo test -p zeron-ui fold_" },
+		{ "exec", "Ran", "cargo test -p arbor-desktop fold_" },
 		{ "todo", "Updated", "the plan" },
 	},
-	{ { "edit", "Edited", "ds/themes/zeron-light.json", 1, 1 } },
+	{ { "edit", "Edited", "ds/themes/arbor-light.json", 1, 1 } },
 	{
 		{ "read", "Read", "crates/ui/src/transcript.rs" },
 		{ "write", "Wrote", "ds/user_message.luau", 118 },

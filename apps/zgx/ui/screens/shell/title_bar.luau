@@ -1,4 +1,4 @@
--- The main window's title bar: the design system's (ds.TitleBar: the window's buttons, the sidebar's toggle, back and forward, at Zeron's places), over the window
+-- The main window's title bar: the design system's (ds.TitleBar: the window's buttons, the sidebar's toggle, back and forward, at Arbor's places), over the window
 
 local ds = require("@ds")
 local route = require("@app/screens/shell/route")
@@ -35,8 +35,8 @@ local function corner_card(size: number): Node
 			w = (18 + stroke) * s,
 			h = (16 + stroke) * s,
 			rounded = raw((4 + stroke / 2) * s),
-			border = "$zeron.glyph.stroke",
-			border_color = "$zeron.bar.ink",
+			border = "$arbor.glyph.stroke",
+			border_color = "$arbor.bar.ink",
 		},
 		ui.div {
 			absolute = true,
@@ -45,7 +45,7 @@ local function corner_card(size: number): Node
 			w = 5.5 * s,
 			h = 4.5 * s,
 			rounded = raw(0.875 * s),
-			bg = "$zeron.bar.ink",
+			bg = "$arbor.bar.ink",
 		},
 	}
 end
@@ -126,7 +126,7 @@ return function(props: Props): Node
 		y = function(): number
 			return if theme_art.on() then theme_art.DROP else 0
 		end,
-		gap = if theme_art.on() then "$space.2" else "$zeron.island.gap",
+		gap = if theme_art.on() then "$space.2" else "$arbor.island.gap",
 		pr = function(): any
 			if not theme_art.on() then
 				return 0
@@ -180,7 +180,7 @@ return function(props: Props): Node
 						items = "center",
 						justify = "center",
 						rounded = "$radius.full",
-						bg = "$zeron.status.working",
+						bg = "$arbor.status.working",
 						pointer_events = "none",
 						ui.text {
 							function(): string
@@ -257,7 +257,7 @@ return function(props: Props): Node
 				on_click = function()
 					fit.toggle_panel()
 				end,
-				ds.SidebarIcon { open = props.files, side = "right", size = 16, ink = "$zeron.bar.ink" },
+				ds.SidebarIcon { open = props.files, side = "right", size = 16, ink = "$arbor.bar.ink" },
 			}
 		),
 	}

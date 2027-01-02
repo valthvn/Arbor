@@ -37,7 +37,7 @@ for _, scheme in { "light", "dark" } do
 		menu = "Fixture",
 		run = function()
 			ui.theme.follow_system(false)
-			ui.theme.current:set(`zeron-{scheme}`)
+			ui.theme.current:set(`arbor-{scheme}`)
 		end,
 	}
 end
@@ -127,7 +127,7 @@ local snapshot = {
 home_api.actions = function(space: string, device: string?): any
 	note(`actions:{space}:{device or ""}`)
 	if actions_fail then
-		return settled(false, { message = "The engine couldn't read zeron.json" })
+		return settled(false, { message = "The engine couldn't read arbor.json" })
 	end
 	return settled(true, table.clone(snapshot))
 end
@@ -307,7 +307,7 @@ local generation = ui.state("test_home_generation", 1)
 return ui.column {
 	w_full = true,
 	h_full = true,
-	bg = "$zeron.window",
+	bg = "$arbor.window",
 	on_focus = function()
 		Panel.focus_moved()
 	end,

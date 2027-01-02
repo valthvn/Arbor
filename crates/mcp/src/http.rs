@@ -21,7 +21,7 @@ use tokio::sync::mpsc;
 use crate::jsonrpc::{cap_reply, error_response, handle_request_with_context};
 use crate::pool::ExternalMcpPool;
 use crate::tools::Tools;
-use crate::zeron::Origin;
+use crate::arbor::Origin;
 
 pub const CLI_HEADER: &str = "x-arbor-cli";
 
@@ -1794,7 +1794,7 @@ fn check_modern_headers(
 }
 
 fn server_info() -> Value {
-    json!({ "name": "zeron", "version": env!("CARGO_PKG_VERSION") })
+    json!({ "name": "arbor", "version": env!("CARGO_PKG_VERSION") })
 }
 
 fn modernize(mut response: Value, method: &str) -> Value {

@@ -202,7 +202,7 @@ local GROUPS: { Group } = {
 					for _, step in STEPS do
 						table.insert(head, ui.text { step, w = SWATCH, shrink = 0, font = "$font.mono", text_size = "$font.size.xs", color = "$text.tertiary", align = "center" })
 					end
-					local rows: { Node } = { ui.row { gap = "$zeron.space.hair", table.unpack(head) } }
+					local rows: { Node } = { ui.row { gap = "$arbor.space.hair", table.unpack(head) } }
 					for _, hue in HUES do
 						local cells: { Node } = { ds.Text { hue, style = "caption", tone = "secondary", w = NAME, shrink = 0 } }
 						for _, step in STEPS do
@@ -215,9 +215,9 @@ local GROUPS: { Group } = {
 								tooltip = `palette.{hue}.{step}`,
 							})
 						end
-						table.insert(rows, ui.row { gap = "$zeron.space.hair", items = "center", table.unpack(cells) })
+						table.insert(rows, ui.row { gap = "$arbor.space.hair", items = "center", table.unpack(cells) })
 					end
-					return ui.column { gap = "$zeron.space.hair", table.unpack(rows) }
+					return ui.column { gap = "$arbor.space.hair", table.unpack(rows) }
 				end,
 			},
 			(function(): Page
@@ -476,9 +476,9 @@ local GROUPS: { Group } = {
 					}
 					local projects: { SidebarTypes.Project } = {
 						{
-							id = "zeron",
+							id = "arbor",
 							name = "Arbor",
-							src = "assets/favicons/zeron.png",
+							src = "assets/favicons/arbor.png",
 							hue = "violet",
 							sessions = {
 								{ id = "s-onboarding", created = "2d", title = "Onboarding in zgx", status = "working", time = "now", agent = "claude", device = "MacBook Pro", branch = "zeron/zgx-onboarding", pr = { number = 1094, state = "draft", title = "zgx onboarding and design system" } },
@@ -683,7 +683,7 @@ local GROUPS: { Group } = {
 					local page_ref = ui.ref()
 					local DOCK: SpringOptions = { stiffness = 730, damping = 54 }
 					local dock_ref = ui.ref()
-					local project = ui.state("demo_sidebar_project", "zeron" :: string?)
+					local project = ui.state("demo_sidebar_project", "arbor" :: string?)
 					local project_choices: { ComposerTypes.Project } = {}
 					for _, p in projects do
 						table.insert(project_choices, { value = p.id, label = p.name, hue = p.hue, src = p.src })
@@ -1583,7 +1583,7 @@ local GROUPS: { Group } = {
 					return ui.column {
 						gap = "$space.6",
 						block("IN A CHAT'S HEADER", ui.column { gap = "$space.3", table.unpack(header) }),
-						block("IN A LIST", ui.column { gap = "$zeron.list.gap", table.unpack(rows) }),
+						block("IN A LIST", ui.column { gap = "$arbor.list.gap", table.unpack(rows) }),
 						block("WITH THEIR NAMES", row(table.unpack(tags))),
 						block("GLYPHS", row(table.unpack(glyphs))),
 					}
@@ -1610,7 +1610,7 @@ ROUTES.sidebar_session = "/sidebar/session/:id"
 router = ui.router {
 	routes = ROUTES,
 	initial = ROUTES[page:peek()] or "/buttons",
-	scheme = "zeron-gallery",
+	scheme = "arbor-gallery",
 }
 ui.effect(function()
 	local id = page_of(router.route:get().name)
@@ -1677,7 +1677,7 @@ local function nav(): Node
 				grow = 1,
 				fade = { 16, 16 },
 				fade_overflow = true,
-				ui.column { w_full = true, px = "$space.3", pb = "$space.3", gap = "$zeron.list.gap", table.unpack(items) },
+				ui.column { w_full = true, px = "$space.3", pb = "$space.3", gap = "$arbor.list.gap", table.unpack(items) },
 			},
 		},
 	}
@@ -1865,10 +1865,10 @@ return ui.overlay {
 	w_full = true,
 	h_full = true,
 	theme = function()
-		return if dark:get() then "zeron-dark" else "zeron-light"
+		return if dark:get() then "arbor-dark" else "arbor-light"
 	end,
 	bg = function()
-		return if frosted:get() then "$background" else "$zeron.window"
+		return if frosted:get() then "$background" else "$arbor.window"
 	end,
 	ui.div { absolute = true, left = 0, right = 0, top = 0, h = TITLEBAR, window_drag = true },
 	ui.row {

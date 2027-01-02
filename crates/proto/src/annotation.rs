@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
 
-pub const ANNOTATION_SCHEME: &str = "zeron-annotation:";
+pub const ANNOTATION_SCHEME: &str = "arbor-annotation:";
+pub const LEGACY_ANNOTATION_SCHEME: &str = "zeron-annotation:";
 
 const MAX_HTML: usize = 2_400;
 const MAX_TEXT: usize = 240;
@@ -171,7 +172,7 @@ fn escape_envelope(text: &str) -> String {
 }
 
 pub fn annotation_links(text: &str) -> Vec<(Range<usize>, BrowserAnnotation)> {
-    if !text.contains(ANNOTATION_SCHEME) {
+    if !text.contains(ANNOTATION_SCHEME) && !text.contains(LEGACY_ANNOTATION_SCHEME) {
         return Vec::new();
     }
     let mut links = Vec::new();
@@ -188,7 +189,7 @@ pub fn annotation_links(text: &str) -> Vec<(Range<usize>, BrowserAnnotation)> {
         let pulldown_cmark::Event::Start(pulldown_cmark::Tag::Link { dest_url, .. }) = event else {
             continue;
         };
-        let Some(hex) = dest_url.strip_prefix(ANNOTATION_SCHEME) else {
+        let Some(hex) = dest_url.strip_prefix(ANNOTATION_SCHEME).or_else(|| dest_url.strip_prefix(LEGACY_ANNOTATION_SCHEME)) else {
             continue;
         };
         if hex.len() % 2 != 0 || !hex.is_ascii() {

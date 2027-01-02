@@ -527,9 +527,9 @@ pub fn write_private_in_existing_dir(dir: &Path, name: &str, bytes: &[u8]) -> Re
 /// Hidden per-transaction provenance marker written inside a privately staged
 /// `NewPlugin` directory before publication and removed once `.state.json.rollback`
 /// has been durably cleared. Ignored by plugin hashing, snapshots, exports, and
-/// file watching, so normal edits to scaffold files or `zeron-plugin.json` while
+/// file watching, so normal edits to scaffold files or `arbor-plugin.json` while
 /// a rollback journal is still on disk never invalidate publication evidence.
-pub const PUBLISH_TOKEN_FILE: &str = ".zeron-publish";
+pub const PUBLISH_TOKEN_FILE: &str = ".arbor-publish";
 const MAX_PUBLISH_TOKEN_BYTES: usize = 256;
 
 /// Whether direct entry `name` exists (without following symlinks/junctions)
@@ -695,7 +695,7 @@ fn published_evidence_matches_in_dir_handle(
 ///   unreadable).
 /// - Verify inside the SAME open directory handle whether `<pending_id>` was
 ///   published by THIS exact transaction (matching BOTH `staged_identity` AND
-///   `<pending_id>/zeron-plugin.json`'s SHA-256 digest), choosing `committed`
+///   `<pending_id>/arbor-plugin.json`'s SHA-256 digest), choosing `committed`
 ///   if published and `previous` otherwise (and failing closed on transient OS
 ///   read errors).
 /// - Heal disk inside the SAME directory handle by durably writing `name`
@@ -1333,7 +1333,7 @@ pub struct PinnedRoot {
     root_identity: DirIdentity,
 }
 
-/// Result of reading `zeron-plugin.json` directly from a [`PinnedRoot`].
+/// Result of reading `arbor-plugin.json` directly from a [`PinnedRoot`].
 pub(super) enum ManifestReadError {
     Missing,
     Link,
@@ -1539,7 +1539,7 @@ impl PinnedRoot {
         Ok(names)
     }
 
-    /// Read `zeron-plugin.json` directly inside this pinned plugin directory
+    /// Read `arbor-plugin.json` directly inside this pinned plugin directory
     /// handle without following symlinks/junctions, matching `scan::inspect`'s
     /// error classification.
     pub(super) fn read_manifest_for_inspect(&self) -> Result<Vec<u8>, ManifestReadError> {
@@ -1616,7 +1616,7 @@ impl PinnedRoot {
         }
     }
 
-    /// Hash every non-dot regular file (excluding `zeron-plugin.json`) strictly
+    /// Hash every non-dot regular file (excluding `arbor-plugin.json`) strictly
     /// relative to this pinned plugin directory handle without following links
     /// or junctions, matching `files::hash_files_checked` error classification.
     pub(super) fn hash_files_for_inspect(&self) -> Result<FileHashes, (String, bool)> {
@@ -1947,7 +1947,7 @@ impl PinnedRoot {
         }
     }
 
-    /// Read `zeron-plugin.json` and hash every non-dot regular file strictly
+    /// Read `arbor-plugin.json` and hash every non-dot regular file strictly
     /// relative to this pinned plugin directory handle without reopening any
     /// pathname or following any symlink/junction, preserving transient vs
     /// permanent error classification.
@@ -2002,7 +2002,7 @@ impl PinnedRoot {
                             let bytes = read_bounded_checked(
                                 &mut file,
                                 MAX_MANIFEST_BYTES,
-                                "Its zeron-plugin.json can't be read",
+                                "Its arbor-plugin.json can't be read",
                             )?;
                             *manifest = Some(bytes);
                         } else {
@@ -2035,7 +2035,7 @@ impl PinnedRoot {
                 &mut total_bytes,
             )?;
             let manifest_bytes = manifest
-                .ok_or_else(|| CacheVerifyError::Invalid("It has no zeron-plugin.json".into()))?;
+                .ok_or_else(|| CacheVerifyError::Invalid("It has no arbor-plugin.json".into()))?;
             Ok((manifest_bytes, files))
         }
         #[cfg(windows)]
@@ -2103,7 +2103,7 @@ impl PinnedRoot {
                             let bytes = read_bounded_checked(
                                 &mut file,
                                 MAX_MANIFEST_BYTES,
-                                "Its zeron-plugin.json can't be read",
+                                "Its arbor-plugin.json can't be read",
                             )?;
                             *manifest = Some(bytes);
                         } else {
@@ -2136,7 +2136,7 @@ impl PinnedRoot {
                 &mut total_bytes,
             )?;
             let manifest_bytes = manifest
-                .ok_or_else(|| CacheVerifyError::Invalid("It has no zeron-plugin.json".into()))?;
+                .ok_or_else(|| CacheVerifyError::Invalid("It has no arbor-plugin.json".into()))?;
             Ok((manifest_bytes, files))
         }
     }

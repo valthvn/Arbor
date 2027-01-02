@@ -229,7 +229,7 @@ impl Catalog {
             (
                 root.clone(),
                 std::cmp::Reverse(framework(&l.args).1),
-                std::cmp::Reverse(l.zeron_owned),
+                std::cmp::Reverse(l.arbor_owned),
                 l.started_at,
                 l.pid,
                 l.address,
@@ -351,7 +351,7 @@ impl Catalog {
                 pid: listener.pid,
                 cwd: listener.cwd.to_string_lossy().into_owned(),
                 started_at: listener.started_at,
-                zeron_owned: listener.zeron_owned,
+                arbor_owned: listener.arbor_owned,
                 chat_id: listener.chat_id.clone(),
                 process: process_label(&listener.args),
             };
@@ -404,7 +404,7 @@ mod tests {
             ],
             started_at: pid as u64,
             address: ([127, 0, 0, 1], port).into(),
-            zeron_owned: true,
+            arbor_owned: true,
             origin: Some("chat:chat".into()),
             chat_id: Some("chat".into()),
             signing_in: false,

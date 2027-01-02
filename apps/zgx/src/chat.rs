@@ -4080,7 +4080,7 @@ fn quote_chip(place: &str, body: &str) -> Value {
     ])
 }
 
-const ANNOTATION_SCHEME: &str = "](zeron-annotation:";
+const ANNOTATION_SCHEME: &str = "](arbor-annotation:";
 
 struct Pick {
     index: u32,
@@ -7881,7 +7881,7 @@ mod tests {
 
     #[test]
     fn attached_chats_are_cards_and_mentioned_ones_stay_in_the_words() {
-        let block = format!("{CHATS_HEADER}\n- [Fix the build](zeron-chat:c1)\n- [Write \\[docs\\]](zeron-chat:c2)");
+        let block = format!("{CHATS_HEADER}\n- [Fix the build](arbor-chat:c1)\n- [Write \\[docs\\]](arbor-chat:c2)");
         let (words, chats) = split_chats(&format!("look at these\n\n{block}"));
         assert_eq!(words, "look at these");
         assert_eq!(
@@ -7890,10 +7890,10 @@ mod tests {
         );
         let (words, chats) = split_chats(&block);
         assert_eq!((words.as_str(), chats.len()), ("", 2));
-        let mention = "ask [Fix the build](zeron-chat:c1) about it";
+        let mention = "ask [Fix the build](arbor-chat:c1) about it";
         assert_eq!(split_chats(mention), (mention.to_owned(), Vec::new()));
         for odd in [
-            format!("hi\n\n{CHATS_HEADER}\n- see [Fix](zeron-chat:c1)"),
+            format!("hi\n\n{CHATS_HEADER}\n- see [Fix](arbor-chat:c1)"),
             format!("hi\n\n{CHATS_HEADER}\n- [site](https://example.com)"),
         ] {
             assert_eq!(split_chats(&odd), (odd.clone(), Vec::new()), "{odd}");
@@ -8304,7 +8304,7 @@ mod tests {
     #[test]
     fn a_row_plainly_there_is_one_building_it_makes() {
         let tool = |id: &str| json!({ "kind": "tool", "id": id, "resolved": true, "call": { "kind": "exec", "command": "ls" } });
-        let show = json!({ "kind": "tool", "id": "s", "resolved": true, "call": { "kind": "mcp", "server": "zeron", "tool": "show_visual", "input": {} } });
+        let show = json!({ "kind": "tool", "id": "s", "resolved": true, "call": { "kind": "mcp", "server": "arbor", "tool": "show_visual", "input": {} } });
         let thought = |text: &str| json!({ "kind": "reasoning", "id": "r", "text": text });
         let reply = |parts: Vec<Json>| json!({ "id": "a", "role": "assistant", "status": "done", "parts": parts });
         let cases = [
@@ -8347,7 +8347,7 @@ mod tests {
     fn display_tools_are_their_output_alone() {
         let mcp = |id: &str, tool: &str, resolved: bool, error: bool| {
             json!({ "kind": "tool", "id": id, "resolved": resolved, "isError": error, "output": "no such file: chart.png",
-                    "call": { "kind": "mcp", "server": "zeron", "tool": tool, "input": {} } })
+                    "call": { "kind": "mcp", "server": "arbor", "tool": tool, "input": {} } })
         };
         let exec = |id: &str| json!({ "kind": "tool", "id": id, "resolved": true, "isError": false, "call": { "kind": "exec", "command": "ls" } });
         let reply = |parts: Vec<Json>| json!({ "id": "a1", "role": "assistant", "status": "complete", "parts": parts });
@@ -8377,7 +8377,7 @@ mod tests {
     fn pictures_an_agent_shows_sit_in_the_reply_in_place() {
         let mcp = |id: &str, error: bool| {
             json!({ "kind": "tool", "id": id, "resolved": true, "isError": error, "output": "visual:2: attempt to index nil",
-                    "call": { "kind": "mcp", "server": "zeron", "tool": "mcp__zeron__show_image", "input": {} } })
+                    "call": { "kind": "mcp", "server": "arbor", "tool": "mcp__zeron__show_image", "input": {} } })
         };
         let image = |id: &str, name: &str| json!({ "kind": "image", "id": id, "path": format!("/u/{name}"), "name": name, "mimeType": "image/png" });
         let exec = |id: &str| json!({ "kind": "tool", "id": id, "resolved": true, "isError": false, "call": { "kind": "exec", "command": "ls" } });

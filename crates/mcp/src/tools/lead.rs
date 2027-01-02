@@ -11,7 +11,7 @@ use super::{
     ActArgs, AnswerArg, ChatKind, CreateChatArgs, ReadChatArgs, RespondArgs, SendArgs, ToolDef, Tools, parse,
 };
 use super::lead_bots;
-use crate::zeron::{resolve_chat_in, session_for, short};
+use crate::arbor::{resolve_chat_in, session_for, short};
 
 const STOP_LIMIT: Duration = Duration::from_secs(15);
 
@@ -474,7 +474,7 @@ fn asked(id: &Value) -> bool {
 
 impl Tools {
     pub(crate) fn is_lead(&self) -> bool {
-        self.zeron
+        self.arbor
             .origin()
             .chat_id
             .as_deref()
@@ -517,7 +517,7 @@ impl Tools {
 
     /// A task by id, id prefix or title: never Lead's own conversation, nor an agent's subagent.
     async fn task(&self, key: &str) -> anyhow::Result<Chat> {
-        let mut chats = self.zeron.chats().await?;
+        let mut chats = self.arbor.chats().await?;
         chats.retain(|c| c.is_top_level() && !c.archived);
         resolve_chat_in(&chats, key.trim()).map_err(|_| {
             anyhow::anyhow!("no single task matches {key:?} (see list_tasks)")
@@ -535,10 +535,10 @@ impl Tools {
 
     async fn lead_tasks(&self, args: ListTasksArgs) -> anyhow::Result<Value> {
         let (mut chats, spaces, sessions) =
-            tokio::try_join!(self.zeron.chats(), self.zeron.spaces(), self.zeron.sessions())?;
+            tokio::try_join!(self.arbor.chats(), self.arbor.spaces(), self.arbor.sessions())?;
         chats.retain(|c| c.is_top_level() && !c.archived);
         if let Some(project) = args.project.as_deref() {
-            let space = self.zeron.resolve_space(project).await?;
+            let space = self.arbor.resolve_space(project).await?;
             chats.retain(|c| c.space_id.as_deref() == Some(space.id.as_str()));
         }
         chats.sort_by_key(|c| std::cmp::Reverse(c.last_message_at.unwrap_or(c.created_at)));
@@ -577,8 +577,8 @@ impl Tools {
     }
 
     async fn lead_agents(&self) -> anyhow::Result<Value> {
-        let harnesses = self.zeron.harnesses().await?;
-        let accounts: AgentAccountsSnapshot = match self.zeron.call(methods::LIST_AGENT_ACCOUNTS, json!({})).await {
+        let harnesses = self.arbor.harnesses().await?;
+        let accounts: AgentAccountsSnapshot = match self.arbor.call(methods::LIST_AGENT_ACCOUNTS, json!({})).await {
             Ok(value) => serde_json::from_value(value).unwrap_or_default(),
             Err(_) => AgentAccountsSnapshot::default(),
         };
@@ -613,8 +613,8 @@ impl Tools {
                 "small must be one of: {}",
                 SMALL_TASK_TITLES.join(", ")
             );
-            let space = self.zeron.resolve_space(&args.project).await?;
-            let (chats, sessions) = tokio::try_join!(self.zeron.chats(), self.zeron.sessions())?;
+            let space = self.arbor.resolve_space(&args.project).await?;
+            let (chats, sessions) = tokio::try_join!(self.arbor.chats(), self.arbor.sessions())?;
             let shared = chats
                 .into_iter()
                 .filter(|chat| {
@@ -763,7 +763,7 @@ impl Tools {
             )
         })?;
         let harness = current.harness;
-        let models = self.zeron.models(harness).await?;
+        let models = self.arbor.models(harness).await?;
         let asked_model = args
             .model
             .as_deref()
@@ -881,10 +881,10 @@ impl Tools {
             }));
         }
 
-        let sessions = self.zeron.sessions().await?;
+        let sessions = self.arbor.sessions().await?;
         let working = session_for(&sessions, &task).is_some_and(|s| s.status == SessionStatus::Working);
         let said = self
-            .zeron
+            .arbor
             .mutate(json!({
                 "op": "setChatConfig",
                 "chatId": task.id,
@@ -926,7 +926,7 @@ impl Tools {
         if asked_model.is_none() && asked_effort.is_none() {
             return Ok((None, None));
         }
-        let models = self.zeron.models(harness).await?;
+        let models = self.arbor.models(harness).await?;
         let chosen = match asked_model {
             Some(raw) => {
                 let candidate = raw
@@ -990,7 +990,7 @@ impl Tools {
                 vec![id]
             }
             None => self
-                .zeron
+                .arbor
                 .harnesses()
                 .await?
                 .into_iter()
@@ -1000,7 +1000,7 @@ impl Tools {
         };
         let mut out = Vec::new();
         for harness in harnesses {
-            let models = self.zeron.models(harness).await.unwrap_or_default();
+            let models = self.arbor.models(harness).await.unwrap_or_default();
             out.push(json!({
                 "agent": harness,
                 "models": models.iter().map(|m| json!({
@@ -1059,7 +1059,7 @@ impl Tools {
         let mut changed = false;
         if config != current {
             let said = self
-                .zeron
+                .arbor
                 .mutate(json!({
                     "op": "setChatConfig",
                     "chatId": task.id,
@@ -1133,9 +1133,9 @@ impl Tools {
             "give either `name` (to create a new project folder) or `path` (to add an existing git folder)"
         );
         let repo = if let Some(path) = existing_path {
-            self.zeron.call(methods::ADD_REPO, json!({ "path": path })).await?
+            self.arbor.call(methods::ADD_REPO, json!({ "path": path })).await?
         } else {
-            self.zeron
+            self.arbor
                 .call(
                     methods::CREATE_REPO,
                     json!({
@@ -1152,7 +1152,7 @@ impl Tools {
         let display = name
             .or_else(|| repo["name"].as_str())
             .map(str::to_owned);
-        let spaces = self.zeron.spaces().await?;
+        let spaces = self.arbor.spaces().await?;
         if let Some(existing) = spaces.iter().find(|s| s.path == repo_path) {
             return Ok(json!({
                 "id": existing.id,
@@ -1162,8 +1162,8 @@ impl Tools {
             }));
         }
         let space_id = uuid::Uuid::new_v4().to_string();
-        let device_id = self.zeron.local_device_id().await?;
-        self.zeron
+        let device_id = self.arbor.local_device_id().await?;
+        self.arbor
             .mutate(json!({
                 "op": "createSpace",
                 "spaceId": space_id,
@@ -1189,9 +1189,9 @@ impl Tools {
             !segments.is_empty() && segments.iter().all(|s| *s != "." && *s != ".."),
             "invalid relative directory path {raw:?}"
         );
-        let space = self.zeron.resolve_space(&args.project).await?;
+        let space = self.arbor.resolve_space(&args.project).await?;
         let listed = self
-            .zeron
+            .arbor
             .call(
                 methods::LIST_WORKSPACE_DIRECTORY,
                 json!({ "spaceId": space.id, "directory": "" }),
@@ -1210,7 +1210,7 @@ impl Tools {
             }
             current.push_str(segment);
             let outcome = self
-                .zeron
+                .arbor
                 .call(
                     methods::CREATE_WORKSPACE_ENTRY,
                     json!({
@@ -1249,7 +1249,7 @@ impl Tools {
                 name: name.to_owned(),
             },
         };
-        self.zeron
+        self.arbor
             .mutate(json!({ "op": "changeSidebarPin", "change": create }))
             .await?;
         for session_id in session_ids {
@@ -1261,7 +1261,7 @@ impl Tools {
                     before: None,
                 },
             };
-            self.zeron
+            self.arbor
                 .mutate(json!({ "op": "changeSidebarPin", "change": assign }))
                 .await?;
         }
@@ -1289,7 +1289,7 @@ impl Tools {
         anyhow::ensure!(!title.is_empty(), "title is empty");
         let task = self.task(&args.task).await?;
         let said = self
-            .zeron
+            .arbor
             .mutate(json!({
                 "op": "renameChat",
                 "chatId": task.id,
@@ -1340,7 +1340,7 @@ impl Tools {
             })
         };
         let settings = self
-            .zeron
+            .arbor
             .call(methods::SET_LEAD_BRAIN, json!({ "brain": brain }))
             .await?;
         Ok(json!({
@@ -1516,7 +1516,7 @@ impl Tools {
     async fn lead_continue(&self, args: ContinueArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
         let said = self
-            .zeron
+            .arbor
             .call(
                 methods::CONTINUE_TASK,
                 json!({ "chatId": task.id, "when": args.when, "harness": args.agent, "model": args.model, "at": args.at }),
@@ -1539,7 +1539,7 @@ impl Tools {
 
     async fn lead_settle(&self, method: &str, args: OneTaskArgs) -> anyhow::Result<Value> {
         let task = self.task(&args.task).await?;
-        self.zeron.call(method, json!({ "chatId": task.id })).await?;
+        self.arbor.call(method, json!({ "chatId": task.id })).await?;
         Ok(json!({ "task": task.id, "title": task.title, "done": false, "note": ASKED }))
     }
 
@@ -1556,12 +1556,12 @@ impl Tools {
             "title": args.title,
             "html": args.html,
         });
-        self.zeron.call(methods::SHOW_PERSON, params).await?;
+        self.arbor.call(methods::SHOW_PERSON, params).await?;
         Ok(json!({ "shown": args.what, "task": task.map(|t| t.title) }))
     }
 
     async fn lead_memory(&self) -> anyhow::Result<Value> {
-        let files = self.zeron.call(methods::LEAD_MEMORY, json!({})).await?;
+        let files = self.arbor.call(methods::LEAD_MEMORY, json!({})).await?;
         Ok(json!({
             "memory": files.as_array().into_iter().flatten().map(|f| json!({
                 "about": f["name"], "project": f["project"], "text": f["text"],
@@ -1571,7 +1571,7 @@ impl Tools {
 
     async fn lead_note(&self, method: &str, args: MemoryArgs) -> anyhow::Result<Value> {
         let project = match args.project.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
-            Some(key) => Some(self.zeron.resolve_space(key).await?),
+            Some(key) => Some(self.arbor.resolve_space(key).await?),
             None => None,
         };
         let params = json!({
@@ -1579,13 +1579,13 @@ impl Tools {
             "text": args.text,
             "personAsked": args.person_asked,
         });
-        let done = self.zeron.call(method, params).await?;
+        let done = self.arbor.call(method, params).await?;
         Ok(json!({ "about": project.map_or("the person's preferences".into(), |p| p.display_name().to_owned()), "changed": done["changed"] }))
     }
 
     async fn lead_push(&self, args: PushArgs) -> anyhow::Result<Value> {
-        let project = self.zeron.resolve_space(&args.project).await?;
-        self.zeron.call(methods::PUSH_PROJECT, json!({ "projectId": project.id })).await?;
+        let project = self.arbor.resolve_space(&args.project).await?;
+        self.arbor.call(methods::PUSH_PROJECT, json!({ "projectId": project.id })).await?;
         Ok(json!({ "project": project.display_name(), "done": false, "note": ASKED }))
     }
 
@@ -1599,7 +1599,7 @@ impl Tools {
         );
         let deadline = tokio::time::Instant::now() + STOP_LIMIT;
         loop {
-            let sessions = self.zeron.sessions().await?;
+            let sessions = self.arbor.sessions().await?;
             let busy = session_for(&sessions, task)
                 .is_some_and(|s| matches!(s.status, SessionStatus::Working | SessionStatus::AwaitingInput));
             if !busy {

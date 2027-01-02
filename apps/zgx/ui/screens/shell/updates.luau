@@ -83,16 +83,16 @@ local function skip(list: { any })
 	}
 end
 
-local function zeron_here(): any?
+local function arbor_here(): any?
 	local a: any = about:get()
 	if not a then
 		return nil
 	end
 	if a.moved_on_to then
 		return {
-			id = "here:zeron",
+			id = "here:arbor",
 			connected = true,
-			kind = "zeron",
+			kind = "arbor",
 			installed = a.app_version,
 			latest = a.moved_on_to,
 			phase = "ready",
@@ -108,9 +108,9 @@ local function zeron_here(): any?
 		return nil
 	end
 	local row: any = {
-		id = "here:zeron",
+		id = "here:arbor",
 		connected = true,
-		kind = "zeron",
+		kind = "arbor",
 		installed = a.app_version,
 		latest = a.flow_version or a.latest,
 		phase = if flow == "downloading"
@@ -138,7 +138,7 @@ local rows = ui.computed(function(): { any }
 			table.insert(out, r)
 		end
 	end
-	local here = zeron_here()
+	local here = arbor_here()
 	if here then
 		add(here)
 	end
@@ -157,7 +157,7 @@ local marks = ui.computed(function(): { any }
 	local out: { any } = {}
 	local seen: { [string]: boolean } = {}
 	for _, r in rows:get() do
-		local what = if r.kind == "zeron" then "zeron" else r.harness or r.id
+		local what = if r.kind == "arbor" then "arbor" else r.harness or r.id
 		if not seen[what] then
 			seen[what] = true
 			table.insert(out, r)
@@ -192,7 +192,7 @@ local function state(): string
 end
 
 local function mark_of(r: any, size: number, bare: boolean?): Node
-	if r.kind == "zeron" then
+	if r.kind == "arbor" then
 		local art = theme_art.current()
 		if art then
 			if bare then
@@ -205,14 +205,14 @@ local function mark_of(r: any, size: number, bare: boolean?): Node
 				items = "center",
 				justify = "center",
 				rounded = ui.raw(size * 0.25, "as a mark's tile"),
-				bg = "$zeron.page.bg",
+				bg = "$arbor.page.bg",
 				border = 1,
-				border_color = "$zeron.page.edge",
+				border_color = "$arbor.page.edge",
 				art.Logo(size * 0.62),
 			}
 		end
 		if bare then
-			return ui.svg { src = "assets/icons/zeron-mark.svg", w = size, h = size, shrink = 0 }
+			return ui.svg { src = "assets/icons/arbor-mark.svg", w = size, h = size, shrink = 0 }
 		end
 		return ui.row {
 			w = size,
@@ -221,11 +221,11 @@ local function mark_of(r: any, size: number, bare: boolean?): Node
 			items = "center",
 			justify = "center",
 			rounded = ui.raw(size * 0.25, "as a mark's tile"),
-			bg = "$zeron.mark.bg",
+			bg = "$arbor.mark.bg",
 			border = 1,
-			border_color = "$zeron.mark.border",
+			border_color = "$arbor.mark.border",
 			shadow = "$shadow.sm",
-			ui.svg { src = "assets/icons/zeron-mark.svg", w = size * 0.62, h = size * 0.62, shrink = 0 },
+			ui.svg { src = "assets/icons/arbor-mark.svg", w = size * 0.62, h = size * 0.62, shrink = 0 },
 		}
 	end
 	return ds.AgentMark {
@@ -239,7 +239,7 @@ local function mark_of(r: any, size: number, bare: boolean?): Node
 end
 
 local function name_of(r: any): string
-	return if r.kind == "zeron" then "Arbor" else r.name or ""
+	return if r.kind == "arbor" then "Arbor" else r.name or ""
 end
 
 local function running(): number
@@ -321,7 +321,7 @@ local function act(r: any, close: () -> ())
 		return
 	end
 	local name = name_of(r)
-	if r.kind == "zeron" then
+	if r.kind == "arbor" then
 		if a == "restart" then
 			local about_now: any = about:peek()
 			asked_this_run = true
@@ -436,13 +436,13 @@ local function signature(): string
 end
 
 local function plan(list: { any }): any
-	local out: any = { agents = {}, zeron = nil, skipped = {} }
+	local out: any = { agents = {}, arbor = nil, skipped = {} }
 	for _, r in list do
 		local go = r.connected and r.action == "update"
 		if go and r.kind == "agent" then
 			table.insert(out.agents, r)
 		elseif go then
-			out.zeron = r
+			out.arbor = r
 		elseif r.phase == "available" and not r.connected then
 			table.insert(out.skipped, { r = r, why = locale.s("shell.updates.offline") })
 		elseif r.phase == "available" and r.action == "steps" then
@@ -458,13 +458,13 @@ local function update_all()
 	for _, r in p.agents do
 		act(r, close)
 	end
-	if p.zeron then
-		act(p.zeron, close)
+	if p.arbor then
+		act(p.arbor, close)
 	end
 end
 
 local function going(p: any): number
-	return #p.agents + (if p.zeron then 1 else 0)
+	return #p.agents + (if p.arbor then 1 else 0)
 end
 
 local function can_update_all(): boolean
@@ -521,8 +521,8 @@ end
 local function review_list(): Node
 	local p = plan(rows:peek())
 	local parts: { any } = { w_full = true, pb = "$space.1" }
-	if p.zeron then
-		table.insert(parts, review_row(p.zeron, going_to(p.zeron)))
+	if p.arbor then
+		table.insert(parts, review_row(p.arbor, going_to(p.arbor)))
 	end
 	for _, r in p.agents do
 		table.insert(parts, review_row(r, going_to(r)))
@@ -548,7 +548,7 @@ local function review_list(): Node
 	if #p.agents > 0 then
 		note(locale.s("shell.updates.plan_agents"))
 	end
-	if p.zeron then
+	if p.arbor then
 		note(locale.s("shell.updates.plan_here"))
 	end
 	return ui.column {
@@ -699,8 +699,8 @@ local function tile(at: number): Node
 		w = TILE,
 		h = TILE,
 		if behind
-			then ui.svg { src = CRESCENT, tint = "$zeron.mark.bg", absolute = true, left = 0, top = 0, w = TILE, h = TILE }
-			else ui.div { absolute = true, left = 0, top = 0, w = TILE, h = TILE, rounded = "$radius.full", bg = "$zeron.mark.bg" },
+			then ui.svg { src = CRESCENT, tint = "$arbor.mark.bg", absolute = true, left = 0, top = 0, w = TILE, h = TILE }
+			else ui.div { absolute = true, left = 0, top = 0, w = TILE, h = TILE, rounded = "$radius.full", bg = "$arbor.mark.bg" },
 		ui.row {
 			id = `updates-mark-{at}-glyph`,
 			absolute = true,
@@ -767,7 +767,7 @@ M.Button = ui.component(function(): Node
 			pointer_events = "auto",
 			bg = function(): string
 				if open:get() then
-					return "$zeron.selected.flat.bg"
+					return "$arbor.selected.flat.bg"
 				end
 				return if hovered:get() then "$hover" else "#00000000"
 			end,
@@ -801,7 +801,7 @@ M.Button = ui.component(function(): Node
 					w = ui.raw(6, "compact update indicator dot"),
 					h = ui.raw(6, "compact update indicator dot"),
 					rounded = "$radius.full",
-					bg = "$zeron.hot.bg",
+					bg = "$arbor.hot.bg",
 					aria_hidden = true,
 				}
 			end),

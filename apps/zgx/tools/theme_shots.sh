@@ -5,7 +5,7 @@
 # WAIT: milliseconds before the picture (2500). SIZE: the window (1360x860). SCALE: 1.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-theme="${1:?a theme: coppice or aloft}"
+theme="${1:?a theme: obsidian, coppice or aloft}"
 shift
 [ $# -gt 0 ] || set -- home typed sent lead task review call bot new_bot search settings terminal
 out="${OUT:-$PWD/target/theme-shots/$theme}"

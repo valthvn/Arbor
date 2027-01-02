@@ -99,7 +99,8 @@ struct HarnessPrefsFile {
     titles: TitleSettings,
     native_subagents_off: Vec<HarnessId>,
     code_mode_on: Vec<HarnessId>,
-    zeron_mcp_only_on: Vec<HarnessId>,
+    #[serde(alias = "zeronMcpOnlyOn")]
+    arbor_mcp_only_on: Vec<HarnessId>,
     #[serde(skip_serializing)]
     enabled: Option<Vec<HarnessId>>,
 }
@@ -120,7 +121,7 @@ pub struct NativeSubagentSettings {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-pub struct ZeronMcpOnlySettings {
+pub struct ArborMcpOnlySettings {
     pub supported: Vec<HarnessId>,
     pub on: Vec<HarnessId>,
 }
@@ -616,35 +617,35 @@ impl HarnessRegistry {
         Ok(())
     }
 
-    pub fn zeron_mcp_only(&self, id: HarnessId) -> bool {
-        arbor_harness::supports_zeron_mcp_only(id)
-            && self.prefs().zeron_mcp_only_on.contains(&id)
+    pub fn arbor_mcp_only(&self, id: HarnessId) -> bool {
+        arbor_harness::supports_arbor_mcp_only(id)
+            && self.prefs().arbor_mcp_only_on.contains(&id)
     }
 
-    pub fn zeron_mcp_only_settings(&self) -> ZeronMcpOnlySettings {
+    pub fn arbor_mcp_only_settings(&self) -> ArborMcpOnlySettings {
         let supported: Vec<HarnessId> = self
             .order()
             .iter()
             .copied()
-            .filter(|id| arbor_harness::supports_zeron_mcp_only(*id))
+            .filter(|id| arbor_harness::supports_arbor_mcp_only(*id))
             .collect();
-        let chosen = self.prefs().zeron_mcp_only_on.clone();
+        let chosen = self.prefs().arbor_mcp_only_on.clone();
         let on = chosen
             .into_iter()
-            .filter(|id| self.zeron_mcp_only(*id))
+            .filter(|id| self.arbor_mcp_only(*id))
             .collect();
-        ZeronMcpOnlySettings { supported, on }
+        ArborMcpOnlySettings { supported, on }
     }
 
-    pub fn set_zeron_mcp_only(&self, id: HarnessId, on: bool) -> Result<(), String> {
-        if !arbor_harness::supports_zeron_mcp_only(id) {
+    pub fn set_arbor_mcp_only(&self, id: HarnessId, on: bool) -> Result<(), String> {
+        if !arbor_harness::supports_arbor_mcp_only(id) {
             return Err(format!("{id:?} can't hide its own MCP servers"));
         }
         {
             let mut prefs = self.prefs();
-            match (on, prefs.zeron_mcp_only_on.contains(&id)) {
-                (true, false) => prefs.zeron_mcp_only_on.push(id),
-                (false, true) => prefs.zeron_mcp_only_on.retain(|h| *h != id),
+            match (on, prefs.arbor_mcp_only_on.contains(&id)) {
+                (true, false) => prefs.arbor_mcp_only_on.push(id),
+                (false, true) => prefs.arbor_mcp_only_on.retain(|h| *h != id),
                 _ => return Ok(()),
             }
         }
@@ -720,7 +721,7 @@ impl HarnessRegistry {
             prefs.disabled.retain(|h| *h != id);
             prefs.native_subagents_off.retain(|h| *h != id);
             prefs.code_mode_on.retain(|h| *h != id);
-            prefs.zeron_mcp_only_on.retain(|h| *h != id);
+            prefs.arbor_mcp_only_on.retain(|h| *h != id);
             before
                 != prefs.disabled.len()
                     + prefs.native_subagents_off.len()
@@ -1653,7 +1654,7 @@ mod tests {
     }
 
     #[test]
-    fn zeron_mcp_only_is_off_until_turned_on_and_persists() {
+    fn arbor_mcp_only_is_off_until_turned_on_and_persists() {
         let dir = tempfile::tempdir().unwrap();
         let registry = HarnessRegistry::new();
         registry.load_prefs(dir.path());
@@ -1661,29 +1662,29 @@ mod tests {
         test_slot(&registry, HarnessId::Codex, true);
         test_slot(&registry, HarnessId::Opencode, true);
 
-        assert!(!registry.zeron_mcp_only(HarnessId::Codex));
-        let settings = registry.zeron_mcp_only_settings();
+        assert!(!registry.arbor_mcp_only(HarnessId::Codex));
+        let settings = registry.arbor_mcp_only_settings();
         assert_eq!(settings.supported, vec![HarnessId::ClaudeCode, HarnessId::Codex]);
         assert!(settings.on.is_empty());
 
-        assert!(registry.set_zeron_mcp_only(HarnessId::Opencode, true).is_err());
+        assert!(registry.set_arbor_mcp_only(HarnessId::Opencode, true).is_err());
 
-        registry.set_zeron_mcp_only(HarnessId::Codex, true).unwrap();
-        registry.set_zeron_mcp_only(HarnessId::Codex, true).unwrap();
+        registry.set_arbor_mcp_only(HarnessId::Codex, true).unwrap();
+        registry.set_arbor_mcp_only(HarnessId::Codex, true).unwrap();
         let reloaded = HarnessRegistry::new();
         reloaded.load_prefs(dir.path());
         test_slot(&reloaded, HarnessId::ClaudeCode, true);
         test_slot(&reloaded, HarnessId::Codex, true);
-        assert!(reloaded.zeron_mcp_only(HarnessId::Codex));
-        assert!(!reloaded.zeron_mcp_only(HarnessId::ClaudeCode));
-        assert_eq!(reloaded.zeron_mcp_only_settings().on, vec![HarnessId::Codex]);
+        assert!(reloaded.arbor_mcp_only(HarnessId::Codex));
+        assert!(!reloaded.arbor_mcp_only(HarnessId::ClaudeCode));
+        assert_eq!(reloaded.arbor_mcp_only_settings().on, vec![HarnessId::Codex]);
 
-        reloaded.set_zeron_mcp_only(HarnessId::Codex, false).unwrap();
-        assert!(!reloaded.zeron_mcp_only(HarnessId::Codex));
+        reloaded.set_arbor_mcp_only(HarnessId::Codex, false).unwrap();
+        assert!(!reloaded.arbor_mcp_only(HarnessId::Codex));
 
-        *reloaded.prefs() = serde_json::from_str(r#"{"zeronMcpOnlyOn":["opencode"]}"#).unwrap();
-        assert!(!reloaded.zeron_mcp_only(HarnessId::Opencode));
-        assert!(reloaded.zeron_mcp_only_settings().on.is_empty());
+        *reloaded.prefs() = serde_json::from_str(r#"{"arborMcpOnlyOn":["opencode"]}"#).unwrap();
+        assert!(!reloaded.arbor_mcp_only(HarnessId::Opencode));
+        assert!(reloaded.arbor_mcp_only_settings().on.is_empty());
     }
 
     #[test]

@@ -1662,7 +1662,7 @@ mod tests {
         std::fs::create_dir_all(bundle.join("Contents/MacOS")).unwrap();
         std::fs::write(
             bundle.join("Contents/Info.plist"),
-            format!("<plist><key>ZeronVersion</key><string>{version}</string></plist>"),
+            format!("<plist><key>ArborVersion</key><string>{version}</string></plist>"),
         )
         .unwrap();
         std::fs::write(bundle.join("Contents/MacOS/Arbor Engine"), "").unwrap();
@@ -1694,7 +1694,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let directory = root.path().to_path_buf();
         std::fs::write(directory.join("arbor.exe"), "").unwrap();
-        std::fs::write(directory.join("zeron-version"), "1.0.0").unwrap();
+        std::fs::write(directory.join("arbor-version"), "1.0.0").unwrap();
         let incoming = directory.join(".arbor-update-x").join("arbor.exe");
         std::fs::create_dir_all(incoming.parent().unwrap()).unwrap();
         std::fs::write(&incoming, "").unwrap();
@@ -1742,7 +1742,7 @@ mod tests {
         let Layout::MacBundle { bundle, .. } = &update.layout else { unreachable!() };
         std::fs::write(
             bundle.join("Contents/Info.plist"),
-            "<plist><key>ZeronVersion</key><string>3.0.0</string></plist>",
+            "<plist><key>ArborVersion</key><string>3.0.0</string></plist>",
         )
         .unwrap();
         assert!(!starts_from(data.path(), &earlier));

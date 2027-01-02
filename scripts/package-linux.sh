@@ -58,7 +58,7 @@ sys.exit(r.returncode)' "$ENGINE_BIN" "$@"
     { echo "$ENGINE_BIN didn't say its version" >&2; exit 1; }
   ENGINE_BUILTINS_DIGEST=""
   if LC_ALL=C grep -aq -- "--builtin-plugins-digest" "$ENGINE_BIN" ||
-     LC_ALL=C grep -aq "zeron-builtins-v1" "$ENGINE_BIN"; then
+     LC_ALL=C grep -aq "arbor-builtins-v1" "$ENGINE_BIN"; then
     ENGINE_BUILTINS_DIGEST="$(probe_engine --builtin-plugins-digest | tr -d '\r\n')"
     [[ "$ENGINE_BUILTINS_DIGEST" =~ ^[0-9a-f]{64}$ ]] ||
       { echo "$ENGINE_BIN didn't report a valid --builtin-plugins-digest (got '$ENGINE_BUILTINS_DIGEST'); rebuild arbor-engine from this checkout" >&2; exit 1; }
@@ -119,7 +119,7 @@ if [[ -n "$ZGX_VERSION" ]]; then
   printf '%s\n' "$ZGX_VERSION" >"$STAGE/zgx-package"
   # Each ships the canonical SDK, as scripts/package-zgx-macos.sh.
   for dir in "$STAGE/plugins-builtin/"*/; do
-    cp "$ROOT/apps/zgx/plugins-sdk/zeron.luau" "$dir/zeron.luau"
+    cp "$ROOT/apps/zgx/plugins-sdk/arbor.luau" "$dir/arbor.luau"
   done
   json_files_array() {
     local base="$1"
@@ -192,7 +192,7 @@ with open(sys.argv[1], "r", encoding="utf-8") as fh:
     manifest = json.load(fh)
 builtins_sha = manifest.get("builtins_sha256") or {}
 h = hashlib.sha256()
-h.update(b"zeron-builtins-v1\n")
+h.update(b"arbor-builtins-v1\n")
 for plugin_id in sorted(builtins_sha.keys(), key=lambda s: s.encode("utf-8")):
     files = builtins_sha[plugin_id]
     pid_b = plugin_id.encode("utf-8")

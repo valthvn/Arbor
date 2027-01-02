@@ -1831,7 +1831,7 @@ async fn project_actions_crud_preserves_saved_actions_with_invalid_imports() {
         )
         .unwrap();
     let client = arbor_rpc::memory_client(core.rpc_service());
-    let path = project.join("zeron.json");
+    let path = project.join("arbor.json");
     std::fs::create_dir(&path).unwrap();
     let listed = client
         .call(

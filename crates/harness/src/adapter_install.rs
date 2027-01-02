@@ -35,7 +35,7 @@ impl NpmPin {
     }
 }
 
-pub(crate) const OK_MARKER: &str = ".zeron-install-ok";
+pub(crate) const OK_MARKER: &str = ".arbor-install-ok";
 const INSTALL_TIMEOUT: Duration = Duration::from_secs(600);
 
 pub(crate) fn adapters_root() -> Option<PathBuf> {

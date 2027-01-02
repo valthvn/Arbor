@@ -13,7 +13,7 @@ const MAX_DESCRIPTION: usize = 400;
 const KINDS: &[&str] = &["switch", "choice", "text", "number", "shortcut", "folder", "permission", "wallpaper"];
 pub const WALLPAPER_PLACE: &str = "#new-chat-background";
 
-fn zeron_s(kind: &str) -> bool {
+fn arbor_s(kind: &str) -> bool {
     kind == "permission" || kind == "wallpaper"
 }
 pub const PERMISSIONS: &[&str] = &["screen-recording", "accessibility"];
@@ -213,7 +213,7 @@ pub fn declared(plugin: &str, manifest: &Json, builtin: bool) -> Vec<Setting> {
 pub fn values(declared: &[Setting], stored: &Map<String, Json>) -> Map<String, Json> {
     declared
         .iter()
-        .filter(|s| !zeron_s(&s.kind))
+        .filter(|s| !arbor_s(&s.kind))
         .map(|s| (s.id.clone(), stored.get(&s.id).and_then(|v| fit(s, v)).unwrap_or_else(|| s.default.clone())))
         .collect()
 }
@@ -226,7 +226,7 @@ fn plain(text: &str, most: usize) -> String {
 }
 
 pub fn status(setting: &Setting, asked: &Json) -> Result<Option<Json>, String> {
-    if zeron_s(&setting.kind) {
+    if arbor_s(&setting.kind) {
         return Err(format!("A {} row's status is Arbor's", setting.kind));
     }
     if asked.is_null() {
@@ -343,7 +343,7 @@ impl Book {
             };
             let had = self.held.get(id).map(|h| (h.name.clone(), h.declared.clone(), h.description.clone()));
             let mut status = self.held.get(id).map(|h| h.status.clone()).unwrap_or_default();
-            status.retain(|k, _| declared.iter().any(|s| s.id == *k && !zeron_s(&s.kind)));
+            status.retain(|k, _| declared.iter().any(|s| s.id == *k && !arbor_s(&s.kind)));
             let held = Held { name: name.clone(), hash: hash.clone(), declared, description, stored, status };
             if had.as_ref() != Some(&(held.name.clone(), held.declared.clone(), held.description.clone())) {
                 changed.list = true;
@@ -425,7 +425,7 @@ impl Book {
 }
 
 pub fn manifest_in(snapshot: &Path) -> Option<Json> {
-    let text = std::fs::read_to_string(snapshot.join("zeron-plugin.json")).ok()?;
+    let text = std::fs::read_to_string(snapshot.join("arbor-plugin.json")).ok()?;
     serde_json::from_str(&text).ok()
 }
 

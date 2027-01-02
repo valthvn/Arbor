@@ -288,14 +288,14 @@ mod tests {
         ChangeRequestListItem {
             provider: "github".into(),
             author: Default::default(),
-            repository: "acme/zeron".into(),
+            repository: "acme/arbor".into(),
             head_ref_oid: String::new(),
             ci: Default::default(),
             viewer_did_author: None,
             viewer_review_requested: None,
             number,
             title: title.into(),
-            url: format!("https://github.com/acme/zeron/pull/{number}"),
+            url: format!("https://github.com/acme/arbor/pull/{number}"),
             state: ChangeRequestState::Open,
             is_draft: false,
             review_decision: Default::default(),
@@ -326,7 +326,7 @@ mod tests {
         let store = ChangeRequestStore::new(dir.path());
         let now = Utc::now();
         let all = ChangeRequestFilter::All;
-        assert!(store.load("me", "acme/zeron", all).await.is_none());
+        assert!(store.load("me", "acme/arbor", all).await.is_none());
         store
             .save(
                 "me",
@@ -335,20 +335,20 @@ mod tests {
                 &page(vec![item(2, "two"), item(1, "one")], now),
             )
             .await;
-        let loaded = store.load("me", "acme/zeron", all).await.unwrap();
+        let loaded = store.load("me", "acme/arbor", all).await.unwrap();
         assert_eq!(titles(&loaded), ["two", "one"], "order is kept");
         assert_eq!(loaded.next_cursor.as_deref(), Some("Y3Vyc29yOjUw"));
         assert_eq!(loaded.total_count, Some(2));
         assert_eq!(loaded.fetched_at.unwrap().timestamp(), now.timestamp());
         for (account, repository, filter) in [
-            ("other", "acme/zeron", all),
-            ("me", "acme/zeron", ChangeRequestFilter::Authored),
+            ("other", "acme/arbor", all),
+            ("me", "acme/arbor", ChangeRequestFilter::Authored),
             ("me", "acme/other", all),
         ] {
             assert!(store.load(account, repository, filter).await.is_none());
         }
         let reopened = ChangeRequestStore::new(dir.path());
-        let loaded = reopened.load("me", "acme/zeron", all).await.unwrap();
+        let loaded = reopened.load("me", "acme/arbor", all).await.unwrap();
         assert_eq!(titles(&loaded), ["two", "one"]);
     }
 
@@ -361,7 +361,7 @@ mod tests {
         store
             .save(
                 "me",
-                "acme/zeron",
+                "acme/arbor",
                 ChangeRequestFilter::Authored,
                 &page(vec![item(1, "CI running")], earlier),
             )
@@ -369,13 +369,13 @@ mod tests {
         store
             .save(
                 "me",
-                "acme/zeron",
+                "acme/arbor",
                 ChangeRequestFilter::All,
                 &page(vec![item(2, "other"), item(1, "CI passed")], now),
             )
             .await;
         let authored = store
-            .load("me", "acme/zeron", ChangeRequestFilter::Authored)
+            .load("me", "acme/arbor", ChangeRequestFilter::Authored)
             .await
             .unwrap();
         assert_eq!(titles(&authored), ["CI passed"]);
@@ -386,7 +386,7 @@ mod tests {
         store
             .save(
                 "me",
-                "acme/zeron",
+                "acme/arbor",
                 ChangeRequestFilter::Reviewing,
                 &page(
                     vec![item(1, "stale")],
@@ -395,7 +395,7 @@ mod tests {
             )
             .await;
         let all = store
-            .load("me", "acme/zeron", ChangeRequestFilter::All)
+            .load("me", "acme/arbor", ChangeRequestFilter::All)
             .await
             .unwrap();
         assert_eq!(titles(&all), ["other", "CI passed"]);
@@ -410,7 +410,7 @@ mod tests {
         store
             .save(
                 "me",
-                "acme/zeron",
+                "acme/arbor",
                 all,
                 &page(vec![item(1, "one"), item(2, "two")], now),
             )
@@ -418,25 +418,25 @@ mod tests {
         store
             .save(
                 "me",
-                "acme/zeron",
+                "acme/arbor",
                 all,
                 &page(vec![item(1, "one")], now + chrono::Duration::seconds(5)),
             )
             .await;
         assert_eq!(
-            titles(&store.load("me", "acme/zeron", all).await.unwrap()),
+            titles(&store.load("me", "acme/arbor", all).await.unwrap()),
             ["one"]
         );
         store
             .save(
                 "me",
-                "acme/zeron",
+                "acme/arbor",
                 all,
                 &page(vec![item(3, "three")], now - chrono::Duration::seconds(5)),
             )
             .await;
         assert_eq!(
-            titles(&store.load("me", "acme/zeron", all).await.unwrap()),
+            titles(&store.load("me", "acme/arbor", all).await.unwrap()),
             ["one"]
         );
         let count = |table: &str| {

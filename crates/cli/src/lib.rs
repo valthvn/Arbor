@@ -18,7 +18,7 @@ pub use logging::{RotatingLog, init_logging, long_running_setup, open_log_file};
 struct Cli {
     #[command(subcommand)]
     command: Option<Command>,
-    #[arg(value_name = "URL", help = "Open a Arbor conversation URL.")]
+    #[arg(value_name = "URL", help = "Open an Arbor conversation URL.")]
     open_url: Option<String>,
     #[arg(
         long,
@@ -93,7 +93,7 @@ enum Command {
 
 #[derive(Subcommand)]
 enum DaemonCommand {
-    #[command(about = "Install, enable, and start the service (captures ZERON_* env).")]
+    #[command(about = "Install, enable, and start the service (captures ARBOR_* env).")]
     Install,
     #[command(about = "Stop and remove the service.")]
     Uninstall,
@@ -129,7 +129,7 @@ pub enum PluginCommand {
     #[command(about = "List the plugins Arbor knows.")]
     List,
     #[command(
-        about = "Save a plugin as one signed .zeron-plugin file to share (attach it to a GitHub release, or send it): anyone installs it from that file or its link. Your own plugin is signed again first."
+        about = "Save a plugin as one signed .arbor-plugin file to share (attach it to a GitHub release, or send it): anyone installs it from that file or its link. Your own plugin is signed again first."
     )]
     Export {
         #[arg(help = "The plugin's id (`arbor plugin list` names them).")]
@@ -138,7 +138,7 @@ pub enum PluginCommand {
             long,
             value_name = "PATH",
             value_parser = absolute_path,
-            help = "Where to save it: a folder, or a file ending .zeron-plugin (defaults to Arbor's plugin-exports folder)."
+            help = "Where to save it: a folder, or a file ending .arbor-plugin (defaults to Arbor's plugin-exports folder)."
         )]
         to: Option<std::path::PathBuf>,
     },
@@ -638,8 +638,8 @@ mod tests {
         assert_eq!(export(&["focus"]), ("focus".to_owned(), None));
         let cwd = std::env::current_dir().unwrap();
         assert_eq!(
-            export(&["focus", "--to", "dist/focus.zeron-plugin"]).1,
-            Some(cwd.join("dist/focus.zeron-plugin"))
+            export(&["focus", "--to", "dist/focus.arbor-plugin"]).1,
+            Some(cwd.join("dist/focus.arbor-plugin"))
         );
         assert_eq!(export(&["focus", "--to", "."]).1.unwrap(), cwd);
         let full = if cfg!(windows) { r"C:\out" } else { "/tmp/out" };

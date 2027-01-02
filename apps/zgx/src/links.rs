@@ -35,7 +35,7 @@ pub fn install(host: &ScriptHost) {
 
 pub fn open(url: &str) {
     let Some((target, workspace)) = parse(url) else {
-        eprintln!("arbor-desktop: links: not a Arbor link: {url}");
+        eprintln!("arbor-desktop: links: not an Arbor link: {url}");
         return;
     };
     let Some(workspace) = workspace else {

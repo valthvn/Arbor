@@ -12,7 +12,7 @@ use arbor_proto::{
 };
 
 use crate::transcript::{RenderOptions, RenderedMessage, render_entries};
-use crate::zeron::{Delegation, HarnessInfo, TranscriptFollow, TurnOutcome, Zeron, session_for, short};
+use crate::arbor::{Delegation, HarnessInfo, TranscriptFollow, TurnOutcome, Arbor, session_for, short};
 
 mod commands;
 mod bot;
@@ -84,7 +84,7 @@ pub(crate) fn enrich_tool_schema(mut tool_json: Value) -> Value {
 }
 
 pub struct Tools {
-    zeron: Arc<Zeron>,
+    arbor: Arc<Arbor>,
     pool: Option<Arc<dyn crate::pool::ExternalMcpPool>>,
     revocation: std::sync::OnceLock<Arc<crate::pool::GrantRevocation>>,
     grant_id: std::sync::OnceLock<u64>,
@@ -348,18 +348,18 @@ fn catalog() -> Vec<ToolDef> {
     tools
 }
 
-pub const ZERON_DISCOVER: &str = "zeron_discover";
-pub const ZERON_CALL: &str = "zeron_call";
+pub const ARBOR_DISCOVER: &str = "arbor_discover";
+pub const ARBOR_CALL: &str = "arbor_call";
 
 fn compact_bridge_catalog() -> Vec<ToolDef> {
     vec![
         ToolDef {
-            name: ZERON_DISCOVER,
+            name: ARBOR_DISCOVER,
             description: "Discover Arbor tools (chats, commands, visuals, themes, plugins) or connected external MCP server tools, or inspect one tool's full inputSchema. Pass `tool` (plus `server` for external MCP) for full schema; otherwise lists/searches compact summaries.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
-                    "kind": { "type": "string", "enum": ["zeron", "mcp"], "description": "Target catalog: zeron (default) or mcp (auto-selected when server is set)." },
+                    "kind": { "type": "string", "enum": ["arbor", "mcp"], "description": "Target catalog: arbor (default) or mcp (auto-selected when server is set)." },
                     "server": { "type": "string", "description": "External MCP server agentName or id." },
                     "search": { "type": "string", "description": "Case-insensitive filter over tool names and descriptions." },
                     "tool": { "type": "string", "description": "Return this tool's full description and inputSchema." },
@@ -368,12 +368,12 @@ fn compact_bridge_catalog() -> Vec<ToolDef> {
             }),
         },
         ToolDef {
-            name: ZERON_CALL,
-            description: "Call a Arbor tool or connected external MCP server tool. Use `zeron_discover` first if unsure of parameters.",
+            name: ARBOR_CALL,
+            description: "Call an Arbor tool or connected external MCP server tool. Use `arbor_discover` first if unsure of parameters.",
             input_schema: json!({
                 "type": "object",
                 "properties": {
-                    "kind": { "type": "string", "enum": ["zeron", "mcp"], "description": "Target: zeron (default) or mcp (auto-selected when server is set)." },
+                    "kind": { "type": "string", "enum": ["arbor", "mcp"], "description": "Target: arbor (default) or mcp (auto-selected when server is set)." },
                     "server": { "type": "string", "description": "External MCP server agentName or id (required for mcp)." },
                     "tool": { "type": "string", "description": "Tool name." },
                     "arguments": { "type": "object", "description": "Tool arguments object." }
@@ -386,7 +386,7 @@ fn compact_bridge_catalog() -> Vec<ToolDef> {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ZeronDiscoverArgs {
+struct ArborDiscoverArgs {
     #[serde(default)]
     kind: Option<String>,
     #[serde(default)]
@@ -401,7 +401,7 @@ struct ZeronDiscoverArgs {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ZeronCallArgs {
+struct ArborCallArgs {
     #[serde(default)]
     kind: Option<String>,
     #[serde(default)]
@@ -928,16 +928,16 @@ fn summarize_chat(chat: &Chat, spaces: &[Space], sessions: &[Session]) -> Value 
 }
 
 impl Tools {
-    pub fn new(zeron: Arc<Zeron>) -> Self {
-        Self::with_pool(zeron, None)
+    pub fn new(arbor: Arc<Arbor>) -> Self {
+        Self::with_pool(arbor, None)
     }
 
     pub fn with_pool(
-        zeron: Arc<Zeron>,
+        arbor: Arc<Arbor>,
         pool: Option<Arc<dyn crate::pool::ExternalMcpPool>>,
     ) -> Self {
         Self {
-            zeron,
+            arbor,
             pool,
             revocation: std::sync::OnceLock::new(),
             grant_id: std::sync::OnceLock::new(),
@@ -974,9 +974,9 @@ impl Tools {
     pub(crate) fn session_scope(&self) -> crate::pool::SessionScope {
         match self.revocation.get() {
             Some(rev) => {
-                crate::pool::SessionScope::from_origin_with_revocation(self.zeron.origin(), rev.clone())
+                crate::pool::SessionScope::from_origin_with_revocation(self.arbor.origin(), rev.clone())
             }
-            None => crate::pool::SessionScope::from_origin(self.zeron.origin()),
+            None => crate::pool::SessionScope::from_origin(self.arbor.origin()),
         }
     }
 
@@ -1000,7 +1000,7 @@ impl Tools {
         peer_pid: Option<u32>,
     ) -> bool {
         let emit = || {
-            if let Some(chat_id) = self.zeron.origin().chat_id.as_deref()
+            if let Some(chat_id) = self.arbor.origin().chat_id.as_deref()
                 && let Some(obs) = &self.dispatch_observer
             {
                 let (exec_doc_id, execution_key) = match self.exec_target.get() {
@@ -1043,7 +1043,7 @@ impl Tools {
     }
 
     fn enter_blocking_wait(&self) -> Option<BlockingWaitGuard> {
-        let chat_id = self.zeron.origin().chat_id.as_deref()?;
+        let chat_id = self.arbor.origin().chat_id.as_deref()?;
         let obs = self.wait_observer.as_ref()?.clone();
         let wait_id = NEXT_WAIT_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         obs(chat_id, wait_id, true);
@@ -1055,7 +1055,7 @@ impl Tools {
     }
 
     pub fn allows_external_pool_calls(&self) -> bool {
-        !self.is_bot() && self.zeron.origin().allows_external_pool_calls()
+        !self.is_bot() && self.arbor.origin().allows_external_pool_calls()
     }
 
     pub fn external_server_names(&self) -> Vec<String> {
@@ -1069,11 +1069,11 @@ impl Tools {
     }
 
     pub fn side_chats_only(&self) -> bool {
-        self.zeron.origin().side_chats_only
+        self.arbor.origin().side_chats_only
     }
 
     pub fn delegation(&self) -> Delegation {
-        let origin = self.zeron.origin();
+        let origin = self.arbor.origin();
         match origin.chat_id {
             Some(_) => origin.delegation,
             None => Delegation::Off,
@@ -1081,7 +1081,7 @@ impl Tools {
     }
 
     pub fn waits_on_background(&self) -> bool {
-        let origin = self.zeron.origin();
+        let origin = self.arbor.origin();
         origin.chat_id.is_some() && origin.waits_on_background
     }
 
@@ -1092,7 +1092,7 @@ impl Tools {
         if self.is_bot() {
             return bot::catalog();
         }
-        let in_chat = self.zeron.origin().chat_id.is_some();
+        let in_chat = self.arbor.origin().chat_id.is_some();
         let waits = self.waits_on_background();
         let has_pool = self.pool.is_some() && self.allows_external_pool_calls();
         let mut tools = catalog();
@@ -1109,7 +1109,7 @@ impl Tools {
     }
 
     pub fn is_compact_bridge(&self) -> bool {
-        self.zeron.origin().compact_bridge
+        self.arbor.origin().compact_bridge
     }
 
     pub async fn list_for_mcp(&self, full_override: bool) -> Vec<ListedTool> {
@@ -1124,7 +1124,7 @@ impl Tools {
         peer_pid: Option<u32>,
     ) -> Result<Vec<ListedTool>, String> {
         if full_override
-            && !self.notify_authenticated_dispatch("zeron", "tool.list", None, true, peer_pid)
+            && !self.notify_authenticated_dispatch("arbor", "tool.list", None, true, peer_pid)
         {
             return Err("grant revoked".into());
         }
@@ -1144,7 +1144,7 @@ impl Tools {
         if self.is_bot() {
             return self.list().iter().any(|t| t.name == name);
         }
-        (!self.is_lead() && matches!(name, ZERON_DISCOVER | ZERON_CALL)) || self.list().iter().any(|t| t.name == name)
+        (!self.is_lead() && matches!(name, ARBOR_DISCOVER | ARBOR_CALL)) || self.list().iter().any(|t| t.name == name)
     }
 
     pub async fn call_mcp(&self, name: &str, args: Value) -> Result<ToolOutcome, String> {
@@ -1160,7 +1160,7 @@ impl Tools {
     ) -> Result<ToolOutcome, String> {
         match name {
             _ if self.is_lead() => {
-                if !self.notify_authenticated_dispatch("zeron", name, None, from_cli, peer_pid) {
+                if !self.notify_authenticated_dispatch("arbor", name, None, from_cli, peer_pid) {
                     return Err("grant revoked".into());
                 }
                 self.call(name, args).await.map(ToolOutcome::Value)
@@ -1170,11 +1170,11 @@ impl Tools {
                     return Err(format!("{name} isn't available to a Bot"));
                 }
                 let badge = arbor_proto::delegation::badge(&arbor_proto::ToolCall::Mcp {
-                    server: "zeron".into(),
+                    server: "arbor".into(),
                     tool: name.to_owned(),
                     input: Some(args.clone()),
                 });
-                if !self.notify_authenticated_dispatch("zeron", name, badge, from_cli, peer_pid) {
+                if !self.notify_authenticated_dispatch("arbor", name, badge, from_cli, peer_pid) {
                     return Err("grant revoked".into());
                 }
                 self.call(name, args).await.map(ToolOutcome::Value)
@@ -1194,14 +1194,14 @@ impl Tools {
                 }
                 self.mcp_call_raw(parsed).await.map(ToolOutcome::Raw)
             }
-            ZERON_CALL => Box::pin(self.zeron_call_outcome(args, from_cli, peer_pid)).await,
+            ARBOR_CALL => Box::pin(self.arbor_call_outcome(args, from_cli, peer_pid)).await,
             _ => {
                 let badge = arbor_proto::delegation::badge(&arbor_proto::ToolCall::Mcp {
-                    server: "zeron".into(),
+                    server: "arbor".into(),
                     tool: name.to_owned(),
                     input: Some(args.clone()),
                 });
-                if !self.notify_authenticated_dispatch("zeron", name, badge, from_cli, peer_pid) {
+                if !self.notify_authenticated_dispatch("arbor", name, badge, from_cli, peer_pid) {
                     return Err("grant revoked".into());
                 }
                 self.call(name, args).await.map(ToolOutcome::Value)
@@ -1217,8 +1217,8 @@ impl Tools {
             return self.bot_call(name, args).await;
         }
         let result = match name {
-            ZERON_DISCOVER => return Box::pin(self.zeron_discover(args)).await,
-            ZERON_CALL => return Box::pin(self.zeron_call(args)).await,
+            ARBOR_DISCOVER => return Box::pin(self.arbor_discover(args)).await,
+            ARBOR_CALL => return Box::pin(self.arbor_call(args)).await,
             "whoami" => self.whoami().await,
             COMPUTER_STATS => self.computer_stats().await,
             "list_projects" => self.list_projects().await,
@@ -1275,11 +1275,11 @@ impl Tools {
         result.map_err(|e| format!("{e:#}"))
     }
 
-    async fn zeron_discover(&self, raw: Value) -> Result<Value, String> {
+    async fn arbor_discover(&self, raw: Value) -> Result<Value, String> {
         if self.is_bot() {
-            return Err("zeron_discover isn't available to a Bot".into());
+            return Err("arbor_discover isn't available to a Bot".into());
         }
-        let args: ZeronDiscoverArgs =
+        let args: ArborDiscoverArgs =
             serde_json::from_value(if raw.is_null() { json!({}) } else { raw })
                 .map_err(|e| format!("invalid arguments: {e}"))?;
         let has_server = args
@@ -1288,15 +1288,15 @@ impl Tools {
             .is_some_and(|s| !s.trim().is_empty());
         let kind = match args.kind.as_deref().map(str::trim) {
             Some("mcp") => "mcp",
-            Some("zeron") => "zeron",
+            Some("arbor") => "arbor",
             Some("") | None => {
                 if has_server {
                     "mcp"
                 } else {
-                    "zeron"
+                    "arbor"
                 }
             }
-            Some(other) => return Err(format!("unknown kind: {other:?} (expected \"zeron\" or \"mcp\")")),
+            Some(other) => return Err(format!("unknown kind: {other:?} (expected \"arbor\" or \"mcp\")")),
         };
         if kind == "mcp" {
             return self
@@ -1353,16 +1353,16 @@ impl Tools {
         }))
     }
 
-    async fn zeron_call_outcome(
+    async fn arbor_call_outcome(
         &self,
         raw: Value,
         from_cli: bool,
         peer_pid: Option<u32>,
     ) -> Result<ToolOutcome, String> {
         if self.is_bot() {
-            return Err("zeron_call isn't available to a Bot".into());
+            return Err("arbor_call isn't available to a Bot".into());
         }
-        let args: ZeronCallArgs =
+        let args: ArborCallArgs =
             serde_json::from_value(if raw.is_null() { json!({}) } else { raw })
                 .map_err(|e| format!("invalid arguments: {e}"))?;
         let tool = args.tool.trim().to_owned();
@@ -1377,15 +1377,15 @@ impl Tools {
             .map(str::to_owned);
         let kind = match args.kind.as_deref().map(str::trim) {
             Some("mcp") => "mcp",
-            Some("zeron") => "zeron",
+            Some("arbor") => "arbor",
             Some("") | None => {
                 if server.is_some() {
                     "mcp"
                 } else {
-                    "zeron"
+                    "arbor"
                 }
             }
-            Some(other) => return Err(format!("unknown kind: {other:?} (expected \"zeron\" or \"mcp\")")),
+            Some(other) => return Err(format!("unknown kind: {other:?} (expected \"arbor\" or \"mcp\")")),
         };
         let arguments = if args.arguments.is_null() {
             json!({})
@@ -1407,7 +1407,7 @@ impl Tools {
                 .await
                 .map(ToolOutcome::Raw);
         }
-        if matches!(tool.as_str(), ZERON_DISCOVER | ZERON_CALL) {
+        if matches!(tool.as_str(), ARBOR_DISCOVER | ARBOR_CALL) {
             return Err(format!("call `{tool}` directly rather than recursively"));
         }
         if !self.has(&tool) && !is_plugin_tool_name(&tool) {
@@ -1416,8 +1416,8 @@ impl Tools {
         Box::pin(self.call_mcp_with_source(&tool, arguments, from_cli, peer_pid)).await
     }
 
-    async fn zeron_call(&self, raw: Value) -> Result<Value, String> {
-        match Box::pin(self.zeron_call_outcome(raw, false, None)).await? {
+    async fn arbor_call(&self, raw: Value) -> Result<Value, String> {
+        match Box::pin(self.arbor_call_outcome(raw, false, None)).await? {
             ToolOutcome::Value(v) => Ok(v),
             ToolOutcome::Raw(result) => {
                 if result.is_error {
@@ -1474,13 +1474,13 @@ impl Tools {
     }
 
     async fn whoami(&self) -> anyhow::Result<Value> {
-        let origin = self.zeron.origin().clone();
-        let engine = self.zeron.engine_info().await.unwrap_or(Value::Null);
+        let origin = self.arbor.origin().clone();
+        let engine = self.arbor.engine_info().await.unwrap_or(Value::Null);
         let chat = match origin.chat_id.as_deref() {
-            Some(id) => match self.zeron.resolve_chat(id).await {
+            Some(id) => match self.arbor.resolve_chat(id).await {
                 Ok(chat) => {
                     let (spaces, sessions) =
-                        tokio::try_join!(self.zeron.spaces(), self.zeron.sessions())?;
+                        tokio::try_join!(self.arbor.spaces(), self.arbor.sessions())?;
                     summarize_chat(&chat, &spaces, &sessions)
                 }
                 Err(_) => json!({ "id": id }),
@@ -1499,11 +1499,11 @@ impl Tools {
     }
 
     async fn computer_stats(&self) -> anyhow::Result<Value> {
-        self.zeron.call(arbor_rpc::methods::DEVICE_STATS, json!({})).await
+        self.arbor.call(arbor_rpc::methods::DEVICE_STATS, json!({})).await
     }
 
     async fn list_projects(&self) -> anyhow::Result<Value> {
-        let spaces = self.zeron.spaces().await?;
+        let spaces = self.arbor.spaces().await?;
         Ok(json!({
             "projects": spaces.iter().map(|s| json!({
                 "id": s.id,
@@ -1516,7 +1516,7 @@ impl Tools {
     }
 
     async fn list_harnesses(&self) -> anyhow::Result<Value> {
-        let harnesses = self.zeron.harnesses().await?;
+        let harnesses = self.arbor.harnesses().await?;
         Ok(json!({
             "harnesses": harnesses.iter().map(|h| json!({
                 "id": h.id,
@@ -1537,7 +1537,7 @@ impl Tools {
     async fn list_models(&self, args: ListModelsArgs) -> anyhow::Result<Value> {
         let harness: HarnessId =
             parse_enum("harness", &args.harness).map_err(anyhow::Error::msg)?;
-        let models = self.zeron.models(harness).await?;
+        let models = self.arbor.models(harness).await?;
         Ok(json!({
             "harness": harness,
             "models": models.iter().map(|m| json!({
@@ -1551,19 +1551,19 @@ impl Tools {
 
     async fn list_chats(&self, args: ListChatsArgs) -> anyhow::Result<Value> {
         let (mut chats, spaces, sessions) = tokio::try_join!(
-            self.zeron.chats(),
-            self.zeron.spaces(),
-            self.zeron.sessions()
+            self.arbor.chats(),
+            self.arbor.spaces(),
+            self.arbor.sessions()
         )?;
         if let Some(project) = args.project.as_deref() {
-            let space = self.zeron.resolve_project(project).await?;
+            let space = self.arbor.resolve_project(project).await?;
             chats.retain(|c| c.space_id.as_deref() == Some(space.id.as_str()));
         }
         if !args.include_archived {
             chats.retain(|c| !c.archived);
         }
         if let Some(parent) = args.parent.as_deref() {
-            let parent = self.zeron.resolve_chat(parent).await?;
+            let parent = self.arbor.resolve_chat(parent).await?;
             chats.retain(|c| c.parent_chat_id.as_deref() == Some(parent.id.as_str()));
         }
         chats.sort_by(|a, b| {
@@ -1582,11 +1582,11 @@ impl Tools {
     }
 
     async fn get_chat(&self, args: ChatArgs) -> anyhow::Result<Value> {
-        let chat = self.zeron.resolve_chat(&args.chat).await?;
-        let (spaces, sessions) = tokio::try_join!(self.zeron.spaces(), self.zeron.sessions())?;
+        let chat = self.arbor.resolve_chat(&args.chat).await?;
+        let (spaces, sessions) = tokio::try_join!(self.arbor.spaces(), self.arbor.sessions())?;
         let mut summary = summarize_chat(&chat, &spaces, &sessions);
         match self
-            .zeron
+            .arbor
             .transcript_window(&chat.id, TranscriptWindow::tail(1))
             .await
         {
@@ -1620,8 +1620,8 @@ impl Tools {
             None
         } else {
             match explicit_parent {
-                Some(key) => Some(self.zeron.resolve_chat(key).await?.id),
-                None => self.zeron.origin().chat_id.clone(),
+                Some(key) => Some(self.arbor.resolve_chat(key).await?.id),
+                None => self.arbor.origin().chat_id.clone(),
             }
             .filter(|parent| !arbor_proto::lead::is_orchestrator_chat(parent))
         };
@@ -1638,10 +1638,10 @@ impl Tools {
 
         let mut ceiling = AccessMode::FullAccess;
         let mut own: Option<Chat> = None;
-        if let Some(origin) = self.zeron.origin().chat_id.as_deref()
+        if let Some(origin) = self.arbor.origin().chat_id.as_deref()
             && !arbor_proto::lead::is_orchestrator_chat(origin)
         {
-            let origin = self.zeron.resolve_chat(origin).await?;
+            let origin = self.arbor.resolve_chat(origin).await?;
             anyhow::ensure!(
                 origin.parent_chat_id.is_none(),
                 "A delegated chat can't create chats of its own. Do the work in this chat, or ask the chat that started you."
@@ -1652,7 +1652,7 @@ impl Tools {
             own = Some(origin);
         }
         if let Some(parent) = parent_chat_id.as_deref() {
-            let parent = self.zeron.resolve_chat(parent).await?;
+            let parent = self.arbor.resolve_chat(parent).await?;
             anyhow::ensure!(
                 parent.parent_chat_id.is_none(),
                 "{} is itself a delegated chat: only top-level chats have side chats.",
@@ -1660,7 +1660,7 @@ impl Tools {
             );
         }
         let space = match args.project.as_deref() {
-            Some(project) => Some(self.zeron.resolve_project(project).await?),
+            Some(project) => Some(self.arbor.resolve_project(project).await?),
             None => None,
         };
         // In its own project a Task has the level the person gave it. Anywhere else, the project's own one holds too.
@@ -1673,7 +1673,7 @@ impl Tools {
             ceiling = level;
             limited_by_project = true;
         }
-        let device_id = self.zeron.local_device_id().await?;
+        let device_id = self.arbor.local_device_id().await?;
         let own_model = own
             .as_ref()
             .and_then(|own| own.config.as_ref())
@@ -1684,10 +1684,10 @@ impl Tools {
                 args.project.is_none() && parent_chat_id.as_deref() == Some(own.id.as_str())
             });
         let space = match inherited.as_ref().and_then(|own| own.space_id.as_deref()) {
-            Some(id) if space.is_none() => self.zeron.spaces().await?.into_iter().find(|s| s.id == id),
+            Some(id) if space.is_none() => self.arbor.spaces().await?.into_iter().find(|s| s.id == id),
             _ => space,
         };
-        let harnesses = self.zeron.harnesses().await?;
+        let harnesses = self.arbor.harnesses().await?;
         let harness = match args.harness.as_deref() {
             Some(raw) => {
                 let id: HarnessId = parse_enum("harness", raw).map_err(anyhow::Error::msg)?;
@@ -1700,7 +1700,7 @@ impl Tools {
             None => default_harness(&harnesses)?,
         };
         if let Some(model) = args.model.as_deref() {
-            let models = self.zeron.models(harness).await?;
+            let models = self.arbor.models(harness).await?;
             anyhow::ensure!(
                 models.iter().any(|m| m.id == model),
                 "model {model:?} is not offered by {harness:?}; available: {}",
@@ -1718,7 +1718,7 @@ impl Tools {
                 .and_then(|(_, model)| model)
             {
                 Some(inherited) => self
-                    .zeron
+                    .arbor
                     .models(harness)
                     .await
                     .ok()
@@ -1821,14 +1821,14 @@ impl Tools {
         if let Some(replaced) = &args.replaces {
             Box::pin(self.stop_and_wait(replaced)).await?;
         }
-        self.zeron.mutate(mutate).await?;
+        self.arbor.mutate(mutate).await?;
         if let Some(title) = args
             .title
             .as_deref()
             .map(str::trim)
             .filter(|t| !t.is_empty())
         {
-            self.zeron
+            self.arbor
                 .mutate(json!({ "op": "renameChat", "chatId": chat_id, "title": title }))
                 .await?;
         }
@@ -1929,10 +1929,10 @@ impl Tools {
     }
 
     async fn read_chat(&self, args: ReadChatArgs) -> anyhow::Result<Value> {
-        let chat = self.zeron.resolve_chat(&args.chat).await?;
+        let chat = self.arbor.resolve_chat(&args.chat).await?;
         let limit = args.limit.unwrap_or(40).clamp(1, 500);
         let view = self
-            .zeron
+            .arbor
             .transcript_window(
                 &chat.id,
                 TranscriptWindow {
@@ -1968,18 +1968,18 @@ impl Tools {
         if text.is_empty() {
             anyhow::bail!("text is empty");
         }
-        let chat = self.zeron.resolve_chat(&args.chat).await?;
-        if self.zeron.origin().chat_id.as_deref() == Some(chat.id.as_str()) {
+        let chat = self.arbor.resolve_chat(&args.chat).await?;
+        if self.arbor.origin().chat_id.as_deref() == Some(chat.id.as_str()) {
             anyhow::bail!(
                 "refusing to send a message to your own chat ({})",
                 short(&chat.id)
             );
         }
-        let (spaces, sessions) = tokio::try_join!(self.zeron.spaces(), self.zeron.sessions())?;
+        let (spaces, sessions) = tokio::try_join!(self.arbor.spaces(), self.arbor.sessions())?;
         let harnesses = if chat.config.is_some() {
             Vec::new()
         } else {
-            self.zeron.harnesses().await?
+            self.arbor.harnesses().await?
         };
         let space = chat
             .space_id
@@ -2048,7 +2048,7 @@ impl Tools {
     }
 
     async fn wait_for_turn(&self, args: WaitArgs) -> anyhow::Result<Value> {
-        let chat = self.zeron.resolve_chat(&args.chat).await?;
+        let chat = self.arbor.resolve_chat(&args.chat).await?;
         let pending = self.pending_turns.lock().await.get(&chat.id).cloned();
         let turn = match pending {
             Some(pending) => {
@@ -2071,13 +2071,13 @@ impl Tools {
     }
 
     async fn archive_chat(&self, args: ArchiveArgs) -> anyhow::Result<Value> {
-        let chat = self.zeron.resolve_chat(&args.chat).await?;
+        let chat = self.arbor.resolve_chat(&args.chat).await?;
         self.ensure_within_reach(&chat, args.peer).await?;
         let archived = args.archived.unwrap_or(true);
         if archived {
             self.acknowledge_turn(&chat, &json!({ "outcome": "interrupted" })).await;
         }
-        self.zeron
+        self.arbor
             .mutate(json!({ "op": "setChatArchived", "chatId": chat.id, "archived": archived }))
             .await?;
         Ok(json!({ "chatId": chat.id, "title": chat.title, "archived": archived }))
@@ -2085,7 +2085,7 @@ impl Tools {
 
     async fn show_visual(&self, args: ShowVisualArgs) -> anyhow::Result<Value> {
         let chat_id = self
-            .zeron
+            .arbor
             .origin()
             .chat_id
             .clone()
@@ -2099,10 +2099,10 @@ impl Tools {
         if args.title.trim().is_empty() {
             anyhow::bail!("show_visual requires `title`");
         }
-        let cwd = self.zeron.origin().cwd.as_deref();
+        let cwd = self.arbor.origin().cwd.as_deref();
         let assets = read_visual_assets(&args.assets, cwd).await?;
         let shown = self
-            .zeron
+            .arbor
             .call(
                 arbor_rpc::methods::PUBLISH_VISUAL,
                 json!({
@@ -2122,19 +2122,19 @@ impl Tools {
     async fn show_image(&self, args: ShowImageArgs) -> anyhow::Result<Value> {
         use base64::Engine as _;
         let chat_id = self
-            .zeron
+            .arbor
             .origin()
             .chat_id
             .clone()
             .context("show_image only works from an agent Arbor launched in a chat")?;
-        let cwd = self.zeron.origin().cwd.as_deref();
+        let cwd = self.arbor.origin().cwd.as_deref();
         let bytes = read_image(&args.path, cwd).await?;
         let name = std::path::Path::new(&args.path)
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| "image".into());
         let shown = self
-            .zeron
+            .arbor
             .call(
                 arbor_rpc::methods::PUBLISH_IMAGE,
                 json!({
@@ -2152,14 +2152,14 @@ impl Tools {
 
     async fn wait_on_background(&self, args: WaitOnBackgroundArgs) -> anyhow::Result<Value> {
         let chat_id = self
-            .zeron
+            .arbor
             .origin()
             .chat_id
             .clone()
             .context("wait_on_background only works from an agent Arbor launched in a chat")?;
         let waiting = args.waiting.unwrap_or(true);
         let marked = self
-            .zeron
+            .arbor
             .call(
                 arbor_rpc::methods::AWAIT_BACKGROUND,
                 json!({ "chatId": chat_id, "taskIds": args.task_ids, "waiting": waiting }),
@@ -2181,10 +2181,10 @@ impl Tools {
     }
 
     async fn interrupt_chat(&self, args: ActArgs) -> anyhow::Result<Value> {
-        let chat = self.zeron.resolve_chat(&args.chat).await?;
+        let chat = self.arbor.resolve_chat(&args.chat).await?;
         self.ensure_within_reach(&chat, args.peer).await?;
         let command_id = self
-            .zeron
+            .arbor
             .queue_command(&chat.id, &SessionCommandPayload::Interrupt {})
             .await?;
         self.acknowledge_turn(&chat, &json!({ "outcome": "interrupted" })).await;
@@ -2192,12 +2192,12 @@ impl Tools {
     }
 
     async fn respond_to_input(&self, args: RespondArgs) -> anyhow::Result<Value> {
-        let chat = self.zeron.resolve_chat(&args.chat).await?;
+        let chat = self.arbor.resolve_chat(&args.chat).await?;
         self.ensure_within_reach(&chat, args.peer).await?;
         let request_id = match args.request_id {
             Some(id) => id,
             None => self
-                .zeron
+                .arbor
                 .transcript_window(&chat.id, TranscriptWindow::tail(1))
                 .await?
                 .info
@@ -2219,7 +2219,7 @@ impl Tools {
             })
             .collect();
         let command_id = self
-            .zeron
+            .arbor
             .queue_command(
                 &chat.id,
                 &SessionCommandPayload::RespondInput {
@@ -2233,13 +2233,13 @@ impl Tools {
     }
 
     async fn attribute(&self, target: &Chat, text: &str) -> String {
-        let Some(origin_id) = self.zeron.origin().chat_id.as_deref() else {
+        let Some(origin_id) = self.arbor.origin().chat_id.as_deref() else {
             return text.to_owned();
         };
         if origin_id == target.id {
             return text.to_owned();
         }
-        let title = match self.zeron.resolve_chat(origin_id).await {
+        let title = match self.arbor.resolve_chat(origin_id).await {
             Ok(chat) => chat.title,
             Err(_) => None,
         };
@@ -2305,7 +2305,7 @@ impl Tools {
                     access: config.as_ref().map(|c| c.access).unwrap_or_default(),
                     plan: config.as_ref().is_some_and(|c| c.plan),
                     code_mode: false,
-                    zeron_mcp_only: false,
+                    arbor_mcp_only: false,
                     resume: None,
                     attachments: Vec::new(),
                     worktree,
@@ -2315,7 +2315,7 @@ impl Tools {
                     disable_native_subagents: false,
                 };
                 let id = self
-                    .zeron
+                    .arbor
                     .queue_command(
                         &chat.id,
                         &SessionCommandPayload::Run {
@@ -2328,7 +2328,7 @@ impl Tools {
             }
             "steer" => {
                 let id = self
-                    .zeron
+                    .arbor
                     .queue_command(
                         &chat.id,
                         &SessionCommandPayload::Steer {
@@ -2340,7 +2340,7 @@ impl Tools {
                 (id, new_message_id)
             }
             _ => {
-                let id = self.zeron.queue_message(&chat.id, &text).await?;
+                let id = self.arbor.queue_message(&chat.id, &text).await?;
                 (id.clone(), id)
             }
         };
@@ -2392,7 +2392,7 @@ impl Tools {
         let _wait_guard = self.enter_blocking_wait();
         let deadline = Instant::now() + timeout;
         let (mut outcome, session) = self
-            .zeron
+            .arbor
             .wait_for_turn(chat, baseline, expect_turn, timeout)
             .await?;
         let mut pending_input = None;
@@ -2411,7 +2411,7 @@ impl Tools {
             let next = tokio::time::timeout(remaining, async {
                 if follow.is_none() {
                     follow = Some(
-                        self.zeron
+                        self.arbor
                             .follow_transcript(&chat.id, start.window())
                             .await?,
                     );
@@ -2510,7 +2510,7 @@ fn default_harness(harnesses: &[HarnessInfo]) -> anyhow::Result<HarnessId> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::zeron::Origin;
+    use crate::arbor::Origin;
     use async_trait::async_trait;
     use futures::StreamExt;
     use std::sync::Mutex;
@@ -2693,7 +2693,7 @@ mod tests {
 
     fn tools(world: Arc<World>, origin: Origin) -> Tools {
         let client = memory_client(world);
-        Tools::new(Arc::new(Zeron::with_client(client, origin)))
+        Tools::new(Arc::new(Arbor::with_client(client, origin)))
     }
 
     #[tokio::test]
@@ -2714,7 +2714,7 @@ mod tests {
         let stats = json!({
             "os": { "name": "Linux", "arch": "x86_64" },
             "memory": { "totalBytes": 34359738368u64, "availableBytes": null },
-            "zeron": { "engineVersion": "0.2.139" }
+            "arbor": { "engineVersion": "0.2.139" }
         });
         let world = Arc::new(World { stats: Some(stats.clone()), ..Default::default() });
         let tools = tools(world.clone(), Origin::default());
@@ -2832,7 +2832,7 @@ mod tests {
         let pool = Arc::new(BotPool { calls: calls.clone() });
         let world = Arc::new(World::default());
         let tools = Tools::with_pool(
-            Arc::new(Zeron::with_client(
+            Arc::new(Arbor::with_client(
                 memory_client(world.clone()),
                 Origin {
                     chat_id: Some("bot-1".into()),
@@ -2857,8 +2857,8 @@ mod tests {
             tools.iter().map(|tool| tool.name).collect()
         };
         assert_eq!(names(&tools.list()), expected);
-        assert!(!tools.has(ZERON_DISCOVER));
-        assert!(!tools.has(ZERON_CALL));
+        assert!(!tools.has(ARBOR_DISCOVER));
+        assert!(!tools.has(ARBOR_CALL));
         assert!(!tools.has(mcp_servers::MCP_TOOLS));
         assert!(!tools.has(mcp_servers::MCP_CALL));
         assert!(!tools.allows_external_pool_calls());
@@ -2883,10 +2883,10 @@ mod tests {
                 "mcp_call",
                 json!({"server": "secret", "tool": "act", "arguments": {}}),
             ),
-            ("zeron_discover", json!({"search": "whoami"})),
+            ("arbor_discover", json!({"search": "whoami"})),
             (
-                "zeron_call",
-                json!({"kind": "zeron", "tool": "whoami", "arguments": {}}),
+                "arbor_call",
+                json!({"kind": "arbor", "tool": "whoami", "arguments": {}}),
             ),
         ];
         for (name, args) in &refused {
@@ -3015,7 +3015,7 @@ mod tests {
         let total_bytes = serde_json::to_vec(&inside.list_all().await).unwrap().len();
         assert!(
             total_bytes < 48_000,
-            "zeron tools/list payload is {total_bytes} bytes — keep under 48 KB for eager-budget headroom"
+            "arbor tools/list payload is {total_bytes} bytes — keep under 48 KB for eager-budget headroom"
         );
         let shown = inside
             .call(
@@ -3194,7 +3194,7 @@ mod tests {
             },
         );
         let error = orchestrator
-            .zeron
+            .arbor
             .resolve_chat("voice-or")
             .await
             .unwrap_err();
@@ -3248,7 +3248,7 @@ mod tests {
     async fn auto_steers_busy_chats_even_at_turn_boundaries_or_after_long_quiet_tools() {
         let world = Arc::new(World::default());
         let tools = tools(world.clone(), Origin::default());
-        let chats = tools.zeron.chats().await.unwrap();
+        let chats = tools.arbor.chats().await.unwrap();
         let session = Session {
             chat_id: chats[0].id.clone(),
             device_id: "dev-local".into(),
@@ -3342,7 +3342,7 @@ mod tests {
             unique.sort_unstable();
             unique.dedup();
             assert_eq!(unique.len(), names.len(), "Lead tool names must be unique");
-            assert!(!lead.has(ZERON_CALL) && !lead.has("run_command"));
+            assert!(!lead.has(ARBOR_CALL) && !lead.has("run_command"));
         }
 
         let ordinary = tools(
@@ -4279,7 +4279,7 @@ mod tests {
                 message_id: Mutex::new(None),
                 no_transcript: false,
             });
-            let tools = Tools::new(Arc::new(Zeron::with_client(
+            let tools = Tools::new(Arc::new(Arbor::with_client(
                 memory_client(service),
                 Origin::default(),
             )));
@@ -4316,7 +4316,7 @@ mod tests {
                 message_id: Mutex::new(None),
                 no_transcript: false,
             });
-            let tools = Tools::new(Arc::new(Zeron::with_client(
+            let tools = Tools::new(Arc::new(Arbor::with_client(
                 memory_client(service),
                 Origin::default(),
             )));
@@ -4360,7 +4360,7 @@ mod tests {
             message_id: Mutex::new(None),
             no_transcript: true,
         });
-        let tools = Tools::new(Arc::new(Zeron::with_client(
+        let tools = Tools::new(Arc::new(Arbor::with_client(
             memory_client(service.clone()),
             Origin::default(),
         )));
@@ -4419,7 +4419,7 @@ mod tests {
             reply_delay: Duration::ZERO,
             never_reply: true,
         });
-        let tools = Tools::new(Arc::new(Zeron::with_client(
+        let tools = Tools::new(Arc::new(Arbor::with_client(
             memory_client(service),
             Origin::default(),
         )));
@@ -4462,7 +4462,7 @@ mod tests {
         )
         .await;
         assert_eq!(init["result"]["protocolVersion"], "2025-03-26");
-        assert_eq!(init["result"]["serverInfo"]["name"], "zeron");
+        assert_eq!(init["result"]["serverInfo"]["name"], "arbor");
         let list =
             crate::jsonrpc::handle_request(&tools, json!(2), "tools/list", Value::Null).await;
         assert!(list["result"]["tools"].as_array().unwrap().len() >= 10);
@@ -4635,7 +4635,7 @@ mod tests {
 
         let client = memory_client(world);
         let pooled = Tools::with_pool(
-            Arc::new(Zeron::with_client(client, Origin::default())),
+            Arc::new(Arbor::with_client(client, Origin::default())),
             Some(Arc::new(FakePool)),
         );
         let pooled_list =

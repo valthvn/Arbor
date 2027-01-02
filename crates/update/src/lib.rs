@@ -572,7 +572,7 @@ fn mac_bundle_blocker(bundle: &Path, writable: impl Fn(&Path) -> bool) -> Option
 }
 
 fn dir_writable(dir: &Path) -> bool {
-    let probe = dir.join(format!(".zeron-write-probe-{}", std::process::id()));
+    let probe = dir.join(format!(".arbor-write-probe-{}", std::process::id()));
     match std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -762,7 +762,7 @@ pub struct PackageManifest {
     #[serde(default)]
     pub builtins: std::collections::BTreeMap<String, Vec<String>>,
     /// Exact map of shipped built-in plugin folder IDs to `{ rel_path -> hex_sha256 }`
-    /// digests covering `zeron-plugin.json` and every staged file. Required in
+    /// digests covering `arbor-plugin.json` and every staged file. Required in
     /// every `package-manifest.json`.
     pub builtins_sha256: std::collections::BTreeMap<String, std::collections::BTreeMap<String, String>>,
 }
@@ -1399,13 +1399,13 @@ fn bundled_plugins_complete_exact(
             continue;
         }
         // Reject any unlisted plugin folder immediately so extra or stale
-        // folders in a package can never pass completeness or gain Author::Zeron.
+        // folders in a package can never pass completeness or gain Author::Arbor.
         let Some(expected_files) = expected.get(&name) else {
             return Err(PackageVerifyError::Integrity(format!(
                 "unlisted built-in plugin folder: {name}"
             )));
         };
-        let manifest_path = path.join("zeron-plugin.json");
+        let manifest_path = path.join("arbor-plugin.json");
         check_real_file_typed(&manifest_path)?;
         let manifest_bytes =
             std::fs::read(&manifest_path).map_err(|e| classify_io_err(&manifest_path, e))?;
@@ -1792,10 +1792,10 @@ pub fn validate_windows_apply_stage(
 /// (and its optional canonicalized path `canonical_exe`).
 ///
 /// Always selects `canonical_exe.unwrap_or(exe)` once (never falling back to a
-/// raw alias path after canonical trial validation fails) so running Zeron via
+/// raw alias path after canonical trial validation fails) so running Arbor via
 /// a symlink or alias resolves the real installation consistently for startup
 /// repair, UI scripts, and engine helper launch alike:
-/// 1. Verified staged update trial inside a managed install (`ZERON_INSTALLED_AT`).
+/// 1. Verified staged update trial inside a managed install (`ARBOR_INSTALLED_AT`).
 /// 2. Parent directory of the selected executable.
 pub fn resolve_windows_install_root(
     exe: &Path,
@@ -1812,14 +1812,14 @@ pub fn resolve_windows_install_root(
     effective.parent().map(Path::to_path_buf)
 }
 
-/// Validate `ZERON_INSTALLED_AT` for a Windows update trial binary at `exe`.
+/// Validate `ARBOR_INSTALLED_AT` for a Windows update trial binary at `exe`.
 ///
 /// Only accepts `installed_at_env` when it is a non-empty absolute path to a
 /// managed installation (`arbor-update.json` present), `exe` is running from a
 /// `.arbor-update-*` staging directory directly inside that installation, and
 /// the staging directory's `version` sidecar holds a valid version (matching
 /// `expected_version` when supplied). Prevents an ambient or hostile
-/// `ZERON_INSTALLED_AT` from redirecting a normal or standalone executable to
+/// `ARBOR_INSTALLED_AT` from redirecting a normal or standalone executable to
 /// an unrelated directory.
 pub fn validated_windows_trial_install_dir(
     exe: &Path,
@@ -1959,11 +1959,11 @@ pub fn bundle_engine_version_checked(bundle: &Path) -> Result<Option<String>, Pa
     let plist = String::from_utf8(bytes).map_err(|e| {
         PackageVerifyError::Integrity(format!("invalid UTF-8 in {}: {e}", plist_path.display()))
     })?;
-    Ok(plist_string(&plist, "ZeronEngineVersion")
+    Ok(plist_string(&plist, "ArborEngineVersion").or_else(|| plist_string(&plist, "ArborEngineVersion"))
         .or_else(|| plist_string(&plist, "CFBundleShortVersionString")))
 }
 
-/// The engine a macOS app bundle carries: its Info.plist's `ZeronEngineVersion`
+/// The engine a macOS app bundle carries: its Info.plist's `ArborEngineVersion`
 /// (packaging writes it; a beta app's engine is stable's, older than the app),
 /// else `CFBundleShortVersionString` (bundles from before the key, whose
 /// engine was always the app's own version). An engine compares this with
@@ -1975,7 +1975,7 @@ pub fn bundle_engine_version(bundle: &Path) -> Option<String> {
 
 pub fn bundle_app_version(bundle: &Path) -> Option<String> {
     let plist = std::fs::read_to_string(bundle.join("Contents/Info.plist")).ok()?;
-    plist_string(&plist, "ZeronVersion").or_else(|| plist_string(&plist, "CFBundleShortVersionString"))
+    plist_string(&plist, "ArborVersion").or_else(|| plist_string(&plist, "ArborVersion")).or_else(|| plist_string(&plist, "CFBundleShortVersionString"))
 }
 
 fn plist_string(plist: &str, key: &str) -> Option<String> {
@@ -2401,13 +2401,13 @@ pub fn running_as_installed_service() -> bool {
         std::env::var("XPC_SERVICE_NAME").is_ok_and(|label| label == "io.github.valthvn.arbor")
     } else if cfg!(target_os = "linux") {
         std::fs::read_to_string("/proc/self/cgroup")
-            .is_ok_and(|cgroups| in_zeron_service_cgroup(&cgroups))
+            .is_ok_and(|cgroups| in_arbor_service_cgroup(&cgroups))
     } else {
         false
     }
 }
 
-fn in_zeron_service_cgroup(cgroups: &str) -> bool {
+fn in_arbor_service_cgroup(cgroups: &str) -> bool {
     in_service_cgroup(cgroups, &service_unit())
 }
 
@@ -2688,7 +2688,7 @@ if [ -n "$3" ]; then exec "$2" "$3"; else exec "$2"; fi"#;
         command
             .arg("-c")
             .arg(script)
-            .arg("zeron-relaunch")
+            .arg("arbor-relaunch")
             .arg(&pid)
             .arg(program)
             .arg(argument)
@@ -4663,16 +4663,16 @@ mod tests {
 
     #[test]
     fn systemd_service_cgroup_is_recognized() {
-        assert!(in_zeron_service_cgroup(
+        assert!(in_arbor_service_cgroup(
             "0::/user.slice/user-1000.slice/user@1000.service/app.slice/arbor.service\n"
         ));
-        assert!(in_zeron_service_cgroup(
+        assert!(in_arbor_service_cgroup(
             "12:pids:/user.slice/user@1000.service/arbor.service\n1:name=systemd:/x\n"
         ));
-        assert!(!in_zeron_service_cgroup(
+        assert!(!in_arbor_service_cgroup(
             "0::/user.slice/user-1000.slice/session-3.scope\n"
         ));
-        assert!(!in_zeron_service_cgroup(
+        assert!(!in_arbor_service_cgroup(
             "0::/user.slice/user@1000.service/app.slice/arbor.service.d\n"
         ));
     }
@@ -4682,7 +4682,7 @@ mod tests {
         let template = include_str!("../../../dist/macos/Info.plist");
         let plist = template.replace("__VERSION__", "0.3.1");
         assert_eq!(plist_string(&plist, "CFBundleShortVersionString").as_deref(), Some("0.3.1"));
-        assert_eq!(plist_string(&plist, "ZeronEngineVersion").as_deref(), Some("0.3.1"));
+        assert_eq!(plist_string(&plist, "ArborEngineVersion").or_else(|| plist_string(&plist, "ArborEngineVersion")).as_deref(), Some("0.3.1"));
         assert_eq!(plist_string("<plist></plist>", "CFBundleShortVersionString"), None);
     }
 
@@ -4694,7 +4694,7 @@ mod tests {
         let write = |body: &str| std::fs::write(bundle.join("Contents/Info.plist"), body).unwrap();
         write(
             "<plist><dict><key>CFBundleShortVersionString</key><string>0.2.136</string>\
-             <key>ZeronEngineVersion</key><string>0.2.135</string></dict></plist>",
+             <key>ArborEngineVersion</key><string>0.2.135</string></dict></plist>",
         );
         assert_eq!(bundle_engine_version(&bundle).as_deref(), Some("0.2.135"));
         let mac = InstallKind::MacApp { bundle: bundle.clone() };
@@ -5046,8 +5046,8 @@ mod tests {
         std::fs::write(
             contents.join("Info.plist"),
             "<plist><dict><key>CFBundleShortVersionString</key><string>0.2.137</string>\
-             <key>ZeronEngineVersion</key><string>0.2.136</string>\
-             <key>ZeronVersion</key><string>0.2.137-beta.16</string></dict></plist>",
+             <key>ArborEngineVersion</key><string>0.2.136</string>\
+             <key>ArborVersion</key><string>0.2.137-beta.16</string></dict></plist>",
         )
         .unwrap();
         assert_eq!(bundle_app_version(dir.path()).as_deref(), Some("0.2.137-beta.16"));
@@ -5069,7 +5069,7 @@ mod tests {
         std::fs::write(pkg.join("engine/arbor.exe"), "engine").unwrap();
         // Only app.luau present (partial extraction missing the consent scripts)
         std::fs::write(pkg.join("ui/app.luau"), "return {}").unwrap();
-        std::fs::write(pkg.join("plugins-builtin/git/zeron-plugin.json"), r#"{"id":"git","entry":"init.luau"}"#).unwrap();
+        std::fs::write(pkg.join("plugins-builtin/git/arbor-plugin.json"), r#"{"id":"git","entry":"init.luau"}"#).unwrap();
         std::fs::write(pkg.join("plugins-builtin/git/init.luau"), "return {}").unwrap();
         assert!(!bundled_ui_complete(&pkg.join("ui")));
         assert!(!windows_version_files_complete(&pkg));
@@ -5085,9 +5085,9 @@ mod tests {
 
         // Add `github` half-extracted (missing init.luau) and `parallax-scenes` complete.
         std::fs::create_dir_all(pkg.join("plugins-builtin/github")).unwrap();
-        std::fs::write(pkg.join("plugins-builtin/github/zeron-plugin.json"), r#"{"id":"github","entry":"init.luau"}"#).unwrap();
+        std::fs::write(pkg.join("plugins-builtin/github/arbor-plugin.json"), r#"{"id":"github","entry":"init.luau"}"#).unwrap();
         std::fs::create_dir_all(pkg.join("plugins-builtin/parallax-scenes")).unwrap();
-        std::fs::write(pkg.join("plugins-builtin/parallax-scenes/zeron-plugin.json"), r#"{"id":"parallax-scenes","entry":"init.luau"}"#).unwrap();
+        std::fs::write(pkg.join("plugins-builtin/parallax-scenes/arbor-plugin.json"), r#"{"id":"parallax-scenes","entry":"init.luau"}"#).unwrap();
         std::fs::write(pkg.join("plugins-builtin/parallax-scenes/init.luau"), "return {}").unwrap();
         assert!(!bundled_plugins_complete(&pkg.join("plugins-builtin")));
         assert!(!windows_version_files_complete(&pkg));
@@ -5107,7 +5107,7 @@ mod tests {
 
         // An unlisted extra plugin folder in `plugins-builtin/` is REJECTED even under AllowLegacy.
         std::fs::create_dir_all(pkg.join("plugins-builtin/unlisted")).unwrap();
-        std::fs::write(pkg.join("plugins-builtin/unlisted/zeron-plugin.json"), r#"{"id":"unlisted","entry":"init.luau"}"#).unwrap();
+        std::fs::write(pkg.join("plugins-builtin/unlisted/arbor-plugin.json"), r#"{"id":"unlisted","entry":"init.luau"}"#).unwrap();
         std::fs::write(pkg.join("plugins-builtin/unlisted/init.luau"), "return {}").unwrap();
         assert!(!bundled_plugins_complete(&pkg.join("plugins-builtin")));
         assert!(verify_windows_version_files(&pkg, ManifestPolicy::AllowLegacy).is_err());
@@ -5124,22 +5124,22 @@ mod tests {
             "engine_version": "0.3.24",
             "ui": ["app.luau", "consent.luau", "template_consent.luau", "ds/init.luau"],
             "builtins": {
-                "git": ["zeron-plugin.json", "init.luau", "repo.luau"],
-                "github": ["zeron-plugin.json", "init.luau"],
-                "parallax-scenes": ["zeron-plugin.json", "init.luau"]
+                "git": ["arbor-plugin.json", "init.luau", "repo.luau"],
+                "github": ["arbor-plugin.json", "init.luau"],
+                "parallax-scenes": ["arbor-plugin.json", "init.luau"]
             },
             "builtins_sha256": {
                 "git": {
-                    "zeron-plugin.json": sha("git/zeron-plugin.json"),
+                    "arbor-plugin.json": sha("git/arbor-plugin.json"),
                     "init.luau": sha("git/init.luau"),
                     "repo.luau": sha("git/repo.luau")
                 },
                 "github": {
-                    "zeron-plugin.json": sha("github/zeron-plugin.json"),
+                    "arbor-plugin.json": sha("github/arbor-plugin.json"),
                     "init.luau": sha("github/init.luau")
                 },
                 "parallax-scenes": {
-                    "zeron-plugin.json": sha("parallax-scenes/zeron-plugin.json"),
+                    "arbor-plugin.json": sha("parallax-scenes/arbor-plugin.json"),
                     "init.luau": sha("parallax-scenes/init.luau")
                 }
             }
@@ -5224,7 +5224,7 @@ mod tests {
 
         // Extra unlisted built-in plugin fails manifest completeness.
         std::fs::create_dir_all(pkg.join("plugins-builtin/rogue")).unwrap();
-        std::fs::write(pkg.join("plugins-builtin/rogue/zeron-plugin.json"), r#"{"id":"rogue","entry":"init.luau"}"#).unwrap();
+        std::fs::write(pkg.join("plugins-builtin/rogue/arbor-plugin.json"), r#"{"id":"rogue","entry":"init.luau"}"#).unwrap();
         std::fs::write(pkg.join("plugins-builtin/rogue/init.luau"), "return {}").unwrap();
         assert!(!windows_version_files_complete(&pkg));
         std::fs::remove_dir_all(pkg.join("plugins-builtin/rogue")).unwrap();
@@ -5369,12 +5369,12 @@ mod tests {
             validated_windows_trial_install_dir(&staged_exe, Some(std::ffi::OsStr::new("relative/dir")), Some("0.3.24")),
             None
         );
-        // Pointing ZERON_INSTALLED_AT at a different directory than the stage's parent is rejected.
+        // Pointing ARBOR_INSTALLED_AT at a different directory than the stage's parent is rejected.
         assert_eq!(
             validated_windows_trial_install_dir(&staged_exe, Some(evil.as_os_str()), Some("0.3.24")),
             None
         );
-        // A normal installed exe cannot be redirected by ZERON_INSTALLED_AT.
+        // A normal installed exe cannot be redirected by ARBOR_INSTALLED_AT.
         assert_eq!(
             validated_windows_trial_install_dir(&installed_exe, Some(evil.as_os_str()), Some("0.3.24")),
             None
@@ -5414,16 +5414,16 @@ mod tests {
         for id in REQUIRED_BUILTIN_PLUGINS {
             let dir = root.path().join("plugins-builtin").join(id);
             std::fs::create_dir_all(&dir).unwrap();
-            let manifest_path = dir.join("zeron-plugin.json");
+            let manifest_path = dir.join("arbor-plugin.json");
             let init_path = dir.join("init.luau");
             std::fs::write(&manifest_path, format!(r#"{{"id":"{id}","entry":"init.luau"}}"#)).unwrap();
             std::fs::write(&init_path, "return {}").unwrap();
-            builtins.insert((*id).to_owned(), serde_json::json!(["init.luau", "zeron-plugin.json"]));
+            builtins.insert((*id).to_owned(), serde_json::json!(["init.luau", "arbor-plugin.json"]));
             builtins_sha256.insert(
                 (*id).to_owned(),
                 serde_json::json!({
                     "init.luau": sha256_real_file_hex(&init_path).unwrap(),
-                    "zeron-plugin.json": sha256_real_file_hex(&manifest_path).unwrap(),
+                    "arbor-plugin.json": sha256_real_file_hex(&manifest_path).unwrap(),
                 }),
             );
         }
@@ -5510,7 +5510,7 @@ mod tests {
         assert!(is_supported_pre_zgx_windows_release("0.2.139", "0.3.23"));
         assert!(is_supported_pre_zgx_windows_release("0.2.138", "0.3.23"));
 
-        // An unpacked ZIP with only zeron.exe (no `beta/` folder) is rejected for
+        // An unpacked ZIP with only arbor.exe (no `beta/` folder) is rejected for
         // `0.3.22` (an older zgx release!), `0.3.23`, and `0.3.24`, and accepted
         // ONLY for strictly older pre-zgx stable releases (`< 0.3.0`, e.g. `0.2.139`).
         let unpacked = tempfile::tempdir().unwrap();
@@ -5533,7 +5533,7 @@ mod tests {
         for id in REQUIRED_BUILTIN_PLUGINS {
             let p = legacy_ver.join("plugins-builtin").join(id);
             std::fs::create_dir_all(&p).unwrap();
-            std::fs::write(p.join("zeron-plugin.json"), format!(r#"{{"id":"{id}","entry":"init.luau"}}"#)).unwrap();
+            std::fs::write(p.join("arbor-plugin.json"), format!(r#"{{"id":"{id}","entry":"init.luau"}}"#)).unwrap();
             std::fs::write(p.join("init.luau"), "return {}").unwrap();
         }
         assert!(!windows_version_files_complete_for_release_from(
@@ -5600,7 +5600,7 @@ mod tests {
         let plist = contents.join("Info.plist");
         std::fs::write(
             &plist,
-            "<plist><dict><key>ZeronEngineVersion</key><string>0.3.23</string></dict></plist>",
+            "<plist><dict><key>ArborEngineVersion</key><string>0.3.23</string></dict></plist>",
         )
         .unwrap();
         assert_eq!(
@@ -5637,16 +5637,16 @@ mod tests {
             for id in REQUIRED_BUILTIN_PLUGINS {
                 let p = root.join("plugins-builtin").join(id);
                 std::fs::create_dir_all(&p).unwrap();
-                let mp = p.join("zeron-plugin.json");
+                let mp = p.join("arbor-plugin.json");
                 let ip = p.join("init.luau");
                 std::fs::write(&mp, format!(r#"{{"id":"{id}","entry":"init.luau"}}"#)).unwrap();
                 std::fs::write(&ip, "return {}").unwrap();
-                builtins.insert((*id).to_owned(), serde_json::json!(["init.luau", "zeron-plugin.json"]));
+                builtins.insert((*id).to_owned(), serde_json::json!(["init.luau", "arbor-plugin.json"]));
                 builtins_sha256.insert(
                     (*id).to_owned(),
                     serde_json::json!({
                         "init.luau": sha256_real_file_hex(&ip).unwrap(),
-                        "zeron-plugin.json": sha256_real_file_hex(&mp).unwrap(),
+                        "arbor-plugin.json": sha256_real_file_hex(&mp).unwrap(),
                     }),
                 );
             }
@@ -5745,34 +5745,34 @@ mod tests {
     fn package_manifest_rejects_dotfiles_in_builtins_while_allowing_ui_dotfiles() {
         let root = tempfile::tempdir().unwrap();
         let ui = root.path().join("ui");
-        std::fs::create_dir_all(ui.join("templates/zeron-v2")).unwrap();
+        std::fs::create_dir_all(ui.join("templates/arbor-v2")).unwrap();
         for f in REQUIRED_UI_FILES {
             std::fs::write(ui.join(f), "return {}").unwrap();
         }
         std::fs::write(ui.join(".luaurc"), "{}").unwrap();
-        std::fs::write(ui.join("templates/zeron-v2/.base.json"), "{}").unwrap();
+        std::fs::write(ui.join("templates/arbor-v2/.base.json"), "{}").unwrap();
 
         let mut builtins = serde_json::Map::new();
         let mut builtins_sha256 = serde_json::Map::new();
         for id in REQUIRED_BUILTIN_PLUGINS {
             let dir = root.path().join("plugins-builtin").join(id);
             std::fs::create_dir_all(&dir).unwrap();
-            let mp = dir.join("zeron-plugin.json");
+            let mp = dir.join("arbor-plugin.json");
             let ip = dir.join("init.luau");
             std::fs::write(&mp, format!(r#"{{"id":"{id}","entry":"init.luau"}}"#)).unwrap();
             std::fs::write(&ip, "return {}").unwrap();
-            builtins.insert((*id).to_owned(), serde_json::json!(["init.luau", "zeron-plugin.json"]));
+            builtins.insert((*id).to_owned(), serde_json::json!(["init.luau", "arbor-plugin.json"]));
             builtins_sha256.insert(
                 (*id).to_owned(),
                 serde_json::json!({
                     "init.luau": sha256_real_file_hex(&ip).unwrap(),
-                    "zeron-plugin.json": sha256_real_file_hex(&mp).unwrap(),
+                    "arbor-plugin.json": sha256_real_file_hex(&mp).unwrap(),
                 }),
             );
         }
         let mut ui_list: Vec<&str> = REQUIRED_UI_FILES.to_vec();
         ui_list.push(".luaurc");
-        ui_list.push("templates/zeron-v2/.base.json");
+        ui_list.push("templates/arbor-v2/.base.json");
 
         let manifest_path = root.path().join(PACKAGE_MANIFEST_FILE);
         std::fs::write(
@@ -5795,7 +5795,7 @@ mod tests {
         std::fs::write(&dotfile, "root = true\n").unwrap();
         assert!(!packaged_resources_complete(root.path()));
 
-        builtins["git"] = serde_json::json!(["init.luau", "sub/.editorconfig", "zeron-plugin.json"]);
+        builtins["git"] = serde_json::json!(["init.luau", "sub/.editorconfig", "arbor-plugin.json"]);
         builtins_sha256["git"]["sub/.editorconfig"] =
             serde_json::json!(sha256_real_file_hex(&dotfile).unwrap());
         std::fs::write(

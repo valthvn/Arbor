@@ -123,7 +123,7 @@ impl Host {
                 "initialize",
                 json!({
                     "clientInfo": {
-                        "name": "zeron",
+                        "name": "arbor",
                         "title": "Arbor",
                         "version": env!("CARGO_PKG_VERSION"),
                     },

@@ -286,7 +286,7 @@ impl Tools {
 
     async fn list_mcp_servers(&self) -> Result<Value, String> {
         let snap = self
-            .zeron
+            .arbor
             .call_rpc(methods::LIST_MCP_SERVERS, json!({}))
             .await
             .map_err(plain)?;
@@ -325,11 +325,11 @@ impl Tools {
 
     async fn request_mcp_change(&self, args: RequestArgs) -> Result<Value, String> {
         let mut params = change_params(&args)?;
-        if let Some(chat) = &self.zeron.origin().chat_id {
+        if let Some(chat) = &self.arbor.origin().chat_id {
             params["chatId"] = json!(chat);
         }
         let mut request = self
-            .zeron
+            .arbor
             .call_rpc(methods::REQUEST_MCP_CHANGE, params)
             .await
             .map_err(plain)?;
@@ -343,7 +343,7 @@ impl Tools {
             }
             tokio::time::sleep(POLL).await;
             request = self
-                .zeron
+                .arbor
                 .call_rpc(methods::GET_MCP_REQUEST, json!({ "id": id }))
                 .await
                 .map_err(plain)?;
@@ -381,7 +381,7 @@ impl Tools {
     async fn server_of(&self, request: &Value) -> Option<Value> {
         let id = request["serverId"].as_str()?;
         let snap = self
-            .zeron
+            .arbor
             .call_rpc(methods::LIST_MCP_SERVERS, json!({}))
             .await
             .ok()?;

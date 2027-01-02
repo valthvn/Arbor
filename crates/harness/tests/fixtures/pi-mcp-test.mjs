@@ -10,7 +10,7 @@ if (process.argv[2] === 'server') {
     const msg = JSON.parse(line);
     let result;
     if (msg.method === 'initialize') result = {protocolVersion: '2024-11-05', capabilities: {tools:{}}, serverInfo: {name:'test',version:'1'}};
-    else if (msg.method === 'tools/list') result = {tools:['whoami','create_chat','create_chats','read_chat','send_message','wait_for_turn','env_check'].map(name => ({name,description:'Zeron delegation',inputSchema:{type:'object',properties:{mode:{type:'string'}}}}))};
+    else if (msg.method === 'tools/list') result = {tools:['whoami','create_chat','create_chats','read_chat','send_message','wait_for_turn','env_check'].map(name => ({name,description:'Arbor delegation',inputSchema:{type:'object',properties:{mode:{type:'string'}}}}))};
     else if (msg.method === 'tools/call') {
       if (msg.params.arguments.mode === 'hang') return;
       if (msg.params.arguments.mode === 'crash') process.exit(1);
@@ -40,7 +40,7 @@ if (process.argv[2] === 'server') {
   process.env.ARBOR_MCP_RUN_FILE = '/tmp/should-not-leak';
 
   const template = readFileSync(process.argv[2], 'utf8');
-  const dir = mkdtempSync(join(tmpdir(), 'zeron-pi-mcp-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'arbor-pi-mcp-test-'));
   try {
     let idx = 0;
     for (const chat of ['first', 'second']) {
@@ -50,7 +50,7 @@ if (process.argv[2] === 'server') {
       writeFileSync(
         cfgPath,
         JSON.stringify({
-          name: 'zeron',
+          name: 'arbor',
           command: process.execPath,
           args: [process.argv[1], 'server'],
           env: { ARBOR_CHAT_ID: chat },
@@ -68,7 +68,7 @@ if (process.argv[2] === 'server') {
 
       if (idx === 1) {
         const stuckPath = join(dir, 'stuck-config.json');
-        writeFileSync(stuckPath, JSON.stringify({ name: 'zeron', command: 'echo', args: [], env: {} }), { mode: 0o600 });
+        writeFileSync(stuckPath, JSON.stringify({ name: 'arbor', command: 'echo', args: [], env: {} }), { mode: 0o600 });
         assert.throws(
           () => loadPrivateConfig(stuckPath, () => {
             const err = new Error('permission denied');
@@ -82,7 +82,7 @@ if (process.argv[2] === 'server') {
           err.code = 'ENOENT';
           throw err;
         });
-        assert.equal(alreadyGone.name, 'zeron');
+        assert.equal(alreadyGone.name, 'arbor');
         rmSync(stuckPath, { force: true });
       }
 

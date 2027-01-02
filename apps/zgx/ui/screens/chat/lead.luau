@@ -116,7 +116,7 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 			truncate = true,
 			text_size = "$font.size.sm",
 			line_height = "$font.line.sm",
-			color = if state == "ask" and not top_fleet then "$zeron.hot.bg" else "$text.secondary",
+			color = if state == "ask" and not top_fleet then "$arbor.hot.bg" else "$text.secondary",
 		},
 	}
 	return ui.row {
@@ -138,8 +138,8 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 		w = function(): number
 			return place().w
 		end,
-		px = "$zeron.space.snug",
-		py = "$zeron.space.tight",
+		px = "$arbor.space.snug",
+		py = "$arbor.space.tight",
 		gap = if top_fleet then "$space.3" else "$space.2",
 		items = "center",
 		rounded = "$radius.lg",
@@ -161,7 +161,7 @@ local function name_tag(art: any, id: string, size: State<{ w: number, h: number
 				shrink = 0,
 				text_size = "$font.size.md",
 				weight = "$font.weight.medium",
-				color = "$zeron.hot.bg",
+				color = "$arbor.hot.bg",
 			}
 			else nil,
 	}

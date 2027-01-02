@@ -175,7 +175,7 @@ pub fn review(bridge: &Rc<Bridge>, id: &str) {
 fn options() -> WindowOptions {
     WindowOptions {
         resizable: false,
-        ..crate::zeron_window(SIZE.0, SIZE.1)
+        ..crate::arbor_window(SIZE.0, SIZE.1)
     }
 }
 

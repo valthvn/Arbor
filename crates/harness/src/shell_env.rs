@@ -344,7 +344,7 @@ pub fn prewarm() {
     #[cfg(unix)]
     {
         let _ = std::thread::Builder::new()
-            .name("zeron-shell-env".into())
+            .name("arbor-shell-env".into())
             .spawn(|| {
                 let _ = login_shell_path();
             });
@@ -368,8 +368,8 @@ mod unix {
     use std::process::Stdio;
     use std::time::{Duration, Instant};
 
-    const BEGIN_MARKER: &str = "__ZERON_SHELL_ENV_BEGIN__";
-    const END_MARKER: &str = "__ZERON_SHELL_ENV_END__";
+    const BEGIN_MARKER: &str = "__ARBOR_SHELL_ENV_BEGIN__";
+    const END_MARKER: &str = "__ARBOR_SHELL_ENV_END__";
     const MAX_OUTPUT: usize = 2 * 1024 * 1024;
     const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(5);
     const TOTAL_BUDGET: Duration = Duration::from_secs(10);
@@ -1163,7 +1163,7 @@ mod tests {
                 "#!/bin/sh\n\
                  sleep 10 >/dev/null 2>&1 &\n\
                  echo $! > '{}'\n\
-                 printf '__ZERON_SHELL_ENV_BEGIN__\\nPATH=/helper/bin\\n__ZERON_SHELL_ENV_END__\\n'\n\
+                 printf '__ARBOR_SHELL_ENV_BEGIN__\\nPATH=/helper/bin\\n__ARBOR_SHELL_ENV_END__\\n'\n\
                  sleep 5\n",
                 pid_file.display()
             ),

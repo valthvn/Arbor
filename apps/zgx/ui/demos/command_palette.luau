@@ -32,7 +32,7 @@ local PROJECTS = {
 	{ name = "zui", hue = "teal" },
 	{ name = "tidepool", hue = "orange" },
 	{ name = "landing", hue = "pink" },
-	{ name = "zeron-edge", hue = "emerald" },
+	{ name = "arbor-edge", hue = "emerald" },
 }
 local DEVICES = { "MacBook Pro", "devbox", "studio" }
 local AGENTS = { "claude", "openai", "claude", "cursor", "grok", "claude", "openai" }
@@ -326,7 +326,7 @@ local function tries(): { Node }
 					px = "$space.2",
 					items = "center",
 					rounded = "$radius.sm",
-					bg = "$zeron.secondary.bg",
+					bg = "$arbor.secondary.bg",
 					ui.text { t[1], literal = true, font = "$font.mono", text_size = "$font.size.sm", color = "$text.primary" },
 				},
 				Text { t[2], style = "caption", tone = "secondary" },

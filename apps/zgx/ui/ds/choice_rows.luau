@@ -59,7 +59,7 @@ function M.Rows(props: Props): Node
 				focus = control.ring,
 				disabled = off,
 				opacity = function(): any
-					return if off() then "$zeron.disabled" else 1
+					return if off() then "$arbor.disabled" else 1
 				end,
 				w_full = true,
 				min_h = 44,
@@ -69,7 +69,7 @@ function M.Rows(props: Props): Node
 				items = "center",
 				cursor = "pointer",
 				bg = function(): string
-					return if chosen() then "$zeron.selected.flat.bg" else "#00000000"
+					return if chosen() then "$arbor.selected.flat.bg" else "#00000000"
 				end,
 				hover = { bg = "$hover" },
 				on_click = choose,
@@ -108,7 +108,7 @@ function M.Rows(props: Props): Node
 		overflow = "hidden",
 		rounded = ui.raw(12, "the page's own corner"),
 		border = 1,
-		border_color = "$zeron.page.edge",
+		border_color = "$arbor.page.edge",
 		table.unpack(rows),
 	}
 end

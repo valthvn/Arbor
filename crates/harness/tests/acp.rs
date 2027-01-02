@@ -44,7 +44,7 @@ fn request(prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -2639,8 +2639,8 @@ async fn mcp_injection_all_acp_harnesses_new_resume_and_fallback() {
             req.model = None;
             req.resume = resume.map(str::to_owned);
             req.mcp = Some(arbor_proto::McpServer {
-                name: "zeron".into(),
-                command: "/path with spaces/zeron".into(),
+                name: "arbor".into(),
+                command: "/path with spaces/arbor".into(),
                 args: vec!["mcp".into()],
                 env: [
                     ("ARBOR_CHAT_ID".into(), "origin-chat".into()),
@@ -3970,7 +3970,7 @@ fn acp_same_runtime_and_reconfigures_in_place_respect_instructions_mcp_and_plan(
 
     let with_mcp = RunRequest {
         mcp: Some(arbor_proto::McpServer {
-            name: "zeron".into(),
+            name: "arbor".into(),
             command: "http://127.0.0.1:9999/mcp".into(),
             args: Vec::new(),
             env: std::collections::BTreeMap::new(),

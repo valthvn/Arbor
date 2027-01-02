@@ -64,18 +64,18 @@ mod tests {
     use zgx_script::testing::TestApp;
 
     const ROLES: &[&str] = &[
-        "zeron.window", "background", "glass.tint", "popover.bg", "surface.sunken", "surface.base", "surface.raised", "surface.overlay",
-        "text.primary", "text.secondary", "text.tertiary", "text.disabled", "border", "border.subtle", "border.strong", "zeron.edge",
+        "arbor.window", "background", "glass.tint", "popover.bg", "surface.sunken", "surface.base", "surface.raised", "surface.overlay",
+        "text.primary", "text.secondary", "text.tertiary", "text.disabled", "border", "border.subtle", "border.strong", "arbor.edge",
         "hover", "pressed", "selection", "selection.item", "focus.ring", "accent", "accent.hover", "accent.text",
-        "danger", "warning", "success", "info", "zeron.selected.flat.bg", "zeron.selected.bg", "zeron.menu.tint", "zeron.menu.solid",
-        "zeron.composer.tint", "zeron.composer.solid", "zeron.composer.edge", "zeron.island.tint", "zeron.panel.tint", "zeron.field.glass",
-        "zeron.field.glass_hover",
-        "zeron.sidebar.tint", "zeron.tab.selected", "zeron.tab.hover", "zeron.settings.tint", "zeron.settings.note", "zeron.settings.comment",
-        "zeron.bar.ink", "zeron.bar.hover", "zeron.bar.pressed", "caption.pressed", "zeron.primary.bg", "zeron.primary.text",
-        "zeron.destructive.bg", "zeron.destructive.text", "zeron.diff.added", "zeron.diff.removed", "zeron.git.modified",
-        "zeron.git.added", "zeron.git.deleted", "zeron.pr.open", "zeron.pr.merged", "zeron.status.approval", "zeron.status.dot.done",
-        "zeron.status.failed", "zeron.tone.accent.ink", "zeron.tone.danger.ink", "zeron.tone.success.ink", "zeron.tone.warning.ink",
-        "zeron.tone.info.ink", "zeron.visual.series.teal",
+        "danger", "warning", "success", "info", "arbor.selected.flat.bg", "arbor.selected.bg", "arbor.menu.tint", "arbor.menu.solid",
+        "arbor.composer.tint", "arbor.composer.solid", "arbor.composer.edge", "arbor.island.tint", "arbor.panel.tint", "arbor.field.glass",
+        "arbor.field.glass_hover",
+        "arbor.sidebar.tint", "arbor.tab.selected", "arbor.tab.hover", "arbor.settings.tint", "arbor.settings.note", "arbor.settings.comment",
+        "arbor.bar.ink", "arbor.bar.hover", "arbor.bar.pressed", "caption.pressed", "arbor.primary.bg", "arbor.primary.text",
+        "arbor.destructive.bg", "arbor.destructive.text", "arbor.diff.added", "arbor.diff.removed", "arbor.git.modified",
+        "arbor.git.added", "arbor.git.deleted", "arbor.pr.open", "arbor.pr.merged", "arbor.status.approval", "arbor.status.dot.done",
+        "arbor.status.failed", "arbor.tone.accent.ink", "arbor.tone.danger.ink", "arbor.tone.success.ink", "arbor.tone.warning.ink",
+        "arbor.tone.info.ink", "arbor.visual.series.teal",
     ];
     const SYNTAX_ROLES: &[&str] = &[
         "text", "keyword", "string", "escape", "regex", "number", "constant", "comment", "function", "macro", "type", "variable",
@@ -97,7 +97,7 @@ mod tests {
             let entry = ui().join("theme_check_fixture.luau");
             let app = TestApp::new(|runtime| ScriptHost::new(runtime, entry));
             app.frames(4);
-            let keys: Vec<Json> = ROLES.iter().map(|k| json!(k)).chain(SYNTAX_ROLES.iter().map(|k| json!(format!("zeron.syntax.{k}")))).collect();
+            let keys: Vec<Json> = ROLES.iter().map(|k| json!(k)).chain(SYNTAX_ROLES.iter().map(|k| json!(format!("arbor.syntax.{k}")))).collect();
             app.host.shared("theme_check.keys", Value::Nil).set(json_value(&Json::Array(keys)));
             Rig { app }
         }
@@ -167,7 +167,7 @@ mod tests {
         let mut worn = 0;
         let mut fixes = Vec::new();
         let mut failures = Vec::new();
-        for theme in builtin().into_iter().filter(|b| b.id != "zeron") {
+        for theme in builtin().into_iter().filter(|b| b.id != "arbor") {
             let slots = slots_of(&theme);
             for v in &theme.variants {
                 let kind = if v.appearance.is_dark() { "dark" } else { "light" };
@@ -177,7 +177,7 @@ mod tests {
                 worn += 1;
                 let resolved = &report["resolved"];
                 let written = report["written"].as_object().unwrap_or_else(|| panic!("{what}: nothing written: {report}"));
-                for role in ROLES.iter().map(|r| r.to_string()).chain(SYNTAX_ROLES.iter().map(|s| format!("zeron.syntax.{s}"))) {
+                for role in ROLES.iter().map(|r| r.to_string()).chain(SYNTAX_ROLES.iter().map(|s| format!("arbor.syntax.{s}"))) {
                     if !written.contains_key(&role) {
                         failures.push(format!("{what}: {role} isn't set"));
                     }
@@ -197,8 +197,8 @@ mod tests {
                 if (ring.r, ring.g, ring.b) != (accent.r, accent.g, accent.b) {
                     failures.push(format!("{what}: the focus ring isn't the accent's"));
                 }
-                let window = color(&resolved["zeron.window"]);
-                let menu = color(&resolved["zeron.menu.solid"]);
+                let window = color(&resolved["arbor.window"]);
+                let menu = color(&resolved["arbor.menu.solid"]);
                 let mut check = |role: &str, on: Color, min: f32| {
                     let c = color(&resolved[role]).contrast(on);
                     if c < min - 0.01 {
@@ -212,18 +212,18 @@ mod tests {
                 }
                 check("accent", window, 3.0);
                 for role in [
-                    "zeron.diff.added", "zeron.diff.removed", "zeron.git.modified", "zeron.git.added", "zeron.git.deleted",
-                    "zeron.pr.open", "zeron.pr.merged", "zeron.status.approval", "zeron.status.failed", "zeron.status.dot.done",
-                    "zeron.tone.accent.ink", "zeron.tone.danger.ink", "zeron.tone.success.ink", "zeron.tone.warning.ink", "zeron.tone.info.ink",
+                    "arbor.diff.added", "arbor.diff.removed", "arbor.git.modified", "arbor.git.added", "arbor.git.deleted",
+                    "arbor.pr.open", "arbor.pr.merged", "arbor.status.approval", "arbor.status.failed", "arbor.status.dot.done",
+                    "arbor.tone.accent.ink", "arbor.tone.danger.ink", "arbor.tone.success.ink", "arbor.tone.warning.ink", "arbor.tone.info.ink",
                 ] {
                     check(role, window, 4.5);
                 }
                 for s in SYNTAX_ROLES {
-                    check(&format!("zeron.syntax.{s}"), window, if QUIET.contains(s) { 3.0 } else { 4.5 });
+                    check(&format!("arbor.syntax.{s}"), window, if QUIET.contains(s) { 3.0 } else { 4.5 });
                 }
-                check("zeron.primary.text", color(&resolved["zeron.primary.bg"]), 4.5);
+                check("arbor.primary.text", color(&resolved["arbor.primary.bg"]), 4.5);
                 check("accent.text", accent, 3.0);
-                check("zeron.destructive.text", color(&resolved["zeron.destructive.bg"]), 3.0);
+                check("arbor.destructive.text", color(&resolved["arbor.destructive.bg"]), 3.0);
                 for under in [window, menu] {
                     check("terminal.foreground", under, 4.5);
                     for n in 0..16 {
@@ -241,7 +241,7 @@ mod tests {
                 }
             }
         }
-        let variants: usize = builtin().iter().filter(|b| b.id != "zeron").map(|b| b.variants.len()).sum();
+        let variants: usize = builtin().iter().filter(|b| b.id != "arbor").map(|b| b.variants.len()).sum();
         assert_eq!(worn, variants);
         eprintln!("{} inks moved to stay legible:\n{}", fixes.len(), fixes.join("\n"));
         if let Some(path) = std::env::var_os("ZGX_THEME_FIXES") {
@@ -251,21 +251,21 @@ mod tests {
     }
 
     #[test]
-    fn each_scheme_wears_its_own_slot_and_an_empty_one_is_zeron_s() {
+    fn each_scheme_wears_its_own_slot_and_an_empty_one_is_arbor_s() {
         let rig = Rig::new();
-        let zeron = rig.wear(&json!({}), "dark");
-        assert_eq!(zeron["names"], json!({ "dark": "theme-dark", "light": "theme-light" }), "the names never change");
+        let arbor = rig.wear(&json!({}), "dark");
+        assert_eq!(arbor["names"], json!({ "dark": "theme-dark", "light": "theme-light" }), "the names never change");
         let slots = json!({ "light": palette(find_builtin("gruvbox").unwrap().variant(false).unwrap(), "gruvbox"),
                             "dark": palette(find_builtin("tokyo-night").unwrap().variant(true).unwrap(), "tokyo-night") });
         let light = rig.wear(&slots, "light");
-        assert!(same(light["resolved"]["zeron.window"].as_str().unwrap(), "#fbf1c7"), "{}", light["resolved"]["zeron.window"]);
+        assert!(same(light["resolved"]["arbor.window"].as_str().unwrap(), "#fbf1c7"), "{}", light["resolved"]["arbor.window"]);
         let dark = rig.wear(&slots, "dark");
-        assert!(same(dark["resolved"]["zeron.window"].as_str().unwrap(), "#1a1b26"));
+        assert!(same(dark["resolved"]["arbor.window"].as_str().unwrap(), "#1a1b26"));
         let dracula = rig.wear(&slots_of(&find_builtin("dracula").unwrap()), "light");
         assert_eq!(dracula["current"], "theme-light");
         let own_light = rig.wear(&json!({}), "light");
         assert_eq!(dracula["asked"], own_light["asked"], "an empty slot is Arbor's");
-        assert_ne!(rig.wear(&slots_of(&find_builtin("dracula").unwrap()), "dark")["asked"], zeron["asked"]);
+        assert_ne!(rig.wear(&slots_of(&find_builtin("dracula").unwrap()), "dark")["asked"], arbor["asked"]);
     }
 
     fn terminal_colors(rig: &Rig) -> (Option<String>, Vec<Option<String>>) {
@@ -275,10 +275,10 @@ mod tests {
     }
 
     #[test]
-    fn zeron_s_own_themes_give_the_terminal_their_colours_dark_light_dark() {
+    fn arbor_s_own_themes_give_the_terminal_their_colours_dark_light_dark() {
         let rig = Rig::new();
-        let zeron = builtin().into_iter().find(|b| b.id == "zeron").expect("Arbor's own themes");
-        let list: Vec<Json> = zeron.variants.iter().map(|v| palette(v, "zeron")).collect();
+        let arbor = builtin().into_iter().find(|b| b.id == "arbor").expect("Arbor's own themes");
+        let list: Vec<Json> = arbor.variants.iter().map(|v| palette(v, "arbor")).collect();
         rig.app
             .host
             .shared("themes.library", Value::Nil)
@@ -287,7 +287,7 @@ mod tests {
         for kind in ["dark", "light", "dark"] {
             let report = rig.wear(&json!({}), kind);
             assert_eq!(report["current"], format!("theme-{kind}"));
-            let v = zeron.variant(kind == "dark").unwrap();
+            let v = arbor.variant(kind == "dark").unwrap();
             let window = v.colors.background;
             let (foreground, ansi) = terminal_colors(&rig);
             let foreground = foreground.unwrap_or_else(|| panic!("{kind}: no terminal text colour"));
@@ -311,7 +311,7 @@ mod tests {
             let before = rig.wear(&json!({}), kind);
             let theme = rig.wear(&slots_of(&find_builtin("github").unwrap()), kind);
             assert_ne!(theme["asked"]["text.primary"], before["asked"]["text.primary"], "GitHub's text isn't Arbor's");
-            assert_ne!(theme["asked"]["zeron.syntax.keyword"], before["asked"]["zeron.syntax.keyword"]);
+            assert_ne!(theme["asked"]["arbor.syntax.keyword"], before["asked"]["arbor.syntax.keyword"]);
             let after = rig.wear(&json!({}), kind);
             assert_eq!(after["asked"], before["asked"], "every role back as Arbor's ({kind})");
         }
@@ -321,14 +321,14 @@ mod tests {
     fn a_field_on_dark_glass_is_a_wash_the_glass_shows_through() {
         let rig = Rig::new();
         let mut worn = vec![("Arbor".to_string(), rig.wear(&json!({}), "dark"))];
-        for theme in builtin().into_iter().filter(|b| b.id != "zeron") {
+        for theme in builtin().into_iter().filter(|b| b.id != "arbor") {
             if let Some(v) = theme.variant(true) {
                 worn.push((v.name.clone(), rig.wear(&slots_of(&theme), "dark")));
             }
         }
         for (what, report) in &worn {
-            let rest = color(&report["asked"]["zeron.field.glass"]);
-            let hover = color(&report["asked"]["zeron.field.glass_hover"]);
+            let rest = color(&report["asked"]["arbor.field.glass"]);
+            let hover = color(&report["asked"]["arbor.field.glass_hover"]);
             for (state, c) in [("rest", rest), ("hover", hover)] {
                 assert!(c.a <= 0x20, "{what}: a field on glass ({state}) is a wash, not a slab: {c}");
                 let ink = (c.r as u32 + c.g as u32 + c.b as u32) / 3;
@@ -336,9 +336,9 @@ mod tests {
             }
             assert!(hover.a > rest.a, "{what}: it lifts under the pointer: {rest} → {hover}");
         }
-        assert!(same(&color(&worn[0].1["asked"]["zeron.field.glass"]).to_string(), "#ffffff05"));
+        assert!(same(&color(&worn[0].1["asked"]["arbor.field.glass"]).to_string(), "#ffffff05"));
         let light = rig.wear(&json!({}), "light");
-        assert!(same(&color(&light["asked"]["zeron.field.glass"]).to_string(), "#ffffff59"), "light's field on glass as it was");
-        assert!(same(&color(&light["asked"]["zeron.field.glass_hover"]).to_string(), "#ffffffcc"));
+        assert!(same(&color(&light["asked"]["arbor.field.glass"]).to_string(), "#ffffff59"), "light's field on glass as it was");
+        assert!(same(&color(&light["asked"]["arbor.field.glass_hover"]).to_string(), "#ffffffcc"));
     }
 }

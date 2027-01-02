@@ -11,7 +11,7 @@ const DEVIN_DEFAULT_API_SERVER: &str = "https://server.codeium.com";
 const DEVIN_CLI_VERSION: &str = "3000.11.3";
 pub(super) const ANTIGRAVITY_API: &str = "https://daily-cloudcode-pa.googleapis.com";
 const ANTIGRAVITY_PROD_API: &str = "https://cloudcode-pa.googleapis.com";
-const ANTIGRAVITY_USER_AGENT: &str = "antigravity/acp/zeron";
+const ANTIGRAVITY_USER_AGENT: &str = "antigravity/acp/arbor";
 fn antigravity_client() -> serde_json::Value {
     serde_json::json!({ "ideType": "ANTIGRAVITY", "pluginType": "GEMINI" })
 }

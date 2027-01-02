@@ -1170,7 +1170,7 @@ impl HarnessUpdateCoordinator {
             || (harness == HarnessId::Antigravity
                 && arbor_harness::acp::is_managed_antigravity_server(&executable))
         {
-            HarnessInstallSource::ManagedByZeron
+            HarnessInstallSource::ManagedByArbor
         } else {
             classify_source(&executable)
         };
@@ -2442,7 +2442,7 @@ impl HarnessUpdateCoordinator {
         let _install_lock = InstallFileLock::acquire(&install.root)?;
         let releases = install.root.join("releases");
         let nonce = uuid::Uuid::new_v4();
-        let archive = install.root.join(format!(".zeron-codex-{nonce}.tar.gz"));
+        let archive = install.root.join(format!(".arbor-codex-{nonce}.tar.gz"));
         let staging = releases.join(format!(".{version}-{}-{nonce}.partial", install.target));
         std::fs::create_dir(&staging)
             .map_err(|error| format!("could not stage Codex update: {error}"))?;
@@ -2804,7 +2804,7 @@ fn activate_codex_release(
     if !canonical_destination.starts_with(canonical_root.join("releases")) {
         return Err("Codex release destination escaped the installation".into());
     }
-    let temporary = root.join(format!(".current.zeron-{nonce}"));
+    let temporary = root.join(format!(".current.arbor-{nonce}"));
     symlink(&canonical_destination, &temporary)
         .map_err(|error| format!("could not stage Codex activation: {error}"))?;
     if let Err(error) = std::fs::rename(&temporary, root.join("current")) {

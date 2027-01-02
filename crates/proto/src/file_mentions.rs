@@ -1,5 +1,6 @@
 use std::ops::Range;
-pub const FILE_MENTION_SCHEME: &str = "zeron-file:";
+pub const FILE_MENTION_SCHEME: &str = "arbor-file:";
+pub const LEGACY_FILE_MENTION_SCHEME: &str = "zeron-file:";
 
 pub struct FileMentionLink {
     pub range: Range<usize>,
@@ -72,7 +73,7 @@ pub fn local_path_is_safe(path: &str) -> bool {
 }
 
 pub fn file_mention_links(text: &str) -> Vec<FileMentionLink> {
-    if !text.contains(FILE_MENTION_SCHEME) {
+    if !text.contains(FILE_MENTION_SCHEME) && !text.contains(LEGACY_FILE_MENTION_SCHEME) {
         return Vec::new();
     }
     let mut image_depth = 0;
@@ -95,7 +96,7 @@ pub fn file_mention_links(text: &str) -> Vec<FileMentionLink> {
             else {
                 return None;
             };
-            let target = percent_decode_path(dest_url.strip_prefix(FILE_MENTION_SCHEME)?)?;
+            let target = percent_decode_path(dest_url.strip_prefix(FILE_MENTION_SCHEME).or_else(|| dest_url.strip_prefix(LEGACY_FILE_MENTION_SCHEME))?)?;
             let is_dir = target.ends_with('/');
             let path = target.strip_suffix('/').unwrap_or(&target);
             if !local_path_is_safe(path) {

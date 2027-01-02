@@ -27,7 +27,7 @@ async fn live_run(cancel: bool) {
         model_options: serde_json::Map::new(), cwd: cwd.path().display().to_string(),
         access: Default::default(), plan: false,
  code_mode: false,
- zeron_mcp_only: false,
+ arbor_mcp_only: false,
         attachments: Vec::new(), worktree: None, resume: None,
         env: Default::default(),
         extra_mcp: Vec::new(),

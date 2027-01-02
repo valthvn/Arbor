@@ -246,22 +246,22 @@ struct RunHandle {
     binary: Option<String>,
     side_chats_only: bool,
     code_mode: bool,
-    zeron_mcp_only: bool,
+    arbor_mcp_only: bool,
     delegation: arbor_mcp::Delegation,
     extra_mcp_key: [u8; 32],
-    tools_mode: ZeronToolsMode,
+    tools_mode: ArborToolsMode,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum ZeronToolsMode {
+pub(super) enum ArborToolsMode {
     None,
     CliOnly,
     CompactBridge,
     LegacyMcp,
 }
 
-pub(super) struct ZeronToolsSetup {
-    pub(super) mode: ZeronToolsMode,
+pub(super) struct ArborToolsSetup {
+    pub(super) mode: ArborToolsMode,
     pub(super) mcp: Option<arbor_proto::McpServer>,
     pub(super) grant: Option<arbor_mcp::http::Grant>,
     pub(super) run_file: Option<std::path::PathBuf>,
@@ -609,7 +609,7 @@ impl SessionsEngine {
                 ran_out: Mutex::default(),
                 runtime_waits: Mutex::new(HashMap::new()),
                 cli_shim_ready: std::sync::atomic::AtomicBool::new(
-                    arbor_harness::zeron_cli_bin_dir().is_some(),
+                    arbor_harness::arbor_cli_bin_dir().is_some(),
                 ),
                 wait_state: Mutex::new(HashMap::new()),
                 auth_dispatches: Mutex::new(HashMap::new()),
@@ -753,7 +753,7 @@ impl SessionsEngine {
             let chat = origin.chat_id.clone().unwrap_or_default();
             Arc::new(
                 arbor_mcp::Tools::with_pool(
-                    Arc::new(arbor_mcp::Zeron::with_client(
+                    Arc::new(arbor_mcp::Arbor::with_client(
                         arbor_rpc::memory_client(arbor_rpc::agent_service(service.clone(), chat)),
                         origin.clone(),
                     )),
@@ -1476,7 +1476,7 @@ impl SessionsEngine {
         request.system_instructions = None;
         request.disable_native_subagents = false;
         request.code_mode = false;
-        request.zeron_mcp_only = false;
+        request.arbor_mcp_only = false;
         let routed = lock(&self.inner.runs).get(chat_id).map(|h| {
             (
                 h.run_id.clone(),
@@ -1493,7 +1493,7 @@ impl SessionsEngine {
                 h.runtime_config.harness.clone(),
                 h.side_chats_only,
                 h.code_mode,
-                h.zeron_mcp_only,
+                h.arbor_mcp_only,
                 h.delegation,
                 h.extra_mcp_key.clone(),
                 h.tools_mode,
@@ -1514,7 +1514,7 @@ impl SessionsEngine {
             live_harness,
             side_chats_only,
             code_mode,
-            zeron_mcp_only,
+            arbor_mcp_only,
             delegation,
             extra_mcp_key,
             tools_mode,
@@ -1535,7 +1535,7 @@ impl SessionsEngine {
                     .await
                 || self.native_subagents_changed(chat_id, harness_id, side_chats_only)
                 || self.code_mode_changed(chat_id, harness_id, code_mode)
-                || self.zeron_mcp_only_changed(chat_id, harness_id, zeron_mcp_only)
+                || self.arbor_mcp_only_changed(chat_id, harness_id, arbor_mcp_only)
                 || self.delegation_changed(chat_id, delegation)
                 || self.extra_mcp_changed(chat_id, harness_id, &request, &extra_mcp_key)
                 || self.tools_mode_changed(chat_id, harness_id, &request, tools_mode)
@@ -1675,7 +1675,7 @@ impl SessionsEngine {
         };
         let side_chats_only = self.inner.side_chats_only(chat_id, harness_id);
         let code_mode = self.inner.registry.code_mode(harness_id);
-        let zeron_mcp_only = self.inner.zeron_mcp_only(chat_id, harness_id);
+        let arbor_mcp_only = self.inner.arbor_mcp_only(chat_id, harness_id);
         let delegation = self.inner.delegation(chat_id);
 
         let mut resume_injected = false;
@@ -1886,10 +1886,10 @@ impl SessionsEngine {
                 binary,
                 side_chats_only,
                 code_mode,
-                zeron_mcp_only,
+                arbor_mcp_only,
                 delegation,
                 extra_mcp_key: self.inner.expected_extra_mcp_key(chat_id, harness_id, &request),
-                tools_mode: self.inner.zeron_tools_mode(chat_id, harness_id, &request),
+                tools_mode: self.inner.arbor_tools_mode(chat_id, harness_id, &request),
             },
         );
         drop(runs);
@@ -1944,7 +1944,7 @@ impl SessionsEngine {
             turn,
             side_chats_only,
             code_mode,
-            zeron_mcp_only,
+            arbor_mcp_only,
             title,
         ));
         Ok(run_id)
@@ -2043,13 +2043,13 @@ impl SessionsEngine {
         true
     }
 
-    fn zeron_mcp_only_changed(
+    fn arbor_mcp_only_changed(
         &self,
         chat_id: &str,
         harness_id: HarnessId,
         started: bool,
     ) -> bool {
-        if started == self.inner.zeron_mcp_only(chat_id, harness_id)
+        if started == self.inner.arbor_mcp_only(chat_id, harness_id)
             || self.turn_in_flight(chat_id)
             || self.holds_background_work(chat_id)
         {
@@ -2083,9 +2083,9 @@ impl SessionsEngine {
         chat_id: &str,
         harness_id: HarnessId,
         request: &RunRequest,
-        started: ZeronToolsMode,
+        started: ArborToolsMode,
     ) -> bool {
-        let current = self.inner.zeron_tools_mode(chat_id, harness_id, request);
+        let current = self.inner.arbor_tools_mode(chat_id, harness_id, request);
         if current == started {
             return false;
         }
@@ -2108,7 +2108,7 @@ impl SessionsEngine {
         if !self.turn_in_flight(chat_id) && !self.holds_background_work(chat_id) {
             return false;
         }
-        let wanted = self.inner.zeron_tools_mode(chat_id, harness_id, request);
+        let wanted = self.inner.arbor_tools_mode(chat_id, harness_id, request);
         lock(&self.inner.runs)
             .get(chat_id)
             .is_some_and(|h| h.tools_mode != wanted)
@@ -2120,7 +2120,7 @@ impl SessionsEngine {
         harness_id: HarnessId,
         access: arbor_proto::AccessMode,
     ) -> bool {
-        let wanted = self.inner.zeron_tools_mode_for_access(chat_id, harness_id, access);
+        let wanted = self.inner.arbor_tools_mode_for_access(chat_id, harness_id, access);
         lock(&self.inner.runs)
             .get(chat_id)
             .is_some_and(|h| h.tools_mode != wanted)
@@ -2835,7 +2835,7 @@ impl SessionsEngine {
                     access: Default::default(),
                     plan: false,
                     code_mode: false,
-                    zeron_mcp_only: false,
+                    arbor_mcp_only: false,
                     attachments: Vec::new(),
                     resume: None,
                     worktree: None,
@@ -3638,9 +3638,9 @@ impl Inner {
 
     /// Whether a chat's agent loads Arbor's tools alone. Always for a Bot: a server or connector the person gave their
     /// agent, their mail for instance, can send without Arbor knowing.
-    pub(super) fn zeron_mcp_only(&self, chat_id: &str, harness_id: HarnessId) -> bool {
-        (is_bot_chat(chat_id) && arbor_harness::supports_zeron_mcp_only(harness_id))
-            || self.registry.zeron_mcp_only(harness_id)
+    pub(super) fn arbor_mcp_only(&self, chat_id: &str, harness_id: HarnessId) -> bool {
+        (is_bot_chat(chat_id) && arbor_harness::supports_arbor_mcp_only(harness_id))
+            || self.registry.arbor_mcp_only(harness_id)
     }
 
     fn side_chats_only(&self, chat_id: &str, harness_id: HarnessId) -> bool {
@@ -3690,64 +3690,64 @@ impl Inner {
             .unwrap_or_default()
     }
 
-    pub(super) fn zeron_tools_mode(
+    pub(super) fn arbor_tools_mode(
         &self,
         chat_id: &str,
         harness_id: HarnessId,
         request: &RunRequest,
-    ) -> ZeronToolsMode {
-        self.zeron_tools_mode_for_access(chat_id, harness_id, request.access)
+    ) -> ArborToolsMode {
+        self.arbor_tools_mode_for_access(chat_id, harness_id, request.access)
     }
 
-    pub(super) fn zeron_tools_mode_for_access(
+    pub(super) fn arbor_tools_mode_for_access(
         &self,
         chat_id: &str,
         harness_id: HarnessId,
         access: arbor_proto::AccessMode,
-    ) -> ZeronToolsMode {
+    ) -> ArborToolsMode {
         if access.is_read_only() {
-            return ZeronToolsMode::None;
+            return ArborToolsMode::None;
         }
         if is_lead_chat(chat_id) || is_bot_chat(chat_id) {
             let served = lock(&self.mcp_endpoint).is_some()
                 || self.ipc_port.load(std::sync::atomic::Ordering::Relaxed) != 0;
-            return if served { ZeronToolsMode::LegacyMcp } else { ZeronToolsMode::None };
+            return if served { ArborToolsMode::LegacyMcp } else { ArborToolsMode::None };
         }
         if let Some(endpoint) = lock(&self.mcp_endpoint).as_ref() {
             if legacy_mcp_enabled() {
-                return ZeronToolsMode::LegacyMcp;
+                return ArborToolsMode::LegacyMcp;
             }
             if harness_id == HarnessId::Codex && access != arbor_proto::AccessMode::FullAccess {
-                return ZeronToolsMode::CompactBridge;
+                return ArborToolsMode::CompactBridge;
             }
             if !self.cli_shim_ready.load(std::sync::atomic::Ordering::Acquire)
                 || !endpoint.has_peer_authenticated_transport()
             {
                 return if harness_id == HarnessId::Codex {
-                    ZeronToolsMode::CompactBridge
+                    ArborToolsMode::CompactBridge
                 } else {
-                    ZeronToolsMode::LegacyMcp
+                    ArborToolsMode::LegacyMcp
                 };
             }
-            return ZeronToolsMode::CliOnly;
+            return ArborToolsMode::CliOnly;
         }
         if self.ipc_port.load(std::sync::atomic::Ordering::Relaxed) != 0 {
-            ZeronToolsMode::LegacyMcp
+            ArborToolsMode::LegacyMcp
         } else {
-            ZeronToolsMode::None
+            ArborToolsMode::None
         }
     }
 
     fn allows_external_pool_calls_for(
-        mode: ZeronToolsMode,
+        mode: ArborToolsMode,
         access: arbor_proto::AccessMode,
     ) -> bool {
-        mode == ZeronToolsMode::CliOnly || access == arbor_proto::AccessMode::FullAccess
+        mode == ArborToolsMode::CliOnly || access == arbor_proto::AccessMode::FullAccess
     }
 
     fn include_managed_external_mcp_for(
         &self,
-        mode: ZeronToolsMode,
+        mode: ArborToolsMode,
         access: arbor_proto::AccessMode,
     ) -> bool {
         direct_mcp_enabled()
@@ -3755,10 +3755,10 @@ impl Inner {
             || lock(&self.mcp_endpoint).is_none()
     }
 
-    pub(super) fn zeron_system_instructions(
+    pub(super) fn arbor_system_instructions(
         &self,
         chat_id: &str,
-        mode: ZeronToolsMode,
+        mode: ArborToolsMode,
         access: arbor_proto::AccessMode,
         side_chats_only: bool,
         waits: bool,
@@ -3783,9 +3783,9 @@ impl Inner {
             return Some(format!("{told}\n\n{remembered}"));
         }
         let sandboxed_bridge = match mode {
-            ZeronToolsMode::CliOnly => false,
-            ZeronToolsMode::CompactBridge => true,
-            ZeronToolsMode::LegacyMcp | ZeronToolsMode::None => return None,
+            ArborToolsMode::CliOnly => false,
+            ArborToolsMode::CompactBridge => true,
+            ArborToolsMode::LegacyMcp | ArborToolsMode::None => return None,
         };
         let allow_external_pool_calls = Self::allows_external_pool_calls_for(mode, access);
         let delegation = self.delegation(chat_id);
@@ -3800,29 +3800,29 @@ impl Inner {
         ))
     }
 
-    pub(super) fn build_zeron_tools(
+    pub(super) fn build_arbor_tools(
         &self,
         chat_id: &str,
         harness_id: HarnessId,
         request: &RunRequest,
         side_chats_only: bool,
         waits: bool,
-    ) -> ZeronToolsSetup {
+    ) -> ArborToolsSetup {
         let access = request.access;
         let cwd = Some(request.cwd.clone());
-        let mode = self.zeron_tools_mode_for_access(chat_id, harness_id, access);
+        let mode = self.arbor_tools_mode_for_access(chat_id, harness_id, access);
         if is_bot_chat(chat_id) {
             // A Bot keeps Arbor's closed read-and-memory catalogue in a direct MCP server, with no external apps.
             let (mcp, grant) = self
                 .arbor_mcp(chat_id, false, false, false, access, cwd, false)
                 .map_or((None, None), |(server, grant)| (Some(server), grant));
-            return ZeronToolsSetup {
+            return ArborToolsSetup {
                 mode,
                 mcp,
                 grant,
                 run_file: None,
                 include_managed_external_mcp: false,
-                system_instructions: self.zeron_system_instructions(chat_id, mode, access, false, false),
+                system_instructions: self.arbor_system_instructions(chat_id, mode, access, false, false),
                 disable_native_subagents: false,
             };
         }
@@ -3831,13 +3831,13 @@ impl Inner {
             let (mcp, grant) = self
                 .arbor_mcp(chat_id, false, false, false, access, cwd, false)
                 .map_or((None, None), |(server, grant)| (Some(server), grant));
-            return ZeronToolsSetup {
+            return ArborToolsSetup {
                 mode,
                 mcp,
                 grant,
                 run_file: None,
                 include_managed_external_mcp: false,
-                system_instructions: self.zeron_system_instructions(chat_id, mode, access, false, false),
+                system_instructions: self.arbor_system_instructions(chat_id, mode, access, false, false),
                 disable_native_subagents: true,
             };
         }
@@ -3845,9 +3845,9 @@ impl Inner {
             let allow_external_pool_calls =
                 Self::allows_external_pool_calls_for(
                     if compact_bridge {
-                        ZeronToolsMode::CompactBridge
+                        ArborToolsMode::CompactBridge
                     } else {
-                        ZeronToolsMode::LegacyMcp
+                        ArborToolsMode::LegacyMcp
                     },
                     access,
                 );
@@ -3862,18 +3862,18 @@ impl Inner {
             ) {
                 Some((server, grant)) => {
                     let final_mode = if compact_bridge {
-                        ZeronToolsMode::CompactBridge
+                        ArborToolsMode::CompactBridge
                     } else {
-                        ZeronToolsMode::LegacyMcp
+                        ArborToolsMode::LegacyMcp
                     };
-                    ZeronToolsSetup {
+                    ArborToolsSetup {
                         mode: final_mode,
                         mcp: Some(server),
                         grant,
                         run_file: None,
                         include_managed_external_mcp: self
                             .include_managed_external_mcp_for(final_mode, access),
-                        system_instructions: self.zeron_system_instructions(
+                        system_instructions: self.arbor_system_instructions(
                             chat_id,
                             final_mode,
                             access,
@@ -3883,13 +3883,13 @@ impl Inner {
                         disable_native_subagents: compact_bridge && side_chats_only,
                     }
                 }
-                None => ZeronToolsSetup {
-                    mode: ZeronToolsMode::None,
+                None => ArborToolsSetup {
+                    mode: ArborToolsMode::None,
                     mcp: None,
                     grant: None,
                     run_file: None,
                     include_managed_external_mcp: self
-                        .include_managed_external_mcp_for(ZeronToolsMode::None, access),
+                        .include_managed_external_mcp_for(ArborToolsMode::None, access),
                     system_instructions: None,
                     disable_native_subagents: false,
                 },
@@ -3897,17 +3897,17 @@ impl Inner {
         };
 
         match mode {
-            ZeronToolsMode::None => ZeronToolsSetup {
+            ArborToolsMode::None => ArborToolsSetup {
                 mode,
                 mcp: None,
                 grant: None,
                 run_file: None,
                 include_managed_external_mcp: self
-                    .include_managed_external_mcp_for(ZeronToolsMode::None, access),
+                    .include_managed_external_mcp_for(ArborToolsMode::None, access),
                 system_instructions: None,
                 disable_native_subagents: false,
             },
-            ZeronToolsMode::CliOnly => {
+            ArborToolsMode::CliOnly => {
                 let Some(endpoint) = lock(&self.mcp_endpoint).clone() else {
                     return fallback_mcp(false);
                 };
@@ -3933,14 +3933,14 @@ impl Inner {
                             return fallback_mcp(harness_id == HarnessId::Codex);
                         }
                         match grant.run_file() {
-                            Ok(run_file) => ZeronToolsSetup {
+                            Ok(run_file) => ArborToolsSetup {
                                 mode,
                                 mcp: None,
                                 grant: Some(grant),
                                 run_file: Some(run_file),
                                 include_managed_external_mcp: self
                                     .include_managed_external_mcp_for(mode, access),
-                                system_instructions: self.zeron_system_instructions(
+                                system_instructions: self.arbor_system_instructions(
                                     chat_id,
                                     mode,
                                     access,
@@ -3967,8 +3967,8 @@ impl Inner {
                     }
                 }
             }
-            ZeronToolsMode::CompactBridge => fallback_mcp(true),
-            ZeronToolsMode::LegacyMcp => fallback_mcp(false),
+            ArborToolsMode::CompactBridge => fallback_mcp(true),
+            ArborToolsMode::LegacyMcp => fallback_mcp(false),
         }
     }
 
@@ -4042,7 +4042,7 @@ impl Inner {
                     .collect();
                     return Some((
                         arbor_proto::McpServer {
-                            name: "zeron".into(),
+                            name: "arbor".into(),
                             command,
                             args: vec![MCP_PROXY_SUBCOMMAND.into()],
                             env,
@@ -4072,7 +4072,7 @@ impl Inner {
         }
         Some((
             arbor_proto::McpServer {
-                name: "zeron".into(),
+                name: "arbor".into(),
                 command,
                 args: vec!["mcp".into()],
                 env,
@@ -4156,7 +4156,7 @@ impl Inner {
         if is_lead_chat(chat_id) || is_bot_chat(chat_id) || access.is_read_only() {
             return extra_mcp_digest(&[]);
         }
-        let mode = self.zeron_tools_mode_for_access(chat_id, harness_id, access);
+        let mode = self.arbor_tools_mode_for_access(chat_id, harness_id, access);
         let include = self.include_managed_external_mcp_for(mode, access);
         let mut out = self
             .plugins
@@ -4666,15 +4666,15 @@ impl Inner {
     }
 }
 
-fn legacy_mcp_migration_notice(mode: ZeronToolsMode) -> Option<&'static str> {
+fn legacy_mcp_migration_notice(mode: ArborToolsMode) -> Option<&'static str> {
     match mode {
-        ZeronToolsMode::CliOnly => Some(
+        ArborToolsMode::CliOnly => Some(
             "This chat previously used the legacy `zeron` MCP server (`mcp__zeron__*` tools), which has been replaced by the `arbor` CLI — it has not disconnected. Do not say `zeron` MCP disconnected; use `arbor tool list`, `arbor tool schema <name>`, `arbor tool call <name> --stdin`, and `arbor mcp call <server> <tool> --stdin` in your shell instead.",
         ),
-        ZeronToolsMode::CompactBridge => Some(
-            "This chat previously used the legacy `zeron` MCP tools (`mcp__zeron__*`), which have been replaced by `zeron_discover` and `zeron_call` — the server has not disconnected. Use `zeron_discover` and `zeron_call` instead.",
+        ArborToolsMode::CompactBridge => Some(
+            "This chat previously used the legacy `zeron` MCP tools (`mcp__zeron__*`), which have been replaced by `arbor_discover` and `arbor_call` — the server has not disconnected. Use `arbor_discover` and `arbor_call` instead.",
         ),
-        ZeronToolsMode::LegacyMcp | ZeronToolsMode::None => None,
+        ArborToolsMode::LegacyMcp | ArborToolsMode::None => None,
     }
 }
 
@@ -4696,14 +4696,14 @@ fn history_used_legacy_zeron_mcp(
             };
             match call {
                 arbor_proto::ToolCall::Exec { command }
-                    if arbor_proto::delegation::contains_zeron_cli_invocation(command) =>
+                    if arbor_proto::delegation::contains_arbor_cli_invocation(command) =>
                 {
                     return false;
                 }
                 arbor_proto::ToolCall::Mcp { server, tool, .. }
                     if server.eq_ignore_ascii_case("zeron") =>
                 {
-                    if matches!(tool.as_str(), "zeron_discover" | "zeron_call") {
+                    if matches!(tool.as_str(), "arbor_discover" | "arbor_call" | "zeron_discover" | "zeron_call") {
                         continue;
                     }
                     if let (Some((journal, chat_id)), Some(exec_key)) =
@@ -4713,7 +4713,7 @@ fn history_used_legacy_zeron_mcp(
                     {
                         match &exchange.call {
                             arbor_proto::ToolCall::Exec { command }
-                                if arbor_proto::delegation::contains_zeron_cli_invocation(
+                                if arbor_proto::delegation::contains_arbor_cli_invocation(
                                     command,
                                 ) =>
                             {
@@ -5874,7 +5874,7 @@ fn render_parts_with_policy(
                     && matches!(
                         &sanitized,
                         arbor_proto::ToolCall::Mcp { server, tool, .. }
-                            if server == "zeron" && matches!(tool.as_str(), "show_visual" | "show_image")
+                            if server == "arbor" && matches!(tool.as_str(), "show_visual" | "show_image")
                     );
                 let suppress_exec_tail = suppress
                     || arbor_proto::delegation::is_delegating_command(call)
@@ -6120,7 +6120,7 @@ async fn drive_run(
     turn: TurnControl,
     side_chats_only: bool,
     code_mode: bool,
-    zeron_mcp_only: bool,
+    arbor_mcp_only: bool,
     mut title: Option<crate::titles::TitleAfterFirstOutput>,
 ) {
     let device_id = inner.device_id.clone();
@@ -6150,9 +6150,9 @@ async fn drive_run(
         }
     };
     let expected_access = request.access;
-    let expected_tools_mode = inner.zeron_tools_mode_for_access(&chat_id, harness_id, expected_access);
+    let expected_tools_mode = inner.arbor_tools_mode_for_access(&chat_id, harness_id, expected_access);
     let expected_extra_mcp_key = inner.expected_extra_mcp_key(&chat_id, harness_id, &request);
-    let expected_instructions = inner.zeron_system_instructions(
+    let expected_instructions = inner.arbor_system_instructions(
         &chat_id,
         expected_tools_mode,
         expected_access,
@@ -6166,7 +6166,7 @@ async fn drive_run(
             Some("background delegation switched")
         } else if taken.parked.code_mode != code_mode {
             Some("code mode switched")
-        } else if taken.parked.zeron_mcp_only != zeron_mcp_only {
+        } else if taken.parked.arbor_mcp_only != arbor_mcp_only {
             Some("MCP servers switched")
         } else if taken.parked.extra_mcp_key != expected_extra_mcp_key {
             Some("direct extra MCP servers changed")
@@ -6207,7 +6207,7 @@ async fn drive_run(
         }
     }
     if !tools_stamped {
-        let setup = inner.build_zeron_tools(
+        let setup = inner.build_arbor_tools(
             &chat_id,
             harness_id,
             &request,
@@ -6249,7 +6249,7 @@ async fn drive_run(
         handle.extra_mcp_key = stamped_extra_mcp_key;
     }
     request.code_mode = code_mode;
-    request.zeron_mcp_only = zeron_mcp_only;
+    request.arbor_mcp_only = arbor_mcp_only;
     let mut known_servers: Vec<arbor_harness::process::KnownServer> = request
         .mcp
         .iter()
@@ -9151,7 +9151,7 @@ mod tests {
             access: Default::default(),
             plan: false,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             resume: None,
             attachments: Vec::new(),
             worktree: None,
@@ -10560,7 +10560,7 @@ mod tests {
                 access: arbor_proto::AccessMode::FullAccess,
                 plan: false,
                 code_mode: false,
-                zeron_mcp_only: false,
+                arbor_mcp_only: false,
                 resume: None,
                 attachments: vec![],
                 worktree: None,
@@ -10579,7 +10579,7 @@ mod tests {
                     ..Default::default()
                 })
                 .unwrap();
-            let bot_setup = sessions.inner.build_zeron_tools(
+            let bot_setup = sessions.inner.build_arbor_tools(
                 "bot-1",
                 HarnessId::Codex,
                 &full_req,
@@ -10588,8 +10588,8 @@ mod tests {
             );
             assert!(!bot_setup.include_managed_external_mcp);
             for harness in [HarnessId::Codex, HarnessId::ClaudeCode] {
-                assert!(sessions.inner.zeron_mcp_only("bot-1", harness), "a Bot's agent loads Arbor's tools alone");
-                assert!(!sessions.inner.zeron_mcp_only("task-1", harness), "a Task keeps the person's setting");
+                assert!(sessions.inner.arbor_mcp_only("bot-1", harness), "a Bot's agent loads Arbor's tools alone");
+                assert!(!sessions.inner.arbor_mcp_only("task-1", harness), "a Task keeps the person's setting");
             }
             assert_eq!(
                 bot_setup
@@ -10615,7 +10615,7 @@ mod tests {
                 extra_mcp_digest(&[]),
             );
             drop(bot_grant);
-            let codex_full = sessions.inner.build_zeron_tools(
+            let codex_full = sessions.inner.build_arbor_tools(
                 "chat-1",
                 HarnessId::Codex,
                 &full_req,
@@ -10624,7 +10624,7 @@ mod tests {
             );
             #[cfg(unix)]
             {
-                assert_eq!(codex_full.mode, ZeronToolsMode::CliOnly);
+                assert_eq!(codex_full.mode, ArborToolsMode::CliOnly);
                 assert!(codex_full.mcp.is_none());
                 assert!(codex_full.grant.is_some());
                 assert!(
@@ -10636,21 +10636,21 @@ mod tests {
             }
             #[cfg(not(unix))]
             {
-                assert_eq!(codex_full.mode, ZeronToolsMode::CompactBridge);
+                assert_eq!(codex_full.mode, ArborToolsMode::CompactBridge);
                 assert!(codex_full.mcp.is_some());
                 assert!(codex_full.run_file.is_none());
             }
 
             let mut sandboxed_req = full_req.clone();
             sandboxed_req.access = arbor_proto::AccessMode::Auto;
-            let codex_auto = sessions.inner.build_zeron_tools(
+            let codex_auto = sessions.inner.build_arbor_tools(
                 "chat-1",
                 HarnessId::Codex,
                 &sandboxed_req,
                 false,
                 false,
             );
-            assert_eq!(codex_auto.mode, ZeronToolsMode::CompactBridge);
+            assert_eq!(codex_auto.mode, ArborToolsMode::CompactBridge);
             assert!(codex_auto.mcp.is_some());
             assert!(
                 codex_auto.include_managed_external_mcp,
@@ -10660,24 +10660,24 @@ mod tests {
                 codex_auto
                     .system_instructions
                     .as_deref()
-                    .is_some_and(|s| s.contains("zeron_discover") && s.contains("zeron_call"))
+                    .is_some_and(|s| s.contains("arbor_discover") && s.contains("arbor_call"))
             );
 
             sessions.set_cli_shim_ready(false);
-            let fallback_claude = sessions.inner.build_zeron_tools(
+            let fallback_claude = sessions.inner.build_arbor_tools(
                 "chat-1",
                 HarnessId::ClaudeCode,
                 &full_req,
                 false,
                 false,
             );
-            assert_eq!(fallback_claude.mode, ZeronToolsMode::LegacyMcp);
+            assert_eq!(fallback_claude.mode, ArborToolsMode::LegacyMcp);
             assert!(fallback_claude.mcp.is_some());
             sessions.set_cli_shim_ready(true);
 
             let mut claude_sup = sandboxed_req.clone();
             claude_sup.access = arbor_proto::AccessMode::Supervised;
-            let claude_setup = sessions.inner.build_zeron_tools(
+            let claude_setup = sessions.inner.build_arbor_tools(
                 "chat-1",
                 HarnessId::ClaudeCode,
                 &claude_sup,
@@ -10686,7 +10686,7 @@ mod tests {
             );
             #[cfg(unix)]
             {
-                assert_eq!(claude_setup.mode, ZeronToolsMode::CliOnly);
+                assert_eq!(claude_setup.mode, ArborToolsMode::CliOnly);
                 assert!(claude_setup.mcp.is_none());
                 assert!(claude_setup.run_file.is_some());
                 assert!(claude_setup.disable_native_subagents);
@@ -10699,7 +10699,7 @@ mod tests {
             }
             #[cfg(not(unix))]
             {
-                assert_eq!(claude_setup.mode, ZeronToolsMode::LegacyMcp);
+                assert_eq!(claude_setup.mode, ArborToolsMode::LegacyMcp);
                 assert!(claude_setup.mcp.is_some());
                 assert!(claude_setup.run_file.is_none());
             }
@@ -10740,7 +10740,7 @@ mod tests {
                         access: arbor_proto::AccessMode::FullAccess,
                         plan: false,
                         code_mode: false,
-                        zeron_mcp_only: false,
+                        arbor_mcp_only: false,
                         resume: None,
                         attachments: vec![],
                         worktree: None,
@@ -10831,7 +10831,7 @@ mod tests {
             chat,
         );
 
-        // 2. Zeron CLI/MCP command with real output (and a secret token that must still be redacted).
+        // 2. Arbor CLI/MCP command with real output (and a secret token that must still be redacted).
         let ev_cli_call = AgentEvent::ToolCall {
             id: "t-cli".into(),
             call: arbor_proto::ToolCall::Exec {
@@ -11010,7 +11010,7 @@ mod tests {
             access: Default::default(),
             plan: false,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: vec![],
             worktree: None,
             resume: None,
@@ -11048,10 +11048,10 @@ mod tests {
                 binary: None,
                 side_chats_only: false,
                 code_mode: false,
-                zeron_mcp_only: false,
+                arbor_mcp_only: false,
                 delegation: arbor_mcp::Delegation::Off,
                 extra_mcp_key: [0u8; 32],
-                tools_mode: ZeronToolsMode::None,
+                tools_mode: ArborToolsMode::None,
             },
         );
 
@@ -11220,7 +11220,7 @@ mod tests {
         let legacy_entry = tool_entry(
             "m1",
             arbor_proto::ToolCall::Mcp {
-                server: "zeron".into(),
+                server: "arbor".into(),
                 tool: "run_command".into(),
                 input: None,
             },
@@ -11246,7 +11246,7 @@ mod tests {
         let delegation_only = tool_entry(
             "m3",
             arbor_proto::ToolCall::Mcp {
-                server: "zeron".into(),
+                server: "arbor".into(),
                 tool: "create_chat".into(),
                 input: None,
             },
@@ -11261,7 +11261,7 @@ mod tests {
             parts: vec![arbor_doc::MessagePart::Tool {
                 id: format!("{id}-tool"),
                 call: arbor_proto::ToolCall::Mcp {
-                    server: "zeron".into(),
+                    server: "arbor".into(),
                     tool: tool.into(),
                     input: None,
                 },
@@ -11314,7 +11314,7 @@ mod tests {
                 &AgentEvent::ToolCall {
                     id: "m5-tool".into(),
                     call: arbor_proto::ToolCall::Mcp {
-                        server: "zeron".into(),
+                        server: "arbor".into(),
                         tool: "show_image".into(),
                         input: None,
                     },
@@ -11328,11 +11328,11 @@ mod tests {
         ));
 
         assert!(
-            legacy_mcp_migration_notice(ZeronToolsMode::CliOnly)
+            legacy_mcp_migration_notice(ArborToolsMode::CliOnly)
                 .unwrap()
                 .contains("arbor tool call")
         );
-        assert!(legacy_mcp_migration_notice(ZeronToolsMode::LegacyMcp).is_none());
+        assert!(legacy_mcp_migration_notice(ArborToolsMode::LegacyMcp).is_none());
     }
 
     #[test]
@@ -11577,7 +11577,7 @@ mod tests {
         let del_dispatch = DrainedCliDispatches {
             dispatches: vec![ObservedCliDispatch {
                 dispatch: arbor_mcp::AuthenticatedToolDispatch {
-                    server: "zeron".into(),
+                    server: "arbor".into(),
                     tool: "send_message".into(),
                     badge: None,
                     from_cli: true,
@@ -11755,7 +11755,7 @@ mod tests {
             parts: vec![arbor_doc::MessagePart::Tool {
                 id: "t1".into(),
                 call: arbor_proto::ToolCall::Mcp {
-                    server: "zeron".into(),
+                    server: "arbor".into(),
                     tool: "list_projects".into(),
                     input: None,
                 },

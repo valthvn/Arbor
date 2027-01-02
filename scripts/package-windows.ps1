@@ -40,7 +40,7 @@ function Get-WindowsPackageArch([string]$Path) {
     }
 }
 
-function Get-ZeronVersion([string]$Path) {
+function Get-ArborVersion([string]$Path) {
     $probe = [Diagnostics.ProcessStartInfo]::new()
     $probe.FileName = $Path
     $probe.Arguments = '--version'
@@ -64,7 +64,7 @@ function Get-ZeronVersion([string]$Path) {
     } finally { $process.Dispose() }
 }
 
-function Get-ZeronBuiltinPluginsDigest([string]$Path) {
+function Get-ArborBuiltinPluginsDigest([string]$Path) {
     $probe = [Diagnostics.ProcessStartInfo]::new()
     $probe.FileName = $Path
     $probe.Arguments = '--builtin-plugins-digest'
@@ -92,7 +92,7 @@ function Get-StagedBuiltinsDigest($BuiltinsSha256) {
     $ms = [IO.MemoryStream]::new()
     try {
         $utf8 = [Text.Encoding]::UTF8
-        $header = $utf8.GetBytes("zeron-builtins-v1`n")
+        $header = $utf8.GetBytes("arbor-builtins-v1`n")
         $ms.Write($header, 0, $header.Length)
         [string[]]$pluginIds = @($BuiltinsSha256.Keys)
         [Array]::Sort($pluginIds, [StringComparer]::Ordinal)
@@ -159,7 +159,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Windows build failed' }
         $built = (Resolve-Path -LiteralPath './target/release/arbor.exe').Path
     }
-    $version = Get-ZeronVersion $built
+    $version = Get-ArborVersion $built
     if ($ZgxVersion) {
         if ($version -ne $ZgxVersion) { throw "$built isn't the $ZgxVersion app (it says $version)" }
         $zeronMarks = '(edge|staging)\.zeron\.sh|zeron-edge|client_01KWD0E'
@@ -173,8 +173,8 @@ try {
             if ($binary -eq $ZgxEngine -and -not $text.Contains('Run your coding agents from one place')) {
                 throw 'The engine predates the shared command line'
             }
-            if ($binary -eq $ZgxEngine -and ($text.Contains('--builtin-plugins-digest') -or $text.Contains('zeron-builtins-v1'))) {
-                $engineBuiltinsDigest = Get-ZeronBuiltinPluginsDigest $ZgxEngine
+            if ($binary -eq $ZgxEngine -and ($text.Contains('--builtin-plugins-digest') -or $text.Contains('arbor-builtins-v1'))) {
+                $engineBuiltinsDigest = Get-ArborBuiltinPluginsDigest $ZgxEngine
             }
         }
         $text = $null
@@ -204,11 +204,11 @@ try {
         Copy-BuiltinPlugins 'apps/zgx/plugins-builtin' (Join-Path $files 'plugins-builtin')
         # Each ships the canonical SDK, as scripts/package-zgx-macos.sh.
         foreach ($dir in Get-ChildItem -Directory -LiteralPath (Join-Path $files 'plugins-builtin')) {
-            Copy-Item -LiteralPath 'apps/zgx/plugins-sdk/zeron.luau' -Destination (Join-Path $dir.FullName 'zeron.luau') -Force
+            Copy-Item -LiteralPath 'apps/zgx/plugins-sdk/arbor.luau' -Destination (Join-Path $dir.FullName 'arbor.luau') -Force
         }
         New-Item -ItemType Directory -Force -Path (Join-Path $files 'engine') | Out-Null
         Copy-Item -LiteralPath $ZgxEngine -Destination (Join-Path $files 'engine/arbor.exe')
-        $engineVersion = Get-ZeronVersion $ZgxEngine
+        $engineVersion = Get-ArborVersion $ZgxEngine
         $engineSha256 = (Get-FileHash -LiteralPath (Join-Path $files 'engine/arbor.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
         $uiRoot = ((Resolve-Path -LiteralPath (Join-Path $files 'ui')).Path).TrimEnd('\', '/')
         $uiFiles = @()

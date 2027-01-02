@@ -165,7 +165,7 @@ local List = ui.component(function(props: ListProps): Node
 	local split = props.split or git.prefs.split
 	local wrap = props.wrap or git.prefs.wrap
 	local id = props.id or "changes-list"
-	local gap = (ui.theme.get("zeron.list.gap") :: number?) or 2
+	local gap = (ui.theme.get("arbor.list.gap") :: number?) or 2
 	local measured: { [string]: number } = {}
 	local remeasure = ui.use_state(0)
 	local seen = ui.use_state(0)
@@ -442,10 +442,10 @@ local List = ui.component(function(props: ListProps): Node
 						rounded = radius,
 						overflow = "hidden",
 						bg = function(): string
-							return if pinned() then (if material.see_through() then "$zeron.diff.sticky.tint" else "$zeron.diff.sticky.solid") else "transparent"
+							return if pinned() then (if material.see_through() then "$arbor.diff.sticky.tint" else "$arbor.diff.sticky.solid") else "transparent"
 						end,
 						backdrop_blur = function(): any
-							return if pinned() and material.see_through() then "$zeron.diff.sticky.blur" else 0
+							return if pinned() and material.see_through() then "$arbor.diff.sticky.blur" else 0
 						end,
 						ui.div {
 							absolute = true,
@@ -858,7 +858,7 @@ function M.panel(props: Panel): Node
 		},
 	}
 	local function rule(): Node
-		return ui.div { h = 1, w_full = true, shrink = 0, bg = "$zeron.settings.rule", aria_hidden = true }
+		return ui.div { h = 1, w_full = true, shrink = 0, bg = "$arbor.settings.rule", aria_hidden = true }
 	end
 	local filter = ui.div {
 		w_full = true,
@@ -877,9 +877,9 @@ function M.panel(props: Panel): Node
 		grow = 1,
 		min_h = 0,
 		rounded = if drawn then 0 else git.RADIUS,
-		bg = if drawn then "#00000000" else "$zeron.settings.card",
+		bg = if drawn then "#00000000" else "$arbor.settings.card",
 		border = if drawn then 0 else git.EDGE,
-		border_color = "$zeron.settings.edge",
+		border_color = "$arbor.settings.edge",
 		overflow = "hidden",
 		head,
 		if drawn then nil else rule(),

@@ -32,7 +32,7 @@ local function swatch(p: any): Node
 			ui.div { grow = 1 },
 			table.unpack(chips),
 		},
-		ui.row { gap = "$zeron.space.hair", p = "$space.1", rounded = "$radius.md", bg = own(p.raised), table.unpack(code) },
+		ui.row { gap = "$arbor.space.hair", p = "$space.1", rounded = "$radius.md", bg = own(p.raised), table.unpack(code) },
 	}
 end
 

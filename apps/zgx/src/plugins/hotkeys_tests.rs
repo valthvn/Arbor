@@ -4,7 +4,7 @@ use super::SetPlugins;
 
 use super::examples_tests::{builtin, shell_with, world};
 use crate::menu_bar::{Role, accelerator};
-use crate::menu_bar_tests::{Desktop, Window, items, plugin, scratch, unreached, zerons};
+use crate::menu_bar_tests::{Desktop, Window, arbors, items, plugin, scratch, unreached};
 
 const KEYS: [&[(&str, &str)]; 3] = [
     &[("free", "cmd+shift+y"), ("palette", "cmd+k"), ("new", "ALIAS+n")],
@@ -41,7 +41,7 @@ impl Steps {
 }
 
 #[test]
-fn zeron_s_shortcuts_survive_plugins_coming_and_going() {
+fn arbor_s_shortcuts_survive_plugins_coming_and_going() {
     let dir = scratch("soak");
     let builtins = ["git", "github", "parallax-scenes"];
     let builtin_items: Vec<super::Item> = builtins.iter().map(|id| builtin(id)).collect();
@@ -50,7 +50,7 @@ fn zeron_s_shortcuts_survive_plugins_coming_and_going() {
     let desktop = Desktop::new();
     let bar = desktop.bar();
     let mut w = Window::serve(&bar, app, Role::Bar);
-    let expected = zerons(&w);
+    let expected = arbors(&w);
     assert!(expected.len() > 20, "{expected:?}");
     let zeron_names: Vec<String> = expected.iter().filter_map(|(_, k)| accelerator(k)).map(|a| a.label()).collect();
 

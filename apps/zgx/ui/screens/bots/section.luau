@@ -219,7 +219,7 @@ local function row(bot: bots.Bot, at: number): Node
 		ui.row {
 			w_full = true,
 			h_full = true,
-			gap = "$zeron.space.snug",
+			gap = "$arbor.space.snug",
 			items = "center",
 			ds.BotFace {
 				id = `bot-row-face-{bot.id}`,
@@ -232,7 +232,7 @@ local function row(bot: bots.Bot, at: number): Node
 			ui.column {
 				grow = 1,
 				min_w = 0,
-				gap = "$zeron.space.hair",
+				gap = "$arbor.space.hair",
 				ui.row {
 					w_full = true,
 					gap = "$space.2",

@@ -42,7 +42,7 @@ local engine: { [string]: any } = {
 	GetTitleSettings = {},
 	GetNativeSubagents = { switchable = { "claude-code" }, off = {} },
 	GetCodeMode = { supported = { "codex", "muse" }, enabled = {} },
-	GetZeronMcpOnly = { supported = { "claude-code", "codex", "pi" }, on = {} },
+	GetArborMcpOnly = { supported = { "claude-code", "codex", "pi" }, on = {} },
 	GetBackgroundSettings = { keepRunningAfterQuit = true },
 }
 local banners = { desktop = true, background_only = true, agent_updates = true }
@@ -161,7 +161,7 @@ local answers: { [string]: (arg: any) -> any } = {
 				return r
 			end
 			local get = "Get" .. string.sub(m, 4)
-			if m == "SetZeronMcpOnly" or m == "SetCodeMode" or m == "SetNativeSubagents" then
+			if m == "SetArborMcpOnly" or m == "SetCodeMode" or m == "SetNativeSubagents" then
 				log(`settings.engine:{m}:{arg.params.harness}:`)
 			end
 			if m == "SetCommitCredit" then
@@ -172,7 +172,7 @@ local answers: { [string]: (arg: any) -> any } = {
 				engine[get] = w
 			elseif m == "SetTitleSettings" or m == "SetBackgroundSettings" then
 				engine[get] = arg.params
-			elseif m == "SetZeronMcpOnly" then
+			elseif m == "SetArborMcpOnly" then
 				local cur = engine[get]
 				local on = table.clone(cur.on)
 				local idx = table.find(on, arg.params.harness)
@@ -273,7 +273,7 @@ stub.invoke = function(name: string, arg: any?)
 end
 stub.open_files = function(_opts: any): any
 	log("open_files")
-	return settled({ { path = "assets/favicons/zeron.png", name = "arbor.png", size = 1, type = "image/png" } })
+	return settled({ { path = "assets/favicons/arbor.png", name = "arbor.png", size = 1, type = "image/png" } })
 end
 
 local agents = require("@account/agents")
@@ -351,25 +351,25 @@ ui.command {
 		local t = require("@ds/look").window_theme() or {}
 		window_theme:set({
 			accent = t.accent,
-			keyword = t["zeron.syntax.keyword"],
+			keyword = t["arbor.syntax.keyword"],
 			body = t["font.size.md"],
-			window = t["zeron.window"],
+			window = t["arbor.window"],
 			sans = t["font.sans"],
 			mono = t["font.mono"],
 			secondary = t["text.secondary"],
 			tertiary = t["text.tertiary"],
-			page_bg = t["zeron.inset.bg"],
-			page_edge = t["zeron.inset.edge"],
-			working_dot = t["zeron.status.dot.working"],
-			working = t["zeron.status.working"],
-			find = t["zeron.editor.match"],
-			find_current = t["zeron.editor.match_current"],
-			file_token = t["zeron.composer.token.file"],
-			marker = t["zeron.prose.marker"],
-			quote_rail = t["zeron.prose.quote_rail"],
-			code_wash = t["zeron.prose.code_wash"],
+			page_bg = t["arbor.inset.bg"],
+			page_edge = t["arbor.inset.edge"],
+			working_dot = t["arbor.status.dot.working"],
+			working = t["arbor.status.working"],
+			find = t["arbor.editor.match"],
+			find_current = t["arbor.editor.match_current"],
+			file_token = t["arbor.composer.token.file"],
+			marker = t["arbor.prose.marker"],
+			quote_rail = t["arbor.prose.quote_rail"],
+			code_wash = t["arbor.prose.code_wash"],
 			link = require("@ds/look").accented_ink,
-			accented_ink = ui.theme.get("zeron.accented.ink"),
+			accented_ink = ui.theme.get("arbor.accented.ink"),
 			accent_ink = ui.theme.get("accent"),
 		})
 	end,

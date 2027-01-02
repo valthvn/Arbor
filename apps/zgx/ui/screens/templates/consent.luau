@@ -38,14 +38,14 @@ local function fact(icon: string, title: string | Message, detail: (string | Mes
 		gap = "$space.3",
 		items = "start",
 		ui.div {
-			pt = "$zeron.space.hair",
+			pt = "$arbor.space.hair",
 			color = if tone then tone else "$text.secondary",
 			ds.Icon { name = icon :: any, size = 16 },
 		},
 		ui.column {
 			grow = 1,
 			min_w = 0,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			ui.text { title, literal = true, text_size = "$font.size.md", line_height = "$font.line.md", color = "$text.primary", wrap = true },
 			if detail
 				then ui.text { detail, literal = true, text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.secondary", wrap = true }
@@ -68,7 +68,7 @@ local function body(key: string): Node
 	local it = item()
 	local unknown = not (it.author and it.author.kind == "you")
 	local ignored: { string } = it.ignored or {}
-	local made_for = if it.zeron_version and it.zeron_version ~= "" then it.zeron_version else nil
+	local made_for = if it.arbor_version and it.arbor_version ~= "" then it.arbor_version else nil
 	local files = tonumber(it.files) or 0
 	local keep = it.keep ~= nil
 	local answer = function(allow: boolean)
@@ -147,7 +147,7 @@ local function body(key: string): Node
 					"shield-check",
 					ui.t("templates.consent.signature"),
 					ui.t("templates.consent.signature_detail", { key = short(it.key) }),
-					"$zeron.tone.success.ink"
+					"$arbor.tone.success.ink"
 				),
 			if keep then nil else fact(
 				"file-code",
@@ -175,7 +175,7 @@ local function body(key: string): Node
 					return consent:get().error or ""
 				end,
 				text_size = "$font.size.sm",
-				color = "$zeron.tone.danger.ink",
+				color = "$arbor.tone.danger.ink",
 				wrap = true,
 			}),
 			ui.row {

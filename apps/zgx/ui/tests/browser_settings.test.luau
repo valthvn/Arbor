@@ -1,6 +1,6 @@
 local PAGE = "#settings-page"
 local NAV = "#settings-nav"
-local PROFILE = "zeron-local"
+local PROFILE = "arbor-local"
 
 local function shows(app: any, scope: string, text: string): boolean
 	return app:tree(scope):find(text, 1, true) ~= nil
@@ -84,8 +84,8 @@ test("Browser settings: history lists, filters, and lets one page go in place", 
 	expect(shows(app, PAGE, "No pages match.")).to_be(true)
 	app:set_state("settings_browser_history_query", "")
 	app:frames(20)
-	local zeron = node(app, PAGE, "Arbor")
-	expect(zeron).never.to_be_nil()
+	local arbor = node(app, PAGE, "Arbor")
+	expect(arbor).never.to_be_nil()
 	local remove = `{PAGE} >> role:button "Remove Example Domain from history"`
 	expect(app:tree(remove)).to_contain("hidden")
 	app:hover(`{PAGE} >> "Example Domain"`)
@@ -94,7 +94,7 @@ test("Browser settings: history lists, filters, and lets one page go in place", 
 	app:click(remove)
 	app:frames(20)
 	expect(shows(app, PAGE, "Example Domain")).to_be(false)
-	expect(node(app, PAGE, "Arbor")).to_be(zeron)
+	expect(node(app, PAGE, "Arbor")).to_be(arbor)
 	local kept = (app:state("browser_history") :: any)[PROFILE]
 	expect(#kept).to_be(2)
 end)
@@ -188,7 +188,7 @@ end
 
 local function history(app: any): { any }?
 	local all = app:state("browser_history") :: any
-	return if all then all["zeron-local"] else nil
+	return if all then all["arbor-local"] else nil
 end
 
 local function calls(app: any): string
@@ -199,7 +199,7 @@ test("browser tab: words search on the engine chosen; an address loads", functio
 	local app = panel()
 	go(app, "react hooks", "https://www.google.com/search?q=react+hooks")
 	app:set_state("browser_search_engine", "duckduckgo")
-	go(app, "zeron", "https://duckduckgo.com/?q=zeron")
+	go(app, "arbor", "https://duckduckgo.com/?q=arbor")
 	go(app, "example.com", "https://example.com/")
 	go(app, "localhost:3000", "http://localhost:3000/")
 	go(app, "/etc/hosts")
@@ -311,7 +311,7 @@ local function seeded(): any
 	local app = panel()
 	local now = os.time()
 	app:set_state("browser_history", {
-		["zeron-local"] = {
+		["arbor-local"] = {
 			{ url = "https://react.dev/reference/react/useEffect", title = "useEffect – React", at = now - 60, count = 3 },
 			{ url = "https://react.dev/", title = "React", at = now - 3600, count = 6 },
 			{ url = "https://github.com/zeronsh/zeron/pull/1187", title = "Browser settings · Pull Request #1187", at = now - 600, count = 2 },
@@ -401,7 +401,7 @@ test("suggestions: Shift-Backspace lets the lit page out of history", function()
 	app:key("shift+Backspace")
 	app:frames(10)
 	expect(table.find(rows(app), "Browser settings · Pull Request #1187")).to_be_nil()
-	local kept = (app:state("browser_history") :: any)["zeron-local"]
+	local kept = (app:state("browser_history") :: any)["arbor-local"]
 	for _, v in kept do
 		expect(v.url).never.to_be("https://github.com/zeronsh/zeron/pull/1187")
 	end

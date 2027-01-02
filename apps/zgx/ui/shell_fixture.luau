@@ -121,7 +121,7 @@ for _, scheme in { "light", "dark" } do
 		menu = "Fixture",
 		run = function()
 			ui.theme.follow_system(false)
-			ui.theme.current:set(`zeron-{scheme}`)
+			ui.theme.current:set(`arbor-{scheme}`)
 		end,
 	}
 end
@@ -1514,7 +1514,7 @@ projects_stub.forget_icon = function(url: string)
 	note(`forget_icon:{url}`)
 end
 projects_stub.icon_file = function(url: string): any
-	return answer(uploaded[url] or "assets/favicons/zeron.png")
+	return answer(uploaded[url] or "assets/favicons/arbor.png")
 end
 projects_stub.delete = function(id: string): any
 	note(`delete_project:{id}`)
@@ -2335,7 +2335,7 @@ ui.effect(function()
 		require("@app/screens/plugins")
 	end
 end)
-ui.command { id = "theme_light", title = "Light theme", run = function() ui.theme.follow_system(false); ui.theme.current:set("zeron-light") end }
-ui.command { id = "theme_dark", title = "Dark theme", run = function() ui.theme.follow_system(false); ui.theme.current:set("zeron-dark") end }
+ui.command { id = "theme_light", title = "Light theme", run = function() ui.theme.follow_system(false); ui.theme.current:set("arbor-light") end }
+ui.command { id = "theme_dark", title = "Dark theme", run = function() ui.theme.follow_system(false); ui.theme.current:set("arbor-dark") end }
 local shell = require("@app/screens/shell")
 return shell()

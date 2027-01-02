@@ -158,7 +158,7 @@ fn run_request(harness: HarnessId, prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         resume: None,
         attachments: vec![],
         worktree: None,

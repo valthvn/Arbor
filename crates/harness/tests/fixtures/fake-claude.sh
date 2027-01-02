@@ -5,9 +5,9 @@ read -r first || exit 1
 initialized=false
 while :; do
   case "$first" in
-    *'"request_id":"zeron_initialize"'*)
+    *'"request_id":"arbor_initialize"'*)
       case "$first" in *'"perTaskStopAffordance":true'*) initialized=true ;; esac
-      printf '%s\n' '{"type":"control_response","response":{"subtype":"success","request_id":"zeron_initialize","response":{}}}'
+      printf '%s\n' '{"type":"control_response","response":{"subtype":"success","request_id":"arbor_initialize","response":{}}}'
       read -r first || exit 1
       ;;
     *) break ;;

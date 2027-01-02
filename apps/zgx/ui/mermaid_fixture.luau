@@ -79,11 +79,11 @@ ui.command {
 }
 ui.command { id = "theme_light", title = "Light theme", run = function()
 	ui.theme.follow_system(false)
-	ui.theme.current:set("zeron-light")
+	ui.theme.current:set("arbor-light")
 end }
 ui.command { id = "theme_dark", title = "Dark theme", run = function()
 	ui.theme.follow_system(false)
-	ui.theme.current:set("zeron-dark")
+	ui.theme.current:set("arbor-dark")
 end }
 
 return ui.overlay {

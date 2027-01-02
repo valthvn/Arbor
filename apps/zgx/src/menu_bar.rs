@@ -30,11 +30,11 @@ pub enum Role {
     Sheet,
 }
 
-pub const HOST_COMMANDS: &str = "zeron.";
+pub const HOST_COMMANDS: &str = "arbor.";
 
 pub const DEFAULT_INTERFACE_KEY: &str = "cmd+alt+shift+home";
 
-const USE_ZERON_TITLE: &str = "Use Arbor v3";
+const USE_ARBOR_TITLE: &str = "Use Arbor v3";
 
 pub fn is_plugins(command: &Command) -> bool {
     command.id.contains('/')
@@ -50,7 +50,7 @@ pub struct Dropped {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Why {
-    Zerons(String),
+    Arbors(String),
     Plugins(String),
     NoKey,
     NoModifier,
@@ -79,7 +79,7 @@ impl Bar {
             let why = match d.holder.split_once('/') {
                 _ if d.holder.is_empty() => Why::NoModifier,
                 Some((plugin, _)) => Why::Plugins(plugin.to_string()),
-                None => Why::Zerons(find(&d.holder).map_or_else(|| d.holder.clone(), |at| commands[at].title.clone())),
+                None => Why::Arbors(find(&d.holder).map_or_else(|| d.holder.clone(), |at| commands[at].title.clone())),
             };
             let at = find(&d.command).unwrap_or(usize::MAX);
             let title = commands.get(at).map(|c| c.title.clone()).unwrap_or_default();
@@ -118,7 +118,7 @@ impl Menus {
     fn new() -> Self {
         let mut menus = Menus::default();
         if let Some(key) = accelerator(DEFAULT_INTERFACE_KEY) {
-            menus.keys.insert(key.label(), plugins::USE_ZERON_TEMPLATE.to_string());
+            menus.keys.insert(key.label(), plugins::USE_ARBOR_TEMPLATE.to_string());
         }
         menus
     }
@@ -178,7 +178,7 @@ impl Menus {
         if let Some(holder) = self.keys.get(&name) {
             return Err(match holder.split_once('/') {
                 Some((plugin, _)) => Why::Plugins(plugin.to_string()),
-                None => Why::Zerons(self.title_of(holder)),
+                None => Why::Arbors(self.title_of(holder)),
             });
         }
         self.keys.insert(name, command.id.clone());
@@ -186,8 +186,8 @@ impl Menus {
     }
 
     fn title_of(&self, id: &str) -> String {
-        if id == plugins::USE_ZERON_TEMPLATE {
-            return USE_ZERON_TITLE.to_string();
+        if id == plugins::USE_ARBOR_TEMPLATE {
+            return USE_ARBOR_TITLE.to_string();
         }
         for menu in &self.menus {
             for entry in &menu.entries {
@@ -216,7 +216,7 @@ impl Menus {
         if let Some(preview) = preview {
             entries.push(AppMenuEntry::item(format!("Keep {}…", clean(&preview.name)), plugins::KEEP_TEMPLATE));
         }
-        let mut back = AppMenuEntry::item(USE_ZERON_TITLE, plugins::USE_ZERON_TEMPLATE);
+        let mut back = AppMenuEntry::item(USE_ARBOR_TITLE, plugins::USE_ARBOR_TEMPLATE);
         if let Some(key) = accelerator(DEFAULT_INTERFACE_KEY) {
             back = back.accelerator(key);
         }

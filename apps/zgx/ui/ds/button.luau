@@ -11,54 +11,54 @@ local recipe = ui.variants {
 	variants = {
 		tone = {
 			primary = {
-				bg = "$zeron.primary.bg",
-				color = "$zeron.primary.text",
-				hover = { bg = "$zeron.primary.hover" },
-				active = { bg = "$zeron.primary.active" },
+				bg = "$arbor.primary.bg",
+				color = "$arbor.primary.text",
+				hover = { bg = "$arbor.primary.hover" },
+				active = { bg = "$arbor.primary.active" },
 			},
 			secondary = {
 				bg = "#00000000",
 				border = 1,
-				border_color = "$zeron.outline",
+				border_color = "$arbor.outline",
 				color = "$text.primary",
-				hover = { bg = "$zeron.secondary.bg" },
-				active = { bg = "$zeron.secondary.active" },
+				hover = { bg = "$arbor.secondary.bg" },
+				active = { bg = "$arbor.secondary.active" },
 			},
 			ghost = {
 				bg = "#00000000",
 				color = "$text.secondary",
-				hover = { bg = "$zeron.secondary.bg", color = "$text.primary" },
-				active = { bg = "$zeron.secondary.hover", color = "$text.primary" },
+				hover = { bg = "$arbor.secondary.bg", color = "$text.primary" },
+				active = { bg = "$arbor.secondary.hover", color = "$text.primary" },
 			},
 			accent = {
 				bg = "$accent",
 				color = "$accent.text",
 				hover = { bg = "$accent.hover" },
-				active = { bg = "$zeron.accent.active" },
+				active = { bg = "$arbor.accent.active" },
 			},
 			-- What waits for the person, in a drawn theme's one colour for that.
 			hot = {
-				bg = "$zeron.hot.bg",
-				color = "$zeron.hot.ink",
-				hover = { bg = "$zeron.hot.hover" },
-				active = { bg = "$zeron.hot.active" },
+				bg = "$arbor.hot.bg",
+				color = "$arbor.hot.ink",
+				hover = { bg = "$arbor.hot.hover" },
+				active = { bg = "$arbor.hot.active" },
 			},
 			-- Nothing to do yet: quiet, not a faded colour.
 			rest = {
-				bg = "$zeron.selected.flat.bg",
+				bg = "$arbor.selected.flat.bg",
 				color = "$text.secondary",
 				disabled = { opacity = 1 },
 			},
 			danger = {
-				bg = "$zeron.destructive.bg",
-				color = "$zeron.destructive.text",
-				hover = { bg = "$zeron.destructive.hover" },
-				active = { bg = "$zeron.destructive.active" },
+				bg = "$arbor.destructive.bg",
+				color = "$arbor.destructive.text",
+				hover = { bg = "$arbor.destructive.hover" },
+				active = { bg = "$arbor.destructive.active" },
 			},
 		},
 		size = {
-			xs = { h = 24, px = "$zeron.space.tight", rounded = "$radius.lg", text_size = "$font.size.sm" },
-			sm = { h = 28, px = "$zeron.space.snug", rounded = "$radius.md", text_size = "$font.size.sm" },
+			xs = { h = 24, px = "$arbor.space.tight", rounded = "$radius.lg", text_size = "$font.size.sm" },
+			sm = { h = 28, px = "$arbor.space.snug", rounded = "$radius.md", text_size = "$font.size.sm" },
 			md = { h = "$control.height", px = "$space.3", rounded = "$radius.md", text_size = "$font.size.md" },
 			lg = { h = 40, px = "$space.5", rounded = "$radius.md", text_size = "$font.size.lg" },
 		},
@@ -88,13 +88,13 @@ export type Props = Merge<ContainerProps, {
 }>
 
 local INK: { [string]: string } = {
-	primary = "$zeron.primary.text",
+	primary = "$arbor.primary.text",
 	secondary = "$text.primary",
 	ghost = "$text.secondary",
 	accent = "$accent.text",
-	hot = "$zeron.hot.ink",
+	hot = "$arbor.hot.ink",
 	rest = "$text.secondary",
-	danger = "$zeron.destructive.text",
+	danger = "$arbor.destructive.text",
 }
 local SPIN: { [string]: number } = { sm = 12, md = 14, lg = 16 }
 

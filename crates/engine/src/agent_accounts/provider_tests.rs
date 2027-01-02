@@ -2436,7 +2436,7 @@ fn secret_writes_are_exclusive_owner_only_and_never_follow_symlinks() {
 fn opencode_writes_hold_a_zeron_side_lock_only_while_writing() {
     let tmp = tempfile::tempdir().unwrap();
     let file = tmp.path().join("auth.json");
-    let lock = tmp.path().join("auth.json.zeron-lock");
+    let lock = tmp.path().join("auth.json.arbor-lock");
     std::fs::write(&file, r#"{"other":{"type":"api","key":"k"}}"#).unwrap();
     merge_json_entry(
         &file,

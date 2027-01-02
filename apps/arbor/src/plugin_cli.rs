@@ -32,9 +32,9 @@ pub async fn run_template(
     use arbor_engine::plugins::{TEMPLATES_DIR, templates};
     let client = match connect(ipc_port, data_dir).await {
         Ok(client) => client,
-        Err(_) if matches!(&command, TemplateCommand::Use { id } if id.trim() == templates::ZERON) =>
+        Err(_) if matches!(&command, TemplateCommand::Use { id } if id.trim() == templates::ARBOR) =>
         {
-            templates::use_template(&data_dir.join(TEMPLATES_DIR), templates::ZERON, None)
+            templates::use_template(&data_dir.join(TEMPLATES_DIR), templates::ARBOR, None)
                 .map_err(anyhow::Error::msg)?;
             println!("Using Arbor's own interface.");
             return Ok(());
@@ -52,7 +52,7 @@ pub async fn run_template(
         TemplateCommand::Use { id } => {
             let reply = call(&client, methods::USE_TEMPLATE, json!({ "id": id })).await?;
             match str_of(&reply, "active") {
-                templates::ZERON => println!("Using Arbor's own interface."),
+                templates::ARBOR => println!("Using Arbor's own interface."),
                 active => println!("Using {active}."),
             }
         }
@@ -106,7 +106,7 @@ pub async fn run_template(
         TemplateCommand::Delete { id } => {
             let reply = call(&client, methods::DELETE_TEMPLATE, json!({ "id": id })).await?;
             println!("Deleted {}.", str_of(&reply, "deleted"));
-            if str_of(&reply, "active") == templates::ZERON {
+            if str_of(&reply, "active") == templates::ARBOR {
                 println!("Using Arbor's own interface.");
             }
         }

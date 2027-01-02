@@ -54,30 +54,30 @@ pub fn cli_instructions(
     let mut out = if sandboxed_bridge {
         if allow_external_pool_calls {
             String::from(
-                "You are running in a Arbor chat (your sandboxed shell cannot reach Arbor's loopback endpoint directly). \
-                 Use the two Arbor MCP tools `zeron_discover` and `zeron_call` for Arbor tools (chats, devices, projects, remote commands, visuals, images, themes, plugins) and connected external MCP servers:\n\
-                 - `zeron_discover` with `{ \"kind\": \"zeron\", \"search\"?, \"tool\"? }` — list Arbor tools or fetch one tool's full schema (fetch `show_visual` before using it)\n\
-                 - `zeron_call` with `{ \"kind\": \"zeron\", \"tool\": \"<name>\", \"arguments\": {...} }` — run a Arbor tool as this chat (e.g. `{\"tool\":\"whoami\"}`)\n\
-                 - `zeron_discover` / `zeron_call` with `{ \"kind\": \"mcp\", \"server\"?, \"tool\"?, \"arguments\"? }` — discover and call external MCP server tools\n\
+                "You are running in an Arbor chat (your sandboxed shell cannot reach Arbor's loopback endpoint directly). \
+                 Use the two Arbor MCP tools `arbor_discover` and `arbor_call` for Arbor tools (chats, devices, projects, remote commands, visuals, images, themes, plugins) and connected external MCP servers:\n\
+                 - `arbor_discover` with `{ \"kind\": \"arbor\", \"search\"?, \"tool\"? }` — list Arbor tools or fetch one tool's full schema (fetch `show_visual` before using it)\n\
+                 - `arbor_call` with `{ \"kind\": \"arbor\", \"tool\": \"<name>\", \"arguments\": {...} }` — run an Arbor tool as this chat (e.g. `{\"tool\":\"whoami\"}`)\n\
+                 - `arbor_discover` / `arbor_call` with `{ \"kind\": \"mcp\", \"server\"?, \"tool\"?, \"arguments\"? }` — discover and call external MCP server tools\n\
                  Chats are named by id, unique id prefix, or exact title; `whoami` gives yours. \
                  Show charts, tables, diagrams, dashboards, or 3D views with `show_visual` (inspect its schema first) and image files with `show_image`, before your final reply. \
-                 The legacy `zeron` MCP tools (`mcp__zeron__*`) have been replaced by `zeron_discover` and `zeron_call` above — the server has not disconnected.",
+                 The legacy `zeron` MCP tools (`mcp__zeron__*`) have been replaced by `arbor_discover` and `arbor_call` above — the server has not disconnected.",
             )
         } else {
             String::from(
-                "You are running in a Arbor chat (your sandboxed shell cannot reach Arbor's loopback endpoint directly). \
-                 Use the two Arbor MCP tools `zeron_discover` and `zeron_call` for Arbor's own tools (chats, devices, projects, remote commands, visuals, images, themes, plugins):\n\
-                 - `zeron_discover` with `{ \"kind\": \"zeron\", \"search\"?, \"tool\"? }` — list Arbor tools or fetch one tool's full schema (fetch `show_visual` before using it)\n\
-                 - `zeron_call` with `{ \"kind\": \"zeron\", \"tool\": \"<name>\", \"arguments\": {...} }` — run a Arbor tool as this chat (e.g. `{\"tool\":\"whoami\"}`)\n\
-                 Connected external MCP servers are attached directly as approval-gated MCP tools — call those tools directly rather than through `zeron_call`.\n\
+                "You are running in an Arbor chat (your sandboxed shell cannot reach Arbor's loopback endpoint directly). \
+                 Use the two Arbor MCP tools `arbor_discover` and `arbor_call` for Arbor's own tools (chats, devices, projects, remote commands, visuals, images, themes, plugins):\n\
+                 - `arbor_discover` with `{ \"kind\": \"arbor\", \"search\"?, \"tool\"? }` — list Arbor tools or fetch one tool's full schema (fetch `show_visual` before using it)\n\
+                 - `arbor_call` with `{ \"kind\": \"arbor\", \"tool\": \"<name>\", \"arguments\": {...} }` — run an Arbor tool as this chat (e.g. `{\"tool\":\"whoami\"}`)\n\
+                 Connected external MCP servers are attached directly as approval-gated MCP tools — call those tools directly rather than through `arbor_call`.\n\
                  Chats are named by id, unique id prefix, or exact title; `whoami` gives yours. \
                  Show charts, tables, diagrams, dashboards, or 3D views with `show_visual` (inspect its schema first) and image files with `show_image`, before your final reply. \
-                 The legacy `zeron` MCP tools (`mcp__zeron__*`) have been replaced by `zeron_discover` and `zeron_call` above — the server has not disconnected.",
+                 The legacy `zeron` MCP tools (`mcp__zeron__*`) have been replaced by `arbor_discover` and `arbor_call` above — the server has not disconnected.",
             )
         }
     } else {
         String::from(
-            "You are running in a Arbor chat. Use the `arbor` CLI in your shell for Arbor tools (chats, devices, projects, remote commands, visuals, images, themes, plugins) and connected external MCP servers — fast and stateless, automatically authenticated as this chat:\n\
+            "You are running in an Arbor chat. Use the `arbor` CLI in your shell for Arbor tools (chats, devices, projects, remote commands, visuals, images, themes, plugins) and connected external MCP servers — fast and stateless, automatically authenticated as this chat:\n\
              - `arbor tool list [--search <q>]` — list available Arbor tools\n\
              - `arbor tool schema <name>` — inspect a tool's full schema and guide (run before `show_visual`)\n\
              - `arbor tool call <name> --stdin` (preferred for prompts, messages, scripts, or sensitive payloads via heredoc/pipe) or `arbor tool call <name> '<json>'` for tiny calls (e.g. `arbor tool call whoami`)\n\
@@ -106,7 +106,7 @@ pub fn cli_instructions(
     if waits {
         out.push_str("\n\nBefore ending a turn while background work you'll come back to is still running (tests, a build, a long check), call `wait_on_background` with its task id");
         if sandboxed_bridge {
-            out.push_str(" (`zeron_call { tool: \"wait_on_background\", arguments: { task_ids: [...] } }`)");
+            out.push_str(" (`arbor_call { tool: \"wait_on_background\", arguments: { task_ids: [...] } }`)");
         } else {
             out.push_str(" (`arbor tool call wait_on_background '{\"task_ids\":[...]}'`)");
         }
@@ -389,7 +389,7 @@ pub(crate) async fn handle_request_with_context(
                     "protocolVersion": version,
                     "capabilities": { "tools": { "listChanged": true } },
                     "serverInfo": {
-                        "name": "zeron",
+                        "name": "arbor",
                         "version": env!("CARGO_PKG_VERSION"),
                     },
                     "instructions": if tools.is_lead() || tools.is_bot() { "".into() } else { instructions_for_mode(
@@ -607,7 +607,7 @@ pub(crate) fn error_response(id: Value, code: i64, message: &str) -> Value {
 mod tests {
     use super::*;
 
-    use crate::zeron::{Origin, Zeron};
+    use crate::arbor::{Origin, Arbor};
     use async_trait::async_trait;
     use futures::StreamExt;
     use std::time::Duration;
@@ -640,7 +640,7 @@ mod tests {
     }
 
     fn watching_tools() -> Arc<Tools> {
-        Arc::new(Tools::new(Arc::new(Zeron::with_client(
+        Arc::new(Tools::new(Arc::new(Arbor::with_client(
             memory_client(Arc::new(Watching)),
             Origin::default(),
         ))))

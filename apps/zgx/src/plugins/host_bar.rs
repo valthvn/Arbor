@@ -33,7 +33,7 @@ pub struct Notice {
     pub stays: bool,
 }
 
-const USE_DEFAULT: Action = Action { label: "Use default interface", command: super::USE_ZERON_TEMPLATE };
+const USE_DEFAULT: Action = Action { label: "Use default interface", command: super::USE_ARBOR_TEMPLATE };
 
 impl Notice {
     pub fn switched(name: &str, to_default: bool, by_chat: bool, in_preview: bool) -> Self {
@@ -434,7 +434,7 @@ fn toasts(runtime: &zgx::reactive::Runtime, locale: zgx::reactive::Signal<zgx_sc
                         ink,
                         minimise,
                         vec![
-                            action(&say("Revert"), ink, || super::host_command(super::USE_ZERON_TEMPLATE)),
+                            action(&say("Revert"), ink, || super::host_command(super::USE_ARBOR_TEMPLATE)),
                             action(&say("Keep"), ink, || super::host_command(super::KEEP_TEMPLATE)),
                         ],
                     ));
@@ -762,7 +762,7 @@ mod tests {
                 _ => None,
             }
         };
-        for (name, ink) in [("zeron-dark", DARK), ("zeron-light", LIGHT), ("zeron-dark", DARK)] {
+        for (name, ink) in [("arbor-dark", DARK), ("arbor-light", LIGHT), ("arbor-dark", DARK)] {
             themes.set(name).unwrap_or_else(|e| panic!("{name}: {e:?}"));
             app.frames(6);
             assert_eq!(fill(&mut app), Some(ink.card), "{name}");
@@ -862,7 +862,7 @@ return ui.column {
         app.click("#host-preview >> role:button \"Revert\"");
         app.frames(6);
         let ran = super::super::HOST_COMMANDS_RAN.with(|r| r.borrow().clone());
-        assert_eq!(ran, vec![super::super::KEEP_TEMPLATE.to_owned(), super::super::USE_ZERON_TEMPLATE.to_owned()]);
+        assert_eq!(ran, vec![super::super::KEEP_TEMPLATE.to_owned(), super::super::USE_ARBOR_TEMPLATE.to_owned()]);
         app.click("role:button \"Minimize\"");
         app.frames(6);
         assert!(app.find("#host-preview-pill").is_some(), "the host's minimise took its click too");

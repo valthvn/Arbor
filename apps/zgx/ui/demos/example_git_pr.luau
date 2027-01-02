@@ -101,7 +101,7 @@ return {
 			body = function(narrow: boolean): Node
 				return ui.column {
 					w_full = true,
-					max_w = if narrow then nil else ui.theme.get("zeron.settings.measure") :: number?,
+					max_w = if narrow then nil else ui.theme.get("arbor.settings.measure") :: number?,
 					gap = "$space.5",
 					ui.column {
 						gap = "$space.1",

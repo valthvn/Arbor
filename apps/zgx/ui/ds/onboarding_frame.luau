@@ -54,7 +54,7 @@ function M.Frame(props: FrameProps): Node
 		w_full = true,
 		h_full = true,
 		relative = true,
-		bg = ui.tween(frosted, { from = "$zeron.window", to = "$background", duration = 320, ease = "outQuad" }),
+		bg = ui.tween(frosted, { from = "$arbor.window", to = "$background", duration = 320, ease = "outQuad" }),
 		table.unpack(kids),
 		ui.div {
 			absolute = true,
@@ -289,7 +289,7 @@ local ScrollStep = ui.component(function(props: ScrollStepProps): Node
 		table.insert(form, k)
 	end
 	local measure = props.form.measure
-		or ui.theme.get(if props.form.wide then "zeron.form.list" else "zeron.form.measure") :: number?
+		or ui.theme.get(if props.form.wide then "arbor.form.list" else "arbor.form.measure") :: number?
 	local top = ui.column {
 		w_full = true,
 		shrink = 0,
@@ -546,7 +546,7 @@ function M.Form(props: FormProps): Node
 	end
 	return ui.column {
 		w_full = true,
-		max_w = props.measure or ui.theme.get(if props.wide then "zeron.form.list" else "zeron.form.measure") :: number?,
+		max_w = props.measure or ui.theme.get(if props.wide then "arbor.form.list" else "arbor.form.measure") :: number?,
 		gap = "$space.6",
 		ui.column {
 			w_full = true,

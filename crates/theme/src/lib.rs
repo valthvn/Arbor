@@ -263,7 +263,8 @@ pub struct ColorParseError;
 #[serde(rename_all = "camelCase")]
 pub enum AccentPreset {
     #[default]
-    Zeron,
+    #[serde(alias = "zeron")]
+    Arbor,
     Orange,
     Amber,
     Green,
@@ -274,7 +275,7 @@ pub enum AccentPreset {
 
 impl AccentPreset {
     pub const ALL: [Self; 7] = [
-        Self::Zeron,
+        Self::Arbor,
         Self::Orange,
         Self::Amber,
         Self::Green,
@@ -285,7 +286,7 @@ impl AccentPreset {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Zeron => "Violet",
+            Self::Arbor => "Violet",
             Self::Orange => "Orange",
             Self::Amber => "Amber",
             Self::Green => "Green",
@@ -297,7 +298,7 @@ impl AccentPreset {
 
     pub fn color(self, appearance: Appearance) -> Color {
         let (dark, light) = match self {
-            Self::Zeron => ("#8b7cf6", "#5b43e8"),
+            Self::Arbor => ("#8b7cf6", "#5b43e8"),
             Self::Orange => ("#fb923c", "#c2410c"),
             Self::Amber => ("#fbbf24", "#a16207"),
             Self::Green => ("#4ade80", "#15803d"),
@@ -387,8 +388,8 @@ pub struct ThemeSelection {
 impl Default for ThemeSelection {
     fn default() -> Self {
         Self {
-            light: "zeron-light".into(),
-            dark: "zeron-dark".into(),
+            light: "arbor-light".into(),
+            dark: "arbor-dark".into(),
         }
     }
 }
@@ -521,6 +522,12 @@ impl ThemeRegistry {
     }
 
     pub fn variant(&self, id: &str) -> Option<&ThemeVariant> {
+        let id = match id {
+            "zeron-dark" => "arbor-dark",
+            "zeron-light" => "arbor-light",
+            "zeron" => "arbor",
+            other => other,
+        };
         self.families
             .iter()
             .flat_map(|family| &family.variants)
@@ -538,9 +545,9 @@ impl ThemeRegistry {
         self.variant(selection.variant_id(appearance))
             .or_else(|| {
                 self.variant(if appearance.is_dark() {
-                    "zeron-dark"
+                    "arbor-dark"
                 } else {
-                    "zeron-light"
+                    "arbor-light"
                 })
             })
             .expect("the built-in registry always contains both Arbor variants")
@@ -790,8 +797,8 @@ mod tests {
     fn builtins_have_complete_provenance_and_no_validation_errors() {
         let registry = ThemeRegistry::builtin();
         assert_eq!(registry.families.len(), 24);
-        assert!(registry.variant("zeron-light").is_some());
-        assert!(registry.variant("zeron-dark").is_some());
+        assert!(registry.variant("arbor-light").is_some());
+        assert!(registry.variant("arbor-dark").is_some());
         assert!(registry.variant("obsidian").is_some());
         let errors: Vec<_> = registry
             .validate()

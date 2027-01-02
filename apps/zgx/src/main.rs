@@ -180,7 +180,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if is_verify_package_command(&argv) {
         return verify_packaged_resources();
     }
-    // On Windows this app's engine is a whole Zeron `zeron.exe`, in this
+    // On Windows this app's engine is a whole Arbor `arbor.exe`, in this
     // version's folder (scripts/package-windows.ps1), which an older updater
     // may not have brought: bring it in first (src/windows_install.rs), then
     // cache the single verified version directory for both engine and UI,
@@ -203,7 +203,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             arbor_cli::Launch::Window { open_url: url, safe_mode } => {
                 open_url = url;
                 if safe_mode {
-                    plugins::ask_zeron_template();
+                    plugins::ask_arbor_template();
                 }
             }
             arbor_cli::Launch::Engine(_) => unreachable!("the helper runs the engine's commands"),
@@ -213,7 +213,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     // A packaged release runs from its bundled `ui/` folder (never the build
     // runner's `CARGO_MANIFEST_DIR`). If the folder is missing — e.g. a
-    // standalone Windows `.exe` or `zeron.exe` launched straight from inside
+    // standalone Windows `.exe` or `arbor.exe` launched straight from inside
     // an unextracted ZIP — stop cleanly instead of opening a broken window on
     // a non-existent CI path.
     #[cfg(all(feature = "beta", not(test)))]
@@ -231,13 +231,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "main" => asked = Some(Screen::Main),
             "gallery" => asked = Some(Screen::Gallery),
             "--inspect" => inspect = true,
-            "--zeron-template" | "--safe-mode" => plugins::ask_zeron_template(),
+            "--arbor-template" | "--zeron-template" | "--safe-mode" => plugins::ask_arbor_template(),
             other if other.starts_with("fixture=") && other.ends_with(".luau") => {
                 asked = Some(Screen::Fixture(other["fixture=".len()..].to_string()));
             }
             other => {
                 return Err(format!(
-                    "unknown argument `{other}`: expected onboarding, main, gallery, --inspect, --safe-mode or --zeron-template"
+                    "unknown argument `{other}`: expected onboarding, main, gallery, --inspect, --safe-mode or --arbor-template"
                 )
                 .into());
             }
@@ -326,7 +326,7 @@ const fn should_watch_script_files() -> bool {
 
 fn dev_launch(args: &[String]) -> bool {
     args.iter().all(|arg| {
-        matches!(arg.as_str(), "onboarding" | "main" | "gallery" | "--inspect" | "--zeron-template" | "--safe-mode")
+        matches!(arg.as_str(), "onboarding" | "main" | "gallery" | "--inspect" | "--arbor-template" | "--zeron-template" | "--safe-mode")
             || (arg.starts_with("fixture=") && arg.ends_with(".luau"))
     })
 }
@@ -375,7 +375,7 @@ fn open_main(cx: &mut WindowContext, inspect: bool, first_call: Option<String>) 
     host.shared("window", "main");
     host.shared("lead.first_call", first_call.as_deref().map_or(Value::Nil, Value::from));
     plugins::install(cx, &host, prepared.uses_live);
-    let chrome = plugins::host_bar::view(cx, host.shared("zeron.locale", "en").signal());
+    let chrome = plugins::host_bar::view(cx, host.shared("arbor.locale", "en").signal());
     let floor = host.shared("toast_floor", 16.);
     let view = serve_with(cx, host, "app.luau", inspect, Some(chrome), menu_bar::Role::Bar);
     plugins::host_bar::follow(floor);
@@ -819,7 +819,7 @@ fn palette_commands(bar: &[zgx_desktop::AppMenu], all: &[zgx_script::Command]) -
                 zgx_desktop::AppMenuEntry::Item { label, action, accelerator, .. } if action.0 != plugins::KEEP_TEMPLATE => {
                     let key = accelerator.as_ref().and_then(|_| match all.iter().find(|c| c.id == action.0) {
                         Some(command) => command.key.clone(),
-                        None => (action.0 == plugins::USE_ZERON_TEMPLATE).then(|| menu_bar::DEFAULT_INTERFACE_KEY.to_string()),
+                        None => (action.0 == plugins::USE_ARBOR_TEMPLATE).then(|| menu_bar::DEFAULT_INTERFACE_KEY.to_string()),
                     });
                     let mut fields = vec![("id", Value::from(action.0.as_str())), ("title", Value::from(label.as_str())), ("menu", Value::from(menu))];
                     if let Some(key) = key {
@@ -841,7 +841,7 @@ fn palette_commands(bar: &[zgx_desktop::AppMenu], all: &[zgx_script::Command]) -
 
 fn run_menu_command(host: &ScriptHost, id: &str) {
     if id.starts_with(menu_bar::HOST_COMMANDS) {
-        if id == plugins::USE_ZERON_TEMPLATE {
+        if id == plugins::USE_ARBOR_TEMPLATE {
             plugins::host_command(id);
         }
         return;
@@ -853,18 +853,18 @@ fn run_menu_command(host: &ScriptHost, id: &str) {
     host.run_command(id);
 }
 
-fn zeron_glass() -> Glass {
+fn arbor_glass() -> Glass {
     Glass::new(GlassMaterial::UnderWindowBackground).plain()
 }
 
-fn zeron_window(width: f64, height: f64) -> WindowOptions {
+fn arbor_window(width: f64, height: f64) -> WindowOptions {
     WindowOptions {
         title: "Arbor".into(),
         width,
         height,
         decorations: cfg!(target_os = "macos"),
         titlebar: Titlebar::Inset,
-        glass: Some(zeron_glass()),
+        glass: Some(arbor_glass()),
         caption_height: Some(38.),
         ..Default::default()
     }
@@ -873,7 +873,7 @@ fn zeron_window(width: f64, height: f64) -> WindowOptions {
 fn onboarding_window() -> WindowOptions {
     WindowOptions {
         resizable: false,
-        ..zeron_window(ONBOARDING_SIZE.0, ONBOARDING_SIZE.1)
+        ..arbor_window(ONBOARDING_SIZE.0, ONBOARDING_SIZE.1)
     }
 }
 
@@ -881,7 +881,7 @@ fn main_window() -> WindowOptions {
     placed(WindowOptions {
         min_size: Some((760., 500.)),
         frame_autosave: Some("arbor-main".into()),
-        ..zeron_window(1240., 820.)
+        ..arbor_window(1240., 820.)
     })
 }
 
@@ -906,7 +906,7 @@ fn gallery_window() -> WindowOptions {
     WindowOptions {
         min_size: Some((900., 560.)),
         frame_autosave: Some("arbor-gallery".into()),
-        ..zeron_window(1240., 820.)
+        ..arbor_window(1240., 820.)
     }
 }
 
@@ -919,7 +919,7 @@ fn ui_dir() -> PathBuf {
 
 fn fallback_ui_dir() -> PathBuf {
     // Packaged release builds never fall back to the build machine's
-    // `CARGO_MANIFEST_DIR` (e.g. `D:\a\zeron\zeron\apps\zgx\ui`).
+    // `CARGO_MANIFEST_DIR` (e.g. `D:\a\arbor\arbor\apps\zgx\ui`).
     #[cfg(all(feature = "beta", not(test)))]
     {
         #[cfg(windows)]
@@ -994,7 +994,7 @@ fn resolve_windows_root_for(
 }
 
 /// Resolve the packaged Windows engine executable path from the single
-/// resolved Windows install root (`<root>\beta\<version>\engine\zeron.exe`),
+/// resolved Windows install root (`<root>\beta\<version>\engine\arbor.exe`),
 /// verifying `<root>\beta\<version>` (and its real `beta` parent) is complete.
 #[cfg(test)]
 fn resolve_windows_engine_for(
@@ -1483,7 +1483,7 @@ fn fonts() -> impl Iterator<Item = Result<FontData, Box<dyn std::error::Error>>>
 mod glass_tests {
     #[test]
     fn the_window_s_glass_is_plain_everywhere() {
-        let glass = super::zeron_glass();
+        let glass = super::arbor_glass();
         assert_eq!(glass.material, super::GlassMaterial::UnderWindowBackground);
         assert!(glass.plain);
     }
@@ -1695,7 +1695,7 @@ return ui.text { "file_tree_ok" }
         ));
         std::fs::create_dir_all(&dir).unwrap();
         let templates = dir.join("templates");
-        super::plugins::live::sync_zeron(&ui, &templates).unwrap();
+        super::plugins::live::sync_arbor(&ui, &templates).unwrap();
         super::plugins::live::compose(&templates, super::plugins::live::BUILTIN, &Default::default(), false).unwrap();
         let live_dir = templates.join(super::plugins::live::LIVE);
         let entry = live_dir.join("batch2_check.luau");
@@ -2042,7 +2042,7 @@ return Root {}
         assert_eq!(stale_app.error(), None);
         assert!(stale_app.tree().contains("files=fresh.rs"), "{}", stale_app.tree());
 
-        super::plugins::live::compose(&templates, "zeron-v2", &Default::default(), false).unwrap();
+        super::plugins::live::compose(&templates, "arbor-v2", &Default::default(), false).unwrap();
         let v2_entry = live_dir.join("v2_sidebar_check.luau");
         std::fs::write(
             &v2_entry,
@@ -2072,7 +2072,7 @@ return ui.column {
 
         let legacy = templates.join("legacy");
         std::fs::create_dir_all(legacy.join("ds")).unwrap();
-        std::fs::write(legacy.join("zeron-template.json"), r#"{"name":"Legacy"}"#).unwrap();
+        std::fs::write(legacy.join("arbor-template.json"), r#"{"name":"Legacy"}"#).unwrap();
         let settings_src = std::fs::read_to_string(ui.join("ds/settings.luau")).unwrap();
         let legacy_settings = settings_src
             .replace("function M.Later(", "local function _legacy_later(")
@@ -2171,17 +2171,17 @@ mod bundled_ui_tests {
             std::fs::create_dir_all(&plugin).unwrap();
             let manifest_json = format!(r#"{{"id":"{id}","entry":"init.luau"}}"#);
             let init_src = "return {}";
-            std::fs::write(plugin.join("zeron-plugin.json"), &manifest_json).unwrap();
+            std::fs::write(plugin.join("arbor-plugin.json"), &manifest_json).unwrap();
             std::fs::write(plugin.join("init.luau"), init_src).unwrap();
             builtins.insert(
                 (*id).to_owned(),
-                serde_json::json!(["init.luau", "zeron-plugin.json"]),
+                serde_json::json!(["init.luau", "arbor-plugin.json"]),
             );
             builtins_sha256.insert(
                 (*id).to_owned(),
                 serde_json::json!({
                     "init.luau": sha256_hex(init_src.as_bytes()),
-                    "zeron-plugin.json": sha256_hex(manifest_json.as_bytes()),
+                    "arbor-plugin.json": sha256_hex(manifest_json.as_bytes()),
                 }),
             );
         }
@@ -2341,17 +2341,17 @@ mod bundled_ui_tests {
                 std::fs::create_dir_all(&plugin).unwrap();
                 let manifest_json = format!(r#"{{"id":"{id}","entry":"init.luau"}}"#);
                 let init_src = "return {}";
-                std::fs::write(plugin.join("zeron-plugin.json"), &manifest_json).unwrap();
+                std::fs::write(plugin.join("arbor-plugin.json"), &manifest_json).unwrap();
                 std::fs::write(plugin.join("init.luau"), init_src).unwrap();
                 builtins.insert(
                     (*id).to_owned(),
-                    serde_json::json!(["init.luau", "zeron-plugin.json"]),
+                    serde_json::json!(["init.luau", "arbor-plugin.json"]),
                 );
                 builtins_sha256.insert(
                     (*id).to_owned(),
                     serde_json::json!({
                         "init.luau": sha256_hex(init_src.as_bytes()),
-                        "zeron-plugin.json": sha256_hex(manifest_json.as_bytes()),
+                        "arbor-plugin.json": sha256_hex(manifest_json.as_bytes()),
                     }),
                 );
             }

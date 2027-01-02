@@ -89,7 +89,7 @@ function M.Header(props: Props): Node
 	end
 	local function name(): Node
 		return ds.FadeText { title, id = "page-name", min_w = 0, text_size = function(): any
-			return if theme_art.on() then "$font.size.lg" else "$zeron.list.text"
+			return if theme_art.on() then "$font.size.lg" else "$arbor.list.text"
 		end, weight = if theme_art.on() then "$font.weight.medium" else "$font.weight.semibold", color = "$text.primary" }
 	end
 	-- A drawn theme says the page first, then where it belongs, or what Lead has in hand.
@@ -145,7 +145,7 @@ function M.Header(props: Props): Node
 			gap = "$space.3",
 			items = "center",
 			ds.FadeText { place, id = "page-project", font = "$font.mono", text_size = "$font.size.sm", color = "$text.secondary" },
-			ui.text { "/", literal = true, shrink = 0, text_size = "$zeron.list.text", color = "$text.tertiary", aria_hidden = true },
+			ui.text { "/", literal = true, shrink = 0, text_size = "$arbor.list.text", color = "$text.tertiary", aria_hidden = true },
 		}),
 		-- A task's title has the name plugins place by; another page's hasn't, having no task to give them.
 		ui.show(in_session, function(): Node

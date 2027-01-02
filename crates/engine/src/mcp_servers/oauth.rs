@@ -390,7 +390,7 @@ pub async fn discover_oauth(
         "params": {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": { "name": "zeron", "version": env!("CARGO_PKG_VERSION") }
+            "clientInfo": { "name": "arbor", "version": env!("CARGO_PKG_VERSION") }
         }
     });
 
@@ -1298,7 +1298,7 @@ mod tests {
     }
 
     /// A registration endpoint that refuses client metadata carrying a
-    /// `scope` (allowed by RFC 7591) still registers Zeron, as before the
+    /// `scope` (allowed by RFC 7591) still registers Arbor, as before the
     /// scope was sent; one refusing for another reason is not retried.
     #[tokio::test]
     async fn a_registration_refused_over_its_scope_is_retried_without_one() {

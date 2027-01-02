@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ZGX = os.path.dirname(HERE)
 ROOT = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=ZGX, text=True).strip()
 OUT = os.path.join(ZGX, "ui", "demos", "files_snapshot.luau")
-SHOWN_ROOT = "~/code/zeron"
+SHOWN_ROOT = "~/code/arbor"
 
 CURATED = [
     "README.md",
@@ -17,8 +17,6 @@ CURATED = [
     ".gitignore",
     "apps/zgx/README.md",
     "apps/zgx/Cargo.toml",
-    "crates/ui/src/files/preview.rs",
-    "crates/ui/src/files/tree.rs",
     "apps/zgx/src/files.rs",
     "apps/zgx/ui/demos/files.luau",
     "apps/zgx/ui/ds/file_tree.luau",
@@ -28,18 +26,12 @@ CURATED = [
 ]
 TEXT_GLOBS = [
     r"^apps/zgx/(README\.md|Cargo\.toml|src/.*\.rs|ui/.*\.(luau|json|md)|ui/\.luaurc|tools/.*\.py)$",
-    r"^crates/ui/src/files/(tree|git_status|preview|rename|search|drag)\.rs$",
     r"^[^/]+\.(md|toml)$",
     r"^\.gitignore$",
     r"^docs/[^/]+\.md$",
-    r"^edge/[^/]+\.(json|toml|md)$",
     r"^scripts/[^/]+\.sh$",
 ]
-TEXT_LEFT_OUT = {
-    "docs/chat2-sync.md",
-    "docs/performance-workspace-search.md",
-    "docs/mobile-polish.md",
-}
+TEXT_LEFT_OUT: set[str] = set()
 GUARDED_NAMES = {
     "consent.rs",
     "consent.luau",
@@ -54,9 +46,45 @@ GUARDED_NAMES = {
 GUARDED_WORDS = ("DecidePlugin", "SignPlugin", "plugins.decide", "plugins.sign", "DecideTemplate", "templates.decide")
 TEXT_MAX = 256 * 1024
 SAMPLE_MAX = 24 * 1024
-TEXT_COUNT = 150
-TEXT_BUDGET = 2 * 1024 * 1024
+TEXT_COUNT = 30
+TEXT_BUDGET = 200 * 1024
 IMAGE_EXT = (".png", ".jpg", ".jpeg")
+
+
+def image_size(path):
+    """Read PNG/JPEG dimensions without requiring macOS `sips`."""
+    import struct
+    try:
+        with open(path, "rb") as f:
+            head = f.read(32)
+            if head.startswith(b"\x89PNG\r\n\x1a\n") and len(head) >= 24:
+                return struct.unpack(">II", head[16:24])
+            if head.startswith(b"\xff\xd8"):
+                f.seek(2)
+                while True:
+                    b = f.read(1)
+                    if not b:
+                        break
+                    while b == b"\xff":
+                        b = f.read(1)
+                    if not b or b[0] in (0xD8, 0xD9):
+                        continue
+                    marker = b[0]
+                    seg_len = struct.unpack(">H", f.read(2))[0]
+                    if marker in (0xC0, 0xC1, 0xC2):
+                        f.read(1)
+                        h, w = struct.unpack(">HH", f.read(4))
+                        return (w, h)
+                    f.seek(seg_len - 2, 1)
+    except (OSError, struct.error):
+        pass
+    out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", path], capture_output=True, text=True) if os.path.exists("/usr/bin/sips") else None
+    if out:
+        w = re.search(r"pixelWidth: (\d+)", out.stdout)
+        h = re.search(r"pixelHeight: (\d+)", out.stdout)
+        if w and h:
+            return (int(w.group(1)), int(h.group(1)))
+    return None
 
 
 def git(*args):
@@ -111,11 +139,9 @@ def main():
         if path not in TEXT_LEFT_OUT and path not in CURATED and size <= SAMPLE_MAX and any(re.match(g, path) for g in TEXT_GLOBS):
             candidates.append(path)
         if path.lower().endswith(IMAGE_EXT):
-            out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", full], capture_output=True, text=True).stdout
-            w = re.search(r"pixelWidth: (\d+)", out)
-            h = re.search(r"pixelHeight: (\d+)", out)
-            if w and h:
-                images[path] = (int(w.group(1)), int(h.group(1)))
+            dims = image_size(full)
+            if dims:
+                images[path] = dims
     budget = TEXT_BUDGET
 
     def take(path, cap):

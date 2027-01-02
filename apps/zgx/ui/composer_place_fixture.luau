@@ -16,7 +16,7 @@ local fixed = ui.state("test_place_fixed", nil :: Composer.Fixed?)
 
 ui.effect(function()
 	ui.theme.follow_system(false)
-	ui.theme.current:set(if dark:get() then "zeron-dark" else "zeron-light")
+	ui.theme.current:set(if dark:get() then "arbor-dark" else "arbor-light")
 end)
 
 local menu_tokens = ui.state("test_place_menu_tokens", {} :: { [string]: any })
@@ -25,7 +25,7 @@ ui.effect(function()
 	menu_tokens:set {
 		menu_bg = tostring(ui.theme.get("menu.bg")),
 		menu_hover = tostring(ui.theme.get("menu.hover")),
-		tint = tostring(ui.theme.get("zeron.menu.tint")),
+		tint = tostring(ui.theme.get("arbor.menu.tint")),
 		hover = tostring(ui.theme.get("hover")),
 	}
 end)
@@ -33,7 +33,7 @@ end)
 local HARNESSES: { ds.Harness } = { { id = "claude", label = "Claude", mark = "claude" } }
 local MODELS: { ds.Model } = { { value = "opus", label = "Opus 5.5", harness = "claude" } }
 local PROJECTS: { Composer.Project } = {
-	{ value = "zeron", label = "zeron", hue = "violet" },
+	{ value = "arbor", label = "arbor", hue = "violet" },
 	{ value = "atlas", label = "Atlas Platform Monorepo", hue = "teal" },
 }
 local BRANCHES = {
@@ -49,7 +49,7 @@ return ui.column {
 	relative = true,
 	overflow = "hidden",
 	theme = function(): string
-		return if dark:get() then "zeron-dark" else "zeron-light"
+		return if dark:get() then "arbor-dark" else "arbor-light"
 	end,
 	bg = function(): any
 		return ui.raw(if dark:get() then "#111113" else "#f4f4f5", "a capture's backdrop: the window's glass snapshots white")
@@ -129,7 +129,7 @@ return ui.column {
 			effort = ui.state("test_place_effort", "high" :: string?),
 			harnesses = HARNESSES,
 			models = MODELS,
-			project = ui.state("test_place_project", "zeron" :: string?),
+			project = ui.state("test_place_project", "arbor" :: string?),
 			projects = PROJECTS,
 			device = ui.state("test_place_device", nil :: string?),
 			devices = ui.state("test_place_devices", {} :: { Composer.Device }),

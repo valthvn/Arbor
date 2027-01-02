@@ -2,7 +2,8 @@ use std::ops::Range;
 
 use crate::file_mentions::escape_mention_label;
 
-pub const CHAT_MENTION_SCHEME: &str = "zeron-chat:";
+pub const CHAT_MENTION_SCHEME: &str = "arbor-chat:";
+pub const LEGACY_CHAT_MENTION_SCHEME: &str = "zeron-chat:";
 
 pub struct ChatMentionLink {
     pub range: Range<usize>,
@@ -37,7 +38,7 @@ pub fn chat_mention_link(chat_id: &str, title: &str) -> Option<String> {
 }
 
 pub fn chat_mention_links(text: &str) -> Vec<ChatMentionLink> {
-    if !text.contains(CHAT_MENTION_SCHEME) {
+    if !text.contains(CHAT_MENTION_SCHEME) && !text.contains(LEGACY_CHAT_MENTION_SCHEME) {
         return Vec::new();
     }
     let mut image_depth = 0;
@@ -55,7 +56,7 @@ pub fn chat_mention_links(text: &str) -> Vec<ChatMentionLink> {
         }
         match event {
             pulldown_cmark::Event::Start(pulldown_cmark::Tag::Link { dest_url, .. }) => {
-                if let Some(id) = dest_url.strip_prefix(CHAT_MENTION_SCHEME)
+                if let Some(id) = dest_url.strip_prefix(CHAT_MENTION_SCHEME).or_else(|| dest_url.strip_prefix(LEGACY_CHAT_MENTION_SCHEME))
                     && valid_chat_id(id)
                 {
                     open = Some((range, id.to_owned()));
@@ -106,7 +107,7 @@ mod tests {
     #[test]
     fn chips_round_trip_and_reach_the_agent_as_a_readable_reference() {
         let link = chat_mention_link("0fd51606-ab", "Brief  Hello\nInteraction").unwrap();
-        assert_eq!(link, "[Brief Hello Interaction](zeron-chat:0fd51606-ab)");
+        assert_eq!(link, "[Brief Hello Interaction](arbor-chat:0fd51606-ab)");
         let text = format!("Compare {link} with this one");
         let links = chat_mention_links(&text);
         assert_eq!(links.len(), 1);

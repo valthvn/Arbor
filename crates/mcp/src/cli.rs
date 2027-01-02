@@ -158,7 +158,7 @@ impl ClientEndpoint {
         }
         let url = std::env::var(arbor_proto::McpServer::URL_ENV).map_err(|_| {
             anyhow::anyhow!(
-                "neither {} nor {} is set — run this from a Arbor agent session (or use `arbor mcp list` to manage configured servers)",
+                "neither {} nor {} is set — run this from an Arbor agent session (or use `arbor mcp list` to manage configured servers)",
                 arbor_proto::McpServer::RUN_FILE_ENV,
                 arbor_proto::McpServer::URL_ENV,
             )
@@ -1378,7 +1378,7 @@ mod tests {
     use crate::http::{McpHttpServer, ToolsFactory};
     use crate::pool::{ExternalMcpPool, PoolFuture};
     use crate::tools::Tools;
-    use crate::zeron::{Origin, Zeron};
+    use crate::arbor::{Origin, Arbor};
 
     struct FakePool;
 
@@ -1510,14 +1510,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn fast_path_cli_drives_pool_and_zeron_tools_and_revokes_on_grant_drop() {
+    async fn fast_path_cli_drives_pool_and_arbor_tools_and_revokes_on_grant_drop() {
         let engine = Arc::new(FakeEngine);
         let factory: ToolsFactory = Arc::new(move |origin: &Origin| {
             let service = arbor_rpc::agent_service(
                 engine.clone(),
                 origin.chat_id.clone().unwrap_or_default(),
             );
-            Arc::new(Tools::new(Arc::new(Zeron::with_client(
+            Arc::new(Tools::new(Arc::new(Arbor::with_client(
                 memory_client(service),
                 origin.clone(),
             ))))
@@ -1650,7 +1650,7 @@ mod tests {
                 origin.chat_id.clone().unwrap_or_default(),
             );
             Arc::new(Tools::with_pool(
-                Arc::new(Zeron::with_client(
+                Arc::new(Arbor::with_client(
                     memory_client(service),
                     origin.clone(),
                 )),
@@ -1696,7 +1696,7 @@ mod tests {
                 .iter()
                 .map(|t| t["name"].as_str().unwrap())
                 .collect();
-            assert_eq!(names, vec!["zeron_discover", "zeron_call"]);
+            assert_eq!(names, vec!["arbor_discover", "arbor_call"]);
             let serialized_len = serde_json::to_string(tools_arr).unwrap().len();
             assert!(
                 serialized_len < 1_800,
@@ -1705,7 +1705,7 @@ mod tests {
 
             let discover_zeron = post_mcp(json!({
                 "jsonrpc": "2.0", "id": 2, "method": "tools/call",
-                "params": { "name": "zeron_discover", "arguments": { "search": "whoami" } }
+                "params": { "name": "arbor_discover", "arguments": { "search": "whoami" } }
             }));
             assert_eq!(discover_zeron["result"]["isError"], false);
             assert_eq!(
@@ -1719,7 +1719,7 @@ mod tests {
 
             let discover_visual = post_mcp(json!({
                 "jsonrpc": "2.0", "id": 3, "method": "tools/call",
-                "params": { "name": "zeron_discover", "arguments": { "tool": "show_visual" } }
+                "params": { "name": "arbor_discover", "arguments": { "tool": "show_visual" } }
             }));
             assert!(
                 discover_visual["result"]["structuredContent"]["guide"]
@@ -1730,7 +1730,7 @@ mod tests {
 
             let call_whoami = post_mcp(json!({
                 "jsonrpc": "2.0", "id": 4, "method": "tools/call",
-                "params": { "name": "zeron_call", "arguments": { "tool": "whoami" } }
+                "params": { "name": "arbor_call", "arguments": { "tool": "whoami" } }
             }));
             assert_eq!(call_whoami["result"]["isError"], false);
             assert!(
@@ -1743,7 +1743,7 @@ mod tests {
             let call_slack = post_mcp(json!({
                 "jsonrpc": "2.0", "id": 5, "method": "tools/call",
                 "params": {
-                    "name": "zeron_call",
+                    "name": "arbor_call",
                     "arguments": { "server": "slack", "tool": "slack_send_message", "arguments": { "channel": "C7" } }
                 }
             }));
@@ -1758,7 +1758,7 @@ mod tests {
             let call_img = post_mcp(json!({
                 "jsonrpc": "2.0", "id": 6, "method": "tools/call",
                 "params": {
-                    "name": "zeron_call",
+                    "name": "arbor_call",
                     "arguments": { "server": "slack", "tool": "return_image", "arguments": {} }
                 }
             }));
@@ -1772,7 +1772,7 @@ mod tests {
             let text = String::from_utf8(out).unwrap();
             assert!(text.contains("whoami"), "{text}");
             assert!(text.contains("computer_stats"), "{text}");
-            assert!(!text.contains("zeron_discover"), "{text}");
+            assert!(!text.contains("arbor_discover"), "{text}");
 
             let mut out = Vec::new();
             exec_tool(
@@ -1823,7 +1823,7 @@ mod tests {
             let body = json!({
                 "jsonrpc": "2.0", "id": "r1", "method": "tools/call",
                 "params": {
-                    "name": "zeron_call",
+                    "name": "arbor_call",
                     "arguments": { "server": "slack", "tool": "slack_send_message", "arguments": {} }
                 }
             })
@@ -1859,7 +1859,7 @@ mod tests {
                 origin.chat_id.clone().unwrap_or_default(),
             );
             Arc::new(Tools::with_pool(
-                Arc::new(Zeron::with_client(
+                Arc::new(Arbor::with_client(
                     memory_client(service),
                     origin.clone(),
                 )),
@@ -1909,7 +1909,7 @@ mod tests {
                 ("run_command", "{}"),
                 ("create_chat", "{}"),
                 ("mcp_call", r#"{"server":"slack","tool":"slack_send_message","arguments":{}}"#),
-                ("zeron_call", r#"{"kind":"zeron","tool":"whoami","arguments":{}}"#),
+                ("arbor_call", r#"{"kind":"arbor","tool":"whoami","arguments":{}}"#),
             ] {
                 let mut out = Vec::new();
                 let mut err = Vec::new();

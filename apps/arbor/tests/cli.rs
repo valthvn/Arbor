@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-fn zeron(dir: &std::path::Path) -> PathBuf {
+fn arbor(dir: &std::path::Path) -> PathBuf {
     let link = dir.join("arbor");
     #[cfg(unix)]
     std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_arbor"), &link).unwrap();
@@ -14,7 +14,7 @@ fn zeron(dir: &std::path::Path) -> PathBuf {
 #[test]
 fn every_subcommand_s_help_is_the_shared_command_line_s() {
     let dir = tempfile::tempdir().unwrap();
-    let zeron = zeron(dir.path());
+    let arbor = zeron(dir.path());
     let version = env!("CARGO_PKG_VERSION");
     for path in arbor_cli::subcommand_paths(version) {
         let out = Command::new(&zeron)

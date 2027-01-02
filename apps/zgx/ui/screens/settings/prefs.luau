@@ -18,7 +18,7 @@ if M.dictation_model:peek() == "cohere-transcribe-q5" then
 end
 M.dictation_keep = ui.persist("settings_dictation_keep", 300)
 M.dictation_clean = ui.persist("settings_dictation_clean", false)
--- One on each line (zeron_voice::words).
+-- One on each line (arbor_voice::words).
 -- The language spoken into the microphone, "" for the model to tell.
 M.voice_hears = ui.persist("settings_voice_hears", "")
 -- The one language Lead speaks, "" for the person's.
@@ -45,7 +45,10 @@ local compact_shown = ui.shared("chat.compact", false)
 ui.effect(function()
 	compact_shown:set(M.compact_transcript:get())
 end)
-M.open_links = ui.persist("settings_open_links", "zeron")
+M.open_links = ui.persist("settings_open_links", "arbor")
+if M.open_links:peek() == "zeron" then
+	M.open_links:set("arbor")
+end
 M.hide_emails = PrivateText.hidden
 
 M.autosave = ui.persist("settings_files_autosave", false)
@@ -137,7 +140,7 @@ function M.SEND_WITH(): { { value: string, label: string } }
 end
 function M.OPEN_LINKS(): { { value: string, label: string } }
 	return {
-		{ value = "zeron", label = "Arbor" },
+		{ value = "arbor", label = "Arbor" },
 		{ value = "external", label = ui.t("settings.prefs.default_browser"):get() },
 	}
 end

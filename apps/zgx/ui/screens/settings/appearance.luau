@@ -1,4 +1,4 @@
--- Settings → Appearance: how Zeron looks on this Mac, the shell's own look (screens/shell/appearance: the scheme, which setup chose too; a new chat's wallpaper an
+-- Settings → Appearance: how Arbor looks on this Mac, the shell's own look (screens/shell/appearance: the scheme, which setup chose too; a new chat's wallpaper an
 
 local choice_rows = require("@ds/choice_rows")
 local ds = require("@ds")
@@ -54,7 +54,7 @@ local function settings_rule(): Node
 		h = 1,
 		w_full = true,
 		shrink = 0,
-		bg = "$zeron.settings.rule",
+		bg = "$arbor.settings.rule",
 		aria_hidden = true,
 	}
 end
@@ -126,7 +126,7 @@ local function thumbnail(): Node
 		overflow = "hidden",
 		border = 1,
 		border_color = "$border",
-		bg = "$zeron.secondary.bg",
+		bg = "$arbor.secondary.bg",
 		ui.presence(function(): string
 			local image = appearance.image:get()
 			return if image then image.path else ""
@@ -185,7 +185,7 @@ local function adjust_dialog(): Node
 				relative = true,
 				rounded = "$radius.lg",
 				overflow = "hidden",
-				bg = "$zeron.secondary.bg",
+				bg = "$arbor.secondary.bg",
 				cursor = "grab",
 				role = "img",
 				label = ui.t("settings.appearance.wallpaper.adjust.preview"),
@@ -294,7 +294,7 @@ local function theme_card(id: string): Node
 			border_color = function(): string
 				return if on() then "$text.primary" else "$border.strong"
 			end,
-			ui.div { w_full = true, h_full = true, relative = true, bg = ui.raw(theme_art.of(id).tokens["zeron.page.bg"], "a theme shown in its own colours, whichever is worn"), theme_art.of(id).Preview() },
+			ui.div { w_full = true, h_full = true, relative = true, bg = ui.raw(theme_art.of(id).tokens["arbor.page.bg"], "a theme shown in its own colours, whichever is worn"), theme_art.of(id).Preview() },
 		},
 		ui.row {
 			w_full = true,

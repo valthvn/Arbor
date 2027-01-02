@@ -88,7 +88,7 @@ local function dot_gauge(fraction: () -> number): Node
 		draw = function(c: any)
 			local f = fraction()
 			local full = math.clamp(math.floor(f * DOTS + 0.5), 0, DOTS)
-			local ink = if f >= 0.8 then "$zeron.hot.bg" else "$text.primary"
+			local ink = if f >= 0.8 then "$arbor.hot.bg" else "$text.primary"
 			for i = 1, DOTS do
 				c:circle((i - 0.5) * PITCH, 3, if i <= full then 1.9 else 1.1, if i <= full then ink else "$text.tertiary")
 			end
@@ -135,10 +135,10 @@ local function meter(label: string, fraction: () -> number): Node
 			line_height = "$font.line.xs",
 			color = function()
 				if theme_art.on() then
-					return if fraction() >= 0.8 then "$zeron.hot.bg" else "$text.secondary"
+					return if fraction() >= 0.8 then "$arbor.hot.bg" else "$text.secondary"
 				end
 				local t = tone()
-				return if t == "accent" then "$text.tertiary" else `$zeron.tone.{t}.ink`
+				return if t == "accent" then "$text.tertiary" else `$arbor.tone.{t}.ink`
 			end,
 		},
 	}
@@ -152,7 +152,7 @@ function M.disc(inside: Node, tone: string?): Node
 			shrink = 0,
 			items = "center",
 			justify = "center",
-			color = if tone then `$zeron.tone.{tone}.ink` else "$text.secondary",
+			color = if tone then `$arbor.tone.{tone}.ink` else "$text.secondary",
 			inside,
 		}
 	end
@@ -163,8 +163,8 @@ function M.disc(inside: Node, tone: string?): Node
 		items = "center",
 		justify = "center",
 		rounded = "$radius.full",
-		bg = if tone then `$zeron.tone.{tone}.wash` else "$zeron.secondary.bg",
-		color = if tone then `$zeron.tone.{tone}.ink` else "$text.secondary",
+		bg = if tone then `$arbor.tone.{tone}.wash` else "$arbor.secondary.bg",
+		color = if tone then `$arbor.tone.{tone}.ink` else "$text.secondary",
 		inside,
 	}
 end
@@ -270,7 +270,7 @@ local Actions = ui.component(function(p: { card: CardProps, account: State<Accou
 			ui.column {
 				w_full = true,
 				p = "$space.1",
-				gap = "$zeron.list.gap",
+				gap = "$arbor.list.gap",
 				ui.show(function(): boolean
 					return p.rename ~= nil and account:get().key == true
 				end, Menu.Row {
@@ -415,13 +415,13 @@ local function account(c: CardProps, row: State<Account>, group: { read_only: bo
 	local badge_node: Node = if theme_art.on()
 		then ui.show(is_active, ui.row {
 			px = "$space.2",
-			py = "$zeron.space.hair",
+			py = "$arbor.space.hair",
 			shrink = 0,
 			items = "center",
 			rounded = "$radius.full",
 			border = 1,
-			border_color = "$zeron.page.edge",
-			ui.text { locale.t("ds.provider_card.in_use"), text_size = "$font.size.xs", color = "$zeron.hot.bg" },
+			border_color = "$arbor.page.edge",
+			ui.text { locale.t("ds.provider_card.in_use"), text_size = "$font.size.xs", color = "$arbor.hot.bg" },
 		})
 		else ui.show(is_active, Badge { locale.t("ds.provider_card.in_use"), tone = "accent" })
 	return Settings.Row {
@@ -436,7 +436,7 @@ local function account(c: CardProps, row: State<Account>, group: { read_only: bo
 			ui.show(function(): boolean
 				return row:get().key ~= true
 			end, ui.column {
-				gap = "$zeron.space.hair",
+				gap = "$arbor.space.hair",
 				tooltip = Tooltip {
 					function(): string
 						return resets() or locale.s("ds.provider_card.windows")
@@ -559,7 +559,7 @@ local function rule(): Node
 		w_full = true,
 		shrink = 0,
 		bg = function(): string
-			return if theme_art.on() then "$zeron.page.edge" else "$zeron.settings.rule"
+			return if theme_art.on() then "$arbor.page.edge" else "$arbor.settings.rule"
 		end,
 		aria_hidden = true,
 	}
@@ -1439,7 +1439,7 @@ function M.Card(c: CardProps): Node
 				overflow = "hidden",
 				rounded = ui.raw(12, "the page's own corner"),
 				border = 1,
-				border_color = "$zeron.page.edge",
+				border_color = "$arbor.page.edge",
 				inner,
 			}
 		end
@@ -1451,7 +1451,7 @@ function M.Card(c: CardProps): Node
 			overflow = "hidden",
 			rounded = ui.raw(12, "the page's own corner"),
 			border = 1,
-			border_color = "$zeron.page.edge",
+			border_color = "$arbor.page.edge",
 			head,
 			list,
 			rule(),

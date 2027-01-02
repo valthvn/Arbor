@@ -1,4 +1,4 @@
-local zeron = require("./zeron")("session-words")
+local arbor = require("./arbor")("session-words")
 
 local KEYS: { [string]: string } = {
 	working = "status.working",
@@ -8,15 +8,15 @@ local KEYS: { [string]: string } = {
 	done = "status.done",
 }
 
-zeron.place {
+arbor.place {
 	at = "#page-title",
 	after = function(): Node
-		local id = zeron.need("session").id
+		local id = arbor.need("session").id
 		return ui.text {
 			id = "session-words",
 			function(): string
-				local key = KEYS[zeron.context_of("session", id).status or ""]
-				return if key then zeron.s(key) else ""
+				local key = KEYS[arbor.context_of("session", id).status or ""]
+				return if key then arbor.s(key) else ""
 			end,
 			text_size = "$font.size.sm",
 			color = "$text.secondary",

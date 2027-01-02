@@ -15,7 +15,7 @@ fn server(cwd: &std::path::Path, port: u16) -> (PathBuf, Listener) {
             args: vec!["node".into(), "vite".into()],
             started_at: 1,
             address: ([127, 0, 0, 1], port).into(),
-            zeron_owned: true,
+            arbor_owned: true,
             origin: None,
             chat_id: None,
             signing_in: false,

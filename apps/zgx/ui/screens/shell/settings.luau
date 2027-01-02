@@ -213,7 +213,7 @@ local function DrawnNav(): Node
 			rounded = ui.raw(7, "a row's corner in the drawn themes"),
 			cursor = "pointer",
 			bg = function(): string
-				return if on() then "$zeron.selected.flat.bg" else "#00000000"
+				return if on() then "$arbor.selected.flat.bg" else "#00000000"
 			end,
 			color = function(): string
 				return if on() then "$text.primary" else "$text.secondary"
@@ -272,7 +272,7 @@ local function DrawnNav(): Node
 				end
 			end
 		end
-		return ui.column { w_full = true, gap = "$zeron.space.hair", table.unpack(rows) }
+		return ui.column { w_full = true, gap = "$arbor.space.hair", table.unpack(rows) }
 	end, { w_full = true })
 	return ui.column {
 		w_full = true,
@@ -290,11 +290,11 @@ local function DrawnNav(): Node
 			ui.column {
 				w_full = true,
 				pb = "$space.4",
-				gap = "$zeron.space.hair",
-				ui.column { w_full = true, gap = "$zeron.space.hair", table.unpack(first) },
+				gap = "$arbor.space.hair",
+				ui.column { w_full = true, gap = "$arbor.space.hair", table.unpack(first) },
 				ui.text { ui.t("theme.settings.more"), role = "heading", pt = ui.raw(14, "between two groups"), pb = "$space.1", pl = ui.raw(10, "level with the rows"), text_size = "$font.size.sm", color = "$text.secondary" },
 				rest,
-				ui.slot("settings.nav", { w_full = true, gap = "$zeron.list.gap" }),
+				ui.slot("settings.nav", { w_full = true, gap = "$arbor.list.gap" }),
 			},
 		}),
 		-- To look for a setting: at the foot of the list, out of the way.
@@ -483,7 +483,7 @@ function M.View(props: { inset: boolean?, collapsed: State<boolean>? }?): Node
 				end,
 				head = if head then head() else nil,
 				hide_rows = replaces,
-				foot = ui.slot("settings.nav", { w_full = true, gap = "$zeron.list.gap" }),
+				foot = ui.slot("settings.nav", { w_full = true, gap = "$arbor.list.gap" }),
 				account = ui.text {
 					function(): string
 						return `Arbor {require("@app/screens/settings/about").now:get().app_version}`

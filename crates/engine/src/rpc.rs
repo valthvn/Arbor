@@ -2228,13 +2228,13 @@ impl RpcService for EngineRpc {
                 RpcReply::value(&self.registry.native_subagent_settings())
             }
             methods::GET_CODE_MODE => RpcReply::value(&self.registry.code_mode_settings()),
-            methods::GET_ZERON_MCP_ONLY => RpcReply::value(&self.registry.zeron_mcp_only_settings()),
-            methods::SET_ZERON_MCP_ONLY => {
+            methods::GET_ARBOR_MCP_ONLY => RpcReply::value(&self.registry.arbor_mcp_only_settings()),
+            methods::SET_ARBOR_MCP_ONLY => {
                 let p: SetHarnessEnabledParams = parse_params(params)?;
                 self.registry
-                    .set_zeron_mcp_only(p.harness, p.enabled)
+                    .set_arbor_mcp_only(p.harness, p.enabled)
                     .map_err(RpcError::Failed)?;
-                RpcReply::value(&self.registry.zeron_mcp_only_settings())
+                RpcReply::value(&self.registry.arbor_mcp_only_settings())
             }
             methods::SET_CODE_MODE => {
                 let p: SetHarnessEnabledParams = parse_params(params)?;

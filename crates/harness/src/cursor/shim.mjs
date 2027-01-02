@@ -98,7 +98,7 @@ function rememberAgentDir(agentId, dir) {
 let ownedStore = null;
 let ownerPath = null;
 async function claimStore(local) {
-  const marker = path.join(local.dir, ".zeron-owner.json");
+  const marker = path.join(local.dir, ".arbor-owner.json");
   let previous;
   try { previous = JSON.parse(fs.readFileSync(marker, "utf8")); }
   catch (error) { if (error.code !== "ENOENT") throw error; }
@@ -240,7 +240,7 @@ if (process.argv[2] === "login") {
       openBrowser: false,
       onLoginUrl: (url) => out({ ev: "auth-url", url }),
       store: new FileCredentialStore(storePath),
-      apiKeyName: `zeron — ${os.hostname()}`,
+      apiKeyName: `arbor — ${os.hostname()}`,
     });
     out({
       ev: "logged-in",
@@ -725,7 +725,7 @@ async function start(msg) {
   }
   if (runDir) {
     rememberAgentDir(agent.agentId, runDir);
-    receiptPath = path.join(runDir, ".zeron-user-receipt.json");
+    receiptPath = path.join(runDir, ".arbor-user-receipt.json");
   }
   await runTurn(msg.prompt ?? "", () => {
     out({ ev: "ready", agentId: agent.agentId, model: agent.model?.id ?? model.id });

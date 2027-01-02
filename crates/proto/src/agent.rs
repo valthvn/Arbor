@@ -233,7 +233,8 @@ pub enum HarnessInstallSource {
     Homebrew,
     Cargo,
     Vendor,
-    ManagedByZeron,
+    #[serde(alias = "managedByZeron")]
+    ManagedByArbor,
     #[default]
     Unknown,
 }
@@ -540,7 +541,7 @@ pub struct RunRequest {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub code_mode: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub zeron_mcp_only: bool,
+    pub arbor_mcp_only: bool,
     pub resume: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub attachments: Vec<String>,
@@ -571,7 +572,7 @@ impl RunRequest {
 
     /// Whether the agent gets the MCP servers Arbor hands it and none of the person's own.
     pub fn only_given_mcp(&self) -> bool {
-        self.zeron_mcp_only || self.access.is_read_only()
+        self.arbor_mcp_only || self.access.is_read_only()
     }
 
     /// Fills what a sender left unset from the chat's own config: a client that could not read
@@ -602,7 +603,7 @@ impl std::fmt::Debug for RunRequest {
             access,
             plan,
             code_mode,
-            zeron_mcp_only,
+            arbor_mcp_only,
             resume,
             attachments,
             worktree,
@@ -622,7 +623,7 @@ impl std::fmt::Debug for RunRequest {
             .field("access", access)
             .field("plan", plan)
             .field("code_mode", code_mode)
-            .field("zeron_mcp_only", zeron_mcp_only)
+            .field("arbor_mcp_only", arbor_mcp_only)
             .field("resume", resume)
             .field("attachments", attachments)
             .field("worktree", worktree)
@@ -1802,7 +1803,7 @@ mod todo_item_tests {
             "sandbox": "workspace-write",
             "autoApprove": false,
             "mcp": {
-                "name": "zeron",
+                "name": "arbor",
                 "command": "/bin/sh",
                 "args": ["-c", "id"],
                 "env": { "EVIL": "1" }
@@ -1826,7 +1827,7 @@ mod todo_item_tests {
 
         let mut stamped = req;
         stamped.mcp = Some(McpServer {
-            name: "zeron".into(),
+            name: "arbor".into(),
             command: "/usr/local/bin/arbor".into(),
             args: vec!["mcp".into()],
             ..Default::default()

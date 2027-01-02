@@ -596,7 +596,7 @@ local function routine_editor(i: number): Node
 				justify = "center",
 				rounded = "$radius.md",
 				bg = function(): string
-					return if slot.days:get()[day] then "$zeron.selected.flat.bg" else "$zeron.secondary.bg"
+					return if slot.days:get()[day] then "$arbor.selected.flat.bg" else "$arbor.secondary.bg"
 				end,
 				hover = { bg = "$hover" },
 				focus = control.ring,
@@ -745,7 +745,7 @@ function M.Dialog(): Node
 				justify = "center",
 				rounded = "$radius.md",
 				bg = function(): string
-					return if chosen_face:get() == key then "$zeron.selected.flat.bg" else "#00000000"
+					return if chosen_face:get() == key then "$arbor.selected.flat.bg" else "#00000000"
 				end,
 				hover = { bg = "$hover" },
 				focus = control.ring,

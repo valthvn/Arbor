@@ -1,6 +1,6 @@
 use super::*;
 
-use crate::zeron::Zeron;
+use crate::arbor::Arbor;
 use async_trait::async_trait;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use arbor_rpc::{RpcError, RpcReply, RpcService, memory_client, methods};
@@ -61,7 +61,7 @@ fn factory(engine: Arc<Engine>) -> ToolsFactory {
             engine.clone(),
             origin.chat_id.clone().unwrap_or_default(),
         );
-        Arc::new(Tools::new(Arc::new(Zeron::with_client(
+        Arc::new(Tools::new(Arc::new(Arbor::with_client(
             memory_client(service),
             origin.clone(),
         ))))
@@ -226,7 +226,7 @@ async fn modern_requests_are_stateless_and_header_checked() {
     assert_eq!(listed["result"]["resultType"], "complete");
     assert_eq!(listed["result"]["cacheScope"], "private");
     assert!(listed["result"]["ttlMs"].is_u64());
-    assert_eq!(listed["result"]["_meta"][META_SERVER_INFO]["name"], "zeron");
+    assert_eq!(listed["result"]["_meta"][META_SERVER_INFO]["name"], "arbor");
 
     let call = modern(3, "tools/call", json!({ "name": "wait_on_background", "arguments": { "task_ids": ["t"] } }));
     for (headers, why) in [
@@ -1225,7 +1225,7 @@ async fn grant_revocation_closes_observer_queue_atomically_for_mid_body_pool_cal
             origin.chat_id.clone().unwrap_or_default(),
         );
         let tools = Tools::with_pool(
-            Arc::new(Zeron::with_client(memory_client(service), origin.clone())),
+            Arc::new(Arbor::with_client(memory_client(service), origin.clone())),
             Some(pool_for_tools.clone()),
         )
         .with_dispatch_observer(Arc::new(move |_chat_id, dispatch| {

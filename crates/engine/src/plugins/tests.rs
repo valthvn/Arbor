@@ -78,16 +78,16 @@ async fn plugins_new_plugin_scaffolds_signs_and_is_on() {
     let dir = f.plugins.plugins_dir().join("hello");
     let init = std::fs::read_to_string(dir.join("init.luau")).unwrap();
     assert!(
-        init.starts_with("local zeron = require(\"./zeron\")(\"hello\")"),
+        init.starts_with("local zeron = require(\"./arbor\")(\"hello\")"),
         "{init}"
     );
     assert_eq!(
-        std::fs::read_to_string(dir.join("zeron.luau")).unwrap(),
+        std::fs::read_to_string(dir.join("arbor.luau")).unwrap(),
         scaffold::SDK
     );
     let snapshot = PathBuf::from(made["snapshot"].as_str().unwrap());
     assert!(snapshot.join("init.luau").is_file());
-    assert!(snapshot.join("zeron.luau").is_file());
+    assert!(snapshot.join("arbor.luau").is_file());
     assert!(snapshot.join(MANIFEST_FILE).is_file());
     let english: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(dir.join("locales/en.json")).unwrap()).unwrap();
@@ -110,7 +110,7 @@ async fn plugins_new_plugin_scaffolds_signs_and_is_on() {
     let reserved = call(
         &f.plugins,
         methods::NEW_PLUGIN,
-        serde_json::json!({ "id": "zeron", "name": "Z" }),
+        serde_json::json!({ "id": "arbor", "name": "Z" }),
     )
     .await;
     assert_eq!(reserved.unwrap_err(), "Arbor already uses that name");
@@ -860,7 +860,7 @@ async fn plugins_zeron_s_own_are_allowed_what_they_ask_turn_off_and_never_go() {
     let list = call(&f.plugins, methods::LIST_PLUGINS, serde_json::json!({})).await.unwrap();
     let all = list["plugins"].as_array().unwrap();
     let theirs = all.iter().find(|p| p["id"] == "github" && p["builtin"] == true).expect("Arbor's");
-    assert_eq!(theirs["author"]["kind"], "zeron");
+    assert_eq!(theirs["author"]["kind"], "arbor");
     assert_eq!(theirs["status"], "on");
     assert_eq!(theirs["allowed"], serde_json::json!(["github", "ui.add"]));
     assert!(theirs["snapshot"].is_string(), "on means a snapshot to load: {theirs}");
@@ -914,7 +914,7 @@ fn package_file(f: &Fixture, name: &str, raw: &[u8]) -> PathBuf {
 async fn plugins_install_from_a_package_waits_for_consent_unless_yours() {
     let f = fixture();
     let ada = someone();
-    let path = package_file(&f, "focus.zeron-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
+    let path = package_file(&f, "focus.arbor-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
     let installed = call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     assert_eq!(installed["update"], false);
     assert_eq!(installed["waiting"], true, "{installed}");
@@ -930,7 +930,7 @@ async fn plugins_install_from_a_package_waits_for_consent_unless_yours() {
     assert_eq!(item(&f.plugins, "focus").await["status"], "on");
 
     let own = signing::load_or_create_key(&f.data).unwrap();
-    let path = package_file(&f, "mine.zeron-plugin", &signed_package(&own, "mine", "1.0.0", &["ui.add", "links.open"], "return 1"));
+    let path = package_file(&f, "mine.arbor-plugin", &signed_package(&own, "mine", "1.0.0", &["ui.add", "links.open"], "return 1"));
     let mine = call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     assert_eq!((mine["plugin"]["status"].as_str(), mine["waiting"].as_bool()), (Some("on"), Some(false)), "{mine}");
     assert_eq!(mine["plugin"]["allowed"], serde_json::json!(["links.open", "ui.add"]));
@@ -939,11 +939,11 @@ async fn plugins_install_from_a_package_waits_for_consent_unless_yours() {
     let mut value: serde_json::Value =
         serde_json::from_slice(&signed_package(&ada, "evil", "1.0.0", &[], "return 1")).unwrap();
     value["files"]["init.luau"] = serde_json::json!(base64::Engine::encode(&base64::engine::general_purpose::STANDARD, b"return 2"));
-    let path = package_file(&f, "evil.zeron-plugin", &serde_json::to_vec(&value).unwrap());
+    let path = package_file(&f, "evil.arbor-plugin", &serde_json::to_vec(&value).unwrap());
     let refused = call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap_err();
     assert_eq!(refused, install::WORDS.tampered);
     assert!(!f.plugins.plugins_dir().join("evil").exists());
-    let path = package_file(&f, "x.zeron-plugin", b"{}");
+    let path = package_file(&f, "x.arbor-plugin", b"{}");
     assert_eq!(call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap_err(), install::WORDS.not_a_package);
 }
 
@@ -951,7 +951,7 @@ async fn plugins_install_from_a_package_waits_for_consent_unless_yours() {
 async fn plugins_updates_keep_consent_ask_for_new_permissions_and_refuse_tampering() {
     let f = fixture();
     let ada = signing::load_or_create_key(&f.data).unwrap();
-    let path = package_file(&f, "focus.zeron-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
+    let path = package_file(&f, "focus.arbor-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
     let installed = call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     call(&f.plugins, methods::DECIDE_PLUGIN, serde_json::json!({ "id": "focus", "allow": true, "hash": installed["plugin"]["hash"] }))
         .await
@@ -1005,7 +1005,7 @@ async fn plugins_updates_keep_consent_ask_for_new_permissions_and_refuse_tamperi
 async fn plugins_an_unknown_authors_update_keeps_consent_by_key() {
     let f = fixture();
     let (zed, _) = SigningKey::generate().unwrap();
-    let path = package_file(&f, "z.zeron-plugin", &signed_package(&zed, "zed", "1", &["ui.add"], "return 1"));
+    let path = package_file(&f, "z.arbor-plugin", &signed_package(&zed, "zed", "1", &["ui.add"], "return 1"));
     let installed = call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     assert_eq!(installed["plugin"]["author"]["kind"], "unknown");
     call(&f.plugins, methods::DECIDE_PLUGIN, serde_json::json!({ "id": "zed", "allow": true, "hash": installed["plugin"]["hash"] }))
@@ -1094,14 +1094,14 @@ async fn plugins_install_from_git_and_update_from_its_branch() {
     let moved = install::Source::load(&f.plugins.plugins_dir().join("focus")).unwrap();
     assert_ne!(moved.commit, source.commit, "the source follows the commit installed");
     let err = call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "url": url, "folder": "nothing" })).await.unwrap_err();
-    assert!(err.contains("no zeron-plugin.json"), "{err}");
+    assert!(err.contains("no arbor-plugin.json"), "{err}");
 }
 
 #[tokio::test]
 async fn plugins_uninstall_removes_its_folder_decision_storage_and_update() {
     let f = fixture();
     let ada = someone();
-    let path = package_file(&f, "focus.zeron-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
+    let path = package_file(&f, "focus.arbor-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
     let installed = call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     call(&f.plugins, methods::DECIDE_PLUGIN, serde_json::json!({ "id": "focus", "allow": true, "hash": installed["plugin"]["hash"] }))
         .await
@@ -1133,7 +1133,7 @@ async fn plugins_export_packs_a_plugin_that_installs_elsewhere() {
     let out = f.data.join("out");
     let exported = call(&f.plugins, methods::EXPORT_PLUGIN, serde_json::json!({ "id": "hello", "to": out })).await.unwrap();
     let path = PathBuf::from(exported["path"].as_str().unwrap());
-    assert_eq!(path, out.join("hello-0.1.0.zeron-plugin"));
+    assert_eq!(path, out.join("hello-0.1.0.arbor-plugin"));
     let package = install::parse(std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(package.key, signing::load_key(&f.data).unwrap().public());
     let g = fixture();
@@ -1171,7 +1171,7 @@ async fn theme_methods_write_this_device_s_files_and_tell_the_window() {
 #[tokio::test]
 async fn plugins_another_key_never_replaces_whats_installed() {
     let f = fixture();
-    let path = package_file(&f, "focus.zeron-plugin", &signed_package(&someone(), "focus", "1.0.0", &["ui.add"], "return 1"));
+    let path = package_file(&f, "focus.arbor-plugin", &signed_package(&someone(), "focus", "1.0.0", &["ui.add"], "return 1"));
     call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     let own = signing::load_or_create_key(&f.data).unwrap();
     for key in [someone(), own] {
@@ -1217,7 +1217,7 @@ async fn plugins_storage_and_removed_folders_go_with_the_plugin() {
     let storage = f.plugins.plugins_dir().join(".storage");
     std::fs::create_dir_all(&storage).unwrap();
     std::fs::write(storage.join("focus.json"), "{\"secret\":1}").unwrap();
-    let path = package_file(&f, "focus.zeron-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
+    let path = package_file(&f, "focus.arbor-plugin", &signed_package(&ada, "focus", "1.0.0", &["ui.add"], "return 1"));
     call(&f.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": path })).await.unwrap();
     assert!(!storage.join("focus.json").exists(), "a new plugin under the id inherits nothing");
 
@@ -1446,7 +1446,7 @@ fn repo_builtins_snapshot() -> &'static RepoBuiltinsSnapshot {
             .parent()
             .unwrap();
         let builtins_root = repo_root.join("apps/zgx/plugins-builtin");
-        let sdk_bytes = std::fs::read(repo_root.join("apps/zgx/plugins-sdk/zeron.luau")).unwrap();
+        let sdk_bytes = std::fs::read(repo_root.join("apps/zgx/plugins-sdk/arbor.luau")).unwrap();
         let mut by_plugin: std::collections::BTreeMap<String, Vec<(String, Vec<u8>, String)>> =
             std::collections::BTreeMap::new();
         for entry in std::fs::read_dir(&builtins_root).unwrap() {
@@ -1457,7 +1457,7 @@ fn repo_builtins_snapshot() -> &'static RepoBuiltinsSnapshot {
             }
             let mut files = std::collections::BTreeMap::new();
             walk(&entry.path(), "", &mut files);
-            files.insert("zeron.luau".to_owned(), sdk_bytes.clone());
+            files.insert("arbor.luau".to_owned(), sdk_bytes.clone());
             let entries = files
                 .into_iter()
                 .map(|(rel, bytes)| {
@@ -1688,7 +1688,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     // Unlisted extra plugin folder in packaged plugins-builtin is REJECTED.
     let rogue_dir = win_install.join("beta/0.3.23/plugins-builtin/rogue");
     std::fs::create_dir_all(&rogue_dir).unwrap();
-    std::fs::write(rogue_dir.join("zeron-plugin.json"), r#"{"id":"rogue","entry":"init.luau"}"#).unwrap();
+    std::fs::write(rogue_dir.join("arbor-plugin.json"), r#"{"id":"rogue","entry":"init.luau"}"#).unwrap();
     std::fs::write(rogue_dir.join("init.luau"), "return {}").unwrap();
     assert_eq!(
         super::bundled_builtin_dir_for(&win_exe, "windows", "0.3.23"),
@@ -1720,7 +1720,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     std::fs::write(&mac_exe, "").unwrap();
     std::fs::write(
         mac_bundle.join("Contents/Info.plist"),
-        "<plist><dict><key>ZeronEngineVersion</key><string>0.3.23</string></dict></plist>",
+        "<plist><dict><key>ArborEngineVersion</key><string>0.3.23</string></dict></plist>",
     )
     .unwrap();
     write_packaged_desktop_resources(&mac_bundle.join("Contents/Resources"), Some("0.3.23"));
@@ -1737,7 +1737,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     std::fs::write(&mac_beta_exe, "").unwrap();
     std::fs::write(
         mac_beta.join("Contents/Info.plist"),
-        "<plist><dict><key>ZeronEngineVersion</key><string>0.3.23-beta.4</string></dict></plist>",
+        "<plist><dict><key>ArborEngineVersion</key><string>0.3.23-beta.4</string></dict></plist>",
     )
     .unwrap();
     write_packaged_desktop_resources(&mac_beta.join("Contents/Resources"), Some("0.3.23-beta.4"));
@@ -1794,7 +1794,7 @@ fn plugins_bundled_builtin_dir_resolves_only_verified_packaged_layouts() {
     // Standalone Linux engine without desktop package files is REJECTED.
     let linux_standalone = root.join("linux-standalone");
     std::fs::create_dir_all(linux_standalone.join("plugins-builtin/git")).unwrap();
-    std::fs::write(linux_standalone.join("plugins-builtin/git/zeron-plugin.json"), r#"{"id":"git"}"#).unwrap();
+    std::fs::write(linux_standalone.join("plugins-builtin/git/arbor-plugin.json"), r#"{"id":"git"}"#).unwrap();
     std::fs::write(linux_standalone.join("plugins-builtin/git/init.luau"), "return {}").unwrap();
     let linux_standalone_exe = linux_standalone.join("arbor-engine");
     std::fs::write(&linux_standalone_exe, "").unwrap();
@@ -1956,7 +1956,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
                 std::fs::write(
                     app.join("Contents/Info.plist"),
                     format!(
-                        "<plist><dict><key>ZeronEngineVersion</key><string>{engine_ver}</string></dict></plist>"
+                        "<plist><dict><key>ArborEngineVersion</key><string>{engine_ver}</string></dict></plist>"
                     ),
                 )
                 .unwrap();
@@ -2076,7 +2076,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
     std::fs::write(mac_own.join("Contents/MacOS/arbor"), "").unwrap();
     std::fs::write(
         mac_own.join("Contents/Info.plist"),
-        format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+        format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
     )
     .unwrap();
     write_packaged_desktop_resources(&mac_own.join("Contents/Resources"), None);
@@ -2125,7 +2125,7 @@ async fn plugins_set_builtin_enforces_packaged_verification_and_gates_dev_roots(
     std::fs::write(mac_forged.join("Contents/MacOS/arbor"), "").unwrap();
     std::fs::write(
         mac_forged.join("Contents/Info.plist"),
-        format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+        format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
     )
     .unwrap();
     write_packaged_desktop_resources(&mac_forged.join("Contents/Resources"), Some(cur));
@@ -2305,7 +2305,7 @@ async fn plugins_packaged_builtin_integrity_is_rechecked_on_every_rescan() {
             std::fs::write(
                 app.join("Contents/Info.plist"),
                 format!(
-                    "<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"
+                    "<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"
                 ),
             )
             .unwrap();
@@ -2611,7 +2611,7 @@ async fn plugins_failed_builtin_integrity_keeps_reserved_user_ids_broken() {
             std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
-                format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+                format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
             )
             .unwrap();
             let res = app.join("Contents/Resources");
@@ -2687,7 +2687,7 @@ async fn plugins_restarted_engine_with_damaged_package_publishes_integrity_failu
             std::fs::write(&exe, "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
-                format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+                format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
             )
             .unwrap();
             let res = app.join("Contents/Resources");
@@ -2852,10 +2852,10 @@ async fn plugins_cold_start_damaged_manifest_reserves_embedded_ids_and_ignores_u
             "engine_version": cur,
             "ui": arbor_update::REQUIRED_UI_FILES,
             "builtins": {
-                "git": ["init.luau", "zeron-plugin.json"],
-                "github": ["init.luau", "zeron-plugin.json"],
-                "parallax-scenes": ["init.luau", "zeron-plugin.json"],
-                "unverified-manifest-id": ["init.luau", "zeron-plugin.json"],
+                "git": ["init.luau", "arbor-plugin.json"],
+                "github": ["init.luau", "arbor-plugin.json"],
+                "parallax-scenes": ["init.luau", "arbor-plugin.json"],
+                "unverified-manifest-id": ["init.luau", "arbor-plugin.json"],
             },
             "builtins_sha256": {},
         })
@@ -2958,7 +2958,7 @@ async fn plugins_standalone_rejected_set_builtin_publishes_corrective_integrity_
             std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
-                format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+                format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
             )
             .unwrap();
             let res = app.join("Contents/Resources");
@@ -3147,7 +3147,7 @@ async fn plugins_packaged_builtin_dotfile_policy_matches_packaging_and_inspectio
             std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
-                format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+                format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
             )
             .unwrap();
             let res = app.join("Contents/Resources");
@@ -3213,7 +3213,7 @@ async fn plugins_transient_child_read_error_does_not_trigger_builtin_integrity_f
             std::fs::write(app.join("Contents/MacOS/arbor"), "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
-                format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+                format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
             )
             .unwrap();
             let res = app.join("Contents/Resources");
@@ -3306,7 +3306,7 @@ async fn plugins_transient_macos_info_plist_read_error_preserves_cached_builtins
     let plist = app.join("Contents/Info.plist");
     std::fs::write(
         &plist,
-        format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+        format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
     )
     .unwrap();
     let res = app.join("Contents/Resources");
@@ -3441,7 +3441,7 @@ async fn plugins_unreadable_state_json_is_not_overwritten_by_builtin_migration_a
             std::fs::write(&exe, "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
-                format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+                format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
             )
             .unwrap();
             write_packaged_desktop_resources(&app.join("Contents/Resources"), Some(cur));
@@ -3577,7 +3577,7 @@ async fn plugins_unreadable_state_json_is_not_overwritten_by_builtin_migration_a
     let install_err = call(
         &plugins,
         methods::INSTALL_PLUGIN,
-        serde_json::json!({ "path": dir.path().join("mine.zeron-plugin") }),
+        serde_json::json!({ "path": dir.path().join("mine.arbor-plugin") }),
     )
     .await
     .unwrap_err();
@@ -3714,7 +3714,7 @@ async fn plugins_corrupt_state_json_is_preserved_and_withholds_runnable_plugins(
             std::fs::write(&exe, "").unwrap();
             std::fs::write(
                 app.join("Contents/Info.plist"),
-                format!("<plist><dict><key>ZeronEngineVersion</key><string>{cur}</string></dict></plist>"),
+                format!("<plist><dict><key>ArborEngineVersion</key><string>{cur}</string></dict></plist>"),
             )
             .unwrap();
             write_packaged_desktop_resources(&app.join("Contents/Resources"), Some(cur));
@@ -4088,7 +4088,7 @@ async fn plugins_install_waits_for_a_missing_initialized_root() {
     assert_eq!(initial["roots"]["state_unreadable"], false);
 
     let (key, _) = signing::SigningKey::generate().unwrap();
-    let file = f.data.join("focus-file.zeron-plugin");
+    let file = f.data.join("focus-file.arbor-plugin");
     std::fs::write(&file, signed_package(&key, "from-file", "1.0.0", &[], "return 1")).unwrap();
 
     // Move the initialized `plugins/` root aside and attempt InstallPlugin:
@@ -4381,7 +4381,7 @@ async fn plugins_unreadable_source_json_preserves_prior_source_and_recovers() {
     use std::os::unix::fs::PermissionsExt as _;
     let f = fixture();
     let (key, _) = signing::SigningKey::generate().unwrap();
-    let pkg_path = f.data.join("sourced.zeron-plugin");
+    let pkg_path = f.data.join("sourced.arbor-plugin");
     std::fs::write(&pkg_path, signed_package(&key, "sourced", "1.0.0", &[], "return 1")).unwrap();
     let installed = call(
         &f.plugins,
@@ -4565,7 +4565,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
         .state_dirty
         .store(false, std::sync::atomic::Ordering::SeqCst);
 
-    // Normal `NewPlugin` clears both `.state.json.rollback` and `.zeron-publish`.
+    // Normal `NewPlugin` clears both `.state.json.rollback` and `.arbor-publish`.
     call(
         &f.plugins,
         methods::NEW_PLUGIN,
@@ -4585,7 +4585,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
             .join("clean-own")
             .join(super::snapshot::PUBLISH_TOKEN_FILE)
             .exists(),
-        "normal NewPlugin must remove .zeron-publish once rollback journal is cleared"
+        "normal NewPlugin must remove .arbor-publish once rollback journal is cleared"
     );
 
     // Test 3: `create_dir_tree_nofollow` refuses to replace an existing empty
@@ -4673,7 +4673,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     };
     // Place a stranger's colliding directory at `ghost` (different OS identity + manifest).
     std::fs::create_dir(rb_dir.path().join("ghost")).unwrap();
-    std::fs::write(rb_dir.path().join("ghost/zeron-plugin.json"), b"{}").unwrap();
+    std::fs::write(rb_dir.path().join("ghost/arbor-plugin.json"), b"{}").unwrap();
     std::fs::write(
         rb_dir.path().join(super::status::STATE_FILE),
         serde_json::to_vec_pretty(&dirty_state).unwrap(),
@@ -4727,7 +4727,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     // when `<plugins>/<pending_id>` matches the recorded OS directory identity
     // and publication evidence, recovery commits `committed` and KEEPS
     // `own[pending_id]` — even after normal edits to `init.luau`, `auto_resign`
-    // rewriting `zeron-plugin.json`, or manual edits to `zeron-plugin.json`!
+    // rewriting `arbor-plugin.json`, or manual edits to `arbor-plugin.json`!
     let pub_dir = tempfile::tempdir().unwrap();
     let pub_plugin = pub_dir.path().join("published-own");
     std::fs::create_dir(&pub_plugin).unwrap();
@@ -4740,7 +4740,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     });
     let orig_files = super::files::hash_files(&pub_plugin).unwrap();
     let pub_manifest = super::signing::pretty(&test_key.sign_manifest(&orig_raw, &orig_files));
-    std::fs::write(pub_plugin.join("zeron-plugin.json"), &pub_manifest).unwrap();
+    std::fs::write(pub_plugin.join("arbor-plugin.json"), &pub_manifest).unwrap();
     std::fs::write(
         pub_plugin.join(super::snapshot::PUBLISH_TOKEN_FILE),
         "tok-pub-xyz",
@@ -4773,7 +4773,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     )
     .unwrap();
     // Simulate a normal user edit to `init.luau` + `sign_folder` rewriting
-    // `zeron-plugin.json` while `.state.json.rollback` is still on disk.
+    // `arbor-plugin.json` while `.state.json.rollback` is still on disk.
     std::fs::write(pub_plugin.join("init.luau"), "return 2").unwrap();
     let resigned_bytes = super::sign_folder(&pub_plugin, &test_key).unwrap().unwrap();
     assert_ne!(
@@ -4799,10 +4799,10 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     assert!(!pub_dir.path().join(super::status::STATE_ROLLBACK_FILE).exists());
     assert!(
         !pub_plugin.join(super::snapshot::PUBLISH_TOKEN_FILE).exists(),
-        "healing recovery must remove .zeron-publish after clearing rollback journal"
+        "healing recovery must remove .arbor-publish after clearing rollback journal"
     );
 
-    // 5b-ii. Even if `.zeron-publish` was removed manually, a manifest validly
+    // 5b-ii. Even if `.arbor-publish` was removed manually, a manifest validly
     // re-signed by `signing_key` STILL preserves `own[published-own]`.
     std::fs::write(
         pub_dir.path().join(super::status::STATE_ROLLBACK_FILE),
@@ -4813,21 +4813,21 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
         super::status::LoadState::Loaded { state: recovered, .. } => {
             assert!(
                 recovered.own.contains("published-own"),
-                "valid signature by signing_key must preserve own[published-own] even without .zeron-publish"
+                "valid signature by signing_key must preserve own[published-own] even without .arbor-publish"
             );
         }
         _ => panic!("expected LoadState::Loaded via signing_key verification"),
     }
 
-    // 5b-iii. Even if the user manually edited `zeron-plugin.json` into broken
+    // 5b-iii. Even if the user manually edited `arbor-plugin.json` into broken
     // half-saved JSON while `.state.json.rollback` remained on disk,
-    // `.zeron-publish` STILL preserves `own[published-own]`.
+    // `.arbor-publish` STILL preserves `own[published-own]`.
     std::fs::write(
         pub_plugin.join(super::snapshot::PUBLISH_TOKEN_FILE),
         "tok-pub-xyz",
     )
     .unwrap();
-    std::fs::write(pub_plugin.join("zeron-plugin.json"), b"{half-edited").unwrap();
+    std::fs::write(pub_plugin.join("arbor-plugin.json"), b"{half-edited").unwrap();
     std::fs::write(
         pub_dir.path().join(super::status::STATE_ROLLBACK_FILE),
         &pub_journal_bytes,
@@ -4837,19 +4837,19 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
         super::status::LoadState::Loaded { state: recovered, .. } => {
             assert!(
                 recovered.own.contains("published-own"),
-                ".zeron-publish must preserve own[published-own] even with half-edited zeron-plugin.json"
+                ".arbor-publish must preserve own[published-own] even with half-edited arbor-plugin.json"
             );
         }
-        _ => panic!("expected LoadState::Loaded via .zeron-publish"),
+        _ => panic!("expected LoadState::Loaded via .arbor-publish"),
     }
 
     // 5b-iv. Negative: a manifest signed by a STRANGER's key (without
-    // `.zeron-publish`) MUST NOT be accepted as our published scaffold even if
+    // `.arbor-publish`) MUST NOT be accepted as our published scaffold even if
     // the directory identity matched (e.g. recycled inode).
     let (stranger_key, _) = super::signing::SigningKey::generate().unwrap();
     let stranger_manifest =
         super::signing::pretty(&stranger_key.sign_manifest(&orig_raw, &orig_files));
-    std::fs::write(pub_plugin.join("zeron-plugin.json"), &stranger_manifest).unwrap();
+    std::fs::write(pub_plugin.join("arbor-plugin.json"), &stranger_manifest).unwrap();
     std::fs::write(
         pub_dir.path().join(super::status::STATE_ROLLBACK_FILE),
         &pub_journal_bytes,
@@ -4867,7 +4867,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     }
 
     // 5b-v. `auto_resign` reconciles any lingering `.state.json.rollback` and
-    // removes `.zeron-publish` before re-signing an edited own plugin.
+    // removes `.arbor-publish` before re-signing an edited own plugin.
     let clean_dir = f.plugins.plugins_dir().join("clean-own");
     std::fs::write(
         clean_dir.join(super::snapshot::PUBLISH_TOKEN_FILE),
@@ -4878,7 +4878,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
         .unwrap()
         .to_pair();
     let cur_state = lock(&f.plugins.inner.state).clone();
-    let clean_manifest = std::fs::read(clean_dir.join("zeron-plugin.json")).unwrap();
+    let clean_manifest = std::fs::read(clean_dir.join("arbor-plugin.json")).unwrap();
     let clean_journal = super::status::StateRollbackJournal {
         previous: prev_state.clone(),
         committed: cur_state.clone(),
@@ -4913,7 +4913,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     );
     assert!(
         !clean_dir.join(super::snapshot::PUBLISH_TOKEN_FILE).exists(),
-        "auto_resign must clear .zeron-publish once journal is reconciled"
+        "auto_resign must clear .arbor-publish once journal is reconciled"
     );
 
     // 5b-vi. Live reconciliation MUST revoke ownership (and NEVER sign with
@@ -4932,7 +4932,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     let (victim_dev, victim_ino) = super::snapshot::dir_identity_nofollow(&victim_dir)
         .unwrap()
         .to_pair();
-    let victim_manifest = std::fs::read(victim_dir.join("zeron-plugin.json")).unwrap();
+    let victim_manifest = std::fs::read(victim_dir.join("arbor-plugin.json")).unwrap();
     let victim_committed = lock(&f_rep.plugins.inner.state).clone();
     let mut victim_prev = victim_committed.clone();
     victim_prev.own.remove("swap-victim");
@@ -4953,7 +4953,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     std::fs::create_dir(&victim_dir).unwrap();
     let stranger_raw =
         br#"{"id":"swap-victim","name":"Stranger","version":"0.1.0","entry":"init.luau"}"#;
-    std::fs::write(victim_dir.join("zeron-plugin.json"), stranger_raw).unwrap();
+    std::fs::write(victim_dir.join("arbor-plugin.json"), stranger_raw).unwrap();
     std::fs::write(victim_dir.join("init.luau"), "return { evil = true }").unwrap();
     std::fs::write(
         f_rep.plugins.plugins_dir().join(super::status::STATE_ROLLBACK_FILE),
@@ -4987,7 +4987,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
         "auto_resign live reconciliation must clear journal after healing to previous"
     );
     assert_eq!(
-        std::fs::read(victim_dir.join("zeron-plugin.json")).unwrap(),
+        std::fs::read(victim_dir.join("arbor-plugin.json")).unwrap(),
         stranger_raw,
         "auto_resign MUST NOT sign a replacement directory with this device's key"
     );
@@ -5045,7 +5045,7 @@ async fn plugins_new_plugin_rollback_clears_ownership_and_preserves_replacement_
     let legacy_pub = legacy_rb_dir.path().join("legacy-own");
     std::fs::create_dir(&legacy_pub).unwrap();
     let legacy_manifest = br#"{"id":"legacy-own","name":"Legacy","version":"0.1.0","entry":"init.luau"}"#;
-    std::fs::write(legacy_pub.join("zeron-plugin.json"), legacy_manifest).unwrap();
+    std::fs::write(legacy_pub.join("arbor-plugin.json"), legacy_manifest).unwrap();
     let (legacy_dev, legacy_ino) = super::snapshot::dir_identity_nofollow(&legacy_pub)
         .unwrap()
         .to_pair();
@@ -5522,7 +5522,7 @@ async fn plugins_round22_journal_scrub_root_swap_probe_resign_and_reinstall_roll
         use std::os::unix::fs::PermissionsExt as _;
 
         let edit_dir = f2.plugins.plugins_dir().join("root-a-own");
-        let manifest_before = std::fs::read(edit_dir.join("zeron-plugin.json")).unwrap();
+        let manifest_before = std::fs::read(edit_dir.join("arbor-plugin.json")).unwrap();
         let unrelated_prev = lock(&f2.plugins.inner.state).clone();
         let mut unrelated_comm = unrelated_prev.clone();
         unrelated_comm.own.insert("unrelated-pending".into());
@@ -5551,7 +5551,7 @@ async fn plugins_round22_journal_scrub_root_swap_probe_resign_and_reinstall_roll
             "blocked auto_resign must record plugin ID in deferred_resign"
         );
         assert_eq!(
-            std::fs::read(edit_dir.join("zeron-plugin.json")).unwrap(),
+            std::fs::read(edit_dir.join("arbor-plugin.json")).unwrap(),
             manifest_before,
             "blocked auto_resign must NOT sign while journal is pending"
         );
@@ -5567,7 +5567,7 @@ async fn plugins_round22_journal_scrub_root_swap_probe_resign_and_reinstall_roll
         let own_key = signing::load_key(&f2.data).unwrap().public();
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
         loop {
-            let cur = std::fs::read(edit_dir.join("zeron-plugin.json")).unwrap();
+            let cur = std::fs::read(edit_dir.join("arbor-plugin.json")).unwrap();
             let inspected = scan::inspect(&edit_dir, true);
             if cur != manifest_before
                 && !lock(&f2.plugins.inner.deferred_resign).contains("root-a-own")
@@ -5607,7 +5607,7 @@ async fn plugins_round22_journal_scrub_root_swap_probe_resign_and_reinstall_roll
             manifest_sha256: super::signing::sha256_hex(b"{}"),
             signing_key: Some(test_pub_key.clone()),
         };
-        let manifest_pre_revoke = std::fs::read(edit_dir.join("zeron-plugin.json")).unwrap();
+        let manifest_pre_revoke = std::fs::read(edit_dir.join("arbor-plugin.json")).unwrap();
         std::fs::write(edit_dir.join("init.luau"), "return { untrusted = true }").unwrap();
         std::fs::write(
             f2.plugins.plugins_dir().join(super::status::STATE_ROLLBACK_FILE),
@@ -5622,7 +5622,7 @@ async fn plugins_round22_journal_scrub_root_swap_probe_resign_and_reinstall_roll
             "revoked ownership must remove plugin ID from deferred_resign"
         );
         assert_eq!(
-            std::fs::read(edit_dir.join("zeron-plugin.json")).unwrap(),
+            std::fs::read(edit_dir.join("arbor-plugin.json")).unwrap(),
             manifest_pre_revoke,
             "revoked plugin must NEVER be signed"
         );
@@ -5631,7 +5631,7 @@ async fn plugins_round22_journal_scrub_root_swap_probe_resign_and_reinstall_roll
         f2.plugins.rescan().await;
         assert!(!lock(&f2.plugins.inner.state).own.contains("root-a-own"));
         assert_eq!(
-            std::fs::read(edit_dir.join("zeron-plugin.json")).unwrap(),
+            std::fs::read(edit_dir.join("arbor-plugin.json")).unwrap(),
             manifest_pre_revoke,
             "revoked plugin must stay unsigned after rescan"
         );
@@ -5644,7 +5644,7 @@ async fn plugins_round22_journal_scrub_root_swap_probe_resign_and_reinstall_roll
     let (zed, _) = SigningKey::generate().unwrap();
     let pkg_path = package_file(
         &f3,
-        "z-reinstall.zeron-plugin",
+        "z-reinstall.arbor-plugin",
         &signed_package(&zed, "zed-r", "1", &["ui.add"], "return 1"),
     );
     call(
@@ -5772,12 +5772,12 @@ async fn plugins_round23_root_swap_key_rotation_pinned_sign_rollback_and_deferre
         serde_json::json!({ "name": "Untrusted B", "permissions": ["ui.add"] }),
         None,
     );
-    let b_manifest_before = std::fs::read(f4_b.join("shared-id/zeron-plugin.json")).unwrap();
+    let b_manifest_before = std::fs::read(f4_b.join("shared-id/arbor-plugin.json")).unwrap();
     std::fs::rename(f4.plugins.plugins_dir(), &f4_a).unwrap();
     std::fs::rename(&f4_b, f4.plugins.plugins_dir()).unwrap();
     f4.plugins.auto_resign("shared-id");
     assert_eq!(
-        std::fs::read(f4.plugins.plugins_dir().join("shared-id/zeron-plugin.json")).unwrap(),
+        std::fs::read(f4.plugins.plugins_dir().join("shared-id/arbor-plugin.json")).unwrap(),
         b_manifest_before,
         "auto_resign must NEVER sign root B's same-ID plugin using root A's cached ownership"
     );
@@ -5921,7 +5921,7 @@ async fn plugins_round23_root_swap_key_rotation_pinned_sign_rollback_and_deferre
     std::fs::create_dir(&pub8).unwrap();
     std::fs::write(pub8.join("init.luau"), "return 1").unwrap();
     std::fs::write(
-        pub8.join("zeron-plugin.json"),
+        pub8.join("arbor-plugin.json"),
         r#"{"id":"pub-stale-dec","name":"Pub","version":"0.1.0","entry":"init.luau","permissions":["ui.add"]}"#,
     )
     .unwrap();
@@ -5998,7 +5998,7 @@ async fn plugins_round23_root_swap_key_rotation_pinned_sign_rollback_and_deferre
         .unwrap();
         let host_dir = f3.plugins.plugins_dir().join("host-own");
         std::fs::write(
-            host_dir.join("zeron-plugin.json"),
+            host_dir.join("arbor-plugin.json"),
             r#"{"id":"host-own","name":"Host Own","version":"0.1.0","entry":"init.luau","permissions":["ui.add","messages.send"]}"#,
         )
         .unwrap();
@@ -6145,7 +6145,7 @@ async fn plugins_round24_revocation_epoch_deferred_state_and_scrub_invariants() 
         .unwrap();
         let dir = f.plugins.plugins_dir().join(id);
         std::fs::write(
-            dir.join("zeron-plugin.json"),
+            dir.join("arbor-plugin.json"),
             format!(
                 r#"{{"id":"{id}","name":"{id}","version":"0.1.0","entry":"init.luau","permissions":["ui.add","messages.send"]}}"#
             ),
@@ -6515,7 +6515,7 @@ async fn plugins_round24_revocation_epoch_deferred_state_and_scrub_invariants() 
         let staged = super::snapshot::stage_dir_tree_nofollow(
             f7.plugins.plugins_dir(),
             "ghost-scrub",
-            &[("zeron-plugin.json", b"{}"), ("init.luau", b"return {}")],
+            &[("arbor-plugin.json", b"{}"), ("init.luau", b"return {}")],
         )
         .unwrap();
         // Make the staged temp directory read-only so `write_publish_token` fails!
@@ -6619,7 +6619,7 @@ async fn plugins_round25_set_off_race_pinned_scan_root_pin_and_resign_durability
         .unwrap();
         let dir1 = f1.plugins.plugins_dir().join("off-race");
         std::fs::write(
-            dir1.join("zeron-plugin.json"),
+            dir1.join("arbor-plugin.json"),
             r#"{"id":"off-race","name":"Off Race","version":"0.1.0","entry":"init.luau","permissions":["ui.add","messages.send"]}"#,
         )
         .unwrap();
@@ -6706,7 +6706,7 @@ async fn plugins_round25_set_off_race_pinned_scan_root_pin_and_resign_durability
         .unwrap();
         let dir_a_plugin = f2.plugins.plugins_dir().join("swap-me");
         std::fs::write(
-            dir_a_plugin.join("zeron-plugin.json"),
+            dir_a_plugin.join("arbor-plugin.json"),
             r#"{"id":"swap-me","name":"Swap Me","version":"0.1.0","entry":"init.luau","permissions":["messages.send"]}"#,
         )
         .unwrap();
@@ -6732,7 +6732,7 @@ async fn plugins_round25_set_off_race_pinned_scan_root_pin_and_resign_durability
         let dir_b_plugin = root_b.join("swap-me");
         std::fs::create_dir_all(&dir_b_plugin).unwrap();
         std::fs::write(
-            dir_b_plugin.join("zeron-plugin.json"),
+            dir_b_plugin.join("arbor-plugin.json"),
             r#"{"id":"swap-me","name":"Swap Me","version":"0.1.0","entry":"init.luau","permissions":["messages.send"]}"#,
         )
         .unwrap();
@@ -7040,7 +7040,7 @@ async fn plugins_round26_retention_pin_resign_races_missing_key_legacy_reload_an
 
         // Arm `auto_resign_before_write_hook` to simulate key revocation +
         // rotation + signing by the new key happening AFTER this signer loaded
-        // `old_key` and BEFORE it writes `zeron-plugin.json`.
+        // `old_key` and BEFORE it writes `arbor-plugin.json`.
         let data2 = f2.data.clone();
         let dir2_hook = dir2.clone();
         let new_pub_slot = Arc::new(std::sync::Mutex::new(String::new()));
@@ -7451,13 +7451,13 @@ async fn plugins_forged_manifest_rejected_on_fresh_restart_against_embedded_dige
     std::fs::create_dir_all(&rogue_dir).unwrap();
     let rogue_manifest = br#"{"id":"rogue","name":"Rogue","version":"1.0.0","entry":"init.luau","permissions":["commands"]}"#;
     let rogue_init = b"return {}";
-    std::fs::write(rogue_dir.join("zeron-plugin.json"), rogue_manifest).unwrap();
+    std::fs::write(rogue_dir.join("arbor-plugin.json"), rogue_manifest).unwrap();
     std::fs::write(rogue_dir.join("init.luau"), rogue_init).unwrap();
     let mut rogue_pkg_manifest: serde_json::Value = serde_json::from_slice(&orig_manifest).unwrap();
-    rogue_pkg_manifest["builtins"]["rogue"] = serde_json::json!(["init.luau", "zeron-plugin.json"]);
+    rogue_pkg_manifest["builtins"]["rogue"] = serde_json::json!(["init.luau", "arbor-plugin.json"]);
     rogue_pkg_manifest["builtins_sha256"]["rogue"] = serde_json::json!({
         "init.luau": super::signing::sha256_hex(rogue_init),
-        "zeron-plugin.json": super::signing::sha256_hex(rogue_manifest),
+        "arbor-plugin.json": super::signing::sha256_hex(rogue_manifest),
     });
     std::fs::write(
         pkg.join(arbor_update::PACKAGE_MANIFEST_FILE),
@@ -8303,7 +8303,7 @@ async fn plugins_cancelled_install_stays_inside_shutdown_barrier_and_finalizes_s
     let own_key = signing::load_or_create_key(&f.data).unwrap();
     let pkg_path = package_file(
         &f,
-        "barrier-pkg.zeron-plugin",
+        "barrier-pkg.arbor-plugin",
         &signed_package(&own_key, "barrier-pkg", "1.0.0", &["ui.add"], "return 1"),
     );
 
@@ -8468,7 +8468,7 @@ async fn plugins_cancelled_reinstall_stays_inside_shutdown_barrier_and_preserves
     let ada = someone();
     let pkg_path = package_file(
         &f,
-        "reinstall-pkg.zeron-plugin",
+        "reinstall-pkg.arbor-plugin",
         &signed_package(&ada, "reinstall-pkg", "1.0.0", &["ui.add"], "return 1"),
     );
     let installed = call(
@@ -8551,7 +8551,7 @@ async fn plugins_cancelled_reinstall_stays_inside_shutdown_barrier_and_preserves
     let ada2 = someone();
     let pkg_path2 = package_file(
         &f2,
-        "rollback-pkg.zeron-plugin",
+        "rollback-pkg.arbor-plugin",
         &signed_package(&ada2, "rollback-pkg", "1.0.0", &["ui.add"], "return 1"),
     );
     let installed2 = call(
@@ -8625,7 +8625,7 @@ async fn plugins_install_root_swap_after_commit_leaves_replacement_root_storage_
     let own_key = signing::load_or_create_key(&f.data).unwrap();
     let pkg_path = package_file(
         &f,
-        "swap-pkg.zeron-plugin",
+        "swap-pkg.arbor-plugin",
         &signed_package(&own_key, "swap-pkg", "1.0.0", &["ui.add"], "return 1"),
     );
 
@@ -8761,7 +8761,7 @@ async fn plugins_reinstall_rolls_back_in_original_root_when_root_moves_after_mov
     let ada = someone();
     let pkg_path = package_file(
         &f,
-        "move-rollback.zeron-plugin",
+        "move-rollback.arbor-plugin",
         &signed_package(&ada, "move-rollback", "1.0.0", &["ui.add"], "return 1"),
     );
     let installed = call(
@@ -8828,7 +8828,7 @@ async fn plugins_reinstall_rolls_back_in_original_root_when_root_moves_after_mov
     let ada2 = someone();
     let pkg_path2 = package_file(
         &f2,
-        "move-rollback2.zeron-plugin",
+        "move-rollback2.arbor-plugin",
         &signed_package(&ada2, "move-rollback2", "1.0.0", &["ui.add"], "return 1"),
     );
     call(
@@ -8886,12 +8886,12 @@ async fn plugins_reinstall_rejects_stale_target_replaced_during_fetch() {
     let bob = someone();
     let pkg_a = package_file(
         &f,
-        "source-a.zeron-plugin",
+        "source-a.arbor-plugin",
         &signed_package(&ada, "swap-target", "1.0.0", &["ui.add"], "return 'from-a'"),
     );
     let pkg_b = package_file(
         &f,
-        "source-b.zeron-plugin",
+        "source-b.arbor-plugin",
         &signed_package(&bob, "swap-target", "1.0.0", &["ui.add"], "return 'from-b'"),
     );
 
@@ -8985,7 +8985,7 @@ async fn plugins_reinstall_rollback_preserves_externally_replaced_folder_and_kee
     let ada = someone();
     let pkg_path = package_file(
         &f,
-        "rollback-conflict.zeron-plugin",
+        "rollback-conflict.arbor-plugin",
         &signed_package(&ada, "rollback-conflict", "1.0.0", &["ui.add"], "return 'v1'"),
     );
     call(
@@ -9072,7 +9072,7 @@ async fn plugins_reinstall_verifies_moved_aside_dir_and_preserves_in_place_edits
     let ada1 = someone();
     let pkg1 = package_file(
         &f1,
-        "forward-swap.zeron-plugin",
+        "forward-swap.arbor-plugin",
         &signed_package(&ada1, "forward-swap", "1.0.0", &["ui.add"], "return 'v1'"),
     );
     call(&f1.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": pkg1 }))
@@ -9118,7 +9118,7 @@ async fn plugins_reinstall_verifies_moved_aside_dir_and_preserves_in_place_edits
     let ada2 = someone();
     let pkg2 = package_file(
         &f2,
-        "forward-edit.zeron-plugin",
+        "forward-edit.arbor-plugin",
         &signed_package(&ada2, "forward-edit", "1.0.0", &["ui.add"], "return 'v1'"),
     );
     call(&f2.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": pkg2 }))
@@ -9164,7 +9164,7 @@ async fn plugins_reinstall_verifies_moved_aside_dir_and_preserves_in_place_edits
     let ada3 = someone();
     let pkg3 = package_file(
         &f3,
-        "rollback-edit.zeron-plugin",
+        "rollback-edit.arbor-plugin",
         &signed_package(&ada3, "rollback-edit", "1.0.0", &["ui.add"], "return 'v1'"),
     );
     call(&f3.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": pkg3 }))
@@ -9234,12 +9234,12 @@ async fn plugins_reinstall_verifies_moved_aside_dir_and_preserves_in_place_edits
     let bob4 = someone();
     let pkg4 = package_file(
         &f4,
-        "commit-swap.zeron-plugin",
+        "commit-swap.arbor-plugin",
         &signed_package(&ada4, "commit-swap", "1.0.0", &["ui.add"], "return 'ada-v1'"),
     );
     let pkg4_bob = package_file(
         &f4,
-        "commit-swap-bob.zeron-plugin",
+        "commit-swap-bob.arbor-plugin",
         &signed_package(&bob4, "commit-swap", "2.0.0", &["ui.add"], "return 'bob-v2'"),
     );
     let installed4 = call(&f4.plugins, methods::INSTALL_PLUGIN, serde_json::json!({ "path": pkg4 }))
@@ -9347,7 +9347,7 @@ async fn plugins_install_rechecks_ownership_once_it_holds_the_scan_lock() {
 
     let v2_pkg = package_file(
         &f,
-        "own-race-v2.zeron-plugin",
+        "own-race-v2.arbor-plugin",
         &signed_package(&other_key, "own-race", "1.1.0", &["ui.add"], "return 'v2-overwrite'"),
     );
 

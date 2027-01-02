@@ -985,7 +985,7 @@ fn forward_request_with_deadline(
 fn listen_for_changes(endpoint: Endpoint, out: Out) {
     let body = json!({
         "jsonrpc": "2.0",
-        "id": "zeron-proxy-listen",
+        "id": "arbor-proxy-listen",
         "method": "subscriptions/listen",
         "params": {
             "_meta": {

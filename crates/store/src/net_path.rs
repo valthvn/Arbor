@@ -41,7 +41,7 @@ mod imp {
                 let status = unsafe { nw_path_get_status(path) };
                 crate::wake::set_path_satisfied(status == NW_PATH_STATUS_SATISFIED);
             });
-            let queue = dispatch_queue_create(c"zeron.net-path".as_ptr(), std::ptr::null_mut());
+            let queue = dispatch_queue_create(c"arbor.net-path".as_ptr(), std::ptr::null_mut());
             nw_path_monitor_set_queue(monitor, queue);
             nw_path_monitor_set_update_handler(monitor, &handler);
             nw_path_monitor_start(monitor);

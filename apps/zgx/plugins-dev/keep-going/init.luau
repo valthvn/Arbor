@@ -1,10 +1,10 @@
-local zeron = require("./zeron")("keep-going")
+local arbor = require("./arbor")("keep-going")
 
-zeron.service():on("continued", function(e)
+arbor.service():on("continued", function(e)
 	local title = e.chat
-	local session = zeron.sessions()[e.chat]
+	local session = arbor.sessions()[e.chat]
 	if session and session.title then
 		title = session.title
 	end
-	zeron.toast(`Sent "continue" to {title}.`)
+	arbor.toast(`Sent "continue" to {title}.`)
 end)

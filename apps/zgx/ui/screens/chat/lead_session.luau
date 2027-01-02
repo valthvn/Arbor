@@ -396,7 +396,7 @@ function M.Bar(shown: () -> boolean): Node
 								return ui.div {
 									id = "lead-brain-fast-bolt",
 									shrink = 0,
-									color = "$zeron.hot.bg",
+									color = "$arbor.hot.bg",
 									ds.Icon { name = "fast-tier-bold", size = 13 },
 								}
 							end),
@@ -517,7 +517,7 @@ local function ask_row(ask: api.Ask): Node
 			grow = 1,
 			basis = 220,
 			min_w = 0,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			ui.text {
 				function(): string
 					return locale.s(`chat.lead.ask.{ask.what}`, { title = ask.title })

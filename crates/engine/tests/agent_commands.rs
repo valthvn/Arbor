@@ -17,7 +17,7 @@ async fn an_agent_runs_commands_as_its_own_shell_tool_would() {
         HarnessId::Mock,
     )
     .unwrap();
-    let tools = Tools::new(Arc::new(Zeron::with_client(
+    let tools = Tools::new(Arc::new(Arbor::with_client(
         memory_client(core.rpc_service()),
         Origin::default(),
     )));

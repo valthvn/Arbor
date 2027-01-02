@@ -17,7 +17,7 @@ xnotify() {
 read -r line || exit 1
 has "$line" '"method":"initialize"' || exit 1
 has "$line" '"protocolVersion":1' || exit 1
-has "$line" '"name":"zeron"' || exit 1
+has "$line" '"name":"arbor"' || exit 1
 has "$line" '"readTextFile":false' || exit 1
 INIT_LINE="$line"
 LOAD_CAP='"loadSession":true'
@@ -78,7 +78,7 @@ if has "$line" '"method":"session/load"' || has "$line" '"method":"session/resum
     fi
   fi
 elif has "$line" '"method":"session/new"'; then
-  has "$line" '"mcpServers":[]' || has "$line" '"name":"zeron"' || exit 1
+  has "$line" '"mcpServers":[]' || has "$line" '"name":"arbor"' || exit 1
   if [ "$MODEL_API" -eq 1 ]; then
     emit "{\"id\":$(rid "$line"),\"result\":{\"sessionId\":\"s-1\",\"models\":{\"currentModelId\":\"grok-4-fast\",\"availableModels\":[{\"modelId\":\"grok-4-fast\",\"name\":\"Grok 4 Fast\"},{\"modelId\":\"grok-4.5\",\"name\":\"Grok 4.5\"}]}}}"
   else
@@ -137,7 +137,7 @@ case "$promptline" in
   ;;
 
 *scenario:mcp*)
-  has "$line" '"command":"/path with spaces/zeron"' || exit 1
+  has "$line" '"command":"/path with spaces/arbor"' || exit 1
   has "$line" '"args":["mcp"]' || exit 1
   has "$line" '"name":"ARBOR_CHAT_ID","value":"origin-chat"' || exit 1
   has "$line" '"name":"ARBOR_IPC_PORT","value":"27699"' || exit 1

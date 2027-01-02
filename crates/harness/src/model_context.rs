@@ -1325,10 +1325,10 @@ mod tests {
             "token rotation must change the raw credential sample fingerprint"
         );
 
-        let zeron_authored_1 = serde_json::json!({
+        let arbor_authored_1 = serde_json::json!({
             "claudeAiOauth": {
-                "accessToken": "mc-zeron-at-1",
-                "refreshToken": "mc-zeron-rt-1",
+                "accessToken": "mc-arbor-at-1",
+                "refreshToken": "mc-arbor-rt-1",
                 "expiresAt": 1000,
                 "scopes": ["user:inference", "user:profile"],
                 "subscriptionType": "max",
@@ -1336,18 +1336,18 @@ mod tests {
                 "organizationUuid": "org-1"
             }
         });
-        std::fs::write(&creds_path, zeron_authored_1.to_string()).unwrap();
-        let (zeron_h1, zeron_cacheable) =
+        std::fs::write(&creds_path, arbor_authored_1.to_string()).unwrap();
+        let (arbor_h1, arbor_cacheable) =
             hash_for(KeychainRead::Absent).expect("embedded identity hashes");
-        assert!(zeron_cacheable);
+        assert!(arbor_cacheable);
         assert_eq!(
-            zeron_h1, opaque_h1,
+            arbor_h1, opaque_h1,
             "embedded identity and verified binding must agree on the same account hash"
         );
-        let zeron_authored_rotated = serde_json::json!({
+        let arbor_authored_rotated = serde_json::json!({
             "claudeAiOauth": {
-                "accessToken": "mc-zeron-at-2",
-                "refreshToken": "mc-zeron-rt-2",
+                "accessToken": "mc-arbor-at-2",
+                "refreshToken": "mc-arbor-rt-2",
                 "expiresAt": 5000,
                 "scopes": ["user:inference", "user:profile"],
                 "subscriptionType": "max",
@@ -1355,17 +1355,17 @@ mod tests {
                 "organizationUuid": "org-1"
             }
         });
-        std::fs::write(&creds_path, zeron_authored_rotated.to_string()).unwrap();
+        std::fs::write(&creds_path, arbor_authored_rotated.to_string()).unwrap();
         assert_eq!(
             hash_for(KeychainRead::Absent),
-            Some((zeron_h1.clone(), true)),
+            Some((arbor_h1.clone(), true)),
             "rotating both tokens with embedded identity must keep the same hash"
         );
 
-        let zeron_pro_plan = serde_json::json!({
+        let arbor_pro_plan = serde_json::json!({
             "claudeAiOauth": {
-                "accessToken": "mc-zeron-at-2",
-                "refreshToken": "mc-zeron-rt-2",
+                "accessToken": "mc-arbor-at-2",
+                "refreshToken": "mc-arbor-rt-2",
                 "expiresAt": 5000,
                 "scopes": ["user:inference", "user:profile"],
                 "subscriptionType": "pro",
@@ -1373,10 +1373,10 @@ mod tests {
                 "organizationUuid": "org-1"
             }
         });
-        std::fs::write(&creds_path, zeron_pro_plan.to_string()).unwrap();
+        std::fs::write(&creds_path, arbor_pro_plan.to_string()).unwrap();
         assert_ne!(
             hash_for(KeychainRead::Absent),
-            Some((zeron_h1.clone(), true)),
+            Some((arbor_h1.clone(), true)),
             "plan change must invalidate catalog hash"
         );
 
@@ -1411,7 +1411,7 @@ mod tests {
             org_alpha_h, org_beta_h,
             "switching oauthAccount organization under the same accountUuid must invalidate the catalog key"
         );
-        std::fs::write(&creds_path, zeron_authored_1.to_string()).unwrap();
+        std::fs::write(&creds_path, arbor_authored_1.to_string()).unwrap();
         assert_eq!(
             hash_for(KeychainRead::Absent),
             None,

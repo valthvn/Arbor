@@ -89,6 +89,8 @@ Filename: "{app}\arbor.exe"; Description: "{cm:LaunchProgram,Arbor}"; Flags: now
 Type: files; Name: "{app}\arbor.exe.old"
 Type: files; Name: "{app}\.arbor-update-incoming.exe"
 Type: filesandordirs; Name: "{app}\.arbor-update-*"
+Type: files; Name: "{app}\.arbor-completing.lock"
+Type: files; Name: "{app}\arbor-version"
 Type: files; Name: "{app}\.zeron-completing.lock"
 Type: files; Name: "{app}\zeron-version"
 Type: filesandordirs; Name: "{app}\beta"

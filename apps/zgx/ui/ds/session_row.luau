@@ -57,7 +57,7 @@ function M.label(text: string | () -> string, strong: (() -> boolean)?, weight: 
 		class = class,
 		grow = if snug then 0 else 1,
 		shrink = 1,
-		text_size = "$zeron.list.text",
+		text_size = "$arbor.list.text",
 		weight = function()
 			if weight then
 				return weight
@@ -125,7 +125,7 @@ function M.state(kind: status.Kind): Node
 		h = 16,
 		items = "center",
 		justify = "center",
-		color = `$zeron.status.{kind}`,
+		color = `$arbor.status.{kind}`,
 		tooltip = k.long,
 		label = k.long,
 		if k.glyph then status.StatusIcon { kind = kind, size = 14 } else status.StatusDot { kind = kind, size = 6 },
@@ -192,7 +192,7 @@ function M.tally(cur: () -> Session): Node
 		elseif what == "changed" then
 			return ui.row {
 				shrink = 0,
-				gap = "$zeron.space.tight",
+				gap = "$arbor.space.tight",
 				label = function(): string
 					local s = cur()
 					return locale.s("ds.sidebar.changed", { added = s.added or 0, removed = s.removed or 0 })
@@ -278,7 +278,7 @@ end
 
 function M.pr_badge(pr: { number: number, state: string?, title: string? }): Node
 	local state = pr.state or "open"
-	local hue = `$zeron.pr.{state}`
+	local hue = `$arbor.pr.{state}`
 	local known = state == "open" or state == "merged" or state == "closed" or state == "draft"
 	local named = locale.s(`ds.sidebar.pr.{if known then state else "open"}`)
 	return ui.row {
@@ -286,7 +286,7 @@ function M.pr_badge(pr: { number: number, state: string?, title: string? }): Nod
 		relative = true,
 		h = 16,
 		px = "$space.1",
-		gap = "$zeron.space.hair",
+		gap = "$arbor.space.hair",
 		items = "center",
 		rounded = "$radius.sm",
 		tooltip = if pr.title
@@ -319,7 +319,7 @@ function M.subagents(n: () -> number): Node
 			label = function(): string
 				return locale.s("ds.sidebar.subagents_running", { n = n() })
 			end,
-			ui.div { absolute = true, left = 0, right = 0, top = 0, bottom = 0, rounded = "$radius.full", bg = "$zeron.status.working", opacity = 0.1 },
+			ui.div { absolute = true, left = 0, right = 0, top = 0, bottom = 0, rounded = "$radius.full", bg = "$arbor.status.working", opacity = 0.1 },
 			status.StatusDot { kind = "working", size = 5 },
 			ui.text {
 				function(): string
@@ -328,7 +328,7 @@ function M.subagents(n: () -> number): Node
 				end,
 				text_size = "$font.size.xs",
 				weight = "$font.weight.medium",
-				color = "$zeron.status.working",
+				color = "$arbor.status.working",
 				tabular = true,
 			},
 		}
@@ -736,7 +736,7 @@ function M.Row(props: RowProps): Node
 		title = ui.row {
 			grow = 1,
 			min_w = 0,
-			gap = "$zeron.space.tight",
+			gap = "$arbor.space.tight",
 			items = "center",
 			ui.show(props.title_lead_shown or function(): boolean
 				return true
@@ -748,7 +748,7 @@ function M.Row(props: RowProps): Node
 		title = ui.row {
 			grow = 1,
 			min_w = 0,
-			gap = "$zeron.space.tight",
+			gap = "$arbor.space.tight",
 			items = "center",
 			ui.show(harness, ui.div { shrink = 0, y = M.OPTICAL, M.mark(cur, strong) }),
 			title,
@@ -774,7 +774,7 @@ function M.Row(props: RowProps): Node
 			else nil,
 		words = ui.column {
 			w_full = true,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			M.line(
 				ui.row {
 					class = "session-title",

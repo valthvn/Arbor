@@ -46,7 +46,7 @@ local function legend(kind: string, words: Message): Node
 			w = 6,
 			h = 6,
 			rounded = "$radius.full",
-			bg = if kind == "found" then "$zeron.hot.bg" elseif kind == "looked" then "$text.primary" else nil,
+			bg = if kind == "found" then "$arbor.hot.bg" elseif kind == "looked" then "$text.primary" else nil,
 			border = if kind == "coming" then 1 else nil,
 			border_color = if kind == "coming" then "$text.secondary" else nil,
 		},
@@ -272,7 +272,7 @@ M.Side = ui.component(function(props: { bot: string }): Node
 					},
 					ui.column {
 						w_full = true,
-						gap = "$zeron.space.hair",
+						gap = "$arbor.space.hair",
 						ui.show(function(): boolean
 							return #list:get() == 0
 						end, ui.text { ui.t("bots.routine.none"), text_size = "$font.size.md", color = "$text.secondary" }),
@@ -342,7 +342,7 @@ M.Side = ui.component(function(props: { bot: string }): Node
 						}),
 					}
 				),
-				ui.div { w_full = true, h = 1, shrink = 0, bg = "$zeron.page.edge" },
+				ui.div { w_full = true, h = 1, shrink = 0, bg = "$arbor.page.edge" },
 				ui.text {
 					function(): string
 						local bot = bots.by_id(id)

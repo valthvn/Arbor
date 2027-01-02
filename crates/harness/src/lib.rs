@@ -569,14 +569,14 @@ pub fn apply_run_env(cmd: &mut process::Command, env: &std::collections::BTreeMa
 }
 
 static PREFERRED_NODE_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
-static ZERON_CLI_BIN_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+static ARBOR_CLI_BIN_DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 
-pub fn set_zeron_cli_bin_dir(dir: std::path::PathBuf) {
-    let _ = ZERON_CLI_BIN_DIR.set(dir);
+pub fn set_arbor_cli_bin_dir(dir: std::path::PathBuf) {
+    let _ = ARBOR_CLI_BIN_DIR.set(dir);
 }
 
-pub fn zeron_cli_bin_dir() -> Option<&'static std::path::Path> {
-    ZERON_CLI_BIN_DIR.get().map(std::path::PathBuf::as_path)
+pub fn arbor_cli_bin_dir() -> Option<&'static std::path::Path> {
+    ARBOR_CLI_BIN_DIR.get().map(std::path::PathBuf::as_path)
 }
 
 pub fn prefer_node_dir(dir: std::path::PathBuf) {
@@ -629,8 +629,8 @@ fn compose_path<'a>(
 ) {
     let mut executable_dir: Vec<std::path::PathBuf> =
         executable_dir.into_iter().map(Into::into).collect();
-    if let Some(zeron_bin) = zeron_cli_bin_dir() {
-        executable_dir.push(zeron_bin.to_path_buf());
+    if let Some(arbor_bin) = arbor_cli_bin_dir() {
+        executable_dir.push(arbor_bin.to_path_buf());
     }
     if let Some(node) = preferred_node_dir() {
         executable_dir.push(node.to_path_buf());
@@ -1119,7 +1119,7 @@ pub fn supports_code_mode(id: HarnessId) -> bool {
     matches!(id, HarnessId::Codex | HarnessId::Muse)
 }
 
-pub fn supports_zeron_mcp_only(id: HarnessId) -> bool {
+pub fn supports_arbor_mcp_only(id: HarnessId) -> bool {
     matches!(id, HarnessId::Codex | HarnessId::ClaudeCode | HarnessId::Pi)
 }
 

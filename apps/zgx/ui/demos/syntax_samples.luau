@@ -206,7 +206,7 @@ struct PresenceBadge: View {
 ]==]
 
 S.kotlin = [==[
-package sh.zeron.android
+package sh.arbor.android
 
 import kotlinx.coroutines.flow.Flow
 
@@ -269,7 +269,7 @@ constexpr auto kLimit = 4'096ull;
 ]==]
 
 S.java = [==[
-package sh.zeron.relay;
+package sh.arbor.relay;
 
 import java.util.Map;
 
@@ -323,7 +323,7 @@ end
 
 S.json = [==[
 {
-  "name": "zeron",
+  "name": "arbor",
   "version": "0.2.129",
   "private": true,
   "engines": { "node": ">=20" },
@@ -337,7 +337,7 @@ S.json = [==[
 S.toml = [==[
 # Cargo manifest
 [package]
-name = "zeron-zgx"
+name = "arbor-desktop"
 version = "0.1.0"
 edition = "2021"
 published = 1979-05-27T07:32:00Z
@@ -347,7 +347,7 @@ zgx = { git = "https://github.com/zeronsh/zgx", branch = "main" }
 serde = { version = "1", features = ["derive"] }
 
 [[bin]]
-name = "zeron-zgx"
+name = "arbor-desktop"
 description = """
 A multi-line
 basic string."""
@@ -420,7 +420,7 @@ if [[ -z "$HOST" ]]; then
   exit 1
 fi
 
-cargo build --release -p zeron-engine 2>/dev/null | tee build.log
+cargo build --release -p arbor-engine 2>/dev/null | tee build.log
 scp target/release/arbor "$HOST":~/.local/bin/arbor
 ssh "$HOST" bash <<-EOF
 	systemctl --user restart zeron
@@ -580,7 +580,7 @@ diff --git a/crates/ui/src/syntax_cache.rs b/crates/ui/src/syntax_cache.rs
 index 3f1c2a9..8b7afb3 100644
 --- a/crates/ui/src/syntax_cache.rs
 +++ b/crates/ui/src/syntax_cache.rs
-@@ -14,7 +14,7 @@ use zeron_syntax::{HighlightedDocument, LanguageId};
+@@ -14,7 +14,7 @@ use arbor_syntax::{HighlightedDocument, LanguageId};
  pub const QUERY_GENERATION: u32 = 1;
 -const MAX_DOCUMENTS: usize = 96;
 +const MAX_DOCUMENTS: usize = 128;

@@ -238,7 +238,7 @@ local function tile(id: string): Node
 				return if stacked() then fan.turn else 0
 			end), SLIDE),
 			bg = function(): string
-				return if stacked() then "$zeron.menu.solid" else "#00000000"
+				return if stacked() then "$arbor.menu.solid" else "#00000000"
 			end,
 			shadow = function(): any
 				return if stacked() and at == 1 then "$shadow.sm" else false
@@ -281,7 +281,7 @@ local function still_face(key: string): Node
 			h = TILE,
 			rounded = "$radius.sm",
 			rotate = if count >= 2 then fan.turn else 0,
-			bg = if count >= 2 then "$zeron.menu.solid" else "#00000000",
+			bg = if count >= 2 then "$arbor.menu.solid" else "#00000000",
 			shadow = if count >= 2 and at == 1 then "$shadow.sm" else false,
 			pane_tile(key, at),
 		})
@@ -292,7 +292,7 @@ local function still_face(key: string): Node
 		h_full = true,
 		pl = ui.raw(4, "as far in as the tile is from its top"),
 		pr = ui.raw(4, "the tab's inset"),
-		gap = "$zeron.space.tight",
+		gap = "$arbor.space.tight",
 		items = "center",
 		ui.div(places),
 		ds.FadeText { title(key), max_w = LABEL_MAX, min_w = 0, grow = 1, text_size = "$font.size.sm", weight = "$font.weight.medium" },
@@ -350,7 +350,7 @@ local Tab = ui.component(function(props: { chat: string, strip: any }): Node
 			shrink = 0,
 			pl = ui.raw(4, "as far in as the tile is from its top"),
 			pr = ui.raw(4, "the tab's inset"),
-			gap = "$zeron.space.tight",
+			gap = "$arbor.space.tight",
 			items = "center",
 			rounded = "$radius.lg",
 			cursor = "pointer",
@@ -552,7 +552,7 @@ function M.Strip(props: { window_x: (() -> number)?, width: (() -> number)?, sta
 			end
 		end
 		local left = 0
-		local gap = (ui.theme.get("zeron.space.hair") :: number?) or 2
+		local gap = (ui.theme.get("arbor.space.hair") :: number?) or 2
 		for _, id in list do
 			local r = tab_refs[id]
 			local w = if r then r.width or 0 else 0
@@ -614,7 +614,7 @@ function M.Strip(props: { window_x: (() -> number)?, width: (() -> number)?, sta
 				ui.row {
 					ref = content,
 					relative = true,
-					gap = "$zeron.space.hair",
+					gap = "$arbor.space.hair",
 					items = "center",
 					strip.Highlight(),
 					ui.each(strip.order, function(id: string): Node
@@ -624,7 +624,7 @@ function M.Strip(props: { window_x: (() -> number)?, width: (() -> number)?, sta
 							return id
 						end,
 						direction = "row",
-						gap = "$zeron.space.hair",
+						gap = "$arbor.space.hair",
 						animate = motion.tab_slide(),
 					}),
 				},

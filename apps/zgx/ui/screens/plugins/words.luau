@@ -82,7 +82,7 @@ function M.place(target: string): string
 	if screen and AREAS[screen] then
 		return s(AREAS[screen])
 	end
-	return s("plugins.words.place.zeron")
+	return s("plugins.words.place.arbor")
 end
 
 function M.places(targets: { string }?): string
@@ -96,7 +96,7 @@ function M.places(targets: { string }?): string
 		end
 	end
 	if #out == 0 then
-		return s("plugins.words.place.zeron_parts")
+		return s("plugins.words.place.arbor_parts")
 	elseif #out == 1 then
 		return out[1]
 	end
@@ -404,8 +404,8 @@ end
 
 function M.author(item: any): string
 	local a = item.author or {}
-	if a.kind == "zeron" then
-		return s("plugins.words.author.zeron")
+	if a.kind == "arbor" then
+		return s("plugins.words.author.arbor")
 	elseif a.kind == "you" then
 		return s("plugins.words.author.you")
 	end

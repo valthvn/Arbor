@@ -38,7 +38,7 @@ fn request(prompt: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -686,8 +686,8 @@ async fn mcp_injection_reaches_shim_on_new_and_resumed_runs() {
         let mut req = request("scenario:mcp");
         req.resume = resume.map(str::to_owned);
         req.mcp = Some(arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/path with spaces/zeron".into(),
+            name: "arbor".into(),
+            command: "/path with spaces/arbor".into(),
             args: vec!["mcp".into()],
             env: [("ARBOR_CHAT_ID".into(), "origin-chat".into())].into(),
             http: None,

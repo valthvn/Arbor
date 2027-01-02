@@ -59,7 +59,7 @@ impl Stage {
     async fn tool(&self, chat: &str, name: &str, args: Value) -> Result<Value, String> {
         let engine = arbor_rpc::agent_service(self.engine.get().unwrap().clone(), chat.to_owned());
         let origin = Origin { chat_id: Some(chat.to_owned()), ..Default::default() };
-        Tools::new(Arc::new(Zeron::with_client(arbor_rpc::memory_client(engine), origin)))
+        Tools::new(Arc::new(Arbor::with_client(arbor_rpc::memory_client(engine), origin)))
             .call(name, args)
             .await
     }
@@ -317,7 +317,7 @@ impl Ship {
             access: Default::default(),
             plan: false,
             code_mode: false,
-            zeron_mcp_only: false,
+            arbor_mcp_only: false,
             attachments: Vec::new(),
             resume: None,
             worktree: None,
@@ -675,7 +675,7 @@ async fn lead_has_no_way_to_touch_code_whatever_it_calls() {
     assert!(run.orchestrates());
     assert!(run.system_instructions.as_deref().is_some_and(|i| i.contains("at most two questions")));
     assert!(run.extra_mcp.is_empty());
-    for tool in ["run_command", "create_chat", "install_plugin", "archive_chat", "mcp_call", "zeron_call"] {
+    for tool in ["run_command", "create_chat", "install_plugin", "archive_chat", "mcp_call", "arbor_call"] {
         let said = ship.say(&format!("use {tool} {{\"command\":\"touch x\",\"tool\":\"run_command\"}}")).await;
         assert_eq!(said, format!("refused: unknown tool: {tool}"));
     }
@@ -1496,7 +1496,7 @@ fn serving(ship: &Ship, task: &str, folder: &Path) {
         args: vec!["vite".into()],
         started_at: 1,
         address: ([127, 0, 0, 1], 5173).into(),
-        zeron_owned: true,
+        arbor_owned: true,
         origin: None,
         chat_id: Some(task.to_owned()),
         signing_in: false,

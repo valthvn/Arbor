@@ -91,7 +91,7 @@ function M.Page(props: PageProps): Node
 	local said = M.said_above and not props.inner
 	return ui.column {
 		w_full = true,
-		max_w = ui.theme.get("zeron.settings.measure") :: number?,
+		max_w = ui.theme.get("arbor.settings.measure") :: number?,
 		gap = "$space.6",
 		if said and not props.description and not props.trail then nil else ui.row {
 			px = M.inset(),
@@ -344,8 +344,8 @@ function M.truncated_row_h(lead: number?): number
 	local function token(name: string, default: number): number
 		return scaled[name] or (ui.theme.get(name) :: number?) or default
 	end
-	local words = token("font.line.md", 18) + token("zeron.space.hair", 2) + token("font.line.sm", 16)
-	return math.max(token("zeron.settings.row", 52), 2 * token("space.3", 12) + math.max(words, lead or 0))
+	local words = token("font.line.md", 18) + token("arbor.space.hair", 2) + token("font.line.sm", 16)
+	return math.max(token("arbor.settings.row", 52), 2 * token("space.3", 12) + math.max(words, lead or 0))
 end
 
 export type RowProps = {
@@ -373,7 +373,7 @@ function M.Row(props: RowProps): Node
 	local text = ui.column {
 		grow = 1,
 		min_w = 0,
-		gap = "$zeron.space.hair",
+		gap = "$arbor.space.hair",
 		ui.row {
 			gap = "$space.2",
 			items = "center",
@@ -386,7 +386,7 @@ function M.Row(props: RowProps): Node
 					text_size = "$font.size.md",
 					line_height = "$font.line.md",
 					weight = "$font.weight.medium",
-					color = if props.danger then "$zeron.tone.danger.ink" else "$text.primary",
+					color = if props.danger then "$arbor.tone.danger.ink" else "$text.primary",
 				}
 				elseif props.truncate
 				then FadeText {
@@ -397,7 +397,7 @@ function M.Row(props: RowProps): Node
 					text_size = "$font.size.md",
 					line_height = "$font.line.md",
 					weight = "$font.weight.medium",
-					color = if props.danger then "$zeron.tone.danger.ink" else "$text.primary",
+					color = if props.danger then "$arbor.tone.danger.ink" else "$text.primary",
 				}
 				else ui.text {
 					props.label,
@@ -405,7 +405,7 @@ function M.Row(props: RowProps): Node
 					text_size = "$font.size.md",
 					line_height = "$font.line.md",
 					weight = "$font.weight.medium",
-					color = if props.danger then "$zeron.tone.danger.ink" else "$text.primary",
+					color = if props.danger then "$arbor.tone.danger.ink" else "$text.primary",
 					wrap = true,
 				},
 			props.badge,
@@ -461,7 +461,7 @@ function M.Row(props: RowProps): Node
 			items = "center",
 			justify = "center",
 			rounded = "$radius.lg",
-			bg = "$zeron.secondary.bg",
+			bg = "$arbor.secondary.bg",
 			color = "$text.secondary",
 			Icon { name = props.icon, size = 16 },
 		}
@@ -488,7 +488,7 @@ function M.Row(props: RowProps): Node
 		disabled = props.disabled,
 		opacity = if props.disabled
 			then function(): any
-				return if disabled() then "$zeron.disabled" else nil
+				return if disabled() then "$arbor.disabled" else nil
 			end
 			else nil,
 	}
@@ -508,7 +508,7 @@ function M.Row(props: RowProps): Node
 		end
 		row.hover = { bg = "$hover" }
 		row.active = { bg = "$pressed" }
-		row.focus = { outline = "$zeron.focus.width", outline_color = "$zeron.focus.ring", outline_offset = -2 }
+		row.focus = { outline = "$arbor.focus.width", outline_color = "$arbor.focus.ring", outline_offset = -2 }
 	end
 	if props.stacked then
 		row.direction = "column"
@@ -532,7 +532,7 @@ function M.Row(props: RowProps): Node
 			text,
 		})
 		if trail then
-			table.insert(row, ui.row { shrink = 0, max_w = ui.theme.get("zeron.settings.control") :: number?, items = "center", justify = "end", trail })
+			table.insert(row, ui.row { shrink = 0, max_w = ui.theme.get("arbor.settings.control") :: number?, items = "center", justify = "end", trail })
 		end
 	end
 	return ui.row(row)
@@ -560,7 +560,7 @@ function M.Nav(props: NavProps): Node
 	local function row(item: NavItem): Node
 		if item.heading then
 			return ui.row {
-				h = "$zeron.menu.heading",
+				h = "$arbor.menu.heading",
 				px = "$space.2",
 				pt = "$space.2",
 				items = "center",
@@ -586,13 +586,13 @@ function M.Nav(props: NavProps): Node
 				relative = true,
 				overflow = "hidden",
 				bg = function()
-					return if on() then "$zeron.selected.flat.bg" else "#00000000"
+					return if on() then "$arbor.selected.flat.bg" else "#00000000"
 				end,
 				color = function()
 					return if item.inner and not on() then "$text.secondary" else "$text.primary"
 				end,
 				hover = { color = "$text.primary" },
-				focus = { outline = "$zeron.focus.width", outline_color = "$zeron.focus.ring", outline_offset = -2 },
+				focus = { outline = "$arbor.focus.width", outline_color = "$arbor.focus.ring", outline_offset = -2 },
 				on_click = function()
 					if props.on_choose then
 						props.on_choose(item.value)
@@ -611,7 +611,7 @@ function M.Nav(props: NavProps): Node
 					}
 					elseif item.icon then ui.div { shrink = 0, y = -0.5, Icon { name = item.icon, size = 16 } }
 					else nil,
-				ui.text { item.label or "", literal = true, shrink = 0, text_size = "$zeron.list.text" },
+				ui.text { item.label or "", literal = true, shrink = 0, text_size = "$arbor.list.text" },
 				ui.show(on, dots.Dots { class = "settings-shade", absolute = true, right = 0, top = 0, bottom = 0, w = "43%", from = { 1, 0.5 }, reach = { 1, 100 }, most = 0.75 }),
 			}
 		end
@@ -654,14 +654,14 @@ function M.Nav(props: NavProps): Node
 					return `{item.value or item.heading}:{item.open == true}`
 				end,
 				w_full = true,
-				gap = "$zeron.list.gap",
+				gap = "$arbor.list.gap",
 			})
 		)
 	end
 	local function pages(): Node
 		return ui.column {
 			w_full = true,
-			gap = "$zeron.list.gap",
+			gap = "$arbor.list.gap",
 			role = "tablist",
 			label = locale.t("ds.settings.nav.pages"),
 			focus_group = "vertical",
@@ -697,7 +697,7 @@ function M.Nav(props: NavProps): Node
 		px = "$space.2",
 		pb = "$space.2",
 		pt = if props.card then 0 elseif props.top then ui.raw(props.top + (ui.theme.get("space.2") :: number), "the title bar's strip over the rows, then the list's own inset") else "$space.2",
-		gap = "$zeron.list.gap",
+		gap = "$arbor.list.gap",
 		ui.div {
 			absolute = true,
 			right = 0,
@@ -713,7 +713,7 @@ function M.Nav(props: NavProps): Node
 			end,
 		},
 		if props.card then dots.Rule { standing = true, absolute = true, right = 0, top = 0, bottom = 0 } else nil,
-		if #leads > 0 then ui.column { w_full = true, gap = if props.card then "$space.2" else "$zeron.list.gap", table.unpack(leads) } else nil,
+		if #leads > 0 then ui.column { w_full = true, gap = if props.card then "$space.2" else "$arbor.list.gap", table.unpack(leads) } else nil,
 		if props.head then ui.div { w_full = true, shrink = 0, pt = if props.card then "$space.2" else 0, props.head } else nil,
 		if props.hide_rows
 			then ui.show(function(): boolean

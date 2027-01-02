@@ -82,7 +82,7 @@ pub fn outgoing_messages(call: &ToolCall) -> Option<Vec<OutgoingMessage>> {
     let ToolCall::Mcp { server, tool, input } = call else {
         return None;
     };
-    if server != "zeron" {
+    if server != "arbor" {
         return None;
     }
     let one = |args: &serde_json::Value| {
@@ -155,7 +155,7 @@ mod tests {
     #[test]
     fn reads_the_messages_a_send_call_sends() {
         let call = |tool: &str, input: serde_json::Value| ToolCall::Mcp {
-            server: "zeron".into(),
+            server: "arbor".into(),
             tool: tool.into(),
             input: Some(input),
         };

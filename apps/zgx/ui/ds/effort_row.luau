@@ -85,7 +85,7 @@ return ui.component(function(props: Props): Node
 					cursor = "pointer",
 					text_size = "$font.size.sm",
 					bg = function(): string
-						return if on() then "$zeron.menu.selected" else "#00000000"
+						return if on() then "$arbor.menu.selected" else "#00000000"
 					end,
 					color = function(): string
 						return if on() then "$text.primary" else "$text.secondary"
@@ -104,7 +104,7 @@ return ui.component(function(props: Props): Node
 				direction = "row",
 				wrap = true,
 				justify = "end",
-				gap = "$zeron.space.hair",
+				gap = "$arbor.space.hair",
 			}),
 		},
 		props.accessory,

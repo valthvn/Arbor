@@ -8,7 +8,7 @@ use arbor_proto::{HarnessId, ReasoningLevel, Session, SessionStatus, Space};
 use arbor_rpc::methods;
 
 use super::{ReadChatArgs, ToolDef, Tools, default_harness, parse, parse_enum};
-use crate::zeron::session_for;
+use crate::arbor::session_for;
 
 const LIST_BOTS: &str = "list_bots";
 const CREATE_BOT: &str = "create_bot";
@@ -532,13 +532,13 @@ fn resolve_routine(routines: &[Routine], key: &str) -> anyhow::Result<Routine> {
 }
 
 async fn all_bots(tools: &Tools) -> anyhow::Result<Vec<BotRecord>> {
-    let value = tools.zeron.call(methods::LIST_BOTS, json!({})).await?;
+    let value = tools.arbor.call(methods::LIST_BOTS, json!({})).await?;
     serde_json::from_value(value).context("ListBots: unexpected reply")
 }
 
 async fn routines_for(tools: &Tools, bot_id: Option<&str>) -> anyhow::Result<Vec<Routine>> {
     let params = bot_id.map_or_else(|| json!({}), |id| json!({ "botId": id }));
-    let value = tools.zeron.call(methods::LIST_ROUTINES, params).await?;
+    let value = tools.arbor.call(methods::LIST_ROUTINES, params).await?;
     serde_json::from_value(value).context("ListRoutines: unexpected reply")
 }
 
@@ -600,9 +600,9 @@ fn summarize(
 async fn view_bot(tools: &Tools, bot: &BotRecord) -> anyhow::Result<Value> {
     let (routines, spaces, chats, sessions) = tokio::try_join!(
         routines_for(tools, Some(&bot.id)),
-        tools.zeron.spaces(),
-        tools.zeron.chats(),
-        tools.zeron.sessions(),
+        tools.arbor.spaces(),
+        tools.arbor.chats(),
+        tools.arbor.sessions(),
     )?;
     Ok(summarize(bot, &routines, &spaces, &chats, &sessions))
 }
@@ -611,9 +611,9 @@ async fn list(tools: &Tools) -> anyhow::Result<Value> {
     let (bots, routines, spaces, chats, sessions) = tokio::try_join!(
         all_bots(tools),
         routines_for(tools, None),
-        tools.zeron.spaces(),
-        tools.zeron.chats(),
-        tools.zeron.sessions(),
+        tools.arbor.spaces(),
+        tools.arbor.chats(),
+        tools.arbor.sessions(),
     )?;
     let total = bots.len();
     Ok(json!({
@@ -623,7 +623,7 @@ async fn list(tools: &Tools) -> anyhow::Result<Value> {
 }
 
 async fn choose_harness(tools: &Tools, requested: Option<&str>) -> anyhow::Result<HarnessId> {
-    let harnesses = tools.zeron.harnesses().await?;
+    let harnesses = tools.arbor.harnesses().await?;
     match requested {
         Some(raw) => {
             let harness: HarnessId = parse_enum("agent", raw).map_err(anyhow::Error::msg)?;
@@ -666,7 +666,7 @@ async fn checked_model_effort(
     let Some(model_id) = model else {
         return Ok((None, effort));
     };
-    let models = tools.zeron.models(harness).await?;
+    let models = tools.arbor.models(harness).await?;
     let model = models.iter().find(|candidate| candidate.id == model_id).ok_or_else(|| {
         let available = models
             .iter()
@@ -717,7 +717,7 @@ fn was_asked(response: &Value) -> bool {
 
 async fn create(tools: &Tools, args: CreateBotArgs) -> anyhow::Result<Value> {
     let project = match args.project.as_deref() {
-        Some(project) => Some(tools.zeron.resolve_space(project).await?),
+        Some(project) => Some(tools.arbor.resolve_space(project).await?),
         None => None,
     };
     let harness = choose_harness(tools, args.agent.as_deref()).await?;
@@ -741,7 +741,7 @@ async fn create(tools: &Tools, args: CreateBotArgs) -> anyhow::Result<Value> {
         .unwrap_or_else(|| face_for(&args.name))
         .to_owned();
     let created = tools
-        .zeron
+        .arbor
         .call(
             methods::CREATE_BOT,
             json!({
@@ -801,7 +801,7 @@ async fn change(tools: &Tools, args: ChangeBotArgs) -> anyhow::Result<Value> {
     let mission = args.mission.unwrap_or_else(|| old.mission.clone());
     let face = args.face.unwrap_or_else(|| old.face.clone());
     let project_id = match args.project.as_deref() {
-        Some(project) => Some(tools.zeron.resolve_space(project).await?.id),
+        Some(project) => Some(tools.arbor.resolve_space(project).await?.id),
         None => old.project_id.clone(),
     };
     let harness = match args.agent.as_deref() {
@@ -827,7 +827,7 @@ async fn change(tools: &Tools, args: ChangeBotArgs) -> anyhow::Result<Value> {
     };
     let (model, effort) = checked_model_effort(tools, harness, model, effort, effort_explicit).await?;
     let changed = tools
-        .zeron
+        .arbor
         .call(
             methods::CHANGE_BOT,
             json!({
@@ -849,7 +849,7 @@ async fn change(tools: &Tools, args: ChangeBotArgs) -> anyhow::Result<Value> {
 async fn pause(tools: &Tools, args: PauseBotArgs) -> anyhow::Result<Value> {
     let bot = find_bot(tools, &args.bot).await?;
     let changed = tools
-        .zeron
+        .arbor
         .call(
             methods::SET_BOT_PAUSED,
             json!({ "botId": bot.id, "paused": args.paused }),
@@ -862,7 +862,7 @@ async fn pause(tools: &Tools, args: PauseBotArgs) -> anyhow::Result<Value> {
 async fn delete(tools: &Tools, args: BotArgs) -> anyhow::Result<Value> {
     let bot = find_bot(tools, &args.bot).await?;
     let reply = tools
-        .zeron
+        .arbor
         .call(methods::DELETE_BOT, json!({ "botId": bot.id }))
         .await?;
     if was_asked(&reply) {
@@ -880,11 +880,11 @@ async fn message(tools: &Tools, args: MessageBotArgs) -> anyhow::Result<Value> {
     let text = args.text.trim();
     ensure!(!text.is_empty(), "text is empty");
     let bot = find_bot(tools, &args.bot).await?;
-    let (chats, sessions) = tokio::try_join!(tools.zeron.chats(), tools.zeron.sessions())?;
+    let (chats, sessions) = tokio::try_join!(tools.arbor.chats(), tools.arbor.sessions())?;
     let chat = chats.iter().find(|chat| chat.id == bot.chat_id);
     let busy = bot_busy(chat.and_then(|chat| session_for(&sessions, chat)).as_ref());
     tools
-        .zeron
+        .arbor
         .call(
             methods::QUEUE_MESSAGE,
             json!({
@@ -907,7 +907,7 @@ async fn run_now(tools: &Tools, args: RoutineArgs) -> anyhow::Result<Value> {
     let routines = routines_for(tools, Some(&bot.id)).await?;
     let routine = resolve_routine(&routines, &args.routine)?;
     let ran = tools
-        .zeron
+        .arbor
         .call(methods::RUN_ROUTINE_NOW, json!({ "routineId": routine.id }))
         .await?;
     let routine: Routine = serde_json::from_value(ran).context("RunRoutineNow: unexpected reply")?;
@@ -924,7 +924,7 @@ async fn add_routine(tools: &Tools, args: AddRoutineArgs) -> anyhow::Result<Valu
     let bot = find_bot(tools, &args.bot).await?;
     let when = parse_when(args.when)?;
     let reply = tools
-        .zeron
+        .arbor
         .call(
             methods::ADD_ROUTINE,
             json!({
@@ -965,7 +965,7 @@ async fn change_routine(tools: &Tools, args: ChangeRoutineArgs) -> anyhow::Resul
     if let Some(enabled) = args.enabled {
         params["enabled"] = json!(enabled);
     }
-    let reply = tools.zeron.call(methods::CHANGE_ROUTINE, params).await?;
+    let reply = tools.arbor.call(methods::CHANGE_ROUTINE, params).await?;
     if was_asked(&reply) {
         return Ok(json!({
             "bot": bot.id,
@@ -984,7 +984,7 @@ async fn remove_routine(tools: &Tools, args: RoutineArgs) -> anyhow::Result<Valu
     let routines = routines_for(tools, Some(&bot.id)).await?;
     let routine = resolve_routine(&routines, &args.routine)?;
     tools
-        .zeron
+        .arbor
         .call(methods::DELETE_ROUTINE, json!({ "routineId": routine.id }))
         .await?;
     Ok(json!({

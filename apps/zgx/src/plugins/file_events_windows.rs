@@ -516,14 +516,14 @@ mod tests {
     #[test]
     fn a_folder_not_made_yet_is_heard_once_it_is() {
         let dir = scratch("later");
-        let templates = dir.join("data").join("zeron").join("templates");
+        let templates = dir.join("data").join("arbor").join("templates");
         let watch = |events: &mut FileEvents| events.watch(vec![templates.join(".active")], vec![templates.clone()]);
         let mut events = FileEvents::new().unwrap();
         watch(&mut events);
         quiet(&mut events);
         std::fs::write(dir.join("engine.log"), "busy").unwrap();
         assert!(!heard(&mut events, QUIET), "a file beside the missing folders woke it");
-        for made in [dir.join("data"), dir.join("data").join("zeron"), templates.clone()] {
+        for made in [dir.join("data"), dir.join("data").join("arbor"), templates.clone()] {
             std::fs::create_dir(&made).unwrap();
             assert!(heard(&mut events, SOON), "{} made", made.display());
             watch(&mut events);

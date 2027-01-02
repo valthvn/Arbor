@@ -157,7 +157,7 @@ pub(crate) fn shell(bar: &Rc<MenuBar>, plugins: Vec<crate::plugins::Plugin>) -> 
     w
 }
 
-pub(crate) fn zerons(w: &Window) -> Vec<(String, String)> {
+pub(crate) fn arbors(w: &Window) -> Vec<(String, String)> {
     w.app.host.commands().get().into_iter().filter(|c| !c.id.contains('/')).filter_map(|c| c.key.map(|k| (c.id, k))).collect()
 }
 
@@ -191,7 +191,7 @@ fn a_consent_sheet_never_takes_the_app_s_shortcuts() {
     let desktop = Desktop::new();
     let bar = desktop.bar();
     let mut main = shell(&bar, Vec::new());
-    let expected = zerons(&main);
+    let expected = arbors(&main);
     assert!(expected.len() > 20, "the shell's shortcuts: {expected:?}");
     let opened = unreached(&mut main, &desktop, &expected);
     assert!(opened.is_empty(), "the shell alone:\n{}", opened.join("\n"));
@@ -228,8 +228,8 @@ fn alias(key: &str) -> String {
 }
 
 #[test]
-fn a_plugin_s_key_zeron_has_stays_zeron_s_and_its_row_says_so() {
-    let dir = scratch("zerons");
+fn a_plugin_s_key_arbor_has_stays_arbor_s_and_its_row_says_so() {
+    let dir = scratch("arbors");
     let body = r#"
 ui.command { id = "keys/mine", title = "Mine", menu = "Keys", key = "cmd+k", run = function() end }
 ui.command { id = "keys/alias", title = "Also new", menu = "Keys", key = "ALIAS", run = function() end }
@@ -242,7 +242,7 @@ ui.command { id = "keys/nameless", title = "Nameless", menu = "", key = "cmd+shi
     let desktop = Desktop::new();
     let bar = desktop.bar();
     let mut w = shell(&bar, vec![plugin(&dir, "keys", &body)]);
-    let expected = zerons(&w);
+    let expected = arbors(&w);
     assert!(desktop.refusals.borrow().is_empty(), "refused: {:?}", desktop.refusals.borrow());
     let wrong = unreached(&mut w, &desktop, &expected);
     assert!(wrong.is_empty(), "Arbor's:\n{}", wrong.join("\n"));
@@ -258,8 +258,8 @@ ui.command { id = "keys/nameless", title = "Nameless", menu = "", key = "cmd+shi
     use crate::menu_bar::Why;
     let lost = dropped(&w);
     let why = |title: &str| lost.iter().find(|d| d.title == title).map(|d| d.why.clone());
-    assert_eq!(why("Mine"), Some(Why::Zerons("Search".into())), "{lost:?}");
-    assert_eq!(why("Also new"), Some(Why::Zerons("New task".into())), "{lost:?}");
+    assert_eq!(why("Mine"), Some(Why::Arbors("Search".into())), "{lost:?}");
+    assert_eq!(why("Also new"), Some(Why::Arbors("New task".into())), "{lost:?}");
     assert_eq!(why("Odd"), Some(Why::NoKey), "{lost:?}");
     assert_eq!(why("Accent"), Some(Why::NoKey), "{lost:?}");
     assert_eq!(lost.len(), 4, "{lost:?}");
@@ -276,7 +276,7 @@ fn two_plugins_with_one_key_the_first_keeps_it() {
     let theirs = alias("cmd+shift+y");
     let second = plugin(&dir, "second", &format!(r#"ui.command {{ id = "second/go", title = "Go too", menu = "Second", key = "{theirs}", run = function() end }}"#));
     let mut w = shell(&bar, vec![first, second]);
-    let expected = zerons(&w);
+    let expected = arbors(&w);
     assert!(desktop.refusals.borrow().is_empty(), "refused: {:?}", desktop.refusals.borrow());
     assert!(unreached(&mut w, &desktop, &expected).is_empty());
     assert_eq!(w.reach(&desktop, "cmd+shift+y").as_deref(), Some("first/go"));
@@ -315,7 +315,7 @@ ui.command { id = "keys/free", title = "Free", menu = "Keys", key = "cmd+shift+y
     let desktop = Desktop::new();
     let bar = desktop.bar();
     let mut w = shell(&bar, vec![entry]);
-    let expected = zerons(&w);
+    let expected = arbors(&w);
     let check = |w: &mut Window, when: &str, free: bool| {
         assert!(desktop.refusals.borrow().is_empty(), "{when}: refused: {:?}", desktop.refusals.borrow());
         let wrong = unreached(w, &desktop, &expected);
@@ -334,17 +334,17 @@ ui.command { id = "keys/free", title = "Free", menu = "Keys", key = "cmd+shift+y
 }
 
 #[test]
-fn a_bar_refused_anyway_leaves_zeron_s_own() {
+fn a_bar_refused_anyway_leaves_arbor_s_own() {
     let dir = scratch("refused");
     let desktop = Desktop::new();
     desktop.refuse_plugins.set(true);
     let bar = desktop.bar();
     let mut w = shell(&bar, vec![plugin(&dir, "keys", r#"ui.command { id = "keys/free", title = "Free", menu = "Keys", key = "cmd+shift+y", run = function() end }"#)]);
-    let expected = zerons(&w);
+    let expected = arbors(&w);
     assert!(!desktop.refusals.borrow().is_empty(), "the test's platform refused it");
     let wrong = unreached(&mut w, &desktop, &expected);
     assert!(wrong.is_empty(), "Arbor's own after a refusal:\n{}", wrong.join("\n"));
-    assert!(items(&desktop.menus.borrow()).iter().any(|(_, a, _)| a == crate::plugins::USE_ZERON_TEMPLATE));
+    assert!(items(&desktop.menus.borrow()).iter().any(|(_, a, _)| a == crate::plugins::USE_ARBOR_TEMPLATE));
 }
 
 #[test]
@@ -352,7 +352,7 @@ fn the_last_window_opened_has_the_bar_and_the_one_under_it_gets_it_back() {
     let desktop = Desktop::new();
     let bar = desktop.bar();
     let mut main = shell(&bar, Vec::new());
-    let expected = zerons(&main);
+    let expected = arbors(&main);
     let dir = scratch("over");
     std::fs::write(dir.join("over.luau"), r#"
 ui.command { id = "over.only", title = "Only here", menu = "File", key = "cmd+k", run = function() end }
@@ -378,7 +378,7 @@ fn the_host_s_own_items_follow_a_preview_and_no_script_takes_their_ids() {
         vec![
             ("Toggle sidebar".into(), "shell.toggle_sidebar".into()),
             ("Keep Dusk…".into(), crate::plugins::KEEP_TEMPLATE.into()),
-            ("Use Arbor v3".into(), crate::plugins::USE_ZERON_TEMPLATE.into()),
+            ("Use Arbor v3".into(), crate::plugins::USE_ARBOR_TEMPLATE.into()),
         ]
     );
     let none = crate::menu_bar::Bar::of(&commands, &[], &[], None);
@@ -393,10 +393,10 @@ fn the_default_interface_key_is_the_host_s_whatever_a_script_declares() {
     assert_eq!(refusal(&bar.menus), None);
     let key = crate::menu_bar::accelerator(crate::menu_bar::DEFAULT_INTERFACE_KEY).expect("a key a menu shows");
     let held: Vec<String> = items(&bar.menus).into_iter().filter(|(_, _, k)| k.as_ref() == Some(&key)).map(|(_, action, _)| action).collect();
-    assert_eq!(held, vec![crate::plugins::USE_ZERON_TEMPLATE.to_string()]);
+    assert_eq!(held, vec![crate::plugins::USE_ARBOR_TEMPLATE.to_string()]);
     assert!(bar.reserved.contains(&key), "reserved: {:?}", bar.reserved);
     let why = bar.dropped.iter().find(|d| d.plugin == "thief").map(|d| d.why.clone());
-    assert_eq!(why, Some(crate::menu_bar::Why::Zerons("Use Arbor v3".into())));
+    assert_eq!(why, Some(crate::menu_bar::Why::Arbors("Use Arbor v3".into())));
     let own: Vec<String> = items(&bar.own).into_iter().filter(|(_, _, k)| k.as_ref() == Some(&key)).map(|(_, a, _)| a).collect();
-    assert_eq!(own, vec![crate::plugins::USE_ZERON_TEMPLATE.to_string()]);
+    assert_eq!(own, vec![crate::plugins::USE_ARBOR_TEMPLATE.to_string()]);
 }

@@ -13,7 +13,8 @@ pub(super) struct Feed {
 pub(super) struct Policy {
     pub harness: HarnessId,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub zeron: Option<String>,
+    #[serde(alias = "zeron")]
+    pub arbor: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recommended: Option<String>,
     #[serde(default)]
@@ -36,8 +37,8 @@ impl Feed {
     pub(super) fn parse(json: &str) -> Result<Self, String> {
         let feed: Feed = serde_json::from_str(json).map_err(|error| error.to_string())?;
         for policy in &feed.policies {
-            if let Some(zeron) = &policy.zeron {
-                requirement(zeron)?;
+            if let Some(arbor) = &policy.arbor {
+                requirement(arbor)?;
             }
             for range in &policy.ranges {
                 requirement(&range.range)?;
@@ -58,15 +59,15 @@ impl Feed {
         &self,
         harness: HarnessId,
         version: &str,
-        zeron: &str,
+        arbor: &str,
     ) -> Option<HarnessCompatibility> {
-        let zeron = lenient(zeron)?;
+        let arbor = lenient(arbor)?;
         let policy = self.policies.iter().find(|policy| {
             policy.harness == harness
                 && policy
-                    .zeron
+                    .arbor
                     .as_deref()
-                    .is_none_or(|range| matches(range, &zeron))
+                    .is_none_or(|range| matches(range, &arbor))
         })?;
         let parsed = lenient(version)?;
         let range = policy
@@ -130,7 +131,7 @@ mod tests {
     fn feed() -> Feed {
         Feed::parse(
             r#"{ "policies": [
-                { "harness": "claude-code", "zeron": "<0.3.0", "recommended": "2.1.309",
+                { "harness": "claude-code", "arbor": "<0.3.0", "recommended": "2.1.309",
                   "ranges": [
                     { "range": ">=2.1.310, <2.1.312", "status": "broken",
                       "reason": "results lost their session id" },

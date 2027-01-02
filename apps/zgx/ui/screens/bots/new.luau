@@ -115,12 +115,12 @@ local function pill(id: string, words: Message, on: () -> boolean, press: () -> 
 		rounded = "$radius.full",
 		cursor = "pointer",
 		bg = function(): string
-			return if on() then "$zeron.selected.flat.bg" else "#00000000"
+			return if on() then "$arbor.selected.flat.bg" else "#00000000"
 		end,
 		border = function(): number
 			return if on() then 0 else 1
 		end,
-		border_color = "$zeron.page.edge",
+		border_color = "$arbor.page.edge",
 		hover = { bg = "$hover" },
 		on_click = press,
 		on_key = function(e: any): boolean?
@@ -262,7 +262,7 @@ local function preview(beside: boolean): Node
 								return (if has(fields.mission) then 0.7 else 0) + (if has(fields.name) then 0.3 else 0)
 							end,
 						},
-						ui.div { w_full = true, h = 1, bg = "$zeron.page.edge" },
+						ui.div { w_full = true, h = 1, bg = "$arbor.page.edge" },
 					}
 					else ui.div {}
 			end, nil, { w_full = true }),
@@ -274,7 +274,7 @@ local function preview(beside: boolean): Node
 				gap = ui.raw(18, "between its parts"),
 				ui.column {
 					w_full = true,
-					gap = "$zeron.space.hair",
+					gap = "$arbor.space.hair",
 					ui.text {
 						function(): string
 							return if has(fields.name) then fields.name:get() else locale.s("theme.new_bot.yours")
@@ -390,7 +390,7 @@ function M.Page(): Node
 		top = 0,
 		right = 0,
 		bottom = 0,
-		bg = "$zeron.page.bg",
+		bg = "$arbor.page.bg",
 		pointer_events = "auto",
 		on_key = function(e: any): boolean?
 			if e.key == "Escape" then
@@ -410,7 +410,7 @@ function M.Page(): Node
 					w_full = true,
 					h_full = true,
 					ask(),
-					ui.div { w = 1, h_full = true, shrink = 0, bg = "$zeron.page.edge" },
+					ui.div { w = 1, h_full = true, shrink = 0, bg = "$arbor.page.edge" },
 					preview(true),
 				}
 			end, function(): Node

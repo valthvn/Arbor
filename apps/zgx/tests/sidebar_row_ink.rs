@@ -33,15 +33,15 @@ fn scheme(app: &mut TestApp, which: &str) {
     let themes = app.ui.theme().clone();
     match which {
         "System" => {
-            themes.follow_system(Some(("zeron-dark", "zeron-light")));
+            themes.follow_system(Some(("arbor-dark", "arbor-light")));
             themes.set_system_appearance(Appearance::Dark);
         }
         name => {
             themes.follow_system(None);
             let theme = if name == "Light" {
-                "zeron-light"
+                "arbor-light"
             } else {
-                "zeron-dark"
+                "arbor-dark"
             };
             themes.set(theme).unwrap();
         }

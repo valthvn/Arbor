@@ -78,7 +78,7 @@ pub(crate) fn sweep_removed(plugins_dir: &Path) {
     snapshot::sweep_child_dir_nofollow(plugins_dir, REMOVED_DIR);
 }
 pub const MAX_SEND_BYTES: usize = 64 * 1024;
-pub const BUILTIN_AUTHOR: &str = "zeron";
+pub const BUILTIN_AUTHOR: &str = "arbor";
 
 fn check_real_file_typed(path: &Path) -> Result<(), arbor_update::PackageVerifyError> {
     match std::fs::symlink_metadata(path) {
@@ -114,8 +114,8 @@ struct BundledInstallSpec {
 }
 
 /// Compile-time canonical SHA-256 digest of the packaged `apps/zgx/plugins-builtin/`
-/// tree (with `apps/zgx/plugins-sdk/zeron.luau` overlaid as each plugin's
-/// `zeron.luau`, excluding dot-named entries), computed by `crates/engine/build.rs`.
+/// tree (with `apps/zgx/plugins-sdk/arbor.luau` overlaid as each plugin's
+/// `arbor.luau`, excluding dot-named entries), computed by `crates/engine/build.rs`.
 /// Used to authenticate `package-manifest.json` before auto-trusting built-ins.
 pub(crate) const EMBEDDED_BUILTIN_PLUGINS_DIGEST: &str = env!("ARBOR_BUILTIN_PLUGINS_DIGEST");
 pub(super) const EMBEDDED_BUILTIN_PLUGIN_IDS: &str = env!("ARBOR_BUILTIN_PLUGIN_IDS");
@@ -134,7 +134,7 @@ pub(super) fn builtins_inventory_digest(
 ) -> String {
     use sha2::Digest as _;
     let mut hasher = sha2::Sha256::new();
-    hasher.update(b"zeron-builtins-v1\n");
+    hasher.update(b"arbor-builtins-v1\n");
     for (plugin_id, files) in builtins_sha256 {
         for (rel_path, digest_hex) in files {
             let normalized = digest_hex.to_ascii_lowercase();
@@ -371,7 +371,7 @@ fn detect_bundled_install_for(
     }
 }
 
-/// Zeron's own packaged plugins folder + exact allowlist beside this engine
+/// Arbor's own packaged plugins folder + exact allowlist beside this engine
 /// binary, ONLY when `exe` (already canonicalized) belongs to a recognized
 /// desktop package of a matching version whose `package-manifest.json` and
 /// SHA-256 digests pass verification.
@@ -1018,10 +1018,10 @@ struct Inner {
     /// Recognized packaged desktop installation location for this engine binary,
     /// retained even if the package was already damaged at startup.
     bundled_install: Option<BundledInstallSpec>,
-    /// Zeron's own packaged built-in root verified from this engine binary at
+    /// Arbor's own packaged built-in root verified from this engine binary at
     /// startup, if intact when the engine started.
     bundled_package: Option<BuiltinRoot>,
-    /// Zeron's own plugins' root and exact allowlist policy, stored together
+    /// Arbor's own plugins' root and exact allowlist policy, stored together
     /// under one lock and updated under `scan_lock` so root and policy never
     /// tear across concurrent registrations and scans.
     builtin_root: Mutex<Option<BuiltinRoot>>,
@@ -1388,7 +1388,7 @@ fn sign_folder_in_pinned_dir(
     let bytes = signing::pretty(&key.sign_manifest(&manifest.raw, &files));
     dir.write_regular_in_root_io(MANIFEST_FILE, &bytes)
         .map_err(|err| {
-            let msg = format!("Couldn't write its zeron-plugin.json: {err}");
+            let msg = format!("Couldn't write its arbor-plugin.json: {err}");
             if arbor_update::is_transient_io_error(&err) {
                 SignPinnedError::Transient(msg)
             } else {
@@ -1418,7 +1418,7 @@ fn sign_folder(dir: &Path, key: &SigningKey) -> Result<Option<Vec<u8>>, String> 
     }
     let bytes = signing::pretty(&key.sign_manifest(&manifest.raw, &inspected.files));
     write_replace(&dir.join(MANIFEST_FILE), &bytes)
-        .map_err(|_| "Couldn't write its zeron-plugin.json".to_string())?;
+        .map_err(|_| "Couldn't write its arbor-plugin.json".to_string())?;
     Ok(Some(bytes))
 }
 
@@ -2390,7 +2390,7 @@ impl Plugins {
             self.publish_list_locked(&snap);
         }
         if let Some(notify) = lock(&self.inner.notifier).clone() {
-            notify("zeron", title, words, None);
+            notify("arbor", title, words, None);
         }
     }
 
@@ -2748,7 +2748,7 @@ impl Plugins {
                 }
             };
 
-        // Zeron's own, from the app's folder of them. A folder of yours by
+        // Arbor's own, from the app's folder of them. A folder of yours by
         // the same name gives way, said so.
         let mut transient_builtin_retry = false;
         let (builtin_ok, builtin_integrity_failed) = match builtin_scan {
@@ -4499,7 +4499,7 @@ impl Plugins {
     /// 6. On publish success, syncs the pinned root directory and unlinks
     ///    `.state.json.rollback` (synced); even if crash or `EROFS` prevents
     ///    unlinking the journal, restart verifies `(<id>'s OS identity,
-    ///    zeron-plugin.json sha256)` against the journal and preserves
+    ///    arbor-plugin.json sha256)` against the journal and preserves
     ///    `own[id]`.
     fn commit_staged_new_plugin(
         &self,
@@ -4615,7 +4615,7 @@ impl Plugins {
 
         // Write and sync a hidden per-transaction provenance token inside the
         // staged directory BEFORE recording the rollback journal so normal
-        // edits to scaffold files or `zeron-plugin.json` while `.state.json.rollback`
+        // edits to scaffold files or `arbor-plugin.json` while `.state.json.rollback`
         // remains on disk never invalidate publication evidence.
         let publish_token = format!("{}{}", crate::new_id(), crate::new_id());
         if staged.write_publish_token(&publish_token).is_err() {
@@ -5073,7 +5073,7 @@ impl Plugins {
                 let entry = self
                     .entry(&p.id)
                     .ok_or_else(|| failed(format!("There's no plugin {}", p.id)))?;
-                // Zeron's own: on or off is kept apart from user-plugin grants.
+                // Arbor's own: on or off is kept apart from user-plugin grants.
                 if entry.item.builtin {
                     #[cfg(test)]
                     if let Some(hook) = lock(&self.inner.set_off_before_update_hook).take() {
@@ -5649,7 +5649,7 @@ impl Plugins {
                             template_packages::export(&dir, id, &path, &key)
                         }
                         methods::IMPORT_TEMPLATE => {
-                            let path = path.ok_or("Say which file to import (`path`, a .zeron-template file).")?;
+                            let path = path.ok_or("Say which file to import (`path`, a .arbor-template file).")?;
                             template_packages::import(&dir, &path, author_of)
                         }
                         _ => {

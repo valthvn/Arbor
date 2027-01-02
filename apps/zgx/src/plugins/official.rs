@@ -10,7 +10,7 @@ use super::live;
 
 pub const MARK: &str = "builtin_template";
 pub const SOURCE: &str = "templates";
-const MANIFEST: &str = "zeron-template.json";
+const MANIFEST: &str = "arbor-template.json";
 const BASE: &str = ".base.json";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -21,7 +21,7 @@ pub struct Official {
 }
 
 pub const OFFICIAL: &[Official] =
-    &[Official { id: "zeron-v2", name: "Arbor v2", description: "The single-page layout from before Arbor v3." }];
+    &[Official { id: "arbor-v2", name: "Arbor v2", description: "The single-page layout from before Arbor v3." }];
 
 pub const DEFAULT_NAME: &str = "Arbor v3";
 pub const DEFAULT_DESCRIPTION: &str = "The default interface. Tasks can sit side by side.";
@@ -48,8 +48,8 @@ pub fn manifest(o: &Official, id: &str) -> serde_json::Value {
         "name": o.name,
         "description": o.description,
         "author": "Arbor",
-        "version": live::ZERON_VERSION,
-        "zeron_version": live::ZERON_VERSION,
+        "version": live::ARBOR_VERSION,
+        "arbor_version": live::ARBOR_VERSION,
         MARK: o.id,
     })
 }
@@ -253,7 +253,7 @@ mod tests {
     }
 
     #[test]
-    fn zeron_v2_is_in_step_with_the_default() {
+    fn arbor_v2_is_in_step_with_the_default() {
         let src = source(&ui(), &V2);
         let base_path = src.join(BASE);
         let base: BTreeMap<String, String> = serde_json::from_slice(&std::fs::read(&base_path).unwrap_or_default()).unwrap_or_default();
@@ -276,13 +276,13 @@ mod tests {
         assert!(
             moved.is_empty() && gone.is_empty(),
             "The default's {moved:?} changed since Arbor v2 was last brought in step with it (and {gone:?} left v2). \
-             v2 keeps its own copy of each (ui/templates/zeron-v2/). Bring your change over to v2's copy if it \
-             applies to the single-page layout, then record it: ARBOR_V2_BLESS=1 cargo test --bin arbor-desktop zeron_v2_is_in_step"
+             v2 keeps its own copy of each (ui/templates/arbor-v2/). Bring your change over to v2's copy if it \
+             applies to the single-page layout, then record it: ARBOR_V2_BLESS=1 cargo test --bin arbor-desktop arbor_v2_is_in_step"
         );
     }
 
     #[test]
-    fn zeron_v2_differs_from_v3_where_the_layouts_part() {
+    fn arbor_v2_differs_from_v3_where_the_layouts_part() {
         let files = overlay();
         assert_eq!(
             files,
@@ -303,7 +303,7 @@ mod tests {
             let v3 = std::fs::read_to_string(ui().join(rel)).unwrap();
             assert_ne!(v2, v3, "{rel}: v2's copy is the default's own; leave it out of v2");
             assert!(!live::never_templated(rel), "{rel}");
-            assert!(!v2.contains("screens/shell/split") && !v2.contains("zeron.inset"), "{rel}: v2 has v3's split or inset");
+            assert!(!v2.contains("screens/shell/split") && !v2.contains("arbor.inset"), "{rel}: v2 has v3's split or inset");
         }
         let page = std::fs::read_to_string(ui().join("screens/shell/page.luau")).unwrap();
         assert!(page.contains("@app/screens/shell/split"), "v3's page lays out split chats");
@@ -311,15 +311,15 @@ mod tests {
     }
 
     #[test]
-    fn zeron_v2_installs_as_zeron_s_and_never_over_yours() {
+    fn arbor_v2_installs_as_arbor_s_and_never_over_yours() {
         let t = dir("install");
-        write(&t, "zeron-v2/zeron-template.json", r#"{"name":"My v2","author":"you"}"#);
-        write(&t, "zeron-v2/screens/shell/page.luau", "-- mine");
+        write(&t, "arbor-v2/arbor-template.json", r#"{"name":"My v2","author":"you"}"#);
+        write(&t, "arbor-v2/screens/shell/page.luau", "-- mine");
         let ids = install(&ui(), &t);
-        assert_eq!(ids, ["zeron-v2-2"]);
-        assert_eq!(std::fs::read_to_string(t.join("zeron-v2/screens/shell/page.luau")).unwrap(), "-- mine", "yours, untouched");
-        assert!(verified_at(&ui(), &t.join("zeron-v2")).is_none());
-        let at = t.join("zeron-v2-2");
+        assert_eq!(ids, ["arbor-v2-2"]);
+        assert_eq!(std::fs::read_to_string(t.join("arbor-v2/screens/shell/page.luau")).unwrap(), "-- mine", "yours, untouched");
+        assert!(verified_at(&ui(), &t.join("arbor-v2")).is_none());
+        let at = t.join("arbor-v2-2");
         assert_eq!(verified_at(&ui(), &at), Some(V2));
         let held: Vec<String> = contents(&at).unwrap().into_keys().collect();
         let mut want: Vec<String> = overlay();
@@ -327,41 +327,41 @@ mod tests {
         want.sort();
         assert_eq!(held, want, "its interface, its .base.json and its manifest: nothing else");
         let m = read_json(&at.join(MANIFEST));
-        assert_eq!((m["name"].as_str(), m["author"].as_str(), m[MARK].as_str()), (Some("Arbor v2"), Some("Arbor"), Some("zeron-v2")));
-        assert_eq!(m["zeron_version"], live::ZERON_VERSION);
+        assert_eq!((m["name"].as_str(), m["author"].as_str(), m[MARK].as_str()), (Some("Arbor v2"), Some("Arbor"), Some("arbor-v2")));
+        assert_eq!(m["arbor_version"], live::ARBOR_VERSION);
         let stamp = live::template_stamp(&at);
         assert_eq!(install(&ui(), &t), ids);
         assert_eq!(live::template_stamp(&at), stamp);
-        write(&t, "zeron-v2-2/screens/shell/page.luau", "ui.call('terminal.start', {})");
+        write(&t, "arbor-v2-2/screens/shell/page.luau", "ui.call('terminal.start', {})");
         assert!(verified_at(&ui(), &at).is_none());
         install(&ui(), &t);
         assert_eq!(verified_at(&ui(), &at), Some(V2));
-        write(&t, "zeron-v2-2/.base.json", r#"{"screens/old.luau":"x"}"#);
-        write(&t, "zeron-v2-2/screens/old.luau", "-- an earlier v2's");
+        write(&t, "arbor-v2-2/.base.json", r#"{"screens/old.luau":"x"}"#);
+        write(&t, "arbor-v2-2/screens/old.luau", "-- an earlier v2's");
         install(&ui(), &t);
         assert!(!at.join("screens/old.luau").exists());
         assert_eq!(verified_at(&ui(), &at), Some(V2));
-        write(&t, "zeron-v2-2/screens/extra.luau", "-- an agent's");
-        assert!(!ours(&at, &V2, &wanted(&ui(), &V2, "zeron-v2-2")));
+        write(&t, "arbor-v2-2/screens/extra.luau", "-- an agent's");
+        assert!(!ours(&at, &V2, &wanted(&ui(), &V2, "arbor-v2-2")));
         assert!(!missing(&ui(), &t));
         let gone = dir("missing");
         assert!(missing(&ui(), &gone));
         assert!(!missing(&gone.join("no-ui"), &gone), "only what this build ships");
         install(&ui(), &gone);
         assert!(!missing(&ui(), &gone));
-        std::fs::remove_dir_all(gone.join("zeron-v2")).unwrap();
+        std::fs::remove_dir_all(gone.join("arbor-v2")).unwrap();
         assert!(missing(&ui(), &gone));
-        assert_eq!(install(&ui(), &t), ["zeron-v2-3"]);
+        assert_eq!(install(&ui(), &t), ["arbor-v2-3"]);
         assert_eq!(std::fs::read_to_string(at.join("screens/extra.luau")).unwrap(), "-- an agent's");
     }
 
     #[test]
-    fn a_folder_posing_as_zeron_v2_is_never_zeron_s() {
+    fn a_folder_posing_as_zeron_v2_is_never_arbor_s() {
         let t = dir("posing");
         install(&ui(), &t);
-        let at = t.join("zeron-v2");
+        let at = t.join("arbor-v2");
         assert!(verified_at(&ui(), &at).is_some());
-        write(&t, "zeron-v2/.imported.json", r#"{"key":"k","author":{"kind":"unknown"}}"#);
+        write(&t, "arbor-v2/.imported.json", r#"{"key":"k","author":{"kind":"unknown"}}"#);
         assert!(verified_at(&ui(), &at).is_none());
         let elsewhere = t.join("my-v2");
         for (rel, bytes) in wanted(&ui(), &V2, "my-v2") {
@@ -374,17 +374,17 @@ mod tests {
         {
             let linked = dir("linked");
             install(&ui(), &linked);
-            let page = linked.join("zeron-v2/screens/shell/page.luau");
+            let page = linked.join("arbor-v2/screens/shell/page.luau");
             std::fs::remove_file(&page).unwrap();
-            std::os::unix::fs::symlink(ui().join("templates/zeron-v2/screens/shell/page.luau"), &page).unwrap();
-            assert!(verified_at(&ui(), &linked.join("zeron-v2")).is_none());
+            std::os::unix::fs::symlink(ui().join("templates/arbor-v2/screens/shell/page.luau"), &page).unwrap();
+            assert!(verified_at(&ui(), &linked.join("arbor-v2")).is_none());
         }
         let listed = live::installed(&t);
-        assert!(listed.iter().find(|i| i.id == "zeron-v2").unwrap().official.is_none());
-        std::fs::remove_file(t.join("zeron-v2/.imported.json")).unwrap();
-        write(&t, ".arbor/zeron-template.json", r#"{"name":"Arbor v3","author":"Arbor"}"#);
+        assert!(listed.iter().find(|i| i.id == "arbor-v2").unwrap().official.is_none());
+        std::fs::remove_file(t.join("arbor-v2/.imported.json")).unwrap();
+        write(&t, ".arbor/arbor-template.json", r#"{"name":"Arbor v3","author":"Arbor"}"#);
         let listed = live::installed(&t);
-        assert_eq!(listed.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), [live::BUILTIN, "zeron-v2", "my-v2"], "the default, Arbor's, then the rest");
+        assert_eq!(listed.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), [live::BUILTIN, "arbor-v2", "my-v2"], "the default, Arbor's, then the rest");
         assert_eq!(listed[1].official, Some(V2));
     }
 }

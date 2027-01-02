@@ -291,7 +291,7 @@ impl EngineCore {
         let mcp_servers = mcp_servers::McpServers::new(&profile);
         sessions.set_mcp_servers(mcp_servers.clone());
         if let Some(bin_dir) = managed::ensure_cli_shim(data_dir) {
-            arbor_harness::set_zeron_cli_bin_dir(bin_dir);
+            arbor_harness::set_arbor_cli_bin_dir(bin_dir);
             sessions.set_cli_shim_ready(true);
         } else {
             sessions.set_cli_shim_ready(false);

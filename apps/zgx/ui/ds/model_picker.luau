@@ -424,7 +424,7 @@ return ui.component(function(props: Props): Node
 			rounded = Menu.row_radius(),
 			cursor = "pointer",
 			bg = function()
-				return if shown() then "$zeron.menu.selected" else "#00000000"
+				return if shown() then "$arbor.menu.selected" else "#00000000"
 			end,
 			color = function()
 				return if shown() then "$text.primary" else "$text.secondary"
@@ -472,7 +472,7 @@ return ui.component(function(props: Props): Node
 				label = locale.t("ds.model_picker.agents"),
 				w_full = true,
 				p = "$space.1",
-				gap = "$zeron.list.gap",
+				gap = "$arbor.list.gap",
 				tab_of(
 					STARRED,
 					locale.t("ds.model_picker.starred"),
@@ -490,7 +490,7 @@ return ui.component(function(props: Props): Node
 						return h.id
 					end,
 					w_full = true,
-					gap = "$zeron.list.gap",
+					gap = "$arbor.list.gap",
 				}),
 				if props.on_more
 					then ui.button {
@@ -528,7 +528,7 @@ return ui.component(function(props: Props): Node
 			self = "center",
 			color = function()
 				if starred(item.value) then
-					return if theme_art.on() then "$zeron.hot.bg" else "$text.primary"
+					return if theme_art.on() then "$arbor.hot.bg" else "$text.primary"
 				end
 				return "$text.tertiary"
 			end,
@@ -870,7 +870,7 @@ return ui.component(function(props: Props): Node
 						return `{it.model.value}/{it.option.id}`
 					end,
 					w_full = true,
-					gap = "$zeron.list.gap",
+					gap = "$arbor.list.gap",
 				}),
 			}
 		),
@@ -956,7 +956,7 @@ return ui.component(function(props: Props): Node
 			rounded = ui.raw(9, "agent row corner in drawn model picker"),
 			cursor = "pointer",
 			bg = function(): string
-				return if shown() then "$zeron.selected.flat.bg" else "#00000000"
+				return if shown() then "$arbor.selected.flat.bg" else "#00000000"
 			end,
 			color = function(): string
 				return if shown() then "$text.primary" else "$text.secondary"
@@ -982,7 +982,7 @@ return ui.component(function(props: Props): Node
 						text_size = "$font.size.xs",
 						color = function(): string
 							local s = standing(id)
-							return if s and s.left and s.left <= 0.2 and not s.note then "$zeron.hot.bg" else "$text.tertiary"
+							return if s and s.left and s.left <= 0.2 and not s.note then "$arbor.hot.bg" else "$text.tertiary"
 						end,
 					}
 				end),
@@ -1008,14 +1008,14 @@ return ui.component(function(props: Props): Node
 					label = locale.t("ds.model_picker.agents"),
 					w_full = true,
 					p = "$space.1",
-					gap = "$zeron.list.gap",
+					gap = "$arbor.list.gap",
 					drawn_tab(
 						STARRED,
 						locale.t("ds.model_picker.starred"),
 						ui.div {
 							shrink = 0,
 							color = function(): string
-								return if viewed() == STARRED then "$zeron.hot.bg" else "$text.secondary"
+								return if viewed() == STARRED then "$arbor.hot.bg" else "$text.secondary"
 							end,
 							Icon {
 								name = function(): Icon.Name
@@ -1036,7 +1036,7 @@ return ui.component(function(props: Props): Node
 							return h.id
 						end,
 						w_full = true,
-						gap = "$zeron.list.gap",
+						gap = "$arbor.list.gap",
 					}),
 					if props.on_more
 						then ui.button {
@@ -1192,7 +1192,7 @@ return ui.component(function(props: Props): Node
 			w_full = true,
 			px = "$space.2",
 			py = "$space.2",
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			ui.row {
 				w_full = true,
 				h = 24,
@@ -1278,7 +1278,7 @@ return ui.component(function(props: Props): Node
 							end,
 							shrink = 0,
 							h = ui.raw(46, "effort button height"),
-							px = "$zeron.space.hair",
+							px = "$arbor.space.hair",
 							pb = ui.raw(2, "level label under effort art"),
 							items = "end",
 							justify = "center",
@@ -1290,7 +1290,7 @@ return ui.component(function(props: Props): Node
 								return if has_levels() then 1 else 0.5
 							end,
 							bg = function(): string
-								return if on() then "$zeron.selected.flat.bg" else "#00000000"
+								return if on() then "$arbor.selected.flat.bg" else "#00000000"
 							end,
 							color = function(): string
 								return if on() then "$text.primary" else "$text.secondary"
@@ -1362,11 +1362,11 @@ return ui.component(function(props: Props): Node
 			ui.show(has_effort_or_fast, effort_sec),
 			ui.show(has_meta, ui.column {
 				w_full = true,
-				ui.show(has_effort_or_fast, ui.div { h = 1, w_full = true, bg = "$zeron.page.edge", aria_hidden = true }),
+				ui.show(has_effort_or_fast, ui.div { h = 1, w_full = true, bg = "$arbor.page.edge", aria_hidden = true }),
 				ui.column {
 					w_full = true,
 					p = "$space.1",
-					gap = "$zeron.list.gap",
+					gap = "$arbor.list.gap",
 					ui.show(function(): boolean
 						return #owned:get() > 0
 					end, ui.column {
@@ -1378,7 +1378,7 @@ return ui.component(function(props: Props): Node
 								return `{it.model.value}/{it.option.id}`
 							end,
 							w_full = true,
-							gap = "$zeron.list.gap",
+							gap = "$arbor.list.gap",
 						}),
 					}),
 					ui.show(has_account_row, acc_row),
@@ -1407,7 +1407,7 @@ return ui.component(function(props: Props): Node
 			end, ui.div {
 				id = "model-picker-fast-bolt",
 				shrink = 0,
-				color = "$zeron.hot.bg",
+				color = "$arbor.hot.bg",
 				Icon { name = "fast-tier-bold", size = 13 },
 			}),
 			ring,
@@ -1544,8 +1544,8 @@ return ui.component(function(props: Props): Node
 				then drawn_foot()
 				else ui.column {
 					w_full = true,
-					gap = "$zeron.list.gap",
-					theme = { radius = { md = corner, sm = control.nest(corner, "$zeron.space.hair") } },
+					gap = "$arbor.list.gap",
+					theme = { radius = { md = corner, sm = control.nest(corner, "$arbor.space.hair") } },
 					table.unpack(foot),
 				},
 			extra_flush = drawn,

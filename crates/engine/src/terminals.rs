@@ -382,7 +382,7 @@ impl Terminals {
                 _ => (".sh", ". \"$ARBOR_ACTION_SCRIPT\"\r"),
             };
             let mut script = tempfile::Builder::new()
-                .prefix("zeron-action-")
+                .prefix("arbor-action-")
                 .suffix(suffix)
                 .tempfile()?;
             script.write_all(command.as_bytes())?;

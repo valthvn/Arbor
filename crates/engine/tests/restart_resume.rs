@@ -32,7 +32,7 @@ fn run_request(prompt: &str, cwd: &str) -> RunRequest {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,
@@ -945,7 +945,7 @@ async fn fresh_crash_auto_resumes_and_notes_the_interruption() {
 }
 
 #[tokio::test]
-async fn a_revived_turn_waits_for_the_port_its_zeron_tools_dial() {
+async fn a_revived_turn_waits_for_the_port_its_arbor_tools_dial() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = tmp.path().join("data");
     seed_fresh_crash(&dir);
@@ -982,7 +982,7 @@ async fn a_revived_turn_waits_for_the_port_its_zeron_tools_dial() {
         .iter()
         .find(|r| r.prompt.contains("Continue where you left off"))
         .unwrap();
-    let zeron = revived
+    let arbor = revived
         .mcp
         .as_ref()
         .expect("the revived run carries Arbor's MCP server");
@@ -1308,7 +1308,7 @@ async fn real_claude_remembers_codeword_across_engine_restart() {
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         attachments: Vec::new(),
         worktree: None,
         resume: None,

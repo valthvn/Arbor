@@ -15,7 +15,7 @@ pub struct Listener {
     pub args: Vec<String>,
     pub started_at: u64,
     pub address: SocketAddr,
-    pub zeron_owned: bool,
+    pub arbor_owned: bool,
     pub origin: Option<String>,
     pub chat_id: Option<String>,
     pub signing_in: bool,
@@ -478,9 +478,9 @@ impl Origins {
         for listener in listeners.iter_mut() {
             let (origin, signing_in) = self.resolve(listener.pid, processes, &mut read);
             listener.signing_in = signing_in;
-            listener.zeron_owned = origin.is_some();
+            listener.arbor_owned = origin.is_some();
             listener.origin = origin.filter(|origin| !origin.is_empty());
-            listener.test_run = listener.zeron_owned
+            listener.test_run = listener.arbor_owned
                 && !signing_in
                 && self.under_test_run(listener.pid, processes, &mut arguments);
         }
@@ -665,7 +665,7 @@ fn linux_listeners(origins: &mut Origins, only: Option<&HashSet<u32>>) -> Option
                 args: args.clone(),
                 started_at,
                 address,
-                zeron_owned: false,
+                arbor_owned: false,
                 origin: None,
                 chat_id: None,
                 signing_in: false,
@@ -817,7 +817,7 @@ fn macos_listeners(
                 args: args.clone(),
                 started_at: process.started_at,
                 address,
-                zeron_owned: false,
+                arbor_owned: false,
                 origin: None,
                 chat_id: None,
                 signing_in: false,
@@ -1018,7 +1018,7 @@ fn lsof_listeners(origins: &mut Origins) -> Option<Vec<Listener>> {
                 args: args.clone(),
                 started_at: process.started_at,
                 address,
-                zeron_owned: false,
+                arbor_owned: false,
                 origin: None,
                 chat_id: None,
                 signing_in: false,
@@ -1272,7 +1272,7 @@ mod tests {
             args: args.iter().map(|arg| (*arg).into()).collect(),
             started_at: 1,
             address: "127.0.0.1:3000".parse().unwrap(),
-            zeron_owned: true,
+            arbor_owned: true,
             origin: Some("chat:chat".into()),
             chat_id: Some("chat".into()),
             signing_in: false,
@@ -1450,7 +1450,7 @@ mod tests {
             args: Vec::new(),
             started_at: 0,
             address: "127.0.0.1:3000".parse().unwrap(),
-            zeron_owned: false,
+            arbor_owned: false,
             origin: None,
             chat_id: None,
             signing_in: false,
@@ -1518,10 +1518,10 @@ mod tests {
         let mut origins = Origins::default();
         let mut listeners = vec![listener_of(102), listener_of(200), listener_of(300)];
         origins.attribute(&mut listeners, &processes, &mut read, |_| None);
-        assert!(listeners[0].zeron_owned);
+        assert!(listeners[0].arbor_owned);
         assert_eq!(listeners[0].origin.as_deref(), Some("terminal:b"));
-        assert!(!listeners[1].zeron_owned);
-        assert!(!listeners[2].zeron_owned);
+        assert!(!listeners[1].arbor_owned);
+        assert!(!listeners[2].arbor_owned);
         assert!(
             !reads.borrow().contains(&engine),
             "the engine's own environment is never consulted"
@@ -1540,7 +1540,7 @@ mod tests {
         );
         let mut listeners = vec![listener_of(102)];
         origins.attribute(&mut listeners, &recycled, &mut read, |_| None);
-        assert!(!listeners[0].zeron_owned);
+        assert!(!listeners[0].arbor_owned);
     }
     #[test]
     fn an_agents_sign_in_is_never_probed() {
@@ -1561,8 +1561,8 @@ mod tests {
         let mut origins = Origins::default();
         let mut listeners = vec![listener_of(102), listener_of(103)];
         origins.attribute(&mut listeners, &processes, read, |_| None);
-        assert!(listeners[0].zeron_owned && listeners[0].signing_in, "the sign-in's callback");
-        assert!(listeners[1].zeron_owned && !listeners[1].signing_in, "a dev server beside it");
+        assert!(listeners[0].arbor_owned && listeners[0].signing_in, "the sign-in's callback");
+        assert!(listeners[1].arbor_owned && !listeners[1].signing_in, "a dev server beside it");
         assert!(has_variable(&environment(&["A=1", "ARBOR_LOGIN_URL_FILE="]), SIGN_IN_ENV));
         assert!(!has_variable(&environment(&["XZERON_LOGIN_URL_FILE=1"]), SIGN_IN_ENV));
     }
@@ -1579,7 +1579,7 @@ mod tests {
         let mut origins = Origins::default();
         let mut listeners = vec![listener_of(100)];
         origins.attribute(&mut listeners, &processes, |_| None, |_| None);
-        assert!(!listeners[0].zeron_owned);
+        assert!(!listeners[0].arbor_owned);
         origins.attribute(
             &mut listeners,
             &processes,
@@ -1611,7 +1611,7 @@ mod tests {
         assert_eq!(pids, [100, 300], "the one read empty is not yet known");
         let mut listeners = vec![listener_of(200)];
         origins.attribute(&mut listeners, &processes, read, |_| None);
-        assert!(!listeners[0].zeron_owned);
+        assert!(!listeners[0].arbor_owned);
         scan.set(1);
         let owned = origins.owned(processes.clone(), &mine, &accept, read);
         let mut pids: Vec<_> = owned.pids.iter().copied().collect();

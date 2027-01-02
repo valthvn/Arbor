@@ -85,7 +85,7 @@ Requires Inno Setup 6 (`winget install JRSoftware.InnoSetup`):
 
 ```powershell
 $env:LUAU_CXXFLAGS = '-DNDEBUG'
-cargo build --release --locked -p arbor --bin zeron
+cargo build --release --locked -p arbor --bin arbor-engine
 $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
 ./scripts/package-windows.ps1 `
   -ReleasesUrl https://github.com/valthvn/arbor/releases/latest/download `

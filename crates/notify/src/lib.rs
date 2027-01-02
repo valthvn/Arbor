@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 const DISABLE_ENV: &str = "ARBOR_DISABLE_NOTIFICATIONS";
 
-pub const AGENT_UPDATES_TARGET: &str = "__zeron_agent_updates__";
+pub const AGENT_UPDATES_TARGET: &str = "__arbor_agent_updates__";
 
 pub const LINK_PREFIX: &str = "arbor://notification/";
 
@@ -272,8 +272,8 @@ mod macos {
     pub(super) fn delegate() -> *mut Object {
         static DELEGATE: OnceLock<usize> = OnceLock::new();
         *DELEGATE.get_or_init(|| unsafe {
-            let mut decl = ClassDecl::new("ZeronNotifyDelegate", class!(NSObject))
-                .expect("ZeronNotifyDelegate registered twice");
+            let mut decl = ClassDecl::new("ArborNotifyDelegate", class!(NSObject))
+                .expect("ArborNotifyDelegate registered twice");
             decl.add_method(
                 sel!(userNotificationCenter:shouldPresentNotification:),
                 should_present as extern "C" fn(&Object, Sel, *mut Object, *mut Object) -> BOOL,

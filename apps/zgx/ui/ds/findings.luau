@@ -49,7 +49,7 @@ function M.List(props: { id: string, found: { Finding }, hand: Hand }): Node
 	local rows: { Node } = {}
 	for i, f in props.found do
 		if i > 1 then
-			table.insert(rows, ui.div { w_full = true, h = 1, bg = "$zeron.page.edge" })
+			table.insert(rows, ui.div { w_full = true, h = 1, bg = "$arbor.page.edge" })
 		end
 		local function given(): boolean
 			return props.hand.given(f)
@@ -102,7 +102,7 @@ function M.List(props: { id: string, found: { Finding }, hand: Hand }): Node
 		w_full = true,
 		rounded = ui.raw(12, "the page's own corner"),
 		border = 1,
-		border_color = "$zeron.page.edge",
+		border_color = "$arbor.page.edge",
 		table.unpack(rows),
 	}
 end

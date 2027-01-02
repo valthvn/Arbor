@@ -5,7 +5,7 @@ pub mod pool;
 pub mod proxy;
 mod tools;
 mod transcript;
-mod zeron;
+mod arbor;
 
 pub use http::{ExternalMcpProxy, ExternalProxyRequest, ExternalProxyResponse};
 pub use jsonrpc::{cli_instructions, serve_stdio};
@@ -18,7 +18,7 @@ pub use tools::{
     Tools,
 };
 pub use transcript::{RenderOptions, RenderedMessage, render_entries};
-pub use zeron::{Delegation, Origin, Zeron};
+pub use arbor::{Delegation, Origin, Arbor};
 
 #[derive(Debug, Clone)]
 pub struct McpConfig {
@@ -44,7 +44,7 @@ impl McpConfig {
 }
 
 pub async fn run(config: McpConfig) -> anyhow::Result<()> {
-    let zeron = Zeron::new(config.ipc_port, config.data_dir, config.origin);
-    let tools = Tools::new(std::sync::Arc::new(zeron));
+    let arbor = Arbor::new(config.ipc_port, config.data_dir, config.origin);
+    let tools = Tools::new(std::sync::Arc::new(arbor));
     serve_stdio(std::sync::Arc::new(tools)).await
 }

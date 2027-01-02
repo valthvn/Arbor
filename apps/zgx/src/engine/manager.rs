@@ -209,7 +209,7 @@ impl Spawner {
                     if config.managed {
                         "this app has no Arbor Engine beside it"
                     } else {
-                        "build one (`cargo build -p zeron --bin arbor-engine` at the repository's root) \
+                        "build one (`cargo build -p arbor --bin arbor-engine` at the repository's root) \
                          or set ARBOR_ZGX_ENGINE_BIN"
                     }
                 );

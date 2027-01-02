@@ -695,7 +695,7 @@ local function chip(s: Spec): Node
 		border = 1,
 		border_over = true,
 		border_color = function()
-			return if on() then "$zeron.composer.option.ring" else "#00000000"
+			return if on() then "$arbor.composer.option.ring" else "#00000000"
 		end,
 		color = function()
 			return if on() then "$text.primary" else "$text.secondary"
@@ -814,7 +814,7 @@ local page: Page = {
 									px = "$space.3",
 									gap = "$space.2",
 									items = "center",
-									rounded = "$zeron.prose.bubble.radius",
+									rounded = "$arbor.prose.bubble.radius",
 									color = "$text.primary",
 									text_size = "$font.size.sm",
 									weight = "$font.weight.medium",

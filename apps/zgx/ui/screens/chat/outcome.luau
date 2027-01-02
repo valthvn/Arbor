@@ -207,7 +207,7 @@ function M.Bar(which: () -> string?): Node
 				id = "task-files",
 				literal = true,
 				shrink = 0,
-				text_size = "$zeron.list.text",
+				text_size = "$arbor.list.text",
 				weight = "$font.weight.semibold",
 				color = "$text.primary",
 				tooltip = ds.Tooltip { ui.t("chat.outcome.apart") },
@@ -236,8 +236,8 @@ function M.Bar(which: () -> string?): Node
 			w_full = true,
 			live = "polite",
 			pt = "$space.1",
-			gap = "$zeron.space.hair",
-			ui.text { title, literal = true, wrap = true, text_size = "$zeron.list.text", weight = "$font.weight.medium", color = "$text.primary" },
+			gap = "$arbor.space.hair",
+			ui.text { title, literal = true, wrap = true, text_size = "$arbor.list.text", weight = "$font.weight.medium", color = "$text.primary" },
 			ui.show(function(): boolean
 				return detail() ~= ""
 			end, ui.text { detail, literal = true, wrap = true, text_size = "$font.size.md", color = "$text.secondary" }),

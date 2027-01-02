@@ -24,7 +24,7 @@
     <string>__VERSION__</string>
     <key>CFBundleVersion</key>
     <string>__VERSION__</string>
-    <key>ZeronEngineVersion</key>
+    <key>ArborEngineVersion</key>
     <string>__VERSION__</string>
     <key>CFBundleURLTypes</key>
     <array>

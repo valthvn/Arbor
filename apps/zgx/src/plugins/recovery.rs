@@ -1,4 +1,4 @@
-//! When a plugin fails, Zeron goes on as if it weren't there, at once and
+//! When a plugin fails, Arbor goes on as if it weren't there, at once and
 //! with the window's state kept: no placeholder, no broken screen. (A
 //! template's files are blamed in `live`, where it's known which of the
 //! window's files are the template's.)

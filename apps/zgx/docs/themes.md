@@ -9,9 +9,9 @@ Coppice and Aloft bring more than colours: a drawing that moves, a sign, a typef
 - **Colours:** a palette in `crates/theme/src/builtins.rs`, like any built-in theme's.
 - **The rest:** `ui/ds/theme_art/<id>.luau`, in the shape `Art` gives in `init.luau` (`Home`, `Fleet`, `Working` or `Along`, `Ask`, `Call`, `Mark`, `Logo`, `tokens`…). `Voice`, `Day`, `Seed` and `Bot` may be left out: the page goes without them, or with Helm's own sign. `parts.luau` has what they share: `Moving` runs a shader's clock only while it shows, in the window in front, with motion allowed; `Drawn` makes one picture of a drawing for a shader to move, so nothing is drawn again as it moves.
 - **The layout:** `screens/shell/nav.luau` (tasks by whose turn it is), `screens/chat/lead.luau` (Lead: what they have in hand, and a call), `screens/shell/search.luau`, `screens/shell/terminal_dock.luau` (under a task), `screens/settings/main.luau`, `screens/bots/side.luau` and `screens/bots/new.luau`. Code that must differ asks `theme_art.on()`, or swaps with `theme_art.Switch`.
-- **The one colour kept for the person's turn** is `$zeron.hot.bg`, with `$zeron.hot.ink` on it.
+- **The one colour kept for the person's turn** is `$arbor.hot.bg`, with `$arbor.hot.ink` on it.
 - They're dark. A light or dark mode chosen before is kept but changes nothing while one is worn. A template with its own `ds/tokens.luau` that doesn't turn them on (Helm v2) keeps its look.
-- **Plugins** run apart and can't ask `theme_art`: the token `zeron.drawn` is 1 while one is worn (`git.drawn()` in `ds/git.luau`).
+- **Plugins** run apart and can't ask `theme_art`: the token `arbor.drawn` is 1 while one is worn (`git.drawn()` in `ds/git.luau`).
 
 To add one: its palette, its module, its id in `palettes.DRAWN` and in `DRAWN` (`src/themes.rs`), its words under `theme.<id>` in the locales. `ui/theme_fixture.luau` shows every page with it: `tools/theme_shots.sh <id> [page…]` takes their pictures.
 

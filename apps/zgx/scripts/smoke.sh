@@ -22,25 +22,25 @@ done
 say() { print -r -- "smoke: $*" }
 die() { print -u2 -r -- "smoke: $*"; exit 1 }
 
-APP=$ZGX/target/release/zeron-zgx
+APP=$ZGX/target/release/arbor-desktop
 ENGINE=$ROOT/target/debug/arbor-engine
 FAKE=$ZGX/scripts/smoke_agent.py
 [[ -x $FAKE ]] || die "no fake agent at $FAKE"
 STALE=0
-[[ -x $APP ]] || die "no app at $APP: build it once (cargo build --release --bin zeron-zgx)"
+[[ -x $APP ]] || die "no app at $APP: build it once (cargo build --release --bin arbor-desktop)"
 [[ -n $(find $ZGX/src $ZGX/Cargo.toml $ZGX/Cargo.lock -newer $APP -print -quit 2>/dev/null) ]] && STALE=1
 if (( STALE && BUILD )); then
 	if pgrep -f "^$APP( |\$)" >/dev/null 2>&1; then
-		die "--build: target/release/zeron-zgx is running (pids $(pgrep -f "^$APP( |\$)" | tr '\n' ' ')); not rebuilt under it"
+		die "--build: target/release/arbor-desktop is running (pids $(pgrep -f "^$APP( |\$)" | tr '\n' ' ')); not rebuilt under it"
 	fi
-	say "building the app (its source is newer than target/release/zeron-zgx)"
-	(cd $ZGX && cargo build --release --bin zeron-zgx --quiet) || die "the app didn't build"
+	say "building the app (its source is newer than target/release/arbor-desktop)"
+	(cd $ZGX && cargo build --release --bin arbor-desktop --quiet) || die "the app didn't build"
 	STALE=0
 fi
-(( STALE )) && say "note: src/ is newer than target/release/zeron-zgx; this run is of the binary as built (ui/ is current). --build rebuilds it when nothing runs from it."
+(( STALE )) && say "note: src/ is newer than target/release/arbor-desktop; this run is of the binary as built (ui/ is current). --build rebuilds it when nothing runs from it."
 if [[ ! -x $ENGINE ]]; then
 	say "building the engine (none at target/debug/arbor-engine)"
-	(cd $ROOT && cargo build -p zeron-engine --quiet) || die "the engine didn't build"
+	(cd $ROOT && cargo build -p arbor-engine --quiet) || die "the engine didn't build"
 fi
 
 if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
@@ -73,7 +73,7 @@ cp -cR $ZGX/ui $RUN/ui
 	git init -q -b main
 	printf '# Smoke project\n\nA scratch project for scripts/smoke.sh.\n' > README.md
 	printf 'first line\nsecond line\n' > notes.txt
-	cp $ZGX/ui/assets/favicons/zeron.png picture.png
+	cp $ZGX/ui/assets/favicons/arbor.png picture.png
 	git add -A && git -c user.name=smoke -c user.email=smoke@example.invalid commit -qm "smoke project"
 )
 

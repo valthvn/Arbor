@@ -708,7 +708,7 @@ impl AgentAccounts {
         let file = self.keyed_file(harness);
         match harness {
             HarnessId::Pi => StoreLock::Dir(lock_path(&file)),
-            _ => StoreLock::File(file.with_file_name("auth.json.zeron-lock")),
+            _ => StoreLock::File(file.with_file_name("auth.json.arbor-lock")),
         }
     }
 

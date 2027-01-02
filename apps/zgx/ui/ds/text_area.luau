@@ -178,7 +178,7 @@ return ui.component(function(props: Props): Node
 		end
 		return mic_box(size) + mic_room(size) - 1 + GAP - control.PAD_PT[size]
 	end
-	local line = if large then 24 else ui.theme.get("zeron.field.line") :: number? or 20
+	local line = if large then 24 else ui.theme.get("arbor.field.line") :: number? or 20
 	local rows, max_rows = props.rows or 3, props.max_rows or 10
 	local font = if props.mono then "$font.mono" else nil
 
@@ -298,7 +298,7 @@ return ui.component(function(props: Props): Node
 		hovered = hovered,
 		error = props.error,
 		h = ui.tween(height, { duration = 160, ease = "out(3)" }),
-		py = if large then ui.raw(PAD_Y, "as the box to write in") else "$zeron.space.tight",
+		py = if large then ui.raw(PAD_Y, "as the box to write in") else "$arbor.space.tight",
 		px = if large then ui.raw(17, "as the box to write in") else control.PAD[size],
 		rounded = if large then ui.raw(16, "as the box to write in") elseif theme_art.on() then ui.raw(10, "a field's corner in the drawn themes") else control.RADIUS[size],
 		items = "stretch",

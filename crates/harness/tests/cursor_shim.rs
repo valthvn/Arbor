@@ -451,7 +451,7 @@ async fn repeated_startup_failures_retain_all_user_messages_without_nesting_or_d
     let store =
         std::fs::read_to_string(fixture.dir.path().join("state/by-agent/agent-fixture")).unwrap();
     let receipt: serde_json::Value = serde_json::from_slice(
-        &std::fs::read(std::path::Path::new(store.trim()).join(".zeron-user-receipt.json"))
+        &std::fs::read(std::path::Path::new(store.trim()).join(".arbor-user-receipt.json"))
             .unwrap(),
     )
     .unwrap();
@@ -477,7 +477,7 @@ async fn corrupt_interrupted_receipt_fails_before_sending_a_contextless_prompt()
     let store =
         std::fs::read_to_string(fixture.dir.path().join("state/by-agent/agent-fixture")).unwrap();
     let root = std::path::Path::new(store.trim());
-    std::fs::write(root.join(".zeron-user-receipt.json"), "{\"version\":999}").unwrap();
+    std::fs::write(root.join(".arbor-user-receipt.json"), "{\"version\":999}").unwrap();
     let (mut child, stdin, mut lines) = fixture.start("must not send", true).await;
     let error = frame(&mut lines).await;
     assert_eq!(error["status"], "error");
@@ -537,7 +537,7 @@ async fn mcp_injection_reaches_sdk_on_create_and_resume_with_fresh_identity() {
                 "normal",
                 resume,
                 serde_json::json!({
-                    "name": "zeron", "command": "/path with spaces/zeron", "args": ["mcp"],
+                    "name": "arbor", "command": "/path with spaces/arbor", "args": ["mcp"],
                     "env": {"ARBOR_CHAT_ID": chat, "ARBOR_IPC_PORT": "27699"},
                 }),
             )
@@ -550,18 +550,18 @@ async fn mcp_injection_reaches_sdk_on_create_and_resume_with_fresh_identity() {
             &std::fs::read(fixture.dir.path().join("mcp-options.json")).unwrap(),
         )
         .unwrap();
-        assert_eq!(options["mcpServers"]["zeron"]["type"], "stdio");
+        assert_eq!(options["mcpServers"]["arbor"]["type"], "stdio");
         assert_eq!(
-            options["mcpServers"]["zeron"]["command"],
-            "/path with spaces/zeron"
+            options["mcpServers"]["arbor"]["command"],
+            "/path with spaces/arbor"
         );
         assert_eq!(
-            options["mcpServers"]["zeron"]["args"],
+            options["mcpServers"]["arbor"]["args"],
             serde_json::json!(["mcp"])
         );
-        assert_eq!(options["mcpServers"]["zeron"]["env"]["ARBOR_CHAT_ID"], chat);
+        assert_eq!(options["mcpServers"]["arbor"]["env"]["ARBOR_CHAT_ID"], chat);
         assert_eq!(
-            options["mcpServers"]["zeron"]["env"]["ARBOR_IPC_PORT"],
+            options["mcpServers"]["arbor"]["env"]["ARBOR_IPC_PORT"],
             "27699"
         );
         assert_eq!(
@@ -576,7 +576,7 @@ async fn plugin_mcp_servers_reach_the_sdk_beside_zeron() {
     let fixture = SessionFixture::new();
     let run = serde_json::json!({
         "op": "run", "prompt": "normal", "cwd": fixture.dir.path(), "resume": null,
-        "mcp": { "name": "zeron", "command": "/opt/zeron", "args": ["mcp"], "env": {} },
+        "mcp": { "name": "arbor", "command": "/opt/zeron", "args": ["mcp"], "env": {} },
         "extraMcp": [{
             "name": "plugin-focus", "command": "/data/plugins/.loaded/focus/0123/bin/server",
             "args": ["--stdio"], "env": { "FOCUS": "1" },
@@ -591,7 +591,7 @@ async fn plugin_mcp_servers_reach_the_sdk_beside_zeron() {
         &std::fs::read(fixture.dir.path().join("mcp-options.json")).unwrap(),
     )
     .unwrap();
-    assert_eq!(options["mcpServers"]["zeron"]["command"], "/opt/zeron");
+    assert_eq!(options["mcpServers"]["arbor"]["command"], "/opt/zeron");
     let plugin = &options["mcpServers"]["plugin-focus"];
     assert_eq!(plugin["type"], "stdio");
     assert_eq!(

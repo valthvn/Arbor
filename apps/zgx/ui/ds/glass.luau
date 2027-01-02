@@ -11,14 +11,14 @@ local M = {}
 
 function M.style(props: { [any]: any }, kind: Kind?): { [any]: any }
 	if kind == "island" then
-		props.rounded = props.rounded or "$zeron.island.radius"
+		props.rounded = props.rounded or "$arbor.island.radius"
 		props.bg = function()
-			return if frosted() then "$zeron.island.tint" else "$zeron.menu.solid"
+			return if frosted() then "$arbor.island.tint" else "$arbor.menu.solid"
 		end
 		props.backdrop_blur = function()
-			return if frosted() then "$zeron.island.blur" else 0
+			return if frosted() then "$arbor.island.blur" else 0
 		end
-		props.shadow = "$zeron.island.shadow"
+		props.shadow = "$arbor.island.shadow"
 		props.border = 1
 		props.border_color = "$border.subtle"
 		return props
@@ -26,14 +26,14 @@ function M.style(props: { [any]: any }, kind: Kind?): { [any]: any }
 	local drawn = theme_art.on()
 	props.rounded = props.rounded or (if drawn then ui.raw(14, "a drawn menu's corner") else "$radius.lg")
 	props.bg = function()
-		return if material.menus_see_through() then "$zeron.menu.tint" else "$zeron.menu.solid"
+		return if material.menus_see_through() then "$arbor.menu.tint" else "$arbor.menu.solid"
 	end
 	props.backdrop_blur = function()
-		return if material.menus_see_through() then "$zeron.menu.blur" else 0
+		return if material.menus_see_through() then "$arbor.menu.blur" else 0
 	end
 	props.border = 1
-	props.border_color = if drawn then "$zeron.edge.strong" else "$border"
-	props.shadow = "$zeron.menu.shadow"
+	props.border_color = if drawn then "$arbor.edge.strong" else "$border"
+	props.shadow = "$arbor.menu.shadow"
 	return props
 end
 

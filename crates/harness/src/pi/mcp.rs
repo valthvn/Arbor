@@ -78,18 +78,18 @@ mod tests {
             !include_str!("mcp.mjs").contains("ARBOR_PI_MCP"),
             "the bridge must never read credentials from Pi's shared process.env"
         );
-        let zeron = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+        let arbor = arbor_proto::McpServer {
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp-proxy".into()],
-            env: [("ARBOR_MCP_TOKEN".into(), "tok-zeron-secret".into())]
+            env: [("ARBOR_MCP_TOKEN".into(), "tok-arbor-secret".into())]
                 .into_iter()
                 .collect(),
             http: None,
         };
         let extra = arbor_proto::McpServer {
             name: "linear".into(),
-            command: "/opt/zeron/arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp-proxy".into()],
             env: [("ARBOR_MCP_TOKEN".into(), "tok-linear-secret".into())]
                 .into_iter()
@@ -97,7 +97,7 @@ mod tests {
             http: None,
         };
         let mut cmd = Command::new("pi");
-        let scratch = configure_all(&mut cmd, Some(&zeron), std::slice::from_ref(&extra))
+        let scratch = configure_all(&mut cmd, Some(&arbor), std::slice::from_ref(&extra))
             .unwrap()
             .expect("two servers");
         let args: Vec<String> = cmd
@@ -111,7 +111,7 @@ mod tests {
             let key = k.to_string_lossy();
             let val = v.map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
             assert!(!key.contains("ARBOR_PI_MCP"), "unexpected env var {key}");
-            assert!(!val.contains("tok-zeron-secret"), "token leaked into env {key}");
+            assert!(!val.contains("tok-arbor-secret"), "token leaked into env {key}");
             assert!(!val.contains("tok-linear-secret"), "token leaked into env {key}");
         }
 
@@ -130,11 +130,11 @@ mod tests {
         let ext1 = std::fs::read_to_string(scratch.path().join("arbor-mcp-1.mjs")).unwrap();
         assert!(ext0.contains("arbor-mcp.json"));
         assert!(!ext0.contains("arbor-mcp-1.json"));
-        assert!(!ext0.contains("tok-zeron-secret"));
+        assert!(!ext0.contains("tok-arbor-secret"));
         assert!(!ext0.contains("tok-linear-secret"));
         assert!(ext1.contains("arbor-mcp-1.json"));
         assert!(!ext1.contains("arbor-mcp.json"));
-        assert!(!ext1.contains("tok-zeron-secret"));
+        assert!(!ext1.contains("tok-arbor-secret"));
         assert!(!ext1.contains("tok-linear-secret"));
 
         let mut bare = Command::new("pi");

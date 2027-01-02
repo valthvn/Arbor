@@ -419,7 +419,7 @@ pub fn sweep_in_background(data_dir: &Path) {
     {
         let dir = data_dir.to_path_buf();
         let started = std::thread::Builder::new()
-            .name("zeron-agent-sweep".into())
+            .name("arbor-agent-sweep".into())
             .spawn(move || {
                 let runtime = match tokio::runtime::Builder::new_current_thread()
                     .enable_all()
@@ -568,7 +568,7 @@ mod linux {
             .get_or_init(|| {
                 let (sender, jobs) = mpsc::channel::<Job>();
                 std::thread::Builder::new()
-                    .name("zeron-agent-spawner".into())
+                    .name("arbor-agent-spawner".into())
                     .spawn(move || {
                         for mut job in jobs {
                             let entered = job.runtime.as_ref().map(|runtime| runtime.enter());

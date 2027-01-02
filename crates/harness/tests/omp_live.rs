@@ -81,7 +81,7 @@ fn request(cwd: &std::path::Path, prompt: &str, resume: Option<String>) -> RunRe
         access: Default::default(),
         plan: false,
         code_mode: false,
-        zeron_mcp_only: false,
+        arbor_mcp_only: false,
         resume,
         attachments: vec![],
         worktree: None,
@@ -247,12 +247,12 @@ async fn real_omp_catalog_lists_extension_models_and_commands() {
 
 #[tokio::test]
 #[ignore = "requires Oh My Pi >= 18.11.0 and node installed; uses only a local mock provider"]
-async fn real_omp_offers_zeron_mcp_tools_to_the_model() {
+async fn real_omp_offers_arbor_mcp_tools_to_the_model() {
     let (dir, harness) = isolated_omp();
     let cwd = dir.path();
     let mut req = request(cwd, "tools", None);
     req.mcp = Some(arbor_proto::McpServer {
-        name: "zeron".into(),
+        name: "arbor".into(),
         command: "node".into(),
         args: vec![
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

@@ -83,13 +83,13 @@ end
 
 local function key(n: number): Node
 	return ui.div {
-		w = "$zeron.composer.option.key",
-		h = "$zeron.composer.option.key",
+		w = "$arbor.composer.option.key",
+		h = "$arbor.composer.option.key",
 		shrink = 0,
 		items = "center",
 		justify = "center",
-		rounded = "$zeron.composer.option.key_radius",
-		bg = "$zeron.secondary.bg",
+		rounded = "$arbor.composer.option.key_radius",
+		bg = "$arbor.secondary.bg",
 		ui.text {
 			tostring(n),
 			text_size = "$font.size.xs",
@@ -117,10 +117,10 @@ M.Question = ui.component(function(props: QuestionProps): Node
 				mx = ui.raw(-8, "the row's wash hangs a step past the text's edge"),
 				pl = "$space.2",
 				pr = "$space.2",
-				py = "$zeron.space.tight",
-				gap = "$zeron.space.snug",
+				py = "$arbor.space.tight",
+				gap = "$arbor.space.snug",
 				items = "center",
-				rounded = "$zeron.composer.option.radius",
+				rounded = "$arbor.composer.option.radius",
 				role = if q.multi then "checkbox" else "radio",
 				checked = on,
 				label = o.label,
@@ -130,7 +130,7 @@ M.Question = ui.component(function(props: QuestionProps): Node
 				border = 1,
 				border_over = true,
 				border_color = function()
-					return if on() then "$zeron.composer.option.ring" else "#00000000"
+					return if on() then "$arbor.composer.option.ring" else "#00000000"
 				end,
 				hover = { bg = "$hover" },
 				active = { bg = "$pressed" },
@@ -149,7 +149,7 @@ M.Question = ui.component(function(props: QuestionProps): Node
 					end
 					return false
 				end,
-				if i <= 9 then key(i) else ui.div { w = "$zeron.composer.option.key", shrink = 0 },
+				if i <= 9 then key(i) else ui.div { w = "$arbor.composer.option.key", shrink = 0 },
 				ui.column {
 					grow = 1,
 					min_w = 0,
@@ -199,7 +199,7 @@ M.Question = ui.component(function(props: QuestionProps): Node
 			else nil),
 		ui.column {
 			pb = "$space.2",
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			ui.text {
 				q.text,
 				literal = true,
@@ -213,7 +213,7 @@ M.Question = ui.component(function(props: QuestionProps): Node
 				then ui.text { locale.t("ds.composer_ask.multi"), text_size = "$font.size.sm", line_height = "$font.line.sm", color = "$text.tertiary" }
 				else nil,
 		},
-		ui.column { w_full = true, gap = "$zeron.space.hair", role = if q.multi then "group" else "radiogroup", label = q.text, table.unpack(rows) },
+		ui.column { w_full = true, gap = "$arbor.space.hair", role = if q.multi then "group" else "radiogroup", label = q.text, table.unpack(rows) },
 	}
 end)
 
@@ -382,7 +382,7 @@ local DrawnApproval = ui.component(function(given: { props: ApprovalProps, art: 
 			table.unpack(notes),
 		},
 		if a["until"] then ui.row { px = ui.raw(19, "level with the words of the box"), pb = "$space.2", opacity = left_to_do, deadline(a["until"]) } else nil,
-		ui.div { h = 1, mx = ui.raw(19, "level with the words of the box"), bg = "$zeron.page.edge" },
+		ui.div { h = 1, mx = ui.raw(19, "level with the words of the box"), bg = "$arbor.page.edge" },
 		if props.on_say
 			then ui.input {
 				id = "ask-say",
@@ -499,17 +499,17 @@ local ArborApproval = ui.component(function(props: ApprovalProps): Node
 				max_h = 176,
 				px = "$space.3",
 				py = "$space.2",
-				rounded = "$zeron.composer.chip.radius",
-				bg = "$zeron.code.wash",
+				rounded = "$arbor.composer.chip.radius",
+				bg = "$arbor.code.wash",
 				border = 1,
-				border_color = "$zeron.prose.code.edge",
+				border_color = "$arbor.prose.code.edge",
 				SelectionMenu { w_full = true, ui.text {
 					a.command,
 					literal = true,
 					wrap = true,
 					font = "$font.mono",
-					text_size = "$zeron.prose.code.size",
-					line_height = "$zeron.prose.code.line",
+					text_size = "$arbor.prose.code.size",
+					line_height = "$arbor.prose.code.line",
 					color = "$text.primary",
 				} },
 			} }
@@ -519,7 +519,7 @@ local ArborApproval = ui.component(function(props: ApprovalProps): Node
 			else nil,
 		ui.column {
 			w_full = true,
-			gap = "$zeron.space.hair",
+			gap = "$arbor.space.hair",
 			if a.reason then fact(locale.t("ds.composer_ask.why"), a.reason) else nil,
 			if a.cwd then fact(locale.t("ds.composer_ask.where"), if a.device then `{a.cwd} · {a.device}` else a.cwd) else nil,
 		},

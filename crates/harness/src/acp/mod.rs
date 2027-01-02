@@ -2311,7 +2311,7 @@ impl AcpHarness {
         }
 
         let tmp_dir = std::env::temp_dir().join(format!(
-            "zeron-agy-refresh-{}",
+            "arbor-agy-refresh-{}",
             uuid::Uuid::new_v4()
         ));
         std::fs::create_dir_all(&tmp_dir)?;
@@ -4335,7 +4335,7 @@ fn initialize_params(harness: HarnessId) -> Value {
     json!({
         "protocolVersion": 1,
         "clientInfo": {
-            "name": "zeron",
+            "name": "arbor",
             "title": "Arbor",
             "version": env!("CARGO_PKG_VERSION"),
         },
@@ -6466,7 +6466,7 @@ async fn run_session(session: Session) {
     };
 
     let mut prompt_seq: u64 = 1;
-    let mut current_prompt_id = prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
+    let mut current_prompt_id = prompt_complete_extension.then(|| format!("arbor-p{prompt_seq}"));
     let mut completed_prompts: VecDeque<String> = VecDeque::new();
     let prompt_stall: Option<Duration> = match std::env::var("ARBOR_ACP_PROMPT_STALL_MS")
         .ok()
@@ -6674,7 +6674,7 @@ async fn run_session(session: Session) {
             done_current = false;
             last_update_at = tokio::time::Instant::now();
             prompt_seq += 1;
-            current_prompt_id = prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
+            current_prompt_id = prompt_complete_extension.then(|| format!("arbor-p{prompt_seq}"));
             prompt_stall_deadline = if open_tools.is_empty() && questions.is_empty() {
                 prompt_stall.map(|d| tokio::time::Instant::now() + d)
             } else {
@@ -7135,7 +7135,7 @@ async fn run_session(session: Session) {
                     last_update_at = tokio::time::Instant::now();
                     prompt_seq += 1;
                     current_prompt_id =
-                        prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
+                        prompt_complete_extension.then(|| format!("arbor-p{prompt_seq}"));
                     prompt_stall_deadline =
                         prompt_stall.map(|d| tokio::time::Instant::now() + d);
                     current_prompt = PromptInput::join_prepared(
@@ -7716,7 +7716,7 @@ async fn run_session(session: Session) {
                     last_update_at = tokio::time::Instant::now();
                     prompt_seq += 1;
                     current_prompt_id =
-                        prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
+                        prompt_complete_extension.then(|| format!("arbor-p{prompt_seq}"));
                     prompt_stall_deadline =
                         prompt_stall.map(|d| tokio::time::Instant::now() + d);
                     let mut text = text;
@@ -7804,7 +7804,7 @@ async fn run_session(session: Session) {
                     last_update_at = tokio::time::Instant::now();
                     prompt_seq += 1;
                     current_prompt_id =
-                        prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
+                        prompt_complete_extension.then(|| format!("arbor-p{prompt_seq}"));
                     prompt_stall_deadline =
                         prompt_stall.map(|d| tokio::time::Instant::now() + d);
                     text.prepare(&mut prompt_instructions, prompt_transform, request.reasoning);
@@ -7930,7 +7930,7 @@ async fn run_session(session: Session) {
                     last_update_at = tokio::time::Instant::now();
                     prompt_seq += 1;
                     current_prompt_id =
-                        prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
+                        prompt_complete_extension.then(|| format!("arbor-p{prompt_seq}"));
                     prompt_stall_deadline =
                         prompt_stall.map(|d| tokio::time::Instant::now() + d);
                     text.prepare(&mut prompt_instructions, prompt_transform, request.reasoning);
@@ -8164,7 +8164,7 @@ async fn run_session(session: Session) {
                         last_update_at = tokio::time::Instant::now();
                         prompt_seq += 1;
                         current_prompt_id =
-                            prompt_complete_extension.then(|| format!("zeron-p{prompt_seq}"));
+                            prompt_complete_extension.then(|| format!("arbor-p{prompt_seq}"));
                         prompt_stall_deadline =
                             prompt_stall.map(|d| tokio::time::Instant::now() + d);
                         prompt.prepare(
@@ -10690,8 +10690,8 @@ mod mcp_injection_tests {
     fn acp_mcp_servers_spell_env_as_name_value_pairs_and_default_empty() {
         assert!(acp_mcp_servers(None).is_empty());
         let mcp = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp".into()],
             env: [("ARBOR_IPC_PORT".to_owned(), "27754".to_owned())]
                 .into_iter()
@@ -10702,8 +10702,8 @@ mod mcp_injection_tests {
         assert_eq!(
             servers,
             vec![json!({
-                "name": "zeron",
-                "command": "/opt/zeron/arbor",
+                "name": "arbor",
+                "command": "/opt/arbor/arbor",
                 "args": ["mcp"],
                 "env": [{ "name": "ARBOR_IPC_PORT", "value": "27754" }],
             })]
@@ -10711,9 +10711,9 @@ mod mcp_injection_tests {
     }
     #[test]
     fn acp_session_mcp_servers_list_plugin_servers_after_zeron() {
-        let zeron = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor".into(),
+        let arbor = arbor_proto::McpServer {
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor".into(),
             args: vec!["mcp".into()],
             env: Default::default(),
             http: None,
@@ -10725,9 +10725,9 @@ mod mcp_injection_tests {
             env: [("FOCUS".to_owned(), "1".to_owned())].into_iter().collect(),
             http: None,
         };
-        let servers = acp_session_mcp_servers(Some(&zeron), std::slice::from_ref(&extra), false);
+        let servers = acp_session_mcp_servers(Some(&arbor), std::slice::from_ref(&extra), false);
         assert_eq!(servers.len(), 2);
-        assert_eq!(servers[0]["name"], "zeron");
+        assert_eq!(servers[0]["name"], "arbor");
         assert_eq!(
             servers[1],
             json!({
@@ -10741,10 +10741,10 @@ mod mcp_injection_tests {
     }
 
     #[test]
-    fn zeron_s_server_is_http_only_where_the_agent_takes_it() {
-        let zeron = arbor_proto::McpServer {
-            name: "zeron".into(),
-            command: "/opt/zeron/arbor-engine".into(),
+    fn arbor_s_server_is_http_only_where_the_agent_takes_it() {
+        let arbor = arbor_proto::McpServer {
+            name: "arbor".into(),
+            command: "/opt/arbor/arbor-engine".into(),
             args: vec!["mcp-proxy".into()],
             env: [("ARBOR_MCP_TOKEN".to_owned(), "t".to_owned())].into_iter().collect(),
             http: Some(arbor_proto::McpHttp {
@@ -10754,12 +10754,12 @@ mod mcp_injection_tests {
                     .collect(),
             }),
         };
-        let http = acp_session_mcp_servers(Some(&zeron), &[], true);
+        let http = acp_session_mcp_servers(Some(&arbor), &[], true);
         assert_eq!(http[0]["type"], "http");
         assert_eq!(http[0]["url"], "http://127.0.0.1:4321/mcp");
         assert_eq!(http[0]["headers"], json!([{ "name": "Authorization", "value": "Bearer t" }]));
-        let stdio = acp_session_mcp_servers(Some(&zeron), &[], false);
-        assert_eq!(stdio[0]["command"], "/opt/zeron/arbor-engine");
+        let stdio = acp_session_mcp_servers(Some(&arbor), &[], false);
+        assert_eq!(stdio[0]["command"], "/opt/arbor/arbor-engine");
         assert_eq!(stdio[0]["args"], json!(["mcp-proxy"]));
         assert!(stdio[0].get("type").is_none());
         let init = json!({ "agentCapabilities": { "mcpCapabilities": { "http": true } } });
