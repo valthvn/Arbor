@@ -14,10 +14,10 @@ fn arbor(dir: &std::path::Path) -> PathBuf {
 #[test]
 fn every_subcommand_s_help_is_the_shared_command_line_s() {
     let dir = tempfile::tempdir().unwrap();
-    let arbor = zeron(dir.path());
+    let arbor = arbor(dir.path());
     let version = env!("CARGO_PKG_VERSION");
     for path in arbor_cli::subcommand_paths(version) {
-        let out = Command::new(&zeron)
+        let out = Command::new(&arbor)
             .args(&path)
             .arg("--help")
             .env("ARBOR_DATA_DIR", dir.path())
@@ -34,7 +34,7 @@ fn every_subcommand_s_help_is_the_shared_command_line_s() {
 }
 
 #[test]
-fn version_is_zeron_and_the_workspace_s() {
+fn version_is_arbor_and_the_workspace_s() {
     let out = Command::new(env!("CARGO_BIN_EXE_arbor"))
         .arg("--version")
         .output()

@@ -2,9 +2,6 @@
 resolver = "2"
 members = [
     "crates/voice",
-    "crates/voice-media",
-    "crates/voice-session",
-    "crates/orb",
     "crates/theme",
     "crates/proto",
     "crates/preview",
@@ -33,9 +30,6 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-arbor-voice-session = { path = "crates/voice-session" }
-arbor-orb = { path = "crates/orb" }
-arbor-voice-media = { path = "crates/voice-media" }
 arbor-proto = { path = "crates/proto" }
 arbor-preview = { path = "crates/preview" }
 arbor-preview-label = { path = "crates/preview-label" }

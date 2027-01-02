@@ -15,9 +15,15 @@ pub fn is_lead_chat(chat_id: &str) -> bool {
     chat_id.starts_with(CHAT_PREFIX) || chat_id.starts_with(LEGACY_CHAT_PREFIX)
 }
 
-/// Lead's conversation, a Bot's conversation, or a voice session: none is a task, and what they start is.
+pub const ORCHESTRATOR_CHAT_PREFIX: &str = "voice-orchestrator-";
+
+pub fn is_voice_orchestrator_chat(chat_id: &str) -> bool {
+    chat_id.starts_with(ORCHESTRATOR_CHAT_PREFIX)
+}
+
+/// Lead's conversation, a Bot's conversation, or a legacy voice session: none is a task, and what they start is.
 pub fn is_orchestrator_chat(chat_id: &str) -> bool {
-    is_lead_chat(chat_id) || crate::bots::is_bot_chat(chat_id) || crate::voice::is_orchestrator_chat(chat_id)
+    is_lead_chat(chat_id) || crate::bots::is_bot_chat(chat_id) || is_voice_orchestrator_chat(chat_id)
 }
 
 /// The agents that can be Lead's brain.
@@ -141,7 +147,7 @@ mod tests {
         assert!(is_orchestrator_chat("nemo-1f"));
         assert!(is_orchestrator_chat("bot-1f"));
         assert!(!is_lead_chat("bot-1f"));
-        assert!(is_orchestrator_chat(&format!("{}1", crate::voice::ORCHESTRATOR_CHAT_PREFIX)));
+        assert!(is_orchestrator_chat(&format!("{ORCHESTRATOR_CHAT_PREFIX}1")));
         assert!(!is_orchestrator_chat("9f1c2a3b"));
         assert!(can_be_brain(HarnessId::Codex));
         assert!(can_be_brain(HarnessId::Antigravity));

@@ -320,7 +320,6 @@ pub fn same_model_options(
 }
 
 pub struct RunControls {
-    pub realtime: Option<codex::realtime::RealtimeControls>,
     pub execution_lease: Option<std::sync::Arc<tokio::sync::OwnedRwLockReadGuard<()>>>,
     pub request_input: Box<
         dyn Fn(Vec<UserInputQuestion>) -> oneshot::Receiver<Vec<UserInputAnswer>> + Send + Sync,
@@ -474,13 +473,6 @@ pub trait Harness: Send + Sync {
 
     async fn discard_warm(&self, _key: &str) {}
 
-    async fn start_idle(
-        &self,
-        _request: RunRequest,
-        _controls: RunControls,
-    ) -> Result<BoxStream<'static, Result<AgentEvent, HarnessError>>, HarnessError> {
-        Err(HarnessError::Protocol("idle runtime unsupported".into()))
-    }
 
     async fn run(
         &self,

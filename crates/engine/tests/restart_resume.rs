@@ -987,7 +987,7 @@ async fn a_revived_turn_waits_for_the_port_its_arbor_tools_dial() {
         .as_ref()
         .expect("the revived run carries Arbor's MCP server");
     assert_eq!(
-        zeron.env.get("ARBOR_IPC_PORT").map(String::as_str),
+        arbor.env.get("ARBOR_IPC_PORT").map(String::as_str),
         Some("27699")
     );
     core.shutdown().await;

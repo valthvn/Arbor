@@ -25,7 +25,6 @@ path = "tests/fixtures/omp_rpc.rs"
 required-features = ["native-fixture"]
 
 [dependencies]
-arbor-voice-media.workspace = true
 arbor-proto.workspace = true
 base64 = "0.22"
 reqwest.workspace = true

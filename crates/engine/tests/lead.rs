@@ -16,7 +16,7 @@ use arbor_doc::{MessagePart, MessageRole, MessageStatus, SessionCommandPayload};
 use arbor_engine::delegation::Timing;
 use arbor_engine::{EngineCore, HarnessRegistry};
 use arbor_harness::{Harness, HarnessError, RunControls};
-use arbor_mcp::{Origin, Tools, Zeron};
+use arbor_mcp::{Arbor, Origin, Tools};
 use arbor_proto::bots::Outcome;
 use arbor_proto::delegation::wake_notice;
 use arbor_proto::lead::{Approval, Asking};

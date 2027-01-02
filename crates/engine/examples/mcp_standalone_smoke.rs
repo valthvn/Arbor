@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use futures::stream::BoxStream;
 use arbor_engine::{EngineCore, HarnessRegistry};
 use arbor_harness::{Harness, HarnessError, RunControls, mock::MockHarness};
-use arbor_mcp::{Origin, Tools, Zeron};
+use arbor_mcp::{Arbor, Origin, Tools};
 use arbor_proto::{
     AgentEvent, DoneStatus, HarnessId, Model, ReasoningLevel, RunRequest, SteeringMode,
 };
@@ -26,7 +26,7 @@ async fn main() -> anyhow::Result<()> {
     core.workspace
         .create_chat("smoke-origin", Some("smoke-project"), None, None, None)?;
     core.workspace.rename_chat("smoke-origin", "Coordinator")?;
-    let tools = Tools::new(Arc::new(Zeron::with_client(
+    let tools = Tools::new(Arc::new(Arbor::with_client(
         arbor_rpc::memory_client(core.rpc_service()),
         Origin {
             chat_id: Some("smoke-origin".into()),

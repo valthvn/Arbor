@@ -3,8 +3,6 @@ mod bots;
 mod device_stats;
 mod lead_approvals;
 mod lead_chat;
-mod voice_chat;
-mod voice_remote;
 use async_trait::async_trait;
 use base64::Engine as _;
 use futures::StreamExt;
@@ -327,10 +325,6 @@ struct NoteHandedParams {
     message: bool,
 }
 
-#[derive(Debug, Deserialize)]
-struct AsyncDelegationParams {
-    enabled: bool,
-}
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -792,7 +786,6 @@ enum MutateParams {
 
 #[derive(Clone)]
 pub struct EngineRpc {
-    voice: crate::voice::VoiceManager,
     sessions: SessionsEngine,
     doc_host: DocHost,
     workspace: WorkspaceHost,
@@ -853,7 +846,6 @@ impl EngineRpc {
         };
         let github = GitHubCli::new().with_store(repos.data_dir());
         Self {
-            voice: sessions.voice_manager(),
             sessions,
             doc_host,
             workspace,
@@ -1219,40 +1211,6 @@ impl EngineRpc {
         )
     }
 
-    async fn prepare_voice_bridge(
-        &self,
-        chat: &str,
-    ) -> Result<
-        (
-            arbor_harness::codex::realtime::RealtimeHandle,
-            tokio::sync::broadcast::Receiver<arbor_proto::voice::VoiceEvent>,
-            std::sync::Arc<crate::sessions::VoiceActivity>,
-        ),
-        arbor_proto::voice::VoiceRejection,
-    > {
-        use arbor_proto::voice::VoiceRejection;
-        if !self
-            .registry
-            .resolve(HarnessId::Codex)
-            .is_ok_and(|codex| codex.installed())
-        {
-            return Err(VoiceRejection::NativeRuntimeUnavailable);
-        }
-        let mut request = self
-            .doc_host
-            .request_from_chat_row(chat, "")
-            .ok_or(VoiceRejection::Unsupported)?;
-        if request.cwd.is_empty() {
-            request.cwd = "~".into();
-        }
-        self.sessions
-            .start_idle(chat, request)
-            .await
-            .map_err(|_| VoiceRejection::Unsupported)?;
-        self.sessions
-            .take_voice_bridge(chat)
-            .ok_or(VoiceRejection::Unsupported)
-    }
 
     /// A task's row, its project's folder and the folder it works in.
     fn task_place(
@@ -1410,7 +1368,6 @@ impl EngineRpc {
                 .map_err(failed)
                 .map(drop),
             MutateParams::SetChatCwd { chat_id, cwd } => {
-                self.voice.retire_chat(&chat_id);
                 self.workspace
                     .set_chat_cwd(&chat_id, &cwd)
                     .map_err(failed)
@@ -1426,7 +1383,6 @@ impl EngineRpc {
                 .map_err(failed)
                 .map(drop),
             MutateParams::SetChatHost { chat_id, device_id } => {
-                self.voice.retire_chat(&chat_id);
                 self.workspace
                     .set_chat_host(&chat_id, &device_id)
                     .map_err(failed)
@@ -1458,7 +1414,6 @@ impl EngineRpc {
                         "This chat's computer needs a newer Arbor to switch provider".into(),
                     ));
                 }
-                self.voice.retire_chat(&chat_id);
                 self.workspace
                     .set_chat_config(&chat_id, &config)
                     .map_err(failed)
@@ -1469,11 +1424,9 @@ impl EngineRpc {
                     &self.workspace.read_chats().unwrap_or_default(),
                     &chat_id,
                 );
-                self.voice.retire_chat(&chat_id);
                 self.workspace.delete_chat(&chat_id).map_err(failed)?;
                 self.doc_host.purge_chat(&chat_id);
                 for child in &children {
-                    self.voice.retire_chat(child);
                     if let Err(err) = self.workspace.delete_chat(child) {
                         tracing::warn!(chat = %child, error = %err, "deleting a deleted chat's child failed");
                     }
@@ -2084,24 +2037,6 @@ impl EngineRpc {
                 let sessions = self.workspace.merged_sessions(&self.sessions.watch_sessions());
                 RpcReply::value(&self.sessions.delegations().views(&p.chat_id, &sessions))
             }
-            methods::GET_ASYNC_DELEGATION => RpcReply::value(&serde_json::json!({
-                "enabled": true,
-                "chosen": true,
-            })),
-            methods::SET_ASYNC_DELEGATION => {
-                let p: AsyncDelegationParams = parse_params(params)?;
-                if p.enabled {
-                    RpcReply::value(&serde_json::json!({
-                        "enabled": true,
-                        "chosen": true,
-                    }))
-                } else {
-                    Err(RpcError::BadParams(
-                        "Background delegation is always enabled and can no longer be disabled."
-                            .into(),
-                    ))
-                }
-            }
             _ => Err(RpcError::UnknownMethod(method.to_owned())),
         }
     }
@@ -2127,17 +2062,6 @@ impl RpcService for EngineRpc {
         }
         if method == methods::DEVICE_STATS {
             return self.device_stats().await;
-        }
-        if matches!(
-            method,
-            methods::COMPLETE_AGENT_LOGIN
-                | methods::ACTIVATE_AGENT_ACCOUNT
-                | methods::FORGET_AGENT_ACCOUNT
-        ) {
-            self.voice.retire();
-        }
-        if voice_remote::handles(method) {
-            return self.voice_remote(method, params).await;
         }
         if crate::plugins::handles(method) {
             let Some(plugins) = self.plugins.clone() else {
@@ -2804,8 +2728,7 @@ impl RpcService for EngineRpc {
             | methods::UPDATE_DELEGATED_TASK
             | methods::NOTE_HANDED
             | methods::LIST_DELEGATED_TASKS
-            | methods::GET_ASYNC_DELEGATION
-            | methods::SET_ASYNC_DELEGATION => self.delegation(method, params),
+ => self.delegation(method, params),
             methods::STOP_WAITING => {
                 let p: StopWaitingParams = parse_params(params)?;
                 let stopped = self.sessions.stop_waiting(&p.chat_id);
@@ -4357,7 +4280,6 @@ impl RpcService for EngineRpc {
                 RpcReply::value(&snapshot)
             }
             methods::ACTIVATE_AGENT_ACCOUNT => {
-                self.voice.retire();
                 let p: AgentAccountParams = parse_params(params)?;
                 let snapshot = self
                     .agent_accounts
@@ -4367,7 +4289,6 @@ impl RpcService for EngineRpc {
                 RpcReply::value(&snapshot)
             }
             methods::FORGET_AGENT_ACCOUNT => {
-                self.voice.retire();
                 let p: AgentAccountParams = parse_params(params)?;
                 let snapshot = self
                     .agent_accounts
@@ -4727,28 +4648,6 @@ mod tests {
         assert!(wants_changes(&serde_json::json!({ "changes": true })));
     }
 
-    #[tokio::test]
-    async fn voice_owner_is_shared_across_services_and_shutdown_retires_it() {
-        let temp = tempfile::tempdir().unwrap();
-        let core = crate::EngineCore::assemble_with_profile(
-            crate::EngineProfile::local(temp.path()).unwrap(),
-            std::sync::Arc::new(HarnessRegistry::new()),
-            HarnessId::Codex,
-        )
-        .unwrap();
-        let first = core.rpc_service();
-        let second = core.rpc_service();
-        let lease = first.voice.reserve("chat").unwrap();
-        assert!(second.voice.owns_chat("chat"));
-        assert_eq!(
-            second.voice.reserve("other").unwrap_err(),
-            arbor_proto::voice::VoiceRejection::Busy
-        );
-        let owner = second.voice.own(lease).unwrap();
-        core.sessions.shutdown().await;
-        assert!(!first.voice.owns_chat("chat"));
-        drop(owner);
-    }
 
     #[tokio::test]
     async fn chats_created_by_a_voice_orchestrator_are_top_level() {
@@ -4760,7 +4659,7 @@ mod tests {
         )
         .unwrap();
         let rpc = core.rpc_service();
-        let orchestrator = format!("{}1", arbor_proto::voice::ORCHESTRATOR_CHAT_PREFIX);
+        let orchestrator = format!("{}1", arbor_proto::lead::ORCHESTRATOR_CHAT_PREFIX);
         for (chat, parent, expected) in [
             ("worker", orchestrator.as_str(), None),
             ("side", "ordinary", Some("ordinary")),
@@ -4813,32 +4712,6 @@ mod tests {
         core.sessions.shutdown().await;
     }
 
-    #[tokio::test]
-    async fn a_voice_chat_makes_the_chat_it_asks_for() {
-        let temp = tempfile::tempdir().unwrap();
-        let core = crate::EngineCore::assemble_with_profile(
-            crate::EngineProfile::local(temp.path()).unwrap(),
-            std::sync::Arc::new(HarnessRegistry::new()),
-            HarnessId::Codex,
-        )
-        .unwrap();
-        let rpc = core.rpc_service();
-        let lease = rpc.voice.reserve("voice-origin").unwrap();
-        let owner = rpc.voice.own(lease).unwrap();
-        rpc.handle(
-            methods::MUTATE,
-            serde_json::json!({"op":"createChat", "chatId":"remote-grok",
-                "originChatId":"voice-origin", "deviceId":"remote",
-                "config":{"harness":"grok","sandbox":"workspace-write"}}),
-        )
-        .await
-        .unwrap();
-        let chat = core.workspace.chat("remote-grok").unwrap().unwrap();
-        assert_eq!(chat.device_id, "remote");
-        assert_eq!(chat.config.unwrap().harness, HarnessId::Grok);
-        drop(owner);
-        core.sessions.shutdown().await;
-    }
 
     #[cfg(unix)]
     async fn installer_rpc_fixture(mode: &str) {

@@ -187,9 +187,9 @@ mod tests {
 
     #[test]
     fn links_round_trip_and_become_plain_labels() {
-        assert_eq!(image(2), "[Image 2](zeron-image:2)");
+        assert_eq!(image(2), "[Image 2](arbor-image:2)");
         let notes = attachment_mention_link(3, Some("my [notes].md"));
-        assert_eq!(notes, "[my \\[notes\\].md](zeron-attachment:3)");
+        assert_eq!(notes, "[my \\[notes\\].md](arbor-attachment:3)");
         let text = format!("compare {} with {notes} and {}", image(2), image(10));
         let mentions = attachment_mentions(&text);
         assert_eq!(

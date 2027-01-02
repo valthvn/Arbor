@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use arbor_engine::{EngineCore, HarnessId, default_registry};
-use arbor_mcp::{Origin, Tools, Zeron};
+use arbor_mcp::{Arbor, Origin, Tools};
 use arbor_rpc::memory_client;
 
 #[tokio::test]

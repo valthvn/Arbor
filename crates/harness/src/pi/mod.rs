@@ -487,7 +487,6 @@ impl Harness for PiHarness {
                 idle_poll: None,
             };
             let RunControls {
-                realtime: _,
                 execution_lease: _lease,
                 request_input,
                 mut steering,

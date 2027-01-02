@@ -11,7 +11,6 @@ pub mod annotation;
 pub mod file_mentions;
 pub mod invocation;
 pub mod mcp;
-pub mod motion;
 pub mod lead;
 pub mod plan_usage;
 pub mod preview;
@@ -22,7 +21,6 @@ pub mod providers;
 pub mod run_errors;
 pub mod sidebar_pins;
 pub mod view;
-pub mod voice;
 pub mod workspace;
 
 pub use agent::*;

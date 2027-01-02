@@ -132,29 +132,6 @@ impl RuntimeConfig {
     }
 }
 
-#[derive(Default)]
-pub(crate) struct VoiceActivity {
-    calls: std::sync::atomic::AtomicUsize,
-    ended: tokio::sync::Notify,
-}
-impl VoiceActivity {
-    pub(crate) fn live(&self) -> bool {
-        self.calls.load(std::sync::atomic::Ordering::Acquire) > 0
-    }
-    pub(crate) fn call(self: &Arc<Self>) -> VoiceCall {
-        self.calls.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
-        VoiceCall(self.clone())
-    }
-}
-pub(crate) struct VoiceCall(Arc<VoiceActivity>);
-impl Drop for VoiceCall {
-    fn drop(&mut self) {
-        self.0
-            .calls
-            .fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
-        self.0.ended.notify_one();
-    }
-}
 
 struct TurnState {
     generation: u64,
@@ -220,8 +197,6 @@ struct RoutedSteerLedger {
 }
 
 struct RunHandle {
-    voice: Option<arbor_harness::codex::realtime::RealtimeHandle>,
-    voice_active: Arc<VoiceActivity>,
     run_id: String,
     steerable: bool,
     runtime_config: RuntimeConfig,
@@ -362,7 +337,6 @@ struct Revival {
 }
 
 struct Inner {
-    voice: crate::voice::VoiceManager,
     device_id: String,
     runtime_tasks: Mutex<HashMap<String, Vec<arbor_proto::BackgroundTask>>>,
     command_tasks: Mutex<HashMap<String, Vec<arbor_proto::BackgroundTask>>>,
@@ -559,7 +533,6 @@ impl SessionsEngine {
         let (sessions_tx, _) = watch::channel(Vec::new());
         Self {
             inner: Arc::new(Inner {
-                voice: crate::voice::VoiceManager::default(),
                 device_id,
                 runtime_tasks: Mutex::new(HashMap::new()),
                 command_tasks: Mutex::new(HashMap::new()),
@@ -670,9 +643,6 @@ impl SessionsEngine {
         stopped.into_iter().map(|task| task.child_chat_id).collect()
     }
 
-    pub(crate) fn voice_manager(&self) -> crate::voice::VoiceManager {
-        self.inner.voice.clone()
-    }
 
     pub fn set_ipc_port(&self, port: u16) {
         self.inner
@@ -1219,9 +1189,7 @@ impl SessionsEngine {
 
     pub fn any_active(&self) -> bool {
         lock(&self.inner.statuses).values().any(is_active)
-            || lock(&self.inner.runs)
-                .values()
-                .any(|r| r.voice_active.live())
+
     }
 
     pub fn defers_to_turn_end(
@@ -1317,67 +1285,7 @@ impl SessionsEngine {
         Ok((replay, rx))
     }
 
-    pub async fn start_idle(
-        &self,
-        chat_id: &str,
-        request: RunRequest,
-    ) -> Result<String, EngineError> {
-        let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(8);
-        loop {
-            let stale = lock(&self.inner.runs).get(chat_id).map(|run| {
-                (
-                    run.voice.as_ref().is_some_and(|v| v.invalidated()),
-                    run.voice_active.live(),
-                )
-            });
-            match stale {
-                Some((true, false)) => {
-                    if self.turn_in_flight(chat_id) {
-                        return Err(EngineError::Other(
-                            "identity changed during delegated work".into(),
-                        ));
-                    }
-                    self.interrupt(chat_id).await?;
-                    break;
-                }
-                Some((true, _)) => {
-                    if tokio::time::Instant::now() >= deadline {
-                        return Err(EngineError::Other("voice cleanup in progress".into()));
-                    }
-                    tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-                }
-                _ => break,
-            }
-        }
-        self.dispatch_inner(
-            chat_id,
-            HarnessId::Codex,
-            request,
-            None,
-            false,
-            0,
-            None,
-            true,
-        )
-        .await
-    }
 
-    pub(crate) fn take_voice_bridge(
-        &self,
-        chat_id: &str,
-    ) -> Option<(
-        arbor_harness::codex::realtime::RealtimeHandle,
-        tokio::sync::broadcast::Receiver<arbor_proto::voice::VoiceEvent>,
-        Arc<VoiceActivity>,
-    )> {
-        let mut runs = lock(&self.inner.runs);
-        let run = runs.get_mut(chat_id)?;
-        Some((
-            run.voice.clone()?,
-            run.voice.as_ref()?.events.subscribe(),
-            run.voice_active.clone(),
-        ))
-    }
 
     pub async fn dispatch(
         &self,
@@ -1409,7 +1317,6 @@ impl SessionsEngine {
             startup_retry,
             spawn_attempt,
             stops_seen,
-            false,
         ))
     }
 
@@ -1438,8 +1345,7 @@ impl SessionsEngine {
         startup_retry: bool,
         spawn_attempt: u8,
         stops_seen: Option<u64>,
-        idle: bool,
-    ) -> Result<String, EngineError> {
+        ) -> Result<String, EngineError> {
         let scratch_root = self
             .inner
             .scratch_root
@@ -1520,13 +1426,6 @@ impl SessionsEngine {
             tools_mode,
         )) = routed
         {
-            if idle {
-                return if route == Some(false) && harness_id == HarnessId::Codex {
-                    Ok(run_id)
-                } else {
-                    Err(EngineError::Other("incompatible live runtime".into()))
-                };
-            }
             let route = if self
                 .credential_changed(chat_id, harness_id, credential.as_deref())
                 .await
@@ -1657,14 +1556,12 @@ impl SessionsEngine {
                 _ => None,
             }
         };
-        if !idle && revival.is_none() && !startup_retry && spawn_attempt == 0 {
+        if revival.is_none() && !startup_retry && spawn_attempt == 0 {
             self.inner.journal.clear_resume_attempts(chat_id);
         }
-        if !idle {
-            self.inner
-                .note_provider_switch(chat_id, harness_id, &handle, Some(&user_id));
-            handle.write_user_message(&user_id, &request.prompt, now_ms())?;
-        }
+        self.inner
+            .note_provider_switch(chat_id, harness_id, &handle, Some(&user_id));
+        handle.write_user_message(&user_id, &request.prompt, now_ms())?;
         let credential = self.inner.registry.run_credential(harness_id, Some(chat_id)).await;
         let binary = {
             let harness = harness.clone();
@@ -1696,7 +1593,7 @@ impl SessionsEngine {
         let (cancel_tx, cancel_rx) = watch::channel(false);
         let (engine_tx, engine_rx) = mpsc::unbounded_channel::<AgentEvent>();
         let pending_inputs: PendingInputs = Arc::new(Mutex::new(HashMap::new()));
-        let turn_state = Arc::new(Mutex::new(TurnState::new(idle)));
+        let turn_state = Arc::new(Mutex::new(TurnState::new(false)));
         let turn = TurnControl::default();
         #[cfg(target_os = "macos")]
         let turn = if harness_id == HarnessId::Codex {
@@ -1807,10 +1704,7 @@ impl SessionsEngine {
         let interrupt_token = CancellationToken::new();
         let started = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let fork_history_sent = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let (voice_handle, realtime, _voice_events) = arbor_harness::codex::realtime::channel();
-        let voice_active = Arc::new(VoiceActivity::default());
         let controls = RunControls {
-            realtime: (harness_id == HarnessId::Codex).then_some(realtime),
             execution_lease: None,
             request_input,
             steering: steer_rx,
@@ -1852,14 +1746,10 @@ impl SessionsEngine {
             }
             return Ok(String::new());
         }
-        if !idle {
-            self.inner.journal.clear_user_stop(chat_id);
-        }
+        self.inner.journal.clear_user_stop(chat_id);
         runs.insert(
             chat_id.to_string(),
             RunHandle {
-                voice: (harness_id == HarnessId::Codex).then_some(voice_handle),
-                voice_active: voice_active.clone(),
                 run_id: run_id.clone(),
                 steerable: harness.supports_steering(),
                 runtime_config: RuntimeConfig::new(harness_id, &request, harness.clone()),
@@ -1895,20 +1785,16 @@ impl SessionsEngine {
         drop(runs);
         self.set_status(
             chat_id,
-            if idle {
-                SessionStatus::Idle
-            } else {
-                SessionStatus::Working
-            },
+            SessionStatus::Working,
             true,
         );
-        if !idle {
-            self.inner.note_message(chat_id, &request.prompt);
-        }
+        self.inner.note_message(chat_id, &request.prompt);
 
-        let title = (!idle)
-            .then(|| self.inner.titles.get().cloned())
-            .flatten()
+        let title = self
+            .inner
+            .titles
+            .get()
+            .cloned()
             .map(|titles| {
                 crate::titles::TitleAfterFirstOutput::new(
                     titles,
@@ -1930,8 +1816,6 @@ impl SessionsEngine {
             engine_rx,
             cancel_rx,
             RunResumeState {
-                idle,
-                voice_active,
                 user_message_id: user_id,
                 resume_injected,
                 startup_retry,
@@ -2855,7 +2739,6 @@ impl SessionsEngine {
             .shutting_down
             .store(true, std::sync::atomic::Ordering::Release);
         self.warm_stop_all().await;
-        self.inner.voice.retire();
         {
             let working: Vec<String> = lock(&self.inner.statuses)
                 .values()
@@ -3656,7 +3539,7 @@ impl Inner {
     }
 
     pub(super) fn delegation(&self, chat_id: &str) -> arbor_mcp::Delegation {
-        if arbor_proto::voice::is_orchestrator_chat(chat_id) {
+        if arbor_proto::lead::is_voice_orchestrator_chat(chat_id) {
             return arbor_mcp::Delegation::Off;
         }
         match self.workspace().and_then(|ws| ws.chat(chat_id).ok().flatten()) {
@@ -6009,8 +5892,6 @@ fn finish_segment<'a>(
 }
 
 struct RunResumeState {
-    idle: bool,
-    voice_active: Arc<VoiceActivity>,
     user_message_id: String,
     resume_injected: bool,
     startup_retry: bool,
@@ -6137,9 +6018,7 @@ async fn drive_run(
     });
     let mut _mcp_grant = None;
     let mut _extra_mcp_grants: Vec<arbor_mcp::http::Grant> = Vec::new();
-    let mut warm = if resume_state.idle {
-        None
-    } else {
+    let mut warm = {
         tokio::select! {
             biased;
             _ = controls.interrupt.cancelled() => {
@@ -6274,8 +6153,7 @@ async fn drive_run(
         None => ProviderSession::Fresh,
         resumed => ProviderSession::Continued(resumed),
     };
-    if !resume_state.idle
-        && let Some(prompt) = inner.fork_history_prompt(
+    if let Some(prompt) = inner.fork_history_prompt(
             &chat_id,
             &doc,
             harness_id,
@@ -6290,7 +6168,7 @@ async fn drive_run(
             .fork_history_sent
             .store(true, std::sync::atomic::Ordering::Release);
     }
-    if !resume_state.idle && request.resume.is_some() && !carried_history {
+    if request.resume.is_some() && !carried_history {
         controls.turn.set_recovery_prompt(inner.recovery_history_prompt(
             &doc,
             harness_id,
@@ -6304,8 +6182,7 @@ async fn drive_run(
         .map(|h| h.tools_mode)
         .unwrap_or(expected_tools_mode);
     let mut pending_legacy_notice_key: Option<String> = None;
-    if !resume_state.idle
-        && let Some(resumed) = request.resume.as_deref()
+    if let Some(resumed) = request.resume.as_deref()
         && !native_command(&request.prompt, harness_id)
         && let Some(notice) = legacy_mcp_migration_notice(active_tools_mode)
     {
@@ -6371,8 +6248,7 @@ async fn drive_run(
     let mut deferred_future_inputs: std::collections::VecDeque<(u64, AgentEvent)> =
         std::collections::VecDeque::new();
     let mut awaiting_promoted_steered = false;
-    if !resume_state.idle
-        && resumed_session.is_none()
+    if resumed_session.is_none()
         && lock(&inner.fresh_start_notices).remove(&chat_id)
     {
         if !carried_history
@@ -6497,7 +6373,6 @@ async fn drive_run(
                 }
                 tracing::debug!(target: "first_word", chat = %chat_id, "drive_run: prepared");
                 match prepared {
-                    Ok(()) if resume_state.idle => harness.start_idle(wire_request, controls).await,
                     Ok(()) => {
                         let res = match warm.take() {
                             Some(taken) => {
@@ -6552,8 +6427,7 @@ async fn drive_run(
             stream
         }
         Err(err)
-            if !resume_state.idle
-                && usize::from(resume_state.spawn_attempt) < SPAWN_RETRY_DELAYS.len()
+            if usize::from(resume_state.spawn_attempt) < SPAWN_RETRY_DELAYS.len()
                 && transient_start_failure(&err, cli_just_replaced) =>
         {
             let delay = SPAWN_RETRY_DELAYS[usize::from(resume_state.spawn_attempt)];
@@ -6740,8 +6614,7 @@ async fn drive_run(
     let mut viewers_changed = inner.viewers.sender().subscribe();
     let subagent_silence = idle_override.map_or(SUBAGENT_SILENCE, |idle| idle * 8);
     let mut self_scheduled = crate::self_schedule::SelfScheduled::default();
-    let mut idle_since: Option<tokio::time::Instant> =
-        resume_state.idle.then(tokio::time::Instant::now);
+    let mut idle_since: Option<tokio::time::Instant> = None;
     let mut prior_open = PriorOpenSegments::default();
     let mut reap_deferred_until: Option<tokio::time::Instant> = None;
     let mut held_for_background = false;
@@ -6886,15 +6759,8 @@ async fn drive_run(
                     inner.set_status(&chat_id, SessionStatus::Working, true);
                     continue;
                 }
-                _ = resume_state.voice_active.ended.notified() => {
-                    if idle_since.is_some() {
-                        idle_since = Some(tokio::time::Instant::now());
-                    }
-                    continue;
-                }
                 _ = tokio::time::sleep_until(tokio::time::Instant::now()),
                     if idle_since.is_some()
-                        && !resume_state.voice_active.live()
                         && inner.registry.update_pending(harness_id)
                         && !turn.background_live()
                         && (subagents.is_empty()
@@ -6937,10 +6803,7 @@ async fn drive_run(
                             (base, deferred) => base.or(deferred).unwrap_or_else(tokio::time::Instant::now),
                         }
                     }
-                ), if idle_since.is_some() && !resume_state.voice_active.live() => {
-                    if resume_state.voice_active.live() {
-                        continue;
-                    }
+                ), if idle_since.is_some() => {
                     if turn.background_live() {
                         tracing::info!(chat = %chat_id, "idle reaper deferred: the agent reports background work");
                         reap_deferred_until = Some(tokio::time::Instant::now() + window_now(&inner, &chat_id, session_idle, unwatched_idle));
@@ -7547,8 +7410,6 @@ async fn drive_run(
                 inner.set_status(&chat_id, SessionStatus::Working, true);
             } else {
                 match &event {
-                    AgentEvent::SessionStarted { .. }
-                        if resume_state.idle && !saw_session_started => {}
                     AgentEvent::Steered { .. } => {
                         idle_since = None;
                         wait = None;
@@ -7753,7 +7614,6 @@ async fn drive_run(
         inner.update_open_tools_wait_state(&chat_id, open_tools.len());
 
         if resume_state.resume_injected
-            && !resume_state.idle
             && !resume_state.startup_retry
             && !saw_session_started
             && folded.is_empty()
@@ -7978,15 +7838,13 @@ async fn drive_run(
                 saw_session_started = true;
                 inner.remember_harness_session(&chat_id, session_id, cwd, harness_id);
                 note_fork_history_session(&doc, carried_history, session_id);
-                if !resume_state.idle {
-                    Inner::note_provider_session(
-                        &doc,
-                        harness_id,
-                        session_id,
-                        cwd,
-                        Some(&resume_state.user_message_id),
-                    );
-                }
+                Inner::note_provider_session(
+                    &doc,
+                    harness_id,
+                    session_id,
+                    cwd,
+                    Some(&resume_state.user_message_id),
+                );
                 run_session = Some((session_id.clone(), cwd.clone()));
             }
             AgentEvent::Done {
@@ -9162,165 +9020,7 @@ mod tests {
         }
     }
 
-    struct IdleStartupFixture {
-        idle_calls: Arc<std::sync::atomic::AtomicUsize>,
-        inference_calls: Arc<std::sync::atomic::AtomicUsize>,
-        fail: bool,
-    }
-    #[async_trait::async_trait]
-    impl arbor_harness::Harness for IdleStartupFixture {
-        fn id(&self) -> HarnessId {
-            HarnessId::Codex
-        }
-        fn display_name(&self) -> &str {
-            "Offline idle fixture"
-        }
-        fn supports_steering(&self) -> bool {
-            false
-        }
-        fn steering_mode(&self) -> arbor_proto::SteeringMode {
-            arbor_proto::SteeringMode::TurnBoundary
-        }
-        fn reasoning_levels(&self) -> &[arbor_proto::ReasoningLevel] {
-            &[]
-        }
-        async fn models(&self) -> Result<Vec<arbor_proto::Model>, arbor_harness::HarnessError> {
-            Ok(vec![])
-        }
-        async fn start_idle(
-            &self,
-            request: RunRequest,
-            _controls: arbor_harness::RunControls,
-        ) -> Result<
-            futures::stream::BoxStream<'static, Result<AgentEvent, arbor_harness::HarnessError>>,
-            arbor_harness::HarnessError,
-        > {
-            use futures::StreamExt;
-            self.idle_calls
-                .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            assert!(request.prompt.is_empty());
-            assert_eq!(request.resume.as_deref(), Some("old-native-thread"));
-            let event = if self.fail {
-                AgentEvent::Done {
-                    status: arbor_proto::DoneStatus::Errored,
-                    result: None,
-                    error: Some("offline startup failed".into()),
-                    session_id: None,
-                }
-            } else {
-                AgentEvent::SessionStarted {
-                    harness: HarnessId::Codex,
-                    model: "fixture".into(),
-                    tools: vec![],
-                    cwd: request.cwd,
-                    session_id: "new-native-thread".into(),
-                    assistant_message_id: "fixture-empty".into(),
-                }
-            };
-            Ok(futures::stream::iter([Ok(event)])
-                .chain(futures::stream::pending())
-                .boxed())
-        }
-        async fn run(
-            &self,
-            _request: RunRequest,
-            _controls: arbor_harness::RunControls,
-        ) -> Result<
-            futures::stream::BoxStream<'static, Result<AgentEvent, arbor_harness::HarnessError>>,
-            arbor_harness::HarnessError,
-        > {
-            self.inference_calls
-                .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            Err(arbor_harness::HarnessError::Protocol(
-                "fixture forbids inference".into(),
-            ))
-        }
-    }
 
-    async fn idle_startup_case(fail: bool) {
-        use super::*;
-        let temp = tempfile::tempdir().unwrap();
-        let idle_calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let inference_calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let registry = crate::HarnessRegistry::new();
-        registry.register(Arc::new(IdleStartupFixture {
-            idle_calls: idle_calls.clone(),
-            inference_calls: inference_calls.clone(),
-            fail,
-        }));
-        let core = crate::EngineCore::assemble_with_profile(
-            crate::EngineProfile::local(temp.path()).unwrap(),
-            Arc::new(registry),
-            HarnessId::Codex,
-        )
-        .unwrap();
-        core.workspace
-            .create_chat("idle", None, Some(&core.device_id), None, None)
-            .unwrap();
-        let mut request = request();
-        request.prompt.clear();
-        core.sessions
-            .inner
-            .remember_harness_session("idle", "old-native-thread", &request.cwd, HarnessId::Codex);
-        core.sessions.start_idle("idle", request).await.unwrap();
-        tokio::time::timeout(std::time::Duration::from_secs(5), async {
-            loop {
-                let completed = if fail {
-                    core.sessions
-                        .session_status("idle")
-                        .is_some_and(|s| s.status == SessionStatus::Errored)
-                } else {
-                    core.sessions
-                        .inner
-                        .resume_for("idle", "/tmp", HarnessId::Codex)
-                        .as_deref()
-                        == Some("new-native-thread")
-                };
-                if completed {
-                    break;
-                }
-                tokio::task::yield_now().await;
-            }
-        })
-        .await
-        .unwrap();
-        assert_eq!(idle_calls.load(std::sync::atomic::Ordering::SeqCst), 1);
-        assert_eq!(inference_calls.load(std::sync::atomic::Ordering::SeqCst), 0);
-        let entries = core
-            .doc_host
-            .open("idle")
-            .unwrap()
-            .doc()
-            .read_entries()
-            .unwrap();
-        assert!(
-            !entries
-                .iter()
-                .any(|entry| entry.role == arbor_doc::MessageRole::User)
-        );
-        if !fail {
-            assert!(entries.is_empty());
-            assert_eq!(
-                core.sessions.session_status("idle").unwrap().status,
-                SessionStatus::Idle
-            );
-            assert_eq!(
-                core.workspace.chat_harness_session("idle").unwrap().session_id,
-                "new-native-thread"
-            );
-            let events = core.sessions.inner.journal.replay("idle", 0).unwrap();
-            assert!(events.iter().any(|(_, event)| matches!(event, AgentEvent::SessionStarted { session_id, .. } if session_id == "new-native-thread")));
-        }
-        core.sessions.shutdown().await;
-    }
-    #[tokio::test]
-    async fn voice_idle_startup_failure_never_retries_as_inference() {
-        idle_startup_case(true).await;
-    }
-    #[tokio::test]
-    async fn voice_idle_startup_remembers_thread_without_creating_messages() {
-        idle_startup_case(false).await;
-    }
 
     #[test]
     fn live_routing_requires_the_same_runtime_configuration() {
@@ -11022,8 +10722,6 @@ mod tests {
         lock(&sessions.inner.runs).insert(
             chat.to_owned(),
             RunHandle {
-                voice: None,
-                voice_active: Arc::new(VoiceActivity::default()),
                 run_id: "run-closing".into(),
                 steerable: true,
                 runtime_config: RuntimeConfig::new(HarnessId::Mock, &req, mock),

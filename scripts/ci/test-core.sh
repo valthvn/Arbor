@@ -8,14 +8,14 @@ for f in crates/harness/tests/*.rs crates/preview/tests/*.rs crates/doc/tests/*.
   name="$(basename "$f" .rs)"
   [[ "$skip" == *" $name "* ]] || tests+=(--test "$name")
 done
-for t in misc geometry workspace_rows e2e restart_resume side_chats message_queue voice_runtime local_requests previews registry_login local_first restart_hook lead bots; do
+for t in misc geometry workspace_rows e2e restart_resume side_chats message_queue local_requests previews registry_login local_first restart_hook lead bots; do
   tests+=(--test "$t")
 done
 
 exec cargo nextest run --config-file scripts/ci/nextest.toml --locked --no-fail-fast \
   -p arbor-harness -p arbor-engine -p arbor-store -p arbor-update -p arbor-doc -p arbor-preview \
-  -p arbor-mcp -p arbor-proto -p arbor-rpc -p arbor-orb -p arbor-voice-session -p arbor-voice-media \
+  -p arbor-mcp -p arbor-proto -p arbor-rpc \
   -p arbor-cli -p arbor-launch -p arbor-notify -p arbor-voice \
   --features arbor-harness/native-fixture \
   --lib --bins "${tests[@]}" \
-  -E 'not ((package(arbor-proto) & not test(voice)) | (package(arbor-rpc) & kind(lib)))' "$@"
+  -E 'not ((package(arbor-proto) & kind(lib)) | (package(arbor-rpc) & kind(lib)))' "$@"

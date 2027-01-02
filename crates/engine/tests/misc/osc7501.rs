@@ -6,7 +6,7 @@ use std::time::Duration;
 use base64::Engine as _;
 use chrono::Utc;
 use arbor_engine::{EngineCore, HarnessRegistry};
-use arbor_mcp::{Origin, Tools, Zeron};
+use arbor_mcp::{Arbor, Origin, Tools};
 use arbor_proto::{ChatIndicator, HarnessId, Session, SessionStatus, TerminalEvent};
 use arbor_rpc::memory_client;
 
@@ -146,7 +146,7 @@ async fn pty_states_match_sidebar_mcp_and_synced_registry_without_a_viewport() {
 
     let chat = core.workspace.chat("chat").unwrap().unwrap();
     let (waited, ()) = tokio::join!(
-        zeron.wait_for_turn(&chat, Some(&done), true, Duration::from_millis(200)),
+        arbor.wait_for_turn(&chat, Some(&done), true, Duration::from_millis(200)),
         async {
             tokio::time::sleep(Duration::from_millis(25)).await;
             emit(&core, &terminal.id, "state=working:app=demo");

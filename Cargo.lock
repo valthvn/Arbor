@@ -291,7 +291,6 @@ dependencies = [
  "anyhow",
  "arbor-doc",
  "arbor-proto",
- "arbor-voice-media",
  "async-trait",
  "base64 0.22.1",
  "bzip2",
@@ -367,10 +366,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "arbor-orb"
-version = "0.3.39"
-
-[[package]]
 name = "arbor-plugin-guard"
 version = "0.3.39"
 dependencies = [
@@ -420,7 +415,6 @@ dependencies = [
  "pulldown-cmark",
  "serde",
  "serde_json",
- "uuid",
 ]
 
 [[package]]
@@ -462,7 +456,6 @@ name = "arbor-theme"
 version = "0.3.39"
 dependencies = [
  "anyhow",
- "clap",
  "json5",
  "plist",
  "serde",
@@ -535,37 +528,6 @@ dependencies = [
  "tokio",
  "transcribe-cpp",
  "zip",
-]
-
-[[package]]
-name = "arbor-voice-media"
-version = "0.3.39"
-dependencies = [
- "arbor-proto",
- "arbor-voice-session",
- "async-trait",
- "semver",
- "serde_json",
- "sha2",
- "tempfile",
- "tokio",
- "tokio-util",
-]
-
-[[package]]
-name = "arbor-voice-session"
-version = "0.3.39"
-dependencies = [
- "arbor-orb",
- "arbor-proto",
- "arbor-rpc",
- "async-trait",
- "futures",
- "serde",
- "serde_json",
- "tokio",
- "tokio-util",
- "tracing",
 ]
 
 [[package]]

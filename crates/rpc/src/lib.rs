@@ -15,14 +15,6 @@ pub use client::{RpcClient, RpcSubscription, connect_ipc, connect_ipc_as_agent, 
 pub use server::{agent_service, serve_connection, serve_ws_listener, serve_ws_listener_scoped};
 
 pub mod methods {
-    pub const VOICE_CAPABILITIES_V2: &str = "VoiceCapabilitiesV2";
-    pub const PREPARE_VOICE_V2: &str = "PrepareVoiceV2";
-    pub const OWN_VOICE_V2: &str = "OwnVoiceV2";
-    pub const NEGOTIATE_VOICE_V2: &str = "NegotiateVoiceV2";
-    pub const CONFIRM_VOICE_MEDIA_V2: &str = "ConfirmVoiceMediaV2";
-    pub const REPORT_VOICE_MEDIA_V2: &str = "ReportVoiceMediaV2";
-    pub const STOP_VOICE_V2: &str = "StopVoiceV2";
-    pub const CANCEL_VOICE_ATTEMPT_V2: &str = "CancelVoiceAttemptV2";
     pub const WATCH_PREVIEWS: &str = "WatchPreviews";
     pub const LIST_HARNESSES: &str = "ListHarnesses";
     pub const CANCEL_INSTALL: &str = "CancelInstall";
@@ -174,9 +166,6 @@ pub mod methods {
     pub const NOTE_HANDED: &str = "NoteHanded";
     pub const UPDATE_DELEGATED_TASK: &str = "UpdateDelegatedTask";
     pub const LIST_DELEGATED_TASKS: &str = "ListDelegatedTasks";
-    /// Legacy compatibility RPCs for pre-upgrade clients; background delegation is always on.
-    pub const GET_ASYNC_DELEGATION: &str = "GetAsyncDelegation";
-    pub const SET_ASYNC_DELEGATION: &str = "SetAsyncDelegation";
     pub const READ_TOOL_OUTPUT: &str = "ReadToolOutput";
     pub const READ_TOOL_DIFF: &str = "ReadToolDiff";
     pub const OPEN_TERMINAL: &str = "OpenTerminal";

@@ -121,7 +121,7 @@ mod tests {
         assert_eq!(std::fs::metadata(&cfg1_path).unwrap().permissions().mode() & 0o777, 0o600);
         let first: arbor_proto::McpServer =
             serde_json::from_slice(&std::fs::read(&cfg0_path).unwrap()).unwrap();
-        assert_eq!(first, zeron);
+        assert_eq!(first, arbor);
         let second: arbor_proto::McpServer =
             serde_json::from_slice(&std::fs::read(&cfg1_path).unwrap()).unwrap();
         assert_eq!(second, extra);

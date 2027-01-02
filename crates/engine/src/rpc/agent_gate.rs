@@ -130,7 +130,7 @@ fn lead_may(method: &str, params: &Value) -> bool {
 }
 
 fn is_orchestrator_caller(chat_id: &str) -> bool {
-    arbor_proto::lead::is_lead_chat(chat_id) || arbor_proto::voice::is_orchestrator_chat(chat_id)
+    arbor_proto::lead::is_lead_chat(chat_id) || arbor_proto::lead::is_voice_orchestrator_chat(chat_id)
 }
 
 impl EngineRpc {

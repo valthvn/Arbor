@@ -34,7 +34,6 @@ pub mod capabilities {
         ZGX_INTERFACE_V1,
         UPDATE_ABILITY_V1,
         ASYNC_DELEGATION_V1,
-        crate::voice::remote::CAPABILITY,
     ];
 
     pub fn current() -> Vec<String> {
@@ -107,8 +106,7 @@ mod tests {
                     "background-tasks-v1",
                     "zgx-interface-v1",
                     "update-ability-v1",
-                    "async-delegation-v1",
-                    "voice-client-media-v1"
+                    "async-delegation-v1"
                 ],
             })
         );

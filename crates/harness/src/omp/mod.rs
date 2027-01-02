@@ -401,7 +401,6 @@ impl Harness for OmpHarness {
                 parked: None,
             };
             let RunControls {
-                realtime: _,
                 execution_lease: _lease,
                 request_input,
                 mut steering,
